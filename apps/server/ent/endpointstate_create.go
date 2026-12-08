@@ -147,6 +147,20 @@ func (_c *EndpointStateCreate) SetTriggeredAlerts(v []bool) *EndpointStateCreate
 	return _c
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_c *EndpointStateCreate) SetMaintenance(v bool) *EndpointStateCreate {
+	_c.mutation.SetMaintenance(v)
+	return _c
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_c *EndpointStateCreate) SetNillableMaintenance(v *bool) *EndpointStateCreate {
+	if v != nil {
+		_c.SetMaintenance(*v)
+	}
+	return _c
+}
+
 // SetEndpoint sets the "endpoint" edge to the Endpoint entity.
 func (_c *EndpointStateCreate) SetEndpoint(v *Endpoint) *EndpointStateCreate {
 	return _c.SetEndpointID(v.ID)
@@ -215,6 +229,10 @@ func (_c *EndpointStateCreate) defaults() {
 		v := endpointstate.DefaultChangedAt()
 		_c.mutation.SetChangedAt(v)
 	}
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		v := endpointstate.DefaultMaintenance
+		_c.mutation.SetMaintenance(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -247,6 +265,9 @@ func (_c *EndpointStateCreate) check() error {
 	}
 	if _, ok := _c.mutation.ChangedAt(); !ok {
 		return &ValidationError{Name: "changed_at", err: errors.New(`ent: missing required field "EndpointState.changed_at"`)}
+	}
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		return &ValidationError{Name: "maintenance", err: errors.New(`ent: missing required field "EndpointState.maintenance"`)}
 	}
 	if len(_c.mutation.EndpointIDs()) == 0 {
 		return &ValidationError{Name: "endpoint", err: errors.New(`ent: missing required edge "EndpointState.endpoint"`)}
@@ -313,6 +334,10 @@ func (_c *EndpointStateCreate) createSpec() (*EndpointState, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.TriggeredAlerts(); ok {
 		_spec.SetField(endpointstate.FieldTriggeredAlerts, field.TypeJSON, value)
 		_node.TriggeredAlerts = value
+	}
+	if value, ok := _c.mutation.Maintenance(); ok {
+		_spec.SetField(endpointstate.FieldMaintenance, field.TypeBool, value)
+		_node.Maintenance = value
 	}
 	if nodes := _c.mutation.EndpointIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -539,6 +564,18 @@ func (u *EndpointStateUpsert) ClearTriggeredAlerts() *EndpointStateUpsert {
 	return u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (u *EndpointStateUpsert) SetMaintenance(v bool) *EndpointStateUpsert {
+	u.Set(endpointstate.FieldMaintenance, v)
+	return u
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *EndpointStateUpsert) UpdateMaintenance() *EndpointStateUpsert {
+	u.SetExcluded(endpointstate.FieldMaintenance)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -758,6 +795,20 @@ func (u *EndpointStateUpsertOne) UpdateTriggeredAlerts() *EndpointStateUpsertOne
 func (u *EndpointStateUpsertOne) ClearTriggeredAlerts() *EndpointStateUpsertOne {
 	return u.Update(func(s *EndpointStateUpsert) {
 		s.ClearTriggeredAlerts()
+	})
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *EndpointStateUpsertOne) SetMaintenance(v bool) *EndpointStateUpsertOne {
+	return u.Update(func(s *EndpointStateUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *EndpointStateUpsertOne) UpdateMaintenance() *EndpointStateUpsertOne {
+	return u.Update(func(s *EndpointStateUpsert) {
+		s.UpdateMaintenance()
 	})
 }
 
@@ -1144,6 +1195,20 @@ func (u *EndpointStateUpsertBulk) UpdateTriggeredAlerts() *EndpointStateUpsertBu
 func (u *EndpointStateUpsertBulk) ClearTriggeredAlerts() *EndpointStateUpsertBulk {
 	return u.Update(func(s *EndpointStateUpsert) {
 		s.ClearTriggeredAlerts()
+	})
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *EndpointStateUpsertBulk) SetMaintenance(v bool) *EndpointStateUpsertBulk {
+	return u.Update(func(s *EndpointStateUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *EndpointStateUpsertBulk) UpdateMaintenance() *EndpointStateUpsertBulk {
+	return u.Update(func(s *EndpointStateUpsert) {
+		s.UpdateMaintenance()
 	})
 }
 

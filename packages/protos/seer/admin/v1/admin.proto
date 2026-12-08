@@ -3,9 +3,11 @@ syntax = "proto3";
 package seer.admin.v1;
 
 import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
 import "seer/common/v1/common.proto";
 
-// Creates and removes sites, dashboards, endpoints and alert targets at runtime, for a
+// Creates and removes sites, dashboards, endpoints, alert targets and
+// maintenance windows at runtime, for a
 // service that manages them from its own database. Served on the private
 // port behind an admin API key (server.adminApiKeys).
 //
@@ -32,6 +34,10 @@ service AdminService {
   // Alerts that name a deleted target are dropped when they're sent.
   rpc DeleteAlertTarget(DeleteAlertTargetRequest) returns (DeleteAlertTargetResponse);
   rpc ListAlertTargets(ListAlertTargetsRequest) returns (ListAlertTargetsResponse);
+
+  rpc PutMaintenanceWindow(PutMaintenanceWindowRequest) returns (PutMaintenanceWindowResponse);
+  rpc DeleteMaintenanceWindow(DeleteMaintenanceWindowRequest) returns (DeleteMaintenanceWindowResponse);
+  rpc ListMaintenanceWindows(ListMaintenanceWindowsRequest) returns (ListMaintenanceWindowsResponse);
 }
 
 enum Source {
@@ -293,4 +299,64 @@ message ListAlertTargetsRequest {}
 
 message ListAlertTargetsResponse {
   repeated Item targets = 1;
+}
+
+// Planned maintenance for some endpoints. Their checks keep running, but
+// results inside the window don't count toward uptime, don't change status
+// and don't alert, and dashboards show the endpoints as under maintenance.
+// A change reaches every replica within a few seconds.
+message MaintenanceWindow {
+  string key = 1;
+  // Shown on dashboards that include a covered endpoint.
+  string title = 2;
+  string description = 3;
+  // Site the window belongs to, for group matching. Empty is the top level.
+  string site = 4;
+  // Groups covered. A group matches only endpoints with the same site as
+  // the window.
+  repeated string groups = 5;
+  // Endpoints covered by key, from any site.
+  repeated string endpoint_keys = 6;
+  oneof schedule {
+    OnceSchedule once = 7;
+    WeeklySchedule weekly = 8;
+  }
+}
+
+message OnceSchedule {
+  google.protobuf.Timestamp start = 1;
+  // Unset leaves the window open until it's deleted, or put again with an
+  // end, e.g. for an outage whose end isn't known yet.
+  google.protobuf.Timestamp end = 2;
+}
+
+message WeeklySchedule {
+  // monday … sunday (or mon … sun). Empty means every day.
+  repeated string days = 1;
+  // Time of day in timezone, HH:MM.
+  string start = 2;
+  // Up to 168h.
+  google.protobuf.Duration duration = 3;
+  // IANA name, e.g. Europe/Amsterdam. Defaults to UTC.
+  string timezone = 4;
+}
+
+message PutMaintenanceWindowRequest {
+  MaintenanceWindow window = 1;
+}
+
+message PutMaintenanceWindowResponse {
+  MaintenanceWindow window = 1;
+}
+
+message DeleteMaintenanceWindowRequest {
+  string key = 1;
+}
+
+message DeleteMaintenanceWindowResponse {}
+
+message ListMaintenanceWindowsRequest {}
+
+message ListMaintenanceWindowsResponse {
+  repeated Item windows = 1;
 }

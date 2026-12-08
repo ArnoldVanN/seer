@@ -10,8 +10,10 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
+	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
@@ -123,6 +125,26 @@ func init() {
 	endpointstateDescChangedAt := endpointstateFields[8].Descriptor()
 	// endpointstate.DefaultChangedAt holds the default value on creation for the changed_at field.
 	endpointstate.DefaultChangedAt = endpointstateDescChangedAt.Default.(func() time.Time)
+	// endpointstateDescMaintenance is the schema descriptor for maintenance field.
+	endpointstateDescMaintenance := endpointstateFields[10].Descriptor()
+	// endpointstate.DefaultMaintenance holds the default value on creation for the maintenance field.
+	endpointstate.DefaultMaintenance = endpointstateDescMaintenance.Default.(bool)
+	maintenancewindowFields := schema.MaintenanceWindow{}.Fields()
+	_ = maintenancewindowFields
+	// maintenancewindowDescKey is the schema descriptor for key field.
+	maintenancewindowDescKey := maintenancewindowFields[0].Descriptor()
+	// maintenancewindow.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	maintenancewindow.KeyValidator = maintenancewindowDescKey.Validators[0].(func(string) error)
+	// maintenancewindowDescSite is the schema descriptor for site field.
+	maintenancewindowDescSite := maintenancewindowFields[2].Descriptor()
+	// maintenancewindow.DefaultSite holds the default value on creation for the site field.
+	maintenancewindow.DefaultSite = maintenancewindowDescSite.Default.(string)
+	// maintenancewindowDescUpdatedAt is the schema descriptor for updated_at field.
+	maintenancewindowDescUpdatedAt := maintenancewindowFields[4].Descriptor()
+	// maintenancewindow.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	maintenancewindow.DefaultUpdatedAt = maintenancewindowDescUpdatedAt.Default.(func() time.Time)
+	// maintenancewindow.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	maintenancewindow.UpdateDefaultUpdatedAt = maintenancewindowDescUpdatedAt.UpdateDefault.(func() time.Time)
 	notificationFields := schema.Notification{}.Fields()
 	_ = notificationFields
 	// notificationDescAttempts is the schema descriptor for attempts field.
@@ -147,6 +169,16 @@ func init() {
 	resultDescError := resultFields[6].Descriptor()
 	// result.DefaultError holds the default value on creation for the error field.
 	result.DefaultError = resultDescError.Default.(string)
+	// resultDescMaintenance is the schema descriptor for maintenance field.
+	resultDescMaintenance := resultFields[7].Descriptor()
+	// result.DefaultMaintenance holds the default value on creation for the maintenance field.
+	result.DefaultMaintenance = resultDescMaintenance.Default.(bool)
+	rollupFields := schema.Rollup{}.Fields()
+	_ = rollupFields
+	// rollupDescMaintenance is the schema descriptor for maintenance field.
+	rollupDescMaintenance := rollupFields[6].Descriptor()
+	// rollup.DefaultMaintenance holds the default value on creation for the maintenance field.
+	rollup.DefaultMaintenance = rollupDescMaintenance.Default.(int64)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescEmail is the schema descriptor for email field.

@@ -39,6 +39,8 @@ type EndpointState struct {
 	ChangedAt time.Time `json:"changed_at,omitempty"`
 	// Per alert index: whether it is currently triggered
 	TriggeredAlerts []bool `json:"triggered_alerts,omitempty"`
+	// The last result was during maintenance, so the next one outside it starts from a fresh state.
+	Maintenance bool `json:"maintenance,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EndpointStateQuery when eager-loading is set.
 	Edges        EndpointStateEdges `json:"edges"`
@@ -72,6 +74,8 @@ func (*EndpointState) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case endpointstate.FieldTriggeredAlerts:
 			values[i] = new([]byte)
+		case endpointstate.FieldMaintenance:
+			values[i] = new(sql.NullBool)
 		case endpointstate.FieldID, endpointstate.FieldEndpointID, endpointstate.FieldVersion, endpointstate.FieldConsecutiveFailures, endpointstate.FieldConsecutiveSuccesses, endpointstate.FieldLastResponseTimeMs:
 			values[i] = new(sql.NullInt64)
 		case endpointstate.FieldStatus, endpointstate.FieldLastError:
@@ -162,6 +166,12 @@ func (_m *EndpointState) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field triggered_alerts: %w", err)
 				}
 			}
+		case endpointstate.FieldMaintenance:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field maintenance", values[i])
+			} else if value.Valid {
+				_m.Maintenance = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -234,6 +244,9 @@ func (_m *EndpointState) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("triggered_alerts=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TriggeredAlerts))
+	builder.WriteString(", ")
+	builder.WriteString("maintenance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Maintenance))
 	builder.WriteByte(')')
 	return builder.String()
 }

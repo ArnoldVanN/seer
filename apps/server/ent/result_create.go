@@ -68,6 +68,20 @@ func (_c *ResultCreate) SetNillableError(v *string) *ResultCreate {
 	return _c
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_c *ResultCreate) SetMaintenance(v bool) *ResultCreate {
+	_c.mutation.SetMaintenance(v)
+	return _c
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_c *ResultCreate) SetNillableMaintenance(v *bool) *ResultCreate {
+	if v != nil {
+		_c.SetMaintenance(*v)
+	}
+	return _c
+}
+
 // SetConditions sets the "conditions" field.
 func (_c *ResultCreate) SetConditions(v []schema.ConditionResult) *ResultCreate {
 	_c.mutation.SetConditions(v)
@@ -124,6 +138,10 @@ func (_c *ResultCreate) defaults() {
 		v := result.DefaultError
 		_c.mutation.SetError(v)
 	}
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		v := result.DefaultMaintenance
+		_c.mutation.SetMaintenance(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -145,6 +163,9 @@ func (_c *ResultCreate) check() error {
 	}
 	if _, ok := _c.mutation.Error(); !ok {
 		return &ValidationError{Name: "error", err: errors.New(`ent: missing required field "Result.error"`)}
+	}
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		return &ValidationError{Name: "maintenance", err: errors.New(`ent: missing required field "Result.maintenance"`)}
 	}
 	if len(_c.mutation.EndpointIDs()) == 0 {
 		return &ValidationError{Name: "endpoint", err: errors.New(`ent: missing required edge "Result.endpoint"`)}
@@ -201,6 +222,10 @@ func (_c *ResultCreate) createSpec() (*Result, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Error(); ok {
 		_spec.SetField(result.FieldError, field.TypeString, value)
 		_node.Error = value
+	}
+	if value, ok := _c.mutation.Maintenance(); ok {
+		_spec.SetField(result.FieldMaintenance, field.TypeBool, value)
+		_node.Maintenance = value
 	}
 	if value, ok := _c.mutation.Conditions(); ok {
 		_spec.SetField(result.FieldConditions, field.TypeJSON, value)
@@ -356,6 +381,18 @@ func (u *ResultUpsert) SetError(v string) *ResultUpsert {
 // UpdateError sets the "error" field to the value that was provided on create.
 func (u *ResultUpsert) UpdateError() *ResultUpsert {
 	u.SetExcluded(result.FieldError)
+	return u
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *ResultUpsert) SetMaintenance(v bool) *ResultUpsert {
+	u.Set(result.FieldMaintenance, v)
+	return u
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *ResultUpsert) UpdateMaintenance() *ResultUpsert {
+	u.SetExcluded(result.FieldMaintenance)
 	return u
 }
 
@@ -520,6 +557,20 @@ func (u *ResultUpsertOne) SetError(v string) *ResultUpsertOne {
 func (u *ResultUpsertOne) UpdateError() *ResultUpsertOne {
 	return u.Update(func(s *ResultUpsert) {
 		s.UpdateError()
+	})
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *ResultUpsertOne) SetMaintenance(v bool) *ResultUpsertOne {
+	return u.Update(func(s *ResultUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *ResultUpsertOne) UpdateMaintenance() *ResultUpsertOne {
+	return u.Update(func(s *ResultUpsert) {
+		s.UpdateMaintenance()
 	})
 }
 
@@ -853,6 +904,20 @@ func (u *ResultUpsertBulk) SetError(v string) *ResultUpsertBulk {
 func (u *ResultUpsertBulk) UpdateError() *ResultUpsertBulk {
 	return u.Update(func(s *ResultUpsert) {
 		s.UpdateError()
+	})
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *ResultUpsertBulk) SetMaintenance(v bool) *ResultUpsertBulk {
+	return u.Update(func(s *ResultUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *ResultUpsertBulk) UpdateMaintenance() *ResultUpsertBulk {
+	return u.Update(func(s *ResultUpsert) {
+		s.UpdateMaintenance()
 	})
 }
 

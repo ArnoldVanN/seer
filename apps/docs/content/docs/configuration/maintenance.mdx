@@ -1,0 +1,54 @@
+---
+title: Maintenance
+description: Planned windows that don't count as downtime or alert.
+---
+
+```yaml
+maintenance:
+  - key: db-upgrade
+    title: Database upgrade
+    description: Writes may fail for a few minutes.
+    groups: [api]
+    start: 2026-12-10T22:00:00Z
+    duration: 2h
+  - key: nightly-backup
+    endpoints: [db]
+    every: [daily]
+    start: "03:00"
+    duration: 30m
+    timezone: Europe/Amsterdam
+```
+
+During a window, the endpoints it covers are still checked, but those results:
+
+- don't count toward uptime, in either direction
+- don't change the endpoint's status or failure counts
+- don't send alerts
+
+Dashboards show the endpoints as under maintenance, color their history bars
+for it, and list the window from a week before it starts. After the window,
+the endpoint's status starts fresh. An alert that fired before the window
+still sends its resolve, and one that's still failing doesn't fire again.
+
+Results from a window stay in the endpoint's recent checks, marked as
+maintenance, so you can see when it came back.
+
+| Key | |
+|---|---|
+| `key` | Stable id. |
+| `title` | Shown on dashboards. Defaults to "Scheduled maintenance". |
+| `description` | Shown under the title. |
+| `groups` | Endpoint groups covered. Like a dashboard's, groups only match endpoints defined next to the window: at the top level, or in the same [site](/docs/configuration/sites). |
+| `endpoints` | Endpoint keys covered, from anywhere. A window needs `groups`, `endpoints` or both. |
+| `start` | One-off: a date and time with an offset, e.g. `2026-12-10T22:00:00Z`. Weekly: a time of day, `HH:MM`. |
+| `end` | One-off only, instead of `duration`. |
+| `duration` | Required for weekly windows, up to `168h`. A one-off window without `end` or `duration` stays open until it's removed. |
+| `every` | Makes the window weekly: days (`monday` or `mon`, …) or `daily`. |
+| `timezone` | Weekly only: the IANA zone `start` is in, e.g. `Europe/Amsterdam`. Defaults to UTC. Starts follow the zone's daylight saving time. |
+
+Windows only change results recorded while they're active. Adding a window
+for a time that has passed doesn't change the uptime already recorded.
+
+Windows can also be created at runtime through the
+[admin API](/docs/admin-api#maintenance-windows), for example to open one when
+an incident starts and close it when it ends.

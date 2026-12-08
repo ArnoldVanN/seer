@@ -45,6 +45,7 @@ dashboards:
 | `hosts` | Hostnames this site answers on. Required for every site but the first. |
 | `ui` | Overrides the top-level [`ui`](/docs/configuration#ui) field by field. `customCss` and `customCssFile` are added after the top-level CSS instead of replacing it. |
 | `endpoints` | [Endpoints](/docs/configuration/endpoints) that belong to this site. |
+| `maintenance` | [Maintenance windows](/docs/configuration/maintenance) that belong to this site. Their groups match among the site's endpoints. |
 | `dashboards` | In tab order: [dashboard](/docs/configuration/dashboards) definitions that belong to this site, keys of dashboards defined elsewhere, or `["*"]` for every dashboard. Public ones are on the site's root, private ones under `/internal`. |
 | `private` | Require sign-in for the whole site, public dashboards included. |
 | `allowedGroups` | Private sites only: groups that may use the site. Empty means any signed-in user. |

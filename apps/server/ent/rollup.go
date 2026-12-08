@@ -28,6 +28,8 @@ type Rollup struct {
 	Checks int64 `json:"checks,omitempty"`
 	// Successes holds the value of the "successes" field.
 	Successes int64 `json:"successes,omitempty"`
+	// Maintenance holds the value of the "maintenance" field.
+	Maintenance int64 `json:"maintenance,omitempty"`
 	// RtSumMs holds the value of the "rt_sum_ms" field.
 	RtSumMs int64 `json:"rt_sum_ms,omitempty"`
 	// RtMinMs holds the value of the "rt_min_ms" field.
@@ -65,7 +67,7 @@ func (*Rollup) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case rollup.FieldID, rollup.FieldEndpointID, rollup.FieldChecks, rollup.FieldSuccesses, rollup.FieldRtSumMs, rollup.FieldRtMinMs, rollup.FieldRtMaxMs:
+		case rollup.FieldID, rollup.FieldEndpointID, rollup.FieldChecks, rollup.FieldSuccesses, rollup.FieldMaintenance, rollup.FieldRtSumMs, rollup.FieldRtMinMs, rollup.FieldRtMaxMs:
 			values[i] = new(sql.NullInt64)
 		case rollup.FieldResolution:
 			values[i] = new(sql.NullString)
@@ -121,6 +123,12 @@ func (_m *Rollup) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field successes", values[i])
 			} else if value.Valid {
 				_m.Successes = value.Int64
+			}
+		case rollup.FieldMaintenance:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field maintenance", values[i])
+			} else if value.Valid {
+				_m.Maintenance = value.Int64
 			}
 		case rollup.FieldRtSumMs:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -195,6 +203,9 @@ func (_m *Rollup) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("successes=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Successes))
+	builder.WriteString(", ")
+	builder.WriteString("maintenance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Maintenance))
 	builder.WriteString(", ")
 	builder.WriteString("rt_sum_ms=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RtSumMs))

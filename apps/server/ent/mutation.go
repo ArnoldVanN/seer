@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
@@ -36,17 +37,18 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAlertTarget   = "AlertTarget"
-	TypeConfigVersion = "ConfigVersion"
-	TypeDashboard     = "Dashboard"
-	TypeEndpoint      = "Endpoint"
-	TypeEndpointState = "EndpointState"
-	TypeNotification  = "Notification"
-	TypeResult        = "Result"
-	TypeRollup        = "Rollup"
-	TypeSession       = "Session"
-	TypeSite          = "Site"
-	TypeWorker        = "Worker"
+	TypeAlertTarget       = "AlertTarget"
+	TypeConfigVersion     = "ConfigVersion"
+	TypeDashboard         = "Dashboard"
+	TypeEndpoint          = "Endpoint"
+	TypeEndpointState     = "EndpointState"
+	TypeMaintenanceWindow = "MaintenanceWindow"
+	TypeNotification      = "Notification"
+	TypeResult            = "Result"
+	TypeRollup            = "Rollup"
+	TypeSession           = "Session"
+	TypeSite              = "Site"
+	TypeWorker            = "Worker"
 )
 
 // AlertTargetMutation represents an operation that mutates the AlertTarget nodes in the graph.
@@ -3444,6 +3446,7 @@ type EndpointStateMutation struct {
 	changed_at               *time.Time
 	triggered_alerts         *[]bool
 	appendtriggered_alerts   []bool
+	maintenance              *bool
 	clearedFields            map[string]struct{}
 	endpoint                 *int
 	clearedendpoint          bool
@@ -4032,6 +4035,42 @@ func (m *EndpointStateMutation) ResetTriggeredAlerts() {
 	delete(m.clearedFields, endpointstate.FieldTriggeredAlerts)
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (m *EndpointStateMutation) SetMaintenance(b bool) {
+	m.maintenance = &b
+}
+
+// Maintenance returns the value of the "maintenance" field in the mutation.
+func (m *EndpointStateMutation) Maintenance() (r bool, exists bool) {
+	v := m.maintenance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaintenance returns the old "maintenance" field's value of the EndpointState entity.
+// If the EndpointState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EndpointStateMutation) OldMaintenance(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaintenance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaintenance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaintenance: %w", err)
+	}
+	return oldValue.Maintenance, nil
+}
+
+// ResetMaintenance resets all changes to the "maintenance" field.
+func (m *EndpointStateMutation) ResetMaintenance() {
+	m.maintenance = nil
+}
+
 // ClearEndpoint clears the "endpoint" edge to the Endpoint entity.
 func (m *EndpointStateMutation) ClearEndpoint() {
 	m.clearedendpoint = true
@@ -4093,7 +4132,7 @@ func (m *EndpointStateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EndpointStateMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.endpoint != nil {
 		fields = append(fields, endpointstate.FieldEndpointID)
 	}
@@ -4124,6 +4163,9 @@ func (m *EndpointStateMutation) Fields() []string {
 	if m.triggered_alerts != nil {
 		fields = append(fields, endpointstate.FieldTriggeredAlerts)
 	}
+	if m.maintenance != nil {
+		fields = append(fields, endpointstate.FieldMaintenance)
+	}
 	return fields
 }
 
@@ -4152,6 +4194,8 @@ func (m *EndpointStateMutation) Field(name string) (ent.Value, bool) {
 		return m.ChangedAt()
 	case endpointstate.FieldTriggeredAlerts:
 		return m.TriggeredAlerts()
+	case endpointstate.FieldMaintenance:
+		return m.Maintenance()
 	}
 	return nil, false
 }
@@ -4181,6 +4225,8 @@ func (m *EndpointStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldChangedAt(ctx)
 	case endpointstate.FieldTriggeredAlerts:
 		return m.OldTriggeredAlerts(ctx)
+	case endpointstate.FieldMaintenance:
+		return m.OldMaintenance(ctx)
 	}
 	return nil, fmt.Errorf("unknown EndpointState field %s", name)
 }
@@ -4259,6 +4305,13 @@ func (m *EndpointStateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTriggeredAlerts(v)
+		return nil
+	case endpointstate.FieldMaintenance:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaintenance(v)
 		return nil
 	}
 	return fmt.Errorf("unknown EndpointState field %s", name)
@@ -4405,6 +4458,9 @@ func (m *EndpointStateMutation) ResetField(name string) error {
 	case endpointstate.FieldTriggeredAlerts:
 		m.ResetTriggeredAlerts()
 		return nil
+	case endpointstate.FieldMaintenance:
+		m.ResetMaintenance()
+		return nil
 	}
 	return fmt.Errorf("unknown EndpointState field %s", name)
 }
@@ -4481,6 +4537,548 @@ func (m *EndpointStateMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown EndpointState edge %s", name)
+}
+
+// MaintenanceWindowMutation represents an operation that mutates the MaintenanceWindow nodes in the graph.
+type MaintenanceWindowMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	key           *string
+	spec          *[]byte
+	site          *string
+	source        *maintenancewindow.Source
+	updated_at    *time.Time
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*MaintenanceWindow, error)
+	predicates    []predicate.MaintenanceWindow
+}
+
+var _ ent.Mutation = (*MaintenanceWindowMutation)(nil)
+
+// maintenancewindowOption allows management of the mutation configuration using functional options.
+type maintenancewindowOption func(*MaintenanceWindowMutation)
+
+// newMaintenanceWindowMutation creates new mutation for the MaintenanceWindow entity.
+func newMaintenanceWindowMutation(c config, op Op, opts ...maintenancewindowOption) *MaintenanceWindowMutation {
+	m := &MaintenanceWindowMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMaintenanceWindow,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMaintenanceWindowID sets the ID field of the mutation.
+func withMaintenanceWindowID(id int) maintenancewindowOption {
+	return func(m *MaintenanceWindowMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MaintenanceWindow
+		)
+		m.oldValue = func(ctx context.Context) (*MaintenanceWindow, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MaintenanceWindow.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMaintenanceWindow sets the old MaintenanceWindow of the mutation.
+func withMaintenanceWindow(node *MaintenanceWindow) maintenancewindowOption {
+	return func(m *MaintenanceWindowMutation) {
+		m.oldValue = func(context.Context) (*MaintenanceWindow, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MaintenanceWindowMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MaintenanceWindowMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MaintenanceWindowMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MaintenanceWindowMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MaintenanceWindow.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetKey sets the "key" field.
+func (m *MaintenanceWindowMutation) SetKey(s string) {
+	m.key = &s
+}
+
+// Key returns the value of the "key" field in the mutation.
+func (m *MaintenanceWindowMutation) Key() (r string, exists bool) {
+	v := m.key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKey returns the old "key" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKey: %w", err)
+	}
+	return oldValue.Key, nil
+}
+
+// ResetKey resets all changes to the "key" field.
+func (m *MaintenanceWindowMutation) ResetKey() {
+	m.key = nil
+}
+
+// SetSpec sets the "spec" field.
+func (m *MaintenanceWindowMutation) SetSpec(b []byte) {
+	m.spec = &b
+}
+
+// Spec returns the value of the "spec" field in the mutation.
+func (m *MaintenanceWindowMutation) Spec() (r []byte, exists bool) {
+	v := m.spec
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSpec returns the old "spec" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldSpec(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSpec is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSpec requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSpec: %w", err)
+	}
+	return oldValue.Spec, nil
+}
+
+// ResetSpec resets all changes to the "spec" field.
+func (m *MaintenanceWindowMutation) ResetSpec() {
+	m.spec = nil
+}
+
+// SetSite sets the "site" field.
+func (m *MaintenanceWindowMutation) SetSite(s string) {
+	m.site = &s
+}
+
+// Site returns the value of the "site" field in the mutation.
+func (m *MaintenanceWindowMutation) Site() (r string, exists bool) {
+	v := m.site
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSite returns the old "site" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldSite(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSite is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSite requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSite: %w", err)
+	}
+	return oldValue.Site, nil
+}
+
+// ResetSite resets all changes to the "site" field.
+func (m *MaintenanceWindowMutation) ResetSite() {
+	m.site = nil
+}
+
+// SetSource sets the "source" field.
+func (m *MaintenanceWindowMutation) SetSource(value maintenancewindow.Source) {
+	m.source = &value
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *MaintenanceWindowMutation) Source() (r maintenancewindow.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldSource(ctx context.Context) (v maintenancewindow.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *MaintenanceWindowMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MaintenanceWindowMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MaintenanceWindowMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MaintenanceWindowMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the MaintenanceWindowMutation builder.
+func (m *MaintenanceWindowMutation) Where(ps ...predicate.MaintenanceWindow) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MaintenanceWindowMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MaintenanceWindowMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MaintenanceWindow, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MaintenanceWindowMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MaintenanceWindowMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MaintenanceWindow).
+func (m *MaintenanceWindowMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MaintenanceWindowMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.key != nil {
+		fields = append(fields, maintenancewindow.FieldKey)
+	}
+	if m.spec != nil {
+		fields = append(fields, maintenancewindow.FieldSpec)
+	}
+	if m.site != nil {
+		fields = append(fields, maintenancewindow.FieldSite)
+	}
+	if m.source != nil {
+		fields = append(fields, maintenancewindow.FieldSource)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, maintenancewindow.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MaintenanceWindowMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case maintenancewindow.FieldKey:
+		return m.Key()
+	case maintenancewindow.FieldSpec:
+		return m.Spec()
+	case maintenancewindow.FieldSite:
+		return m.Site()
+	case maintenancewindow.FieldSource:
+		return m.Source()
+	case maintenancewindow.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MaintenanceWindowMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case maintenancewindow.FieldKey:
+		return m.OldKey(ctx)
+	case maintenancewindow.FieldSpec:
+		return m.OldSpec(ctx)
+	case maintenancewindow.FieldSite:
+		return m.OldSite(ctx)
+	case maintenancewindow.FieldSource:
+		return m.OldSource(ctx)
+	case maintenancewindow.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown MaintenanceWindow field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceWindowMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case maintenancewindow.FieldKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKey(v)
+		return nil
+	case maintenancewindow.FieldSpec:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSpec(v)
+		return nil
+	case maintenancewindow.FieldSite:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSite(v)
+		return nil
+	case maintenancewindow.FieldSource:
+		v, ok := value.(maintenancewindow.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case maintenancewindow.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceWindow field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MaintenanceWindowMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MaintenanceWindowMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MaintenanceWindowMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown MaintenanceWindow numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MaintenanceWindowMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MaintenanceWindowMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MaintenanceWindowMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MaintenanceWindow nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MaintenanceWindowMutation) ResetField(name string) error {
+	switch name {
+	case maintenancewindow.FieldKey:
+		m.ResetKey()
+		return nil
+	case maintenancewindow.FieldSpec:
+		m.ResetSpec()
+		return nil
+	case maintenancewindow.FieldSite:
+		m.ResetSite()
+		return nil
+	case maintenancewindow.FieldSource:
+		m.ResetSource()
+		return nil
+	case maintenancewindow.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown MaintenanceWindow field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MaintenanceWindowMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MaintenanceWindowMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MaintenanceWindowMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MaintenanceWindowMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MaintenanceWindowMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MaintenanceWindowMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MaintenanceWindowMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceWindow unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MaintenanceWindowMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown MaintenanceWindow edge %s", name)
 }
 
 // NotificationMutation represents an operation that mutates the Notification nodes in the graph.
@@ -5258,6 +5856,7 @@ type ResultMutation struct {
 	response_time_ms    *int64
 	addresponse_time_ms *int64
 	error               *string
+	maintenance         *bool
 	conditions          *[]schema.ConditionResult
 	appendconditions    []schema.ConditionResult
 	clearedFields       map[string]struct{}
@@ -5628,6 +6227,42 @@ func (m *ResultMutation) ResetError() {
 	m.error = nil
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (m *ResultMutation) SetMaintenance(b bool) {
+	m.maintenance = &b
+}
+
+// Maintenance returns the value of the "maintenance" field in the mutation.
+func (m *ResultMutation) Maintenance() (r bool, exists bool) {
+	v := m.maintenance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaintenance returns the old "maintenance" field's value of the Result entity.
+// If the Result object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ResultMutation) OldMaintenance(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaintenance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaintenance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaintenance: %w", err)
+	}
+	return oldValue.Maintenance, nil
+}
+
+// ResetMaintenance resets all changes to the "maintenance" field.
+func (m *ResultMutation) ResetMaintenance() {
+	m.maintenance = nil
+}
+
 // SetConditions sets the "conditions" field.
 func (m *ResultMutation) SetConditions(sr []schema.ConditionResult) {
 	m.conditions = &sr
@@ -5754,7 +6389,7 @@ func (m *ResultMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ResultMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.endpoint != nil {
 		fields = append(fields, result.FieldEndpointID)
 	}
@@ -5772,6 +6407,9 @@ func (m *ResultMutation) Fields() []string {
 	}
 	if m.error != nil {
 		fields = append(fields, result.FieldError)
+	}
+	if m.maintenance != nil {
+		fields = append(fields, result.FieldMaintenance)
 	}
 	if m.conditions != nil {
 		fields = append(fields, result.FieldConditions)
@@ -5796,6 +6434,8 @@ func (m *ResultMutation) Field(name string) (ent.Value, bool) {
 		return m.ResponseTimeMs()
 	case result.FieldError:
 		return m.Error()
+	case result.FieldMaintenance:
+		return m.Maintenance()
 	case result.FieldConditions:
 		return m.Conditions()
 	}
@@ -5819,6 +6459,8 @@ func (m *ResultMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldResponseTimeMs(ctx)
 	case result.FieldError:
 		return m.OldError(ctx)
+	case result.FieldMaintenance:
+		return m.OldMaintenance(ctx)
 	case result.FieldConditions:
 		return m.OldConditions(ctx)
 	}
@@ -5871,6 +6513,13 @@ func (m *ResultMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetError(v)
+		return nil
+	case result.FieldMaintenance:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaintenance(v)
 		return nil
 	case result.FieldConditions:
 		v, ok := value.([]schema.ConditionResult)
@@ -5982,6 +6631,9 @@ func (m *ResultMutation) ResetField(name string) error {
 	case result.FieldError:
 		m.ResetError()
 		return nil
+	case result.FieldMaintenance:
+		m.ResetMaintenance()
+		return nil
 	case result.FieldConditions:
 		m.ResetConditions()
 		return nil
@@ -6075,6 +6727,8 @@ type RollupMutation struct {
 	addchecks       *int64
 	successes       *int64
 	addsuccesses    *int64
+	maintenance     *int64
+	addmaintenance  *int64
 	rt_sum_ms       *int64
 	addrt_sum_ms    *int64
 	rt_min_ms       *int64
@@ -6413,6 +7067,62 @@ func (m *RollupMutation) ResetSuccesses() {
 	m.addsuccesses = nil
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (m *RollupMutation) SetMaintenance(i int64) {
+	m.maintenance = &i
+	m.addmaintenance = nil
+}
+
+// Maintenance returns the value of the "maintenance" field in the mutation.
+func (m *RollupMutation) Maintenance() (r int64, exists bool) {
+	v := m.maintenance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaintenance returns the old "maintenance" field's value of the Rollup entity.
+// If the Rollup object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RollupMutation) OldMaintenance(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaintenance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaintenance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaintenance: %w", err)
+	}
+	return oldValue.Maintenance, nil
+}
+
+// AddMaintenance adds i to the "maintenance" field.
+func (m *RollupMutation) AddMaintenance(i int64) {
+	if m.addmaintenance != nil {
+		*m.addmaintenance += i
+	} else {
+		m.addmaintenance = &i
+	}
+}
+
+// AddedMaintenance returns the value that was added to the "maintenance" field in this mutation.
+func (m *RollupMutation) AddedMaintenance() (r int64, exists bool) {
+	v := m.addmaintenance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMaintenance resets all changes to the "maintenance" field.
+func (m *RollupMutation) ResetMaintenance() {
+	m.maintenance = nil
+	m.addmaintenance = nil
+}
+
 // SetRtSumMs sets the "rt_sum_ms" field.
 func (m *RollupMutation) SetRtSumMs(i int64) {
 	m.rt_sum_ms = &i
@@ -6642,7 +7352,7 @@ func (m *RollupMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RollupMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.endpoint != nil {
 		fields = append(fields, rollup.FieldEndpointID)
 	}
@@ -6657,6 +7367,9 @@ func (m *RollupMutation) Fields() []string {
 	}
 	if m.successes != nil {
 		fields = append(fields, rollup.FieldSuccesses)
+	}
+	if m.maintenance != nil {
+		fields = append(fields, rollup.FieldMaintenance)
 	}
 	if m.rt_sum_ms != nil {
 		fields = append(fields, rollup.FieldRtSumMs)
@@ -6685,6 +7398,8 @@ func (m *RollupMutation) Field(name string) (ent.Value, bool) {
 		return m.Checks()
 	case rollup.FieldSuccesses:
 		return m.Successes()
+	case rollup.FieldMaintenance:
+		return m.Maintenance()
 	case rollup.FieldRtSumMs:
 		return m.RtSumMs()
 	case rollup.FieldRtMinMs:
@@ -6710,6 +7425,8 @@ func (m *RollupMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldChecks(ctx)
 	case rollup.FieldSuccesses:
 		return m.OldSuccesses(ctx)
+	case rollup.FieldMaintenance:
+		return m.OldMaintenance(ctx)
 	case rollup.FieldRtSumMs:
 		return m.OldRtSumMs(ctx)
 	case rollup.FieldRtMinMs:
@@ -6760,6 +7477,13 @@ func (m *RollupMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSuccesses(v)
 		return nil
+	case rollup.FieldMaintenance:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaintenance(v)
+		return nil
 	case rollup.FieldRtSumMs:
 		v, ok := value.(int64)
 		if !ok {
@@ -6795,6 +7519,9 @@ func (m *RollupMutation) AddedFields() []string {
 	if m.addsuccesses != nil {
 		fields = append(fields, rollup.FieldSuccesses)
 	}
+	if m.addmaintenance != nil {
+		fields = append(fields, rollup.FieldMaintenance)
+	}
 	if m.addrt_sum_ms != nil {
 		fields = append(fields, rollup.FieldRtSumMs)
 	}
@@ -6816,6 +7543,8 @@ func (m *RollupMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedChecks()
 	case rollup.FieldSuccesses:
 		return m.AddedSuccesses()
+	case rollup.FieldMaintenance:
+		return m.AddedMaintenance()
 	case rollup.FieldRtSumMs:
 		return m.AddedRtSumMs()
 	case rollup.FieldRtMinMs:
@@ -6844,6 +7573,13 @@ func (m *RollupMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSuccesses(v)
+		return nil
+	case rollup.FieldMaintenance:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaintenance(v)
 		return nil
 	case rollup.FieldRtSumMs:
 		v, ok := value.(int64)
@@ -6907,6 +7643,9 @@ func (m *RollupMutation) ResetField(name string) error {
 		return nil
 	case rollup.FieldSuccesses:
 		m.ResetSuccesses()
+		return nil
+	case rollup.FieldMaintenance:
+		m.ResetMaintenance()
 		return nil
 	case rollup.FieldRtSumMs:
 		m.ResetRtSumMs()

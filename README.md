@@ -23,6 +23,8 @@ can run as many as you want:
   an alert never fires twice.
 - **Alerts** to webhooks, Slack, Discord and email, queued in Postgres so a
   worker dying mid-send doesn't lose one.
+- **Maintenance windows**, one-off or weekly, from the config file or the
+  admin API. Checks keep running but don't count as downtime or alert.
 - **Public and private dashboards** from one deployment. Private ones sit
   under `/internal`, behind OIDC or an admin login. Unlisted ones get no tab
   but keep their page and their endpoints' badges.
@@ -147,7 +149,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 ## To do
 
-- [ ] Maintenance windows
 - [ ] Announcements / incident notes on status pages
 - [ ] More checkers: SSH, STARTTLS, WebSocket, gRPC; HTTP client options (mTLS, proxy, DNS resolver)
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region

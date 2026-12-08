@@ -4,7 +4,7 @@ import { cacheLife } from "next/cache"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { publicClient, privateClient } from "./api"
-import { toDashboard, toEndpoint, toLinks, toRange, toResult, toSummary } from "./convert"
+import { toDashboard, toEndpoint, toLinks, toMaintenance, toRange, toResult, toSummary } from "./convert"
 import type { Viewer } from "./session"
 import type { Range, SiteView } from "./types"
 
@@ -105,7 +105,13 @@ async function cachedPublicEndpoint(site: string, key: string, range: Range) {
   cacheLife(publicLife)
   try {
     const res = await publicClient({ key: site }).getEndpointHistory({ key, historyRange: toRange(range) })
-    return { endpoint: toEndpoint(res.endpoint!), recent: res.recentResults.map(toResult) }
+    return {
+      endpoint: toEndpoint(res.endpoint!),
+      recent: res.recentResults.map(toResult),
+      maintenance: res.maintenance.map(toMaintenance),
+      // When this was read, to tell running maintenance from upcoming.
+      asOf: Date.now(),
+    }
   } catch (err) {
     orNotFound(err)
   }
@@ -150,7 +156,13 @@ export async function getPrivateEndpoint(viewer: Viewer, key: string, range: Ran
   try {
     const client = privateClient(viewer, { key: await siteKey() })
     const res = await client.getEndpointHistory({ key, historyRange: toRange(range) })
-    return { endpoint: toEndpoint(res.endpoint!), recent: res.recentResults.map(toResult) }
+    return {
+      endpoint: toEndpoint(res.endpoint!),
+      recent: res.recentResults.map(toResult),
+      maintenance: res.maintenance.map(toMaintenance),
+      // When this was read, to tell running maintenance from upcoming.
+      asOf: Date.now(),
+    }
   } catch (err) {
     orNotFound(err)
   }

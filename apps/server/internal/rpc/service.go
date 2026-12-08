@@ -8,6 +8,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"connectrpc.com/connect"
@@ -23,6 +24,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/events"
+	"github.com/ArnoldVanN/seer/apps/server/internal/maintenance"
 	"github.com/ArnoldVanN/seer/apps/server/internal/session"
 	"github.com/ArnoldVanN/seer/apps/server/internal/sites"
 	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
@@ -36,7 +38,49 @@ type Service struct {
 	Sites *sites.Store
 	// Private port only: open streams check their session again on refresh.
 	Sessions *session.Store
-	private  bool
+	// Created on first use when nil.
+	Maintenance *maintenance.Cache
+	private     bool
+
+	once sync.Once
+}
+
+func (s *Service) windows(ctx context.Context) *maintenance.Set {
+	s.once.Do(func() {
+		if s.Maintenance == nil {
+			s.Maintenance = maintenance.NewCache(s.DB.Ent)
+		}
+	})
+	return s.Maintenance.Get(ctx)
+}
+
+// upcomingWithin is how far ahead dashboards list maintenance.
+const upcomingWithin = 7 * 24 * time.Hour
+
+func target(e *ent.Endpoint) maintenance.Target {
+	return maintenance.Target{Key: e.Key, Group: e.GroupName, Site: e.Site}
+}
+
+func notices(set *maintenance.Set, eps []*ent.Endpoint, now time.Time) []*commonv1.MaintenanceNotice {
+	targets := make([]maintenance.Target, len(eps))
+	for i, e := range eps {
+		targets[i] = target(e)
+	}
+	var out []*commonv1.MaintenanceNotice
+	for _, o := range set.Upcoming(targets, now, upcomingWithin) {
+		n := &commonv1.MaintenanceNotice{
+			Key:          o.Key,
+			Title:        o.Title,
+			Description:  o.Description,
+			Start:        timestamppb.New(o.Start),
+			EndpointKeys: o.Endpoints,
+		}
+		if !o.End.IsZero() {
+			n.End = timestamppb.New(o.End)
+		}
+		out = append(out, n)
+	}
+	return out
 }
 
 var (
@@ -193,6 +237,8 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 	if err != nil {
 		return nil, err
 	}
+	set, now := s.windows(ctx), time.Now()
+	out.Maintenance = notices(set, eps, now)
 
 	var cur *commonv1.EndpointGroup
 	for _, e := range eps {
@@ -200,7 +246,7 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 			cur = &commonv1.EndpointGroup{Name: e.GroupName}
 			out.Groups = append(out.Groups, cur)
 		}
-		cur.Endpoints = append(cur.Endpoints, s.toEndpoint(e, hist[e.ID]))
+		cur.Endpoints = append(cur.Endpoints, s.toEndpoint(e, hist[e.ID], set, now))
 	}
 	return connect.NewResponse(&commonv1.GetDashboardResponse{Dashboard: out}), nil
 }
@@ -254,13 +300,18 @@ func (s *Service) GetEndpointHistory(ctx context.Context, req *connect.Request[c
 	if err != nil {
 		return nil, err
 	}
-	resp := &commonv1.GetEndpointHistoryResponse{Endpoint: s.toEndpoint(e, hist[e.ID])}
+	set, now := s.windows(ctx), time.Now()
+	resp := &commonv1.GetEndpointHistoryResponse{
+		Endpoint:    s.toEndpoint(e, hist[e.ID], set, now),
+		Maintenance: notices(set, []*ent.Endpoint{e}, now),
+	}
 	for _, r := range recent {
 		resp.RecentResults = append(resp.RecentResults, &commonv1.Result{
 			CheckedAt:      timestamppb.New(r.CheckedAt),
 			Success:        r.Success,
 			ResponseTimeMs: r.ResponseTimeMs,
 			Error:          s.resultError(r.Error),
+			Maintenance:    r.Maintenance,
 		})
 	}
 	return connect.NewResponse(resp), nil
@@ -469,10 +520,10 @@ func windowFor(r commonv1.HistoryRange) window {
 // row per bar however fine the source resolution is.
 const historyQuery = `
 SELECT endpoint_id, floor(extract(epoch FROM bucket - $1) / $2)::int AS i,
-       sum(checks), sum(successes), sum(rt_sum_ms),
+       sum(checks), sum(successes), sum(maintenance), sum(rt_sum_ms),
        coalesce(min(rt_min_ms) FILTER (WHERE successes > 0), 0), max(rt_max_ms)
 FROM rollups
-WHERE endpoint_id = ANY($3) AND resolution = $4 AND bucket >= $1 AND checks > 0
+WHERE endpoint_id = ANY($3) AND resolution = $4 AND bucket >= $1 AND (checks > 0 OR maintenance > 0)
 GROUP BY endpoint_id, i`
 
 // history returns a fixed-length bucket series per endpoint ID, oldest first,
@@ -503,14 +554,14 @@ func (s *Service) history(ctx context.Context, eps []*ent.Endpoint, r commonv1.H
 		var id, i int
 		var b commonv1.HistoryBucket
 		var rtSum int64
-		if err := rows.Scan(&id, &i, &b.Checks, &b.Successes, &rtSum, &b.MinResponseTimeMs, &b.MaxResponseTimeMs); err != nil {
+		if err := rows.Scan(&id, &i, &b.Checks, &b.Successes, &b.Maintenance, &rtSum, &b.MinResponseTimeMs, &b.MaxResponseTimeMs); err != nil {
 			return nil, err
 		}
 		if i < 0 || i >= w.buckets {
 			continue
 		}
 		dst := out[id][i]
-		dst.Checks, dst.Successes = b.Checks, b.Successes
+		dst.Checks, dst.Successes, dst.Maintenance = b.Checks, b.Successes, b.Maintenance
 		// Response times cover successful checks only (see jobs.Rollup).
 		if b.Successes > 0 {
 			dst.AvgResponseTimeMs = float64(rtSum) / float64(b.Successes)
@@ -520,7 +571,7 @@ func (s *Service) history(ctx context.Context, eps []*ent.Endpoint, r commonv1.H
 	return out, rows.Err()
 }
 
-func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket) *commonv1.Endpoint {
+func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket, set *maintenance.Set, now time.Time) *commonv1.Endpoint {
 	out := &commonv1.Endpoint{
 		Key:     e.Key,
 		Name:    e.Name,
@@ -544,8 +595,11 @@ func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket) *c
 			out.LastCheckedAt = timestamppb.New(*st.LastCheckedAt)
 		}
 	}
-	if e.Paused {
+	switch {
+	case e.Paused:
 		out.Status = commonv1.Status_STATUS_PAUSED
+	case set.Active(target(e), now):
+		out.Status = commonv1.Status_STATUS_MAINTENANCE
 	}
 	var checks, ok int64
 	for _, b := range hist {
@@ -572,6 +626,8 @@ func status(s string) commonv1.Status {
 		return commonv1.Status_STATUS_UP
 	case string(endpointstate.StatusDown):
 		return commonv1.Status_STATUS_DOWN
+	case "maintenance":
+		return commonv1.Status_STATUS_MAINTENANCE
 	default:
 		return commonv1.Status_STATUS_UNKNOWN
 	}

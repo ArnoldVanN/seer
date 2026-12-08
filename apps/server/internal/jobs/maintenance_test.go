@@ -53,3 +53,38 @@ endpoints:
 		}
 	}
 }
+
+func TestRollupLeavesOutMaintenance(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	cfg, err := config.Parse([]byte(`
+endpoints:
+  - { key: a, url: "http://a", conditions: ["[STATUS] == 200"] }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	id := d.Ent.Endpoint.Query().OnlyIDX(ctx)
+
+	// Outside maintenance: one success. Inside: a failure and a slow success.
+	at := time.Now().UTC().Truncate(5 * time.Minute)
+	for i, r := range []struct {
+		ok, maint bool
+		ms        int64
+	}{{true, false, 100}, {false, true, 5}, {true, true, 900}} {
+		d.Ent.Result.Create().SetEndpointID(id).SetSlot(int64(i)).SetCheckedAt(at.Add(time.Duration(i) * time.Second)).
+			SetSuccess(r.ok).SetResponseTimeMs(r.ms).SetMaintenance(r.maint).ExecX(ctx)
+	}
+	if err := Rollup(ctx, d); err != nil {
+		t.Fatal(err)
+	}
+	for _, res := range []rollup.Resolution{rollup.Resolution5m, rollup.Resolution1h, rollup.Resolution1d} {
+		r := d.Ent.Rollup.Query().Where(rollup.EndpointID(id), rollup.ResolutionEQ(res)).OnlyX(ctx)
+		if r.Checks != 1 || r.Successes != 1 || r.Maintenance != 2 || r.RtSumMs != 100 || r.RtMaxMs != 100 {
+			t.Errorf("%s rollup = %+v, want 1 check, 1 success, 2 maintenance and only the first's time", res, r)
+		}
+	}
+}

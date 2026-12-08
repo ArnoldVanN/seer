@@ -28,6 +28,8 @@ func (EndpointState) Fields() []ent.Field {
 		field.Time("changed_at").Default(time.Now),
 		field.JSON("triggered_alerts", []bool{}).Optional().
 			Comment("Per alert index: whether it is currently triggered"),
+		field.Bool("maintenance").Default(false).
+			Comment("The last result was during maintenance, so the next one outside it starts from a fresh state."),
 	}
 }
 

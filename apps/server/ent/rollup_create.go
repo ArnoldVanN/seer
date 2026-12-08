@@ -53,6 +53,20 @@ func (_c *RollupCreate) SetSuccesses(v int64) *RollupCreate {
 	return _c
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_c *RollupCreate) SetMaintenance(v int64) *RollupCreate {
+	_c.mutation.SetMaintenance(v)
+	return _c
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_c *RollupCreate) SetNillableMaintenance(v *int64) *RollupCreate {
+	if v != nil {
+		_c.SetMaintenance(*v)
+	}
+	return _c
+}
+
 // SetRtSumMs sets the "rt_sum_ms" field.
 func (_c *RollupCreate) SetRtSumMs(v int64) *RollupCreate {
 	_c.mutation.SetRtSumMs(v)
@@ -89,6 +103,7 @@ func (_c *RollupCreate) Mutation() *RollupMutation {
 
 // Save creates the Rollup in the database.
 func (_c *RollupCreate) Save(ctx context.Context) (*Rollup, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -114,6 +129,14 @@ func (_c *RollupCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *RollupCreate) defaults() {
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		v := rollup.DefaultMaintenance
+		_c.mutation.SetMaintenance(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *RollupCreate) check() error {
 	if _, ok := _c.mutation.EndpointID(); !ok {
@@ -135,6 +158,9 @@ func (_c *RollupCreate) check() error {
 	}
 	if _, ok := _c.mutation.Successes(); !ok {
 		return &ValidationError{Name: "successes", err: errors.New(`ent: missing required field "Rollup.successes"`)}
+	}
+	if _, ok := _c.mutation.Maintenance(); !ok {
+		return &ValidationError{Name: "maintenance", err: errors.New(`ent: missing required field "Rollup.maintenance"`)}
 	}
 	if _, ok := _c.mutation.RtSumMs(); !ok {
 		return &ValidationError{Name: "rt_sum_ms", err: errors.New(`ent: missing required field "Rollup.rt_sum_ms"`)}
@@ -196,6 +222,10 @@ func (_c *RollupCreate) createSpec() (*Rollup, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Successes(); ok {
 		_spec.SetField(rollup.FieldSuccesses, field.TypeInt64, value)
 		_node.Successes = value
+	}
+	if value, ok := _c.mutation.Maintenance(); ok {
+		_spec.SetField(rollup.FieldMaintenance, field.TypeInt64, value)
+		_node.Maintenance = value
 	}
 	if value, ok := _c.mutation.RtSumMs(); ok {
 		_spec.SetField(rollup.FieldRtSumMs, field.TypeInt64, value)
@@ -347,6 +377,24 @@ func (u *RollupUpsert) UpdateSuccesses() *RollupUpsert {
 // AddSuccesses adds v to the "successes" field.
 func (u *RollupUpsert) AddSuccesses(v int64) *RollupUpsert {
 	u.Add(rollup.FieldSuccesses, v)
+	return u
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *RollupUpsert) SetMaintenance(v int64) *RollupUpsert {
+	u.Set(rollup.FieldMaintenance, v)
+	return u
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *RollupUpsert) UpdateMaintenance() *RollupUpsert {
+	u.SetExcluded(rollup.FieldMaintenance)
+	return u
+}
+
+// AddMaintenance adds v to the "maintenance" field.
+func (u *RollupUpsert) AddMaintenance(v int64) *RollupUpsert {
+	u.Add(rollup.FieldMaintenance, v)
 	return u
 }
 
@@ -536,6 +584,27 @@ func (u *RollupUpsertOne) UpdateSuccesses() *RollupUpsertOne {
 	})
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (u *RollupUpsertOne) SetMaintenance(v int64) *RollupUpsertOne {
+	return u.Update(func(s *RollupUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// AddMaintenance adds v to the "maintenance" field.
+func (u *RollupUpsertOne) AddMaintenance(v int64) *RollupUpsertOne {
+	return u.Update(func(s *RollupUpsert) {
+		s.AddMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *RollupUpsertOne) UpdateMaintenance() *RollupUpsertOne {
+	return u.Update(func(s *RollupUpsert) {
+		s.UpdateMaintenance()
+	})
+}
+
 // SetRtSumMs sets the "rt_sum_ms" field.
 func (u *RollupUpsertOne) SetRtSumMs(v int64) *RollupUpsertOne {
 	return u.Update(func(s *RollupUpsert) {
@@ -651,6 +720,7 @@ func (_c *RollupCreateBulk) Save(ctx context.Context) ([]*Rollup, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*RollupMutation)
 				if !ok {
@@ -893,6 +963,27 @@ func (u *RollupUpsertBulk) AddSuccesses(v int64) *RollupUpsertBulk {
 func (u *RollupUpsertBulk) UpdateSuccesses() *RollupUpsertBulk {
 	return u.Update(func(s *RollupUpsert) {
 		s.UpdateSuccesses()
+	})
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (u *RollupUpsertBulk) SetMaintenance(v int64) *RollupUpsertBulk {
+	return u.Update(func(s *RollupUpsert) {
+		s.SetMaintenance(v)
+	})
+}
+
+// AddMaintenance adds v to the "maintenance" field.
+func (u *RollupUpsertBulk) AddMaintenance(v int64) *RollupUpsertBulk {
+	return u.Update(func(s *RollupUpsert) {
+		s.AddMaintenance(v)
+	})
+}
+
+// UpdateMaintenance sets the "maintenance" field to the value that was provided on create.
+func (u *RollupUpsertBulk) UpdateMaintenance() *RollupUpsertBulk {
+	return u.Update(func(s *RollupUpsert) {
+		s.UpdateMaintenance()
 	})
 }
 

@@ -209,6 +209,20 @@ func (_u *EndpointStateUpdate) ClearTriggeredAlerts() *EndpointStateUpdate {
 	return _u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_u *EndpointStateUpdate) SetMaintenance(v bool) *EndpointStateUpdate {
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *EndpointStateUpdate) SetNillableMaintenance(v *bool) *EndpointStateUpdate {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
 // SetEndpoint sets the "endpoint" edge to the Endpoint entity.
 func (_u *EndpointStateUpdate) SetEndpoint(v *Endpoint) *EndpointStateUpdate {
 	return _u.SetEndpointID(v.ID)
@@ -332,6 +346,9 @@ func (_u *EndpointStateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.TriggeredAlertsCleared() {
 		_spec.ClearField(endpointstate.FieldTriggeredAlerts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(endpointstate.FieldMaintenance, field.TypeBool, value)
 	}
 	if _u.mutation.EndpointCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -562,6 +579,20 @@ func (_u *EndpointStateUpdateOne) ClearTriggeredAlerts() *EndpointStateUpdateOne
 	return _u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_u *EndpointStateUpdateOne) SetMaintenance(v bool) *EndpointStateUpdateOne {
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *EndpointStateUpdateOne) SetNillableMaintenance(v *bool) *EndpointStateUpdateOne {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
 // SetEndpoint sets the "endpoint" edge to the Endpoint entity.
 func (_u *EndpointStateUpdateOne) SetEndpoint(v *Endpoint) *EndpointStateUpdateOne {
 	return _u.SetEndpointID(v.ID)
@@ -715,6 +746,9 @@ func (_u *EndpointStateUpdateOne) sqlSave(ctx context.Context) (_node *EndpointS
 	}
 	if _u.mutation.TriggeredAlertsCleared() {
 		_spec.ClearField(endpointstate.FieldTriggeredAlerts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(endpointstate.FieldMaintenance, field.TypeBool, value)
 	}
 	if _u.mutation.EndpointCleared() {
 		edge := &sqlgraph.EdgeSpec{

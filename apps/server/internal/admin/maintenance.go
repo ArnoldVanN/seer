@@ -1,0 +1,147 @@
+package admin
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"connectrpc.com/connect"
+	"entgo.io/ent/dialect/sql"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
+	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+)
+
+func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.PutMaintenanceWindowRequest]) (*connect.Response[adminv1.PutMaintenanceWindowResponse], error) {
+	in := req.Msg.GetWindow()
+	if in == nil {
+		return nil, invalid([]error{errors.New("window is required")})
+	}
+	m, errs := maintenanceFromProto(in)
+	if len(errs) == 0 {
+		errs = m.Validate("window")
+	}
+	if m.Site != "" && !config.ValidKey(m.Site) {
+		errs = append(errs, fmt.Errorf("site: invalid key %q", m.Site))
+	}
+	for _, k := range m.Endpoints {
+		if !config.ValidKey(k) {
+			errs = append(errs, fmt.Errorf("endpoint_keys: invalid key %q", k))
+		}
+	}
+	if len(errs) > 0 {
+		return nil, invalid(errs)
+	}
+	spec, err := json.Marshal(m)
+	if err != nil {
+		return nil, err
+	}
+	err = s.DB.Ent.MaintenanceWindow.Create().
+		SetKey(m.Key).
+		SetSpec(spec).
+		SetSite(m.Site).
+		SetSource(maintenancewindow.SourceAPI).
+		OnConflict(sql.ConflictColumns(maintenancewindow.FieldKey), sql.ResolveWithNewValues(), onlyAPI(maintenancewindow.FieldSource)).
+		Exec(ctx)
+	if err := guarded(err, "maintenance window", m.Key); err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&adminv1.PutMaintenanceWindowResponse{Window: maintenanceToProto(m)}), nil
+}
+
+func (s *Service) DeleteMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.DeleteMaintenanceWindowRequest]) (*connect.Response[adminv1.DeleteMaintenanceWindowResponse], error) {
+	key := req.Msg.Key
+	n, err := s.DB.Ent.MaintenanceWindow.Delete().
+		Where(maintenancewindow.Key(key), maintenancewindow.SourceEQ(maintenancewindow.SourceAPI)).
+		Exec(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if n == 0 {
+		if err := s.checkNotConfig(ctx, s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(key)).Exist, "maintenance window", key); err != nil {
+			return nil, err
+		}
+	}
+	return connect.NewResponse(&adminv1.DeleteMaintenanceWindowResponse{}), nil
+}
+
+func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request[adminv1.ListMaintenanceWindowsRequest]) (*connect.Response[adminv1.ListMaintenanceWindowsResponse], error) {
+	rows, err := s.DB.Ent.MaintenanceWindow.Query().Order(ent.Asc(maintenancewindow.FieldKey)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	resp := &adminv1.ListMaintenanceWindowsResponse{}
+	for _, r := range rows {
+		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site})
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func maintenanceFromProto(in *adminv1.MaintenanceWindow) (config.Maintenance, []error) {
+	m := config.Maintenance{
+		Key:         in.Key,
+		Title:       strings.TrimSpace(in.Title),
+		Description: strings.TrimSpace(in.Description),
+		Groups:      in.Groups,
+		Endpoints:   in.EndpointKeys,
+		Site:        in.Site,
+	}
+	switch sc := in.Schedule.(type) {
+	case *adminv1.MaintenanceWindow_Once:
+		if sc.Once.GetStart() == nil {
+			return m, []error{errors.New("once.start is required")}
+		}
+		m.Start = sc.Once.Start.AsTime().UTC().Format(time.RFC3339)
+		if sc.Once.End != nil {
+			m.End = sc.Once.End.AsTime().UTC().Format(time.RFC3339)
+		}
+	case *adminv1.MaintenanceWindow_Weekly:
+		m.Start = sc.Weekly.GetStart()
+		m.Every = sc.Weekly.GetDays()
+		if len(m.Every) == 0 {
+			m.Every = []string{"daily"}
+		}
+		m.Duration = duration(sc.Weekly.GetDuration())
+		m.Timezone = sc.Weekly.GetTimezone()
+	default:
+		return m, []error{errors.New("a schedule, once or weekly, is required")}
+	}
+	return m, nil
+}
+
+func maintenanceToProto(m config.Maintenance) *adminv1.MaintenanceWindow {
+	out := &adminv1.MaintenanceWindow{
+		Key:          m.Key,
+		Title:        m.Title,
+		Description:  m.Description,
+		Site:         m.Site,
+		Groups:       m.Groups,
+		EndpointKeys: m.Endpoints,
+	}
+	if len(m.Every) > 0 {
+		days := m.Every
+		if len(days) == 1 && strings.EqualFold(days[0], "daily") {
+			days = nil
+		}
+		out.Schedule = &adminv1.MaintenanceWindow_Weekly{Weekly: &adminv1.WeeklySchedule{
+			Days: days, Start: m.Start, Duration: durationpb.New(m.Duration.D()), Timezone: m.Timezone,
+		}}
+		return out
+	}
+	once := &adminv1.OnceSchedule{}
+	if t, err := time.Parse(time.RFC3339, m.Start); err == nil {
+		once.Start = timestamppb.New(t)
+	}
+	if t, err := time.Parse(time.RFC3339, m.End); err == nil {
+		once.End = timestamppb.New(t)
+	}
+	out.Schedule = &adminv1.MaintenanceWindow_Once{Once: once}
+	return out
+}

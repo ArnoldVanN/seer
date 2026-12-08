@@ -22,7 +22,8 @@ The private port should only be reachable from inside your network.
 
 ## Who owns what
 
-Every site, dashboard and endpoint belongs to the config file or to the API:
+Every site, dashboard, endpoint and maintenance window belongs to the config
+file or to the API:
 
 - Config sync never changes or removes rows the API created.
 - The API never changes rows from the config file. Writing to one of their
@@ -41,6 +42,7 @@ the API's row stays and config sync logs a warning.
 | `DeleteEndpoint` | Disables the endpoint and keeps its history; a later put brings it back. `purge: true` deletes it with its history. |
 | `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. |
 | `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
+| `PutMaintenanceWindow`, `DeleteMaintenanceWindow`, `ListMaintenanceWindows` | Planned or ad hoc maintenance. See below. |
 
 Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
@@ -91,6 +93,31 @@ Alerts: []*adminv1.Alert{{Target: "acme-42-slack", FailureThreshold: 2}},
 A target must exist when an endpoint naming it is put. Alerts are sent to the
 target as it is when they go out, so changing it applies to alerts already
 queued, and alerts for a deleted target are dropped.
+
+## Maintenance windows
+
+A window takes the same fields as one in the
+[config file](/docs/configuration/maintenance), with the schedule as `once`
+or `weekly`. A `once` window without an `end` stays open, so a service can
+open one when an incident on its side starts, then put it again with an `end`
+or delete it when the incident is over:
+
+```go
+admin.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{
+	Window: &adminv1.MaintenanceWindow{
+		Key:    "acme-platform-outage",
+		Title:  "Platform maintenance",
+		Groups: []string{"servers"},
+		Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{
+			Start: timestamppb.Now(),
+		}},
+	},
+}))
+```
+
+Checks while a window is open, including missed pushes, don't count toward
+uptime and don't alert. A window doesn't change results recorded before it
+was created.
 
 ## Kubernetes
 

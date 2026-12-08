@@ -35,6 +35,8 @@ const (
 	FieldChangedAt = "changed_at"
 	// FieldTriggeredAlerts holds the string denoting the triggered_alerts field in the database.
 	FieldTriggeredAlerts = "triggered_alerts"
+	// FieldMaintenance holds the string denoting the maintenance field in the database.
+	FieldMaintenance = "maintenance"
 	// EdgeEndpoint holds the string denoting the endpoint edge name in mutations.
 	EdgeEndpoint = "endpoint"
 	// Table holds the table name of the endpointstate in the database.
@@ -61,6 +63,7 @@ var Columns = []string{
 	FieldLastError,
 	FieldChangedAt,
 	FieldTriggeredAlerts,
+	FieldMaintenance,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -86,6 +89,8 @@ var (
 	DefaultLastError string
 	// DefaultChangedAt holds the default value on creation for the "changed_at" field.
 	DefaultChangedAt func() time.Time
+	// DefaultMaintenance holds the default value on creation for the "maintenance" field.
+	DefaultMaintenance bool
 )
 
 // Status defines the type for the "status" enum field.
@@ -166,6 +171,11 @@ func ByLastError(opts ...sql.OrderTermOption) OrderOption {
 // ByChangedAt orders the results by the changed_at field.
 func ByChangedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldChangedAt, opts...).ToFunc()
+}
+
+// ByMaintenance orders the results by the maintenance field.
+func ByMaintenance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaintenance, opts...).ToFunc()
 }
 
 // ByEndpointField orders the results by endpoint field.

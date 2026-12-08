@@ -105,3 +105,13 @@ endpoints:
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 500"
+
+maintenance:
+  - key: demo-nightly
+    title: Nightly demo restart
+    description: The demo API restarts every night. Checks during the window don't count towards uptime.
+    groups: [demo]
+    every: [daily]
+    start: "03:00"
+    duration: 15m
+    timezone: Europe/Amsterdam

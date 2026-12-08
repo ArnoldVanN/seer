@@ -8,6 +8,7 @@ export const BADGE_COLORS = {
   down: "#dc2626",
   unknown: "#a1a1a1",
   paused: "#a1a1a1",
+  maintenance: "#3b82f6",
   label: "#555",
 } as const
 

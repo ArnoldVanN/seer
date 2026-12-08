@@ -2,8 +2,10 @@ package rpc
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 
@@ -458,5 +460,71 @@ func TestPublicError(t *testing.T) {
 	}
 	if got := (&Service{private: true}).resultError("raw"); got != "raw" {
 		t.Errorf("private port should keep the raw error, got %q", got)
+	}
+}
+
+// An endpoint in a maintenance window shows as under maintenance, and its
+// dashboard lists the windows in progress or starting within a week.
+func TestMaintenance(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	at := func(d time.Duration) string { return now.Add(d).Format(time.RFC3339) }
+	cfg, err := config.Parse([]byte(`
+endpoints:
+  - { key: api, group: core, url: "https://api.test", conditions: ["[STATUS] == 200"] }
+  - { key: web, group: web, url: "https://web.test", conditions: ["[STATUS] == 200"] }
+  - { key: other, group: other, url: "https://other.test", conditions: ["[STATUS] == 200"] }
+dashboards:
+  - { key: main, groups: [core, web] }
+  - { key: other, groups: [other] }
+maintenance:
+  - { key: now, title: Database upgrade, groups: [core], start: "` + at(-time.Hour) + `" }
+  - { key: soon, endpoints: [web], start: "` + at(48*time.Hour) + `", duration: 1h }
+  - { key: later, endpoints: [web], start: "` + at(10*24*time.Hour) + `", duration: 1h }
+  - { key: elsewhere, groups: [other], start: "` + at(time.Hour) + `", duration: 1h }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle(publicv1connect.NewStatusServiceHandler(NewPublic(d, events.NewBus(d.DSN), sites.New(d, cfg.UI))))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	pc := publicv1connect.NewStatusServiceClient(http.DefaultClient, srv.URL)
+
+	dash, err := pc.GetDashboard(ctx, connect.NewRequest(&commonv1.GetDashboardRequest{Key: "main"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	status := map[string]commonv1.Status{}
+	for _, g := range dash.Msg.Dashboard.Groups {
+		for _, e := range g.Endpoints {
+			status[e.Key] = e.Status
+		}
+	}
+	if status["api"] != commonv1.Status_STATUS_MAINTENANCE || status["web"] == commonv1.Status_STATUS_MAINTENANCE {
+		t.Errorf("statuses = %v, want only api under maintenance", status)
+	}
+	var keys []string
+	for _, n := range dash.Msg.Dashboard.Maintenance {
+		keys = append(keys, fmt.Sprintf("%s:%v", n.Key, n.EndpointKeys))
+	}
+	if want := []string{"now:[api]", "soon:[web]"}; !slices.Equal(keys, want) {
+		t.Errorf("notices = %v, want %v", keys, want)
+	}
+	if n := dash.Msg.Dashboard.Maintenance[0]; n.Title != "Database upgrade" || n.End != nil {
+		t.Errorf("first notice = %v, want the titled open window", n)
+	}
+
+	h, err := pc.GetEndpointHistory(ctx, connect.NewRequest(&commonv1.GetEndpointHistoryRequest{Key: "web"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := h.Msg.Maintenance; len(m) != 1 || m[0].Key != "soon" {
+		t.Errorf("endpoint notices = %v, want soon", m)
 	}
 }
