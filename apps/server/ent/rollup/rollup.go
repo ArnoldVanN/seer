@@ -24,6 +24,8 @@ const (
 	FieldChecks = "checks"
 	// FieldSuccesses holds the string denoting the successes field in the database.
 	FieldSuccesses = "successes"
+	// FieldMaintenance holds the string denoting the maintenance field in the database.
+	FieldMaintenance = "maintenance"
 	// FieldRtSumMs holds the string denoting the rt_sum_ms field in the database.
 	FieldRtSumMs = "rt_sum_ms"
 	// FieldRtMinMs holds the string denoting the rt_min_ms field in the database.
@@ -51,6 +53,7 @@ var Columns = []string{
 	FieldBucket,
 	FieldChecks,
 	FieldSuccesses,
+	FieldMaintenance,
 	FieldRtSumMs,
 	FieldRtMinMs,
 	FieldRtMaxMs,
@@ -65,6 +68,11 @@ func ValidColumn(column string) bool {
 	}
 	return false
 }
+
+var (
+	// DefaultMaintenance holds the default value on creation for the "maintenance" field.
+	DefaultMaintenance int64
+)
 
 // Resolution defines the type for the "resolution" enum field.
 type Resolution string
@@ -121,6 +129,11 @@ func ByChecks(opts ...sql.OrderTermOption) OrderOption {
 // BySuccesses orders the results by the successes field.
 func BySuccesses(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSuccesses, opts...).ToFunc()
+}
+
+// ByMaintenance orders the results by the maintenance field.
+func ByMaintenance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaintenance, opts...).ToFunc()
 }
 
 // ByRtSumMs orders the results by the rt_sum_ms field.

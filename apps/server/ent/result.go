@@ -32,6 +32,8 @@ type Result struct {
 	ResponseTimeMs int64 `json:"response_time_ms,omitempty"`
 	// Error holds the value of the "error" field.
 	Error string `json:"error,omitempty"`
+	// Checked during a maintenance window: kept, but left out of uptime.
+	Maintenance bool `json:"maintenance,omitempty"`
 	// Conditions holds the value of the "conditions" field.
 	Conditions []schema.ConditionResult `json:"conditions,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -67,7 +69,7 @@ func (*Result) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case result.FieldConditions:
 			values[i] = new([]byte)
-		case result.FieldSuccess:
+		case result.FieldSuccess, result.FieldMaintenance:
 			values[i] = new(sql.NullBool)
 		case result.FieldID, result.FieldEndpointID, result.FieldSlot, result.FieldResponseTimeMs:
 			values[i] = new(sql.NullInt64)
@@ -131,6 +133,12 @@ func (_m *Result) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field error", values[i])
 			} else if value.Valid {
 				_m.Error = value.String
+			}
+		case result.FieldMaintenance:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field maintenance", values[i])
+			} else if value.Valid {
+				_m.Maintenance = value.Bool
 			}
 		case result.FieldConditions:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -198,6 +206,9 @@ func (_m *Result) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("error=")
 	builder.WriteString(_m.Error)
+	builder.WriteString(", ")
+	builder.WriteString("maintenance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Maintenance))
 	builder.WriteString(", ")
 	builder.WriteString("conditions=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Conditions))

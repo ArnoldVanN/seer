@@ -15,12 +15,13 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/db"
 )
 
-// SyncConfig writes cfg's sites, endpoints and dashboards to the DB, which is what
+// SyncConfig writes cfg's sites, endpoints, dashboards and maintenance windows to the DB, which is what
 // workers and the API read, so all replicas agree even mid-rollout.
 //
 // generation orders configs (the Helm chart passes the release revision).
@@ -150,7 +151,43 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 		Exec(ctx); err != nil {
 		return err
 	}
+	if err := applyMaintenance(ctx, tx, cfg); err != nil {
+		return err
+	}
 	return applySites(ctx, tx, cfg)
+}
+
+func applyMaintenance(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
+	mkeys := make([]string, 0, len(cfg.Maintenance))
+	for _, m := range cfg.Maintenance {
+		mkeys = append(mkeys, m.Key)
+		spec, err := json.Marshal(m)
+		if err != nil {
+			return err
+		}
+		err = tx.MaintenanceWindow.Create().
+			SetKey(m.Key).
+			SetSpec(spec).
+			SetSite(m.Site).
+			SetSource(maintenancewindow.SourceConfig).
+			OnConflict(
+				sql.ConflictColumns(maintenancewindow.FieldKey),
+				sql.ResolveWithNewValues(),
+				sql.UpdateWhere(sql.EQ(maintenancewindow.FieldSource, maintenancewindow.SourceConfig.String())),
+			).
+			Exec(ctx)
+		if errors.Is(err, stdsql.ErrNoRows) {
+			log.Warn().Str("maintenance", m.Key).Msg("maintenance key is owned by the API; skipping the config's version")
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("upsert maintenance %s: %w", m.Key, err)
+		}
+	}
+	_, err := tx.MaintenanceWindow.Delete().
+		Where(maintenancewindow.SourceEQ(maintenancewindow.SourceConfig), maintenancewindow.KeyNotIn(mkeys...)).
+		Exec(ctx)
+	return err
 }
 
 func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {

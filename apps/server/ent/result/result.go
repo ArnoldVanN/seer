@@ -24,6 +24,8 @@ const (
 	FieldResponseTimeMs = "response_time_ms"
 	// FieldError holds the string denoting the error field in the database.
 	FieldError = "error"
+	// FieldMaintenance holds the string denoting the maintenance field in the database.
+	FieldMaintenance = "maintenance"
 	// FieldConditions holds the string denoting the conditions field in the database.
 	FieldConditions = "conditions"
 	// EdgeEndpoint holds the string denoting the endpoint edge name in mutations.
@@ -48,6 +50,7 @@ var Columns = []string{
 	FieldSuccess,
 	FieldResponseTimeMs,
 	FieldError,
+	FieldMaintenance,
 	FieldConditions,
 }
 
@@ -64,6 +67,8 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultError holds the default value on creation for the "error" field.
 	DefaultError string
+	// DefaultMaintenance holds the default value on creation for the "maintenance" field.
+	DefaultMaintenance bool
 )
 
 // OrderOption defines the ordering options for the Result queries.
@@ -102,6 +107,11 @@ func ByResponseTimeMs(opts ...sql.OrderTermOption) OrderOption {
 // ByError orders the results by the error field.
 func ByError(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldError, opts...).ToFunc()
+}
+
+// ByMaintenance orders the results by the maintenance field.
+func ByMaintenance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaintenance, opts...).ToFunc()
 }
 
 // ByEndpointField orders the results by endpoint field.

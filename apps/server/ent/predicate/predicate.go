@@ -21,6 +21,9 @@ type Endpoint func(*sql.Selector)
 // EndpointState is the predicate function for endpointstate builders.
 type EndpointState func(*sql.Selector)
 
+// MaintenanceWindow is the predicate function for maintenancewindow builders.
+type MaintenanceWindow func(*sql.Selector)
+
 // Notification is the predicate function for notification builders.
 type Notification func(*sql.Selector)
 

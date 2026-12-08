@@ -5,6 +5,7 @@
     "endpoints",
     "dashboards",
     "alerting",
+    "maintenance",
     "sites",
     "web"
   ]

@@ -19,12 +19,14 @@ async function PrivateEndpoint({ params, searchParams }: PageProps<"/private-vie
   const base = privateBase()
   const viewer = await requireViewer(`${base}/e/${key}`)
   const range = parseRange((await searchParams).range) ?? DEFAULT_RANGE
-  const { endpoint, recent } = await getPrivateEndpoint(viewer, key, range)
+  const { endpoint, recent, maintenance, asOf } = await getPrivateEndpoint(viewer, key, range)
   return (
     <>
       <EndpointDetail
         endpoint={endpoint}
         recent={recent}
+        maintenance={maintenance}
+        asOf={asOf}
         range={range}
         backHref={base}
         pagePath={`${base}/e/${key}`}

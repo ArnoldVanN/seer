@@ -92,6 +92,7 @@ var (
 		{Name: "last_error", Type: field.TypeString, Default: ""},
 		{Name: "changed_at", Type: field.TypeTime},
 		{Name: "triggered_alerts", Type: field.TypeJSON, Nullable: true},
+		{Name: "maintenance", Type: field.TypeBool, Default: false},
 		{Name: "endpoint_id", Type: field.TypeInt, Unique: true},
 	}
 	// EndpointStatesTable holds the schema information for the "endpoint_states" table.
@@ -102,11 +103,26 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "endpoint_states_endpoints_state",
-				Columns:    []*schema.Column{EndpointStatesColumns[10]},
+				Columns:    []*schema.Column{EndpointStatesColumns[11]},
 				RefColumns: []*schema.Column{EndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
+	}
+	// MaintenanceWindowsColumns holds the columns for the "maintenance_windows" table.
+	MaintenanceWindowsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "spec", Type: field.TypeBytes},
+		{Name: "site", Type: field.TypeString, Default: ""},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// MaintenanceWindowsTable holds the schema information for the "maintenance_windows" table.
+	MaintenanceWindowsTable = &schema.Table{
+		Name:       "maintenance_windows",
+		Columns:    MaintenanceWindowsColumns,
+		PrimaryKey: []*schema.Column{MaintenanceWindowsColumns[0]},
 	}
 	// NotificationsColumns holds the columns for the "notifications" table.
 	NotificationsColumns = []*schema.Column{
@@ -148,6 +164,7 @@ var (
 		{Name: "success", Type: field.TypeBool},
 		{Name: "response_time_ms", Type: field.TypeInt64},
 		{Name: "error", Type: field.TypeString, Default: ""},
+		{Name: "maintenance", Type: field.TypeBool, Default: false},
 		{Name: "conditions", Type: field.TypeJSON, Nullable: true},
 		{Name: "endpoint_id", Type: field.TypeInt},
 	}
@@ -159,7 +176,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "results_endpoints_results",
-				Columns:    []*schema.Column{ResultsColumns[7]},
+				Columns:    []*schema.Column{ResultsColumns[8]},
 				RefColumns: []*schema.Column{EndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -168,12 +185,12 @@ var (
 			{
 				Name:    "result_endpoint_id_slot",
 				Unique:  true,
-				Columns: []*schema.Column{ResultsColumns[7], ResultsColumns[1]},
+				Columns: []*schema.Column{ResultsColumns[8], ResultsColumns[1]},
 			},
 			{
 				Name:    "result_endpoint_id_checked_at",
 				Unique:  false,
-				Columns: []*schema.Column{ResultsColumns[7], ResultsColumns[2]},
+				Columns: []*schema.Column{ResultsColumns[8], ResultsColumns[2]},
 			},
 			{
 				Name:    "result_checked_at",
@@ -189,6 +206,7 @@ var (
 		{Name: "bucket", Type: field.TypeTime},
 		{Name: "checks", Type: field.TypeInt64},
 		{Name: "successes", Type: field.TypeInt64},
+		{Name: "maintenance", Type: field.TypeInt64, Default: 0},
 		{Name: "rt_sum_ms", Type: field.TypeInt64},
 		{Name: "rt_min_ms", Type: field.TypeInt64},
 		{Name: "rt_max_ms", Type: field.TypeInt64},
@@ -202,7 +220,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "rollups_endpoints_rollups",
-				Columns:    []*schema.Column{RollupsColumns[8]},
+				Columns:    []*schema.Column{RollupsColumns[9]},
 				RefColumns: []*schema.Column{EndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -211,7 +229,7 @@ var (
 			{
 				Name:    "rollup_endpoint_id_resolution_bucket",
 				Unique:  true,
-				Columns: []*schema.Column{RollupsColumns[8], RollupsColumns[1], RollupsColumns[2]},
+				Columns: []*schema.Column{RollupsColumns[9], RollupsColumns[1], RollupsColumns[2]},
 			},
 			{
 				Name:    "rollup_resolution_bucket",
@@ -299,6 +317,7 @@ var (
 		DashboardsTable,
 		EndpointsTable,
 		EndpointStatesTable,
+		MaintenanceWindowsTable,
 		NotificationsTable,
 		ResultsTable,
 		RollupsTable,

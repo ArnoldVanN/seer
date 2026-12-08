@@ -114,6 +114,27 @@ func (_u *RollupUpdate) AddSuccesses(v int64) *RollupUpdate {
 	return _u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_u *RollupUpdate) SetMaintenance(v int64) *RollupUpdate {
+	_u.mutation.ResetMaintenance()
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *RollupUpdate) SetNillableMaintenance(v *int64) *RollupUpdate {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
+// AddMaintenance adds value to the "maintenance" field.
+func (_u *RollupUpdate) AddMaintenance(v int64) *RollupUpdate {
+	_u.mutation.AddMaintenance(v)
+	return _u
+}
+
 // SetRtSumMs sets the "rt_sum_ms" field.
 func (_u *RollupUpdate) SetRtSumMs(v int64) *RollupUpdate {
 	_u.mutation.ResetRtSumMs()
@@ -269,6 +290,12 @@ func (_u *RollupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedSuccesses(); ok {
 		_spec.AddField(rollup.FieldSuccesses, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(rollup.FieldMaintenance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedMaintenance(); ok {
+		_spec.AddField(rollup.FieldMaintenance, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.RtSumMs(); ok {
 		_spec.SetField(rollup.FieldRtSumMs, field.TypeInt64, value)
 	}
@@ -419,6 +446,27 @@ func (_u *RollupUpdateOne) SetNillableSuccesses(v *int64) *RollupUpdateOne {
 // AddSuccesses adds value to the "successes" field.
 func (_u *RollupUpdateOne) AddSuccesses(v int64) *RollupUpdateOne {
 	_u.mutation.AddSuccesses(v)
+	return _u
+}
+
+// SetMaintenance sets the "maintenance" field.
+func (_u *RollupUpdateOne) SetMaintenance(v int64) *RollupUpdateOne {
+	_u.mutation.ResetMaintenance()
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *RollupUpdateOne) SetNillableMaintenance(v *int64) *RollupUpdateOne {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
+// AddMaintenance adds value to the "maintenance" field.
+func (_u *RollupUpdateOne) AddMaintenance(v int64) *RollupUpdateOne {
+	_u.mutation.AddMaintenance(v)
 	return _u
 }
 
@@ -606,6 +654,12 @@ func (_u *RollupUpdateOne) sqlSave(ctx context.Context) (_node *Rollup, err erro
 	}
 	if value, ok := _u.mutation.AddedSuccesses(); ok {
 		_spec.AddField(rollup.FieldSuccesses, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(rollup.FieldMaintenance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedMaintenance(); ok {
+		_spec.AddField(rollup.FieldMaintenance, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.RtSumMs(); ok {
 		_spec.SetField(rollup.FieldRtSumMs, field.TypeInt64, value)

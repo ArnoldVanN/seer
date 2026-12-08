@@ -130,6 +130,20 @@ func (_u *ResultUpdate) SetNillableError(v *string) *ResultUpdate {
 	return _u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_u *ResultUpdate) SetMaintenance(v bool) *ResultUpdate {
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *ResultUpdate) SetNillableMaintenance(v *bool) *ResultUpdate {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
 // SetConditions sets the "conditions" field.
 func (_u *ResultUpdate) SetConditions(v []schema.ConditionResult) *ResultUpdate {
 	_u.mutation.SetConditions(v)
@@ -237,6 +251,9 @@ func (_u *ResultUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(result.FieldError, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(result.FieldMaintenance, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Conditions(); ok {
 		_spec.SetField(result.FieldConditions, field.TypeJSON, value)
@@ -398,6 +415,20 @@ func (_u *ResultUpdateOne) SetNillableError(v *string) *ResultUpdateOne {
 	return _u
 }
 
+// SetMaintenance sets the "maintenance" field.
+func (_u *ResultUpdateOne) SetMaintenance(v bool) *ResultUpdateOne {
+	_u.mutation.SetMaintenance(v)
+	return _u
+}
+
+// SetNillableMaintenance sets the "maintenance" field if the given value is not nil.
+func (_u *ResultUpdateOne) SetNillableMaintenance(v *bool) *ResultUpdateOne {
+	if v != nil {
+		_u.SetMaintenance(*v)
+	}
+	return _u
+}
+
 // SetConditions sets the "conditions" field.
 func (_u *ResultUpdateOne) SetConditions(v []schema.ConditionResult) *ResultUpdateOne {
 	_u.mutation.SetConditions(v)
@@ -535,6 +566,9 @@ func (_u *ResultUpdateOne) sqlSave(ctx context.Context) (_node *Result, err erro
 	}
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(result.FieldError, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Maintenance(); ok {
+		_spec.SetField(result.FieldMaintenance, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Conditions(); ok {
 		_spec.SetField(result.FieldConditions, field.TypeJSON, value)

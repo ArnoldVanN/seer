@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils"
 import type { DashboardView, EndpointView, Status } from "@/lib/types"
 import { formatAgo, formatUptime } from "./format"
 import { HistoryBars } from "./HistoryBars"
+import { MaintenanceNotices } from "./MaintenanceNotices"
 
 type Props = {
   initial: DashboardView
@@ -36,6 +37,9 @@ function subscribeClock(onTick: () => void) {
 // Rounded so repeated reads within one tick return the same value.
 const clockSnapshot = () => Math.floor(Date.now() / CLOCK_MS) * CLOCK_MS
 const serverClockSnapshot = () => null
+
+// How long an endpoint revealed from a maintenance notice stays highlighted.
+const HIGHLIGHT_MS = 2000
 
 // Search and status filters only appear once a dashboard has this many
 // endpoints; below that they're clutter.
@@ -58,7 +62,13 @@ function setUrlParam(name: string, value: string) {
 // "unstable": currently up, but with failed checks in the shown range.
 function matchesFilter(e: EndpointView, f: Filter): boolean {
   if (f === "down") return e.status === "down"
-  if (f === "unstable") return e.status !== "down" && e.status !== "paused" && e.history.some((b) => b.successes < b.checks)
+  if (f === "unstable")
+    return (
+      e.status !== "down" &&
+      e.status !== "paused" &&
+      e.status !== "maintenance" &&
+      e.history.some((b) => b.successes < b.checks)
+    )
   return true
 }
 
@@ -136,6 +146,8 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
     setUrlParam("status", v === "all" ? "" : v)
   }
   const [collapsed, toggleGroup] = useCollapsedGroups(initial.key)
+  // n makes revealing the same endpoint again restart the highlight.
+  const [highlight, setHighlight] = useState<{ key: string; n: number } | null>(null)
   const router = useRouter()
 
   // A new server snapshot (range change, router.refresh) replaces live state.
@@ -205,6 +217,27 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
   const groups = dash.groups
     .map((g) => ({ ...g, shown: g.endpoints.filter((e) => matchesFilter(e, f) && matchesQuery(e, g.name, q)) }))
     .filter((g) => g.shown.length > 0)
+  // Shows an endpoint named in a maintenance notice: clears filters that hide
+  // it, expands its group, then scrolls to it and highlights it.
+  const reveal = (key: string) => {
+    const g = dash.groups.find((g) => g.endpoints.some((e) => e.key === key))
+    const e = g?.endpoints.find((e) => e.key === key)
+    if (!g || !e) return
+    if (!matchesFilter(e, f) || !matchesQuery(e, g.name, q)) {
+      setQuery("")
+      setFilter("all")
+    }
+    if (g.name && collapsed.has(g.name)) toggleGroup(g.name)
+    setHighlight((h) => ({ key, n: (h?.n ?? 0) + 1 }))
+  }
+  useEffect(() => {
+    if (!highlight) return
+    const row = document.querySelector(`.seer-endpoint[data-endpoint="${CSS.escape(highlight.key)}"]`)
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    row?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" })
+    const t = setTimeout(() => setHighlight(null), HIGHLIGHT_MS)
+    return () => clearTimeout(t)
+  }, [highlight])
   const counts = {
     down: all.filter((e) => matchesFilter(e, "down")).length,
     unstable: all.filter((e) => matchesFilter(e, "unstable")).length,
@@ -212,7 +245,13 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
 
   return (
     <div className="seer-dashboard" data-dashboard={dash.key}>
-      <OverallStatus endpoints={all} live={live} />
+      <OverallStatus
+        endpoints={all}
+        live={live}
+        onReveal={reveal}
+        onShowDown={toolbar ? () => setFilter("down") : undefined}
+      />
+      <MaintenanceNotices notices={dash.maintenance} endpoints={all} now={now} onSelect={reveal} />
       {toolbar && (
         <div className="seer-filters mb-6 flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative flex-1">
@@ -271,7 +310,13 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
               <Card className="py-0">
                 <ul className="seer-endpoints divide-y">
                   {g.shown.map((e) => (
-                    <EndpointRow key={e.key} e={e} now={now} href={`${linkBase}/e/${e.key}?range=${range}`} />
+                    <EndpointRow
+                      key={highlight?.key === e.key ? `${e.key}:${highlight.n}` : e.key}
+                      e={e}
+                      now={now}
+                      href={`${linkBase}/e/${e.key}?range=${range}`}
+                      highlighted={highlight?.key === e.key}
+                    />
                   ))}
                 </ul>
               </Card>
@@ -317,8 +362,18 @@ function GroupHeader({
   const down = endpoints.filter((e) => e.status === "down").length
   const up = endpoints.filter((e) => e.status === "up").length
   const paused = endpoints.filter((e) => e.status === "paused").length
+  const maintenance = endpoints.filter((e) => e.status === "maintenance").length
+  const counted = endpoints.length - paused - maintenance
   const status: Status =
-    down > 0 ? "down" : paused === endpoints.length ? "paused" : up + paused === endpoints.length ? "up" : "unknown"
+    down > 0
+      ? "down"
+      : paused === endpoints.length
+        ? "paused"
+        : maintenance > 0
+          ? "maintenance"
+          : up === counted
+            ? "up"
+            : "unknown"
   return (
     <button
       type="button"
@@ -332,7 +387,9 @@ function GroupHeader({
       {!open && (
         <span className="ml-auto flex items-center gap-2 tracking-normal normal-case">
           <span className="seer-status-dot" data-status={status} />
-          {status === "paused" ? "paused" : `${up}/${endpoints.length - paused} up`}
+          {status === "paused"
+            ? "paused"
+            : `${up}/${counted} up${maintenance > 0 ? ` · ${maintenance} in maintenance` : ""}`}
         </span>
       )}
     </button>
@@ -353,7 +410,10 @@ function applyUpdate(
         // Count the check into the newest bar so it moves without a reload.
         const history = e.history.slice()
         const last = history[history.length - 1]
-        if (last) {
+        if (last && u.status === "maintenance") {
+          // Maintenance checks are counted apart, like the rollups.
+          history[history.length - 1] = { ...last, maintenance: last.maintenance + 1 }
+        } else if (last) {
           const rt = u.success
             ? {
                 successes: last.successes + 1,
@@ -371,19 +431,52 @@ function applyUpdate(
   }
 }
 
-function OverallStatus({ endpoints, live }: { endpoints: EndpointView[]; live: boolean }) {
-  const down = endpoints.filter((e) => e.status === "down").length
-  let state: "operational" | "degraded" | "outage" | "paused" = "operational"
-  let text = "All systems operational"
+// Up to this many affected endpoints are named in the overall banner, each
+// revealing its row. Past that, the count turns on the "down" filter.
+const NAMED_MAX = 2
+
+function OverallStatus({
+  endpoints,
+  live,
+  onReveal,
+  onShowDown,
+}: {
+  endpoints: EndpointView[]
+  live: boolean
+  onReveal: (key: string) => void
+  // Unset when the dashboard has no status filter.
+  onShowDown?: () => void
+}) {
+  const down = endpoints.filter((e) => e.status === "down")
+  const maintenance = endpoints.filter((e) => e.status === "maintenance")
+  let state: "operational" | "degraded" | "outage" | "paused" | "maintenance" = "operational"
+  let text: React.ReactNode = "All systems operational"
   if (endpoints.length > 0 && endpoints.every((e) => e.status === "paused")) {
     state = "paused"
     text = "Monitoring paused"
-  } else if (down > 0 && (down === endpoints.length || down > endpoints.length / 2)) {
+  } else if (down.length > 0 && (down.length === endpoints.length || down.length > endpoints.length / 2)) {
     state = "outage"
-    text = "Major outage"
-  } else if (down > 0) {
+    text = onShowDown ? <OverallButton onClick={onShowDown}>Major outage</OverallButton> : "Major outage"
+  } else if (down.length > 0) {
     state = "degraded"
-    text = `${down} ${down === 1 ? "service" : "services"} down`
+    const count = `${down.length} services down`
+    text =
+      down.length <= NAMED_MAX ? (
+        <Named endpoints={down} verb="down" onReveal={onReveal} />
+      ) : onShowDown ? (
+        <OverallButton onClick={onShowDown}>{count}</OverallButton>
+      ) : (
+        count
+      )
+  } else if (maintenance.length > 0) {
+    state = "maintenance"
+    text = endpoints.every((e) => e.status === "maintenance" || e.status === "paused") ? (
+      "Under maintenance"
+    ) : maintenance.length <= NAMED_MAX ? (
+      <Named endpoints={maintenance} verb="under maintenance" onReveal={onReveal} />
+    ) : (
+      `${maintenance.length} services under maintenance`
+    )
   }
   return (
     <div className="seer-overall mb-6 flex items-center justify-between rounded-xl px-5 py-4 font-semibold" data-state={state}>
@@ -391,19 +484,71 @@ function OverallStatus({ endpoints, live }: { endpoints: EndpointView[]; live: b
       <span
         className="seer-live flex items-center gap-1.5 text-xs font-medium opacity-90"
         data-live={live}
-        title={live ? "Live updates connected" : "Reconnecting…"}
+        title={live ? "Status changes appear without reloading" : "Reconnecting…"}
       >
         <span className={cn("size-2 rounded-full bg-current", live ? "animate-pulse" : "opacity-50")} />
-        {live ? "Live" : "Offline"}
+        {live ? "Live updates" : "Reconnecting…"}
       </span>
     </div>
   )
 }
 
-function EndpointRow({ e, now, href }: { e: EndpointView; now: number | null; href: string }) {
+// "API is down", "API and Web are under maintenance", with each name
+// revealing its row.
+function Named({
+  endpoints,
+  verb,
+  onReveal,
+}: {
+  endpoints: EndpointView[]
+  verb: string
+  onReveal: (key: string) => void
+}) {
+  return (
+    <>
+      {endpoints.map((e, i) => (
+        <span key={e.key}>
+          {i > 0 && " and "}
+          <OverallButton onClick={() => onReveal(e.key)}>{e.name}</OverallButton>
+        </span>
+      ))}
+      {endpoints.length === 1 ? " is " : " are "}
+      {verb}
+    </>
+  )
+}
+
+function OverallButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="seer-overall-link underline decoration-current/40 underline-offset-4 hover:decoration-current"
+    >
+      {children}
+    </button>
+  )
+}
+
+function EndpointRow({
+  e,
+  now,
+  href,
+  highlighted,
+}: {
+  e: EndpointView
+  now: number | null
+  href: string
+  highlighted: boolean
+}) {
   const checks = e.history.reduce((n, b) => n + b.checks, 0)
   return (
-    <li className="seer-endpoint px-4 py-3.5" data-status={e.status} data-endpoint={e.key}>
+    <li
+      className="seer-endpoint px-4 py-3.5"
+      data-status={e.status}
+      data-endpoint={e.key}
+      data-highlighted={highlighted || undefined}
+    >
       <div className="seer-endpoint-head mb-2 flex items-center gap-2.5">
         <span className="seer-status-dot" data-status={e.status} aria-label={e.status} />
         <Link href={href} className="seer-endpoint-name font-medium hover:underline">

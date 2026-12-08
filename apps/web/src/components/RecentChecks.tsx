@@ -47,13 +47,18 @@ export function RecentChecks({ results }: { results: ResultView[] }) {
           </TableHeader>
           <TableBody>
             {rows.slice(0, shown).map((r) => (
-              <TableRow key={r.checkedAt} data-success={r.success}>
+              <TableRow key={r.checkedAt} data-success={r.success} data-maintenance={r.maintenance}>
                 <TableCell className="tabular-nums">{r.checkedAt.replace("T", " ").slice(0, 19)}</TableCell>
-                <TableCell>
+                <TableCell className="space-x-1">
                   {r.success ? (
                     <Badge variant="secondary">OK</Badge>
                   ) : (
                     <Badge variant="destructive">Failed</Badge>
+                  )}
+                  {r.maintenance && (
+                    <Badge variant="outline" title="During maintenance: not counted toward uptime">
+                      Maintenance
+                    </Badge>
                   )}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{r.responseTimeMs} ms</TableCell>

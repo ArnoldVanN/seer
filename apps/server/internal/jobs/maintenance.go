@@ -14,6 +14,9 @@ import (
 // Buckets are aligned to this origin, so days are UTC days.
 const origin = `TIMESTAMPTZ '2000-01-01 00:00:00+00'`
 
+// Checks during maintenance are counted apart, in maintenance, and left out
+// of checks, successes and response times, so they don't move uptime.
+//
 // Response times (rt_*) cover successful checks only: a failure's time is how
 // long it took to fail, which says nothing about how fast the endpoint is.
 // They're 0 in buckets without successes.
@@ -30,18 +33,19 @@ var rollupSteps = []struct {
 		name:     "5m",
 		lookback: "2 hours",
 		query: `
-INSERT INTO rollups (endpoint_id, resolution, bucket, checks, successes, rt_sum_ms, rt_min_ms, rt_max_ms)
+INSERT INTO rollups (endpoint_id, resolution, bucket, checks, successes, maintenance, rt_sum_ms, rt_min_ms, rt_max_ms)
 SELECT endpoint_id, '5m', date_bin('5 minutes', checked_at, ` + origin + `) AS b,
-       count(*), count(*) FILTER (WHERE success),
-       coalesce(sum(response_time_ms) FILTER (WHERE success), 0),
-       coalesce(min(response_time_ms) FILTER (WHERE success), 0),
-       coalesce(max(response_time_ms) FILTER (WHERE success), 0)
+       count(*) FILTER (WHERE NOT maintenance), count(*) FILTER (WHERE success AND NOT maintenance),
+       count(*) FILTER (WHERE maintenance),
+       coalesce(sum(response_time_ms) FILTER (WHERE success AND NOT maintenance), 0),
+       coalesce(min(response_time_ms) FILTER (WHERE success AND NOT maintenance), 0),
+       coalesce(max(response_time_ms) FILTER (WHERE success AND NOT maintenance), 0)
 FROM results
 WHERE checked_at >= date_bin('5 minutes', now() - $1::interval, ` + origin + `)
 GROUP BY endpoint_id, b
 ON CONFLICT (endpoint_id, resolution, bucket) DO UPDATE SET
-  checks = EXCLUDED.checks, successes = EXCLUDED.successes, rt_sum_ms = EXCLUDED.rt_sum_ms,
-  rt_min_ms = EXCLUDED.rt_min_ms, rt_max_ms = EXCLUDED.rt_max_ms`,
+  checks = EXCLUDED.checks, successes = EXCLUDED.successes, maintenance = EXCLUDED.maintenance,
+  rt_sum_ms = EXCLUDED.rt_sum_ms, rt_min_ms = EXCLUDED.rt_min_ms, rt_max_ms = EXCLUDED.rt_max_ms`,
 	},
 	{
 		name:     "1h",
@@ -57,16 +61,16 @@ ON CONFLICT (endpoint_id, resolution, bucket) DO UPDATE SET
 
 func rollupFrom(to, from, stride string) string {
 	return `
-INSERT INTO rollups (endpoint_id, resolution, bucket, checks, successes, rt_sum_ms, rt_min_ms, rt_max_ms)
+INSERT INTO rollups (endpoint_id, resolution, bucket, checks, successes, maintenance, rt_sum_ms, rt_min_ms, rt_max_ms)
 SELECT endpoint_id, '` + to + `', date_bin('` + stride + `', bucket, ` + origin + `) AS b,
-       sum(checks), sum(successes), sum(rt_sum_ms),
+       sum(checks), sum(successes), sum(maintenance), sum(rt_sum_ms),
        coalesce(min(rt_min_ms) FILTER (WHERE successes > 0), 0), max(rt_max_ms)
 FROM rollups
 WHERE resolution = '` + from + `' AND bucket >= date_bin('` + stride + `', now() - $1::interval, ` + origin + `)
 GROUP BY endpoint_id, b
 ON CONFLICT (endpoint_id, resolution, bucket) DO UPDATE SET
-  checks = EXCLUDED.checks, successes = EXCLUDED.successes, rt_sum_ms = EXCLUDED.rt_sum_ms,
-  rt_min_ms = EXCLUDED.rt_min_ms, rt_max_ms = EXCLUDED.rt_max_ms`
+  checks = EXCLUDED.checks, successes = EXCLUDED.successes, maintenance = EXCLUDED.maintenance,
+  rt_sum_ms = EXCLUDED.rt_sum_ms, rt_min_ms = EXCLUDED.rt_min_ms, rt_max_ms = EXCLUDED.rt_max_ms`
 }
 
 func Rollup(ctx context.Context, d *db.DB) error {

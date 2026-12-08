@@ -39,3 +39,18 @@ export function formatBucket(iso: string, span: number): string {
     ? `${date(start)}, ${time(start)} – ${time(end)} UTC`
     : `${date(start)}, ${time(start)} – ${date(end)}, ${time(end)} UTC`
 }
+
+// A maintenance window's span, e.g. "Dec 10, 22:00 – 23:00 UTC",
+// "Dec 10, 22:00 – Dec 11, 02:00 UTC" or "From Dec 10, 22:00 UTC" while it
+// has no planned end.
+export function formatWindow(start: string, end: string | null): string {
+  const date = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })
+  const time = (d: Date) =>
+    d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+  const s = new Date(start)
+  if (!end) return `From ${date(s)}, ${time(s)} UTC`
+  const e = new Date(end)
+  return date(s) === date(new Date(e.getTime() - 1))
+    ? `${date(s)}, ${time(s)} – ${time(e)} UTC`
+    : `${date(s)}, ${time(s)} – ${date(e)}, ${time(e)} UTC`
+}

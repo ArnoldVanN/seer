@@ -28,6 +28,8 @@ type Config struct {
 	Sites      []Site      `yaml:"sites"`
 	Dashboards []Dashboard `yaml:"dashboards"`
 	Endpoints  []Endpoint  `yaml:"endpoints"`
+	// Planned windows during which endpoints don't count downtime or alert.
+	Maintenance []Maintenance `yaml:"maintenance"`
 
 	// Hash of the site, endpoint and dashboard definitions, used by config sync.
 	Hash string `yaml:"-"`
@@ -561,6 +563,25 @@ func (c *Config) validate() error {
 			}
 		}
 	}
+	mkeys := map[string]bool{}
+	for i, m := range c.Maintenance {
+		where := m.where(i)
+		if mkeys[m.Key] {
+			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
+		}
+		mkeys[m.Key] = true
+		errs = append(errs, m.Validate(where)...)
+		for _, k := range m.Endpoints {
+			if !keys[k] {
+				errs = append(errs, fmt.Errorf("%s: unknown endpoint %q", where, k))
+			}
+		}
+		for _, g := range m.Groups {
+			if !groupsIn[m.Site][g] {
+				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here; groups only match endpoints defined next to the window (use endpoints: [key] for others)", where, g))
+			}
+		}
+	}
 	errs = append(errs, c.validateSites(dkeys)...)
 	return errors.Join(errs...)
 }
@@ -709,6 +730,10 @@ func (c *Config) definitionHash() (string, error) {
 	for i, e := range c.Endpoints {
 		es[i] = owned[Endpoint]{e.Site, e}
 	}
+	ms := make([]owned[Maintenance], len(c.Maintenance))
+	for i, m := range c.Maintenance {
+		ms[i] = owned[Maintenance]{m.Site, m}
+	}
 	type site struct {
 		Key           string
 		Hosts         []string
@@ -726,7 +751,8 @@ func (c *Config) definitionHash() (string, error) {
 		S []site
 		D []owned[Dashboard]
 		E []owned[Endpoint]
-	}{ss, ds, es})
+		M []owned[Maintenance] `yaml:",omitempty"`
+	}{ss, ds, es, ms})
 	if err != nil {
 		return "", err
 	}

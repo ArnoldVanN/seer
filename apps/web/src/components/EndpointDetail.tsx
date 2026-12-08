@@ -2,9 +2,10 @@ import { ExternalLink } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type { EndpointView, Range, ResultView } from "@/lib/types"
+import type { EndpointView, MaintenanceView, Range, ResultView } from "@/lib/types"
 import { formatUptime } from "./format"
 import { HistoryBars } from "./HistoryBars"
+import { MaintenanceNotices } from "./MaintenanceNotices"
 import { RangePicker } from "./RangePicker"
 import { RecentChecks } from "./RecentChecks"
 import { ResponseTimeChart } from "./ResponseTimeChart"
@@ -12,12 +13,17 @@ import { ResponseTimeChart } from "./ResponseTimeChart"
 export function EndpointDetail({
   endpoint: e,
   recent,
+  maintenance,
+  asOf,
   range,
   backHref,
   pagePath,
 }: {
   endpoint: EndpointView
   recent: ResultView[]
+  maintenance: MaintenanceView[]
+  // When the data was read, to tell running maintenance from upcoming.
+  asOf: number
   range: Range
   backHref: string
   pagePath: string
@@ -62,13 +68,15 @@ export function EndpointDetail({
         )}
       </div>
 
+      <MaintenanceNotices notices={maintenance} now={asOf} />
+
       <dl className="seer-stats grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label} className="gap-1 px-4 py-3">
             <dt className="text-xs text-muted-foreground">{s.label}</dt>
             <dd
               data-status={s.status}
-              className="text-xl font-semibold tabular-nums data-[status]:capitalize data-[status=down]:text-down data-[status=up]:text-up"
+              className="text-xl font-semibold tabular-nums data-[status]:capitalize data-[status=down]:text-down data-[status=maintenance]:text-maintenance data-[status=up]:text-up"
             >
               {s.value}
             </dd>

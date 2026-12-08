@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
@@ -83,17 +84,18 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			alerttarget.Table:   alerttarget.ValidColumn,
-			configversion.Table: configversion.ValidColumn,
-			dashboard.Table:     dashboard.ValidColumn,
-			endpoint.Table:      endpoint.ValidColumn,
-			endpointstate.Table: endpointstate.ValidColumn,
-			notification.Table:  notification.ValidColumn,
-			result.Table:        result.ValidColumn,
-			rollup.Table:        rollup.ValidColumn,
-			session.Table:       session.ValidColumn,
-			site.Table:          site.ValidColumn,
-			worker.Table:        worker.ValidColumn,
+			alerttarget.Table:       alerttarget.ValidColumn,
+			configversion.Table:     configversion.ValidColumn,
+			dashboard.Table:         dashboard.ValidColumn,
+			endpoint.Table:          endpoint.ValidColumn,
+			endpointstate.Table:     endpointstate.ValidColumn,
+			maintenancewindow.Table: maintenancewindow.ValidColumn,
+			notification.Table:      notification.ValidColumn,
+			result.Table:            result.ValidColumn,
+			rollup.Table:            rollup.ValidColumn,
+			session.Table:           session.ValidColumn,
+			site.Table:              site.ValidColumn,
+			worker.Table:            worker.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

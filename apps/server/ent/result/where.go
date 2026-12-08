@@ -85,6 +85,11 @@ func Error(v string) predicate.Result {
 	return predicate.Result(sql.FieldEQ(FieldError, v))
 }
 
+// Maintenance applies equality check predicate on the "maintenance" field. It's identical to MaintenanceEQ.
+func Maintenance(v bool) predicate.Result {
+	return predicate.Result(sql.FieldEQ(FieldMaintenance, v))
+}
+
 // EndpointIDEQ applies the EQ predicate on the "endpoint_id" field.
 func EndpointIDEQ(v int) predicate.Result {
 	return predicate.Result(sql.FieldEQ(FieldEndpointID, v))
@@ -298,6 +303,16 @@ func ErrorEqualFold(v string) predicate.Result {
 // ErrorContainsFold applies the ContainsFold predicate on the "error" field.
 func ErrorContainsFold(v string) predicate.Result {
 	return predicate.Result(sql.FieldContainsFold(FieldError, v))
+}
+
+// MaintenanceEQ applies the EQ predicate on the "maintenance" field.
+func MaintenanceEQ(v bool) predicate.Result {
+	return predicate.Result(sql.FieldEQ(FieldMaintenance, v))
+}
+
+// MaintenanceNEQ applies the NEQ predicate on the "maintenance" field.
+func MaintenanceNEQ(v bool) predicate.Result {
+	return predicate.Result(sql.FieldNEQ(FieldMaintenance, v))
 }
 
 // ConditionsIsNil applies the IsNil predicate on the "conditions" field.

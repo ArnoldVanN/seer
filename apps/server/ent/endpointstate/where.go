@@ -95,6 +95,11 @@ func ChangedAt(v time.Time) predicate.EndpointState {
 	return predicate.EndpointState(sql.FieldEQ(FieldChangedAt, v))
 }
 
+// Maintenance applies equality check predicate on the "maintenance" field. It's identical to MaintenanceEQ.
+func Maintenance(v bool) predicate.EndpointState {
+	return predicate.EndpointState(sql.FieldEQ(FieldMaintenance, v))
+}
+
 // EndpointIDEQ applies the EQ predicate on the "endpoint_id" field.
 func EndpointIDEQ(v int) predicate.EndpointState {
 	return predicate.EndpointState(sql.FieldEQ(FieldEndpointID, v))
@@ -458,6 +463,16 @@ func TriggeredAlertsIsNil() predicate.EndpointState {
 // TriggeredAlertsNotNil applies the NotNil predicate on the "triggered_alerts" field.
 func TriggeredAlertsNotNil() predicate.EndpointState {
 	return predicate.EndpointState(sql.FieldNotNull(FieldTriggeredAlerts))
+}
+
+// MaintenanceEQ applies the EQ predicate on the "maintenance" field.
+func MaintenanceEQ(v bool) predicate.EndpointState {
+	return predicate.EndpointState(sql.FieldEQ(FieldMaintenance, v))
+}
+
+// MaintenanceNEQ applies the NEQ predicate on the "maintenance" field.
+func MaintenanceNEQ(v bool) predicate.EndpointState {
+	return predicate.EndpointState(sql.FieldNEQ(FieldMaintenance, v))
 }
 
 // HasEndpoint applies the HasEdge predicate on the "endpoint" edge.

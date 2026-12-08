@@ -12,6 +12,9 @@ enum Status {
   STATUS_UNKNOWN = 3;
   // Checks are stopped on purpose, so no results are recorded.
   STATUS_PAUSED = 4;
+  // In a maintenance window: checks run but don't count toward uptime or
+  // alert.
+  STATUS_MAINTENANCE = 5;
 }
 
 enum Visibility {
@@ -45,6 +48,8 @@ message HistoryBucket {
   double avg_response_time_ms = 4;
   int64 min_response_time_ms = 5;
   int64 max_response_time_ms = 6;
+  // Checks during maintenance, which checks and successes leave out.
+  int64 maintenance = 7;
 }
 
 message Link {
@@ -88,6 +93,21 @@ message Dashboard {
   // The range the history covers: the requested one, or the dashboard's
   // default when the request left it unspecified.
   HistoryRange history_range = 7;
+  // Maintenance in progress or starting within a week that covers any of
+  // the dashboard's endpoints, soonest first.
+  repeated MaintenanceNotice maintenance = 8;
+}
+
+// One occurrence of a maintenance window.
+message MaintenanceNotice {
+  string key = 1;
+  string title = 2;
+  string description = 3;
+  google.protobuf.Timestamp start = 4;
+  // Unset while the window has no planned end.
+  google.protobuf.Timestamp end = 5;
+  // Keys of the endpoints it covers, among those in the response.
+  repeated string endpoint_keys = 6;
 }
 
 message Result {
@@ -95,6 +115,8 @@ message Result {
   bool success = 2;
   int64 response_time_ms = 3;
   string error = 4;
+  // Checked during maintenance, so it doesn't count toward uptime.
+  bool maintenance = 5;
 }
 
 message ListDashboardsRequest {}
@@ -121,6 +143,8 @@ message GetEndpointHistoryResponse {
   Endpoint endpoint = 1;
   // Most recent raw results, newest first.
   repeated Result recent_results = 2;
+  // Like Dashboard.maintenance, for this endpoint.
+  repeated MaintenanceNotice maintenance = 3;
 }
 
 message WatchStatusRequest {

@@ -22,6 +22,8 @@ func (Rollup) Fields() []ent.Field {
 		field.Time("bucket"),
 		field.Int64("checks"),
 		field.Int64("successes"),
+		// Checks during maintenance, which checks and successes leave out.
+		field.Int64("maintenance").Default(0),
 		// Response times of successful checks only; 0 without any.
 		field.Int64("rt_sum_ms"),
 		field.Int64("rt_min_ms"),

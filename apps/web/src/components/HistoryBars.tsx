@@ -6,14 +6,16 @@ import { cn } from "@/lib/utils"
 import type { Bucket } from "@/lib/types"
 import { bucketMs, formatBucket, formatUptime } from "./format"
 
-type Level = "none" | "ok" | "partial" | "down"
+type Level = "none" | "ok" | "maintenance" | "partial" | "down"
 
-const RANK: Record<Level, number> = { none: 0, ok: 1, partial: 2, down: 3 }
+// Maintenance outranks ok but not failures, so a window stays visible when the
+// bar also covers time around it, unless the other checks failed.
+const RANK: Record<Level, number> = { none: 0, ok: 1, maintenance: 2, partial: 3, down: 4 }
 
 function level(b: Bucket): Level {
-  if (b.checks === 0) return "none"
+  if (b.checks === 0) return b.maintenance > 0 ? "maintenance" : "none"
   const r = b.successes / b.checks
-  if (r === 1) return "ok"
+  if (r === 1) return b.maintenance > 0 ? "maintenance" : "ok"
   if (r >= 0.5) return "partial"
   return "down"
 }
@@ -26,6 +28,7 @@ type Bar = {
   span: number
   checks: number
   successes: number
+  maintenance: number
   avgMs: number
   level: Level
   worst: Bucket | null
@@ -48,12 +51,14 @@ function mergeBuckets(history: Bucket[], perBar: number, stride: number): Bar[] 
     if (group.length === 0) return
     let checks = 0
     let successes = 0
+    let maintenance = 0
     let rtSum = 0
     let lvl: Level = "none"
     let worst: Bucket | null = null
     for (const b of group) {
       checks += b.checks
       successes += b.successes
+      maintenance += b.maintenance
       rtSum += b.avgMs * b.successes
       const l = level(b)
       if (RANK[l] > RANK[lvl]) lvl = l
@@ -64,6 +69,7 @@ function mergeBuckets(history: Bucket[], perBar: number, stride: number): Bar[] 
       span: group.length * stride,
       checks,
       successes,
+      maintenance,
       avgMs: successes > 0 ? rtSum / successes : 0,
       level: lvl,
       worst: group.length > 1 ? worst : null,
@@ -180,9 +186,7 @@ function HoverCard({ bar: b, stride, hover }: { bar: Bar; stride: number; hover:
       }
     >
       <div className="font-medium">{formatBucket(b.start, b.span)}</div>
-      {b.checks === 0 ? (
-        <div className="text-muted-foreground">No data</div>
-      ) : (
+      {b.checks > 0 && (
         <div className="text-muted-foreground">
           {formatUptime(b.successes / b.checks, b.checks)} up · {b.successes}/{b.checks} checks
           {b.successes > 0 && ` · avg ${Math.round(b.avgMs)} ms`}
@@ -193,6 +197,12 @@ function HoverCard({ bar: b, stride, hover }: { bar: Bar; stride: number; hover:
           Worst: {formatUptime(w.successes / w.checks, w.checks)} up, {formatBucket(w.start, stride)}
         </div>
       )}
+      {b.maintenance > 0 && (
+        <div className="text-muted-foreground">
+          Maintenance · {b.maintenance} {b.maintenance === 1 ? "check" : "checks"} not counted
+        </div>
+      )}
+      {b.checks === 0 && b.maintenance === 0 && <div className="text-muted-foreground">No data</div>}
     </div>
   )
 }

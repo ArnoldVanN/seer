@@ -3,13 +3,16 @@ package admin_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 	"time"
 
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
@@ -62,6 +65,8 @@ endpoints:
 dashboards: [{ key: main, groups: [web] }]
 sites:
   - { key: main, hosts: [status.aquila.test], dashboards: [main] }
+maintenance:
+  - { key: past, endpoints: [web], start: "2020-01-01T00:00:00Z", end: "2020-01-02T00:00:00Z" }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -92,6 +97,77 @@ sites:
 			if code(err) != connect.CodeUnauthenticated {
 				t.Errorf("%s: %v, want unauthenticated", name, err)
 			}
+		}
+	})
+
+	t.Run("maintenance windows", func(t *testing.T) {
+		start := time.Date(2026, 12, 10, 22, 0, 0, 0, time.UTC)
+		put := func(w *adminv1.MaintenanceWindow) (*adminv1.MaintenanceWindow, error) {
+			resp, err := c.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{Window: w}))
+			if err != nil {
+				return nil, err
+			}
+			return resp.Msg.Window, nil
+		}
+		got, err := put(&adminv1.MaintenanceWindow{
+			Key: "outage", Title: "Platform outage", Groups: []string{"servers"},
+			Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o := got.GetOnce(); o == nil || !o.Start.AsTime().Equal(start) || o.End != nil {
+			t.Errorf("put once = %v, want an open window from %s", got, start)
+		}
+		got, err = put(&adminv1.MaintenanceWindow{
+			Key: "backup", EndpointKeys: []string{"web"},
+			Schedule: &adminv1.MaintenanceWindow_Weekly{Weekly: &adminv1.WeeklySchedule{
+				Start: "03:00", Duration: durationpb.New(30 * time.Minute), Timezone: "Europe/Amsterdam",
+			}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if w := got.GetWeekly(); w == nil || len(w.Days) != 0 || w.Duration.AsDuration() != 30*time.Minute {
+			t.Errorf("put weekly = %v, want every day for 30m", got)
+		}
+
+		for name, w := range map[string]*adminv1.MaintenanceWindow{
+			"no schedule": {Key: "x", Groups: []string{"g"}},
+			"no selector": {Key: "x", Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)}}},
+			"end first": {Key: "x", Groups: []string{"g"}, Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{
+				Start: timestamppb.New(start), End: timestamppb.New(start.Add(-time.Hour)),
+			}}},
+			"bad day": {Key: "x", Groups: []string{"g"}, Schedule: &adminv1.MaintenanceWindow_Weekly{Weekly: &adminv1.WeeklySchedule{
+				Days: []string{"someday"}, Start: "03:00", Duration: durationpb.New(time.Hour),
+			}}},
+		} {
+			if _, err := put(w); code(err) != connect.CodeInvalidArgument {
+				t.Errorf("%s: %v, want invalid argument", name, err)
+			}
+		}
+		if _, err := put(&adminv1.MaintenanceWindow{Key: "past", EndpointKeys: []string{"web"}, Schedule: &adminv1.MaintenanceWindow_Once{
+			Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)},
+		}}); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put config window: %v, want failed precondition", err)
+		}
+		if _, err := c.DeleteMaintenanceWindow(ctx, connect.NewRequest(&adminv1.DeleteMaintenanceWindowRequest{Key: "past"})); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("delete config window: %v, want failed precondition", err)
+		}
+
+		if _, err := c.DeleteMaintenanceWindow(ctx, connect.NewRequest(&adminv1.DeleteMaintenanceWindowRequest{Key: "outage"})); err != nil {
+			t.Fatal(err)
+		}
+		list, err := c.ListMaintenanceWindows(ctx, connect.NewRequest(&adminv1.ListMaintenanceWindowsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var keys []string
+		for _, it := range list.Msg.Windows {
+			keys = append(keys, fmt.Sprintf("%s:%s", it.Key, it.Source))
+		}
+		if want := []string{"backup:SOURCE_API", "past:SOURCE_CONFIG"}; !slices.Equal(keys, want) {
+			t.Errorf("windows = %v, want %v", keys, want)
 		}
 	})
 

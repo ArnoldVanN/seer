@@ -75,6 +75,11 @@ func Successes(v int64) predicate.Rollup {
 	return predicate.Rollup(sql.FieldEQ(FieldSuccesses, v))
 }
 
+// Maintenance applies equality check predicate on the "maintenance" field. It's identical to MaintenanceEQ.
+func Maintenance(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldEQ(FieldMaintenance, v))
+}
+
 // RtSumMs applies equality check predicate on the "rt_sum_ms" field. It's identical to RtSumMsEQ.
 func RtSumMs(v int64) predicate.Rollup {
 	return predicate.Rollup(sql.FieldEQ(FieldRtSumMs, v))
@@ -248,6 +253,46 @@ func SuccessesLT(v int64) predicate.Rollup {
 // SuccessesLTE applies the LTE predicate on the "successes" field.
 func SuccessesLTE(v int64) predicate.Rollup {
 	return predicate.Rollup(sql.FieldLTE(FieldSuccesses, v))
+}
+
+// MaintenanceEQ applies the EQ predicate on the "maintenance" field.
+func MaintenanceEQ(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldEQ(FieldMaintenance, v))
+}
+
+// MaintenanceNEQ applies the NEQ predicate on the "maintenance" field.
+func MaintenanceNEQ(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldNEQ(FieldMaintenance, v))
+}
+
+// MaintenanceIn applies the In predicate on the "maintenance" field.
+func MaintenanceIn(vs ...int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldIn(FieldMaintenance, vs...))
+}
+
+// MaintenanceNotIn applies the NotIn predicate on the "maintenance" field.
+func MaintenanceNotIn(vs ...int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldNotIn(FieldMaintenance, vs...))
+}
+
+// MaintenanceGT applies the GT predicate on the "maintenance" field.
+func MaintenanceGT(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldGT(FieldMaintenance, v))
+}
+
+// MaintenanceGTE applies the GTE predicate on the "maintenance" field.
+func MaintenanceGTE(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldGTE(FieldMaintenance, v))
+}
+
+// MaintenanceLT applies the LT predicate on the "maintenance" field.
+func MaintenanceLT(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldLT(FieldMaintenance, v))
+}
+
+// MaintenanceLTE applies the LTE predicate on the "maintenance" field.
+func MaintenanceLTE(v int64) predicate.Rollup {
+	return predicate.Rollup(sql.FieldLTE(FieldMaintenance, v))
 }
 
 // RtSumMsEQ applies the EQ predicate on the "rt_sum_ms" field.

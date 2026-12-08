@@ -41,7 +41,7 @@ These are a public contract and won't change without a major version:
 --seer-font  --seer-font-mono  --seer-radius  --seer-max-width
 --seer-bg  --seer-surface  --seer-subtle  --seer-border  --seer-text  --seer-muted
 --seer-accent  --seer-accent-foreground
---seer-up  --seer-partial  --seer-down  --seer-unknown  --seer-nodata
+--seer-up  --seer-partial  --seer-down  --seer-unknown  --seer-nodata  --seer-maintenance
 ```
 
 The UI is built with Tailwind and shadcn/ui. shadcn's tokens (`--background`,
@@ -53,13 +53,13 @@ readable.
 **Classes** (stable hooks on elements; style them freely): `seer-header`,
 `seer-brand`, `seer-logo`, `seer-title`, `seer-main`,
 `seer-footer`, `seer-footer-text`, `seer-footer-links`, `seer-powered-by`, `seer-tabs`, `seer-tab`, `seer-toolbar`, `seer-ranges`,
-`seer-range`, `seer-overall`, `seer-live`, `seer-dashboard`, `seer-group`,
+`seer-range`, `seer-overall`, `seer-overall-link`, `seer-live`, `seer-dashboard`, `seer-group`,
 `seer-dashboard-description`, `seer-group-title`, `seer-endpoints`, `seer-endpoint`, `seer-endpoint-name`,
 `seer-endpoint-description`, `seer-endpoint-links`,
 `seer-endpoint-meta`, `seer-uptime`, `seer-status-dot`, `seer-history`,
 `seer-history-bar`, `seer-history-tooltip`, `seer-filters`, `seer-search`,
 `seer-status-filter`, `seer-empty`, `seer-endpoint-detail`, `seer-stats`, `seer-rt-chart`, `seer-rt-outage`,
-`seer-results`, `seer-login`, `seer-account`.
+`seer-results`, `seer-maintenance`, `seer-maintenance-notice`, `seer-maintenance-endpoint`, `seer-login`, `seer-account`.
 
 Built-in styles are Tailwind utilities, so your rules usually win at equal
 specificity; add a class or attribute to the selector if one doesn't.
@@ -68,13 +68,14 @@ specificity; add a class or attribute to the selector if one doesn't.
 
 | Attribute | On | Values |
 |---|---|---|
-| `data-status` | endpoint rows, status dots | `up`, `down`, `unknown`, `paused` |
-| `data-level` | history bars | `ok`, `partial`, `down`, `none` |
-| `data-state` | `.seer-overall` | `operational`, `degraded`, `outage`, `paused` |
+| `data-status` | endpoint rows, status dots | `up`, `down`, `unknown`, `paused`, `maintenance` |
+| `data-level` | history bars | `ok`, `partial`, `down`, `maintenance`, `none` |
+| `data-state` | `.seer-overall` | `operational`, `degraded`, `outage`, `paused`, `maintenance` |
 | `data-dashboard`, `data-group`, `data-endpoint` | containers | the config key |
 | `data-visibility` | tabs | `public`, `private` |
 | `data-live` | `.seer-live` | `true`, `false` |
 | `data-collapsed` | `.seer-group` | `true`, `false` |
+| `data-highlighted` | `.seer-endpoint`, for 2.5s after its name is clicked in a maintenance notice | present or absent. The default style is the `seer-highlight` animation, so override `animation` to change it. |
 | `data-scheme` | `.seer-logo`, when a light and dark logo are both shown | `light`, `dark` |
 
 ## Examples

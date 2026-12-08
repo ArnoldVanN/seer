@@ -33,6 +33,7 @@
   --seer-down: oklch(0.577 0.245 27.325);
   --seer-unknown: oklch(0.708 0 0);
   --seer-nodata: oklch(0.922 0 0);
+  --seer-maintenance: oklch(0.623 0.214 259.815);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -116,6 +117,7 @@
   --color-down: var(--seer-down);
   --color-unknown: var(--seer-unknown);
   --color-nodata: var(--seer-nodata);
+  --color-maintenance: var(--seer-maintenance);
   --container-page: var(--seer-max-width);
 }
 
@@ -150,6 +152,9 @@
   .seer-status-dot[data-status="paused"] {
     @apply bg-transparent ring-2 ring-unknown ring-inset;
   }
+  .seer-status-dot[data-status="maintenance"] {
+    @apply bg-maintenance;
+  }
 
   .seer-history-bar {
     @apply bg-nodata;
@@ -163,6 +168,14 @@
   .seer-history-bar[data-level="down"] {
     @apply bg-down;
   }
+  .seer-history-bar[data-level="maintenance"] {
+    @apply bg-maintenance;
+  }
+
+  /* An endpoint revealed from a maintenance notice. */
+  .seer-endpoint[data-highlighted] {
+    animation: seer-highlight 2.5s ease-out;
+  }
 
   .seer-overall {
     @apply bg-up text-white;
@@ -175,5 +188,18 @@
   }
   .seer-overall[data-state="paused"] {
     @apply bg-unknown;
+  }
+  .seer-overall[data-state="maintenance"] {
+    @apply bg-maintenance;
+  }
+}
+
+@keyframes seer-highlight {
+  from,
+  40% {
+    background-color: color-mix(in oklch, var(--seer-maintenance) 18%, transparent);
+  }
+  to {
+    background-color: transparent;
   }
 }

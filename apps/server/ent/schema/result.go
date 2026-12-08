@@ -23,6 +23,8 @@ func (Result) Fields() []ent.Field {
 		field.Bool("success"),
 		field.Int64("response_time_ms"),
 		field.String("error").Default(""),
+		field.Bool("maintenance").Default(false).
+			Comment("Checked during a maintenance window: kept, but left out of uptime."),
 		field.JSON("conditions", []ConditionResult{}).Optional(),
 	}
 }

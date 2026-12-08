@@ -28,6 +28,9 @@ type Site struct {
 	// Endpoints owned by this site. Its dashboards match groups among these
 	// only, so two sites can each have a group with the same name.
 	Endpoints []Endpoint `yaml:"endpoints"`
+	// Maintenance windows owned by this site. Their groups match among the
+	// site's endpoints, like its dashboards'.
+	Maintenance []Maintenance `yaml:"maintenance"`
 
 	// Resolved dashboard keys, in order.
 	Dashboards []string `yaml:"-"`
@@ -73,7 +76,7 @@ func (s *SiteDashboard) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
-// flattenSites moves site-owned endpoints and dashboards into the top-level
+// flattenSites moves site-owned endpoints, dashboards and maintenance windows into the top-level
 // lists, marked with their site, so the rest of seer sees one list of each.
 // It runs before defaults and validation.
 func (c *Config) flattenSites() {
@@ -84,6 +87,11 @@ func (c *Config) flattenSites() {
 			c.Endpoints = append(c.Endpoints, e)
 		}
 		s.Endpoints = nil
+		for _, m := range s.Maintenance {
+			m.Site = s.Key
+			c.Maintenance = append(c.Maintenance, m)
+		}
+		s.Maintenance = nil
 		s.Dashboards = nil
 		for _, entry := range s.DashboardEntries {
 			if entry.Def == nil {

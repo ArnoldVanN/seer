@@ -1,14 +1,16 @@
 // Plain view models handed to client components. Protobuf messages carry
 // bigints and class-like metadata, so pages convert them first.
 
-export type Status = "up" | "down" | "unknown" | "paused"
+export type Status = "up" | "down" | "unknown" | "paused" | "maintenance"
 
 // Response times (avgMs, minMs, maxMs) cover successful checks only, and are
-// 0 when there were none.
+// 0 when there were none. Checks during maintenance are counted apart and
+// left out of checks and successes.
 export type Bucket = {
   start: string
   checks: number
   successes: number
+  maintenance: number
   avgMs: number
   minMs: number
   maxMs: number
@@ -39,6 +41,18 @@ export type DashboardView = {
   groups: { name: string; endpoints: EndpointView[] }[]
   // The dashboard's own CSS from config, if any.
   customCss: string
+  maintenance: MaintenanceView[]
+}
+
+// One occurrence of a maintenance window, in progress or upcoming.
+export type MaintenanceView = {
+  key: string
+  title: string
+  description: string
+  start: string
+  // Null while it has no planned end.
+  end: string | null
+  endpointKeys: string[]
 }
 
 export type DashboardSummary = {
@@ -52,6 +66,7 @@ export type ResultView = {
   success: boolean
   responseTimeMs: number
   error: string
+  maintenance: boolean
 }
 
 export type SiteView = {

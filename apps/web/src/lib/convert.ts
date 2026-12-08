@@ -7,6 +7,7 @@ import {
   type DashboardSummary as PbSummary,
   type Endpoint,
   type Link,
+  type MaintenanceNotice,
   type Result,
 } from "@seer/protos/common"
 import {
@@ -15,6 +16,7 @@ import {
   type DashboardView,
   type EndpointView,
   type LinkView,
+  type MaintenanceView,
   type Range,
   type ResultView,
   type Status as StatusView,
@@ -43,6 +45,7 @@ export function toStatus(s: Status): StatusView {
   if (s === Status.UP) return "up"
   if (s === Status.DOWN) return "down"
   if (s === Status.PAUSED) return "paused"
+  if (s === Status.MAINTENANCE) return "maintenance"
   return "unknown"
 }
 
@@ -63,6 +66,7 @@ export function toEndpoint(e: Endpoint): EndpointView {
       start: iso(b.start) ?? "",
       checks: Number(b.checks),
       successes: Number(b.successes),
+      maintenance: Number(b.maintenance),
       avgMs: b.avgResponseTimeMs,
       minMs: Number(b.minResponseTimeMs),
       maxMs: Number(b.maxResponseTimeMs),
@@ -81,6 +85,18 @@ export function toDashboard(d: Dashboard): DashboardView {
     range: fromRange(d.historyRange),
     groups: d.groups.map((g) => ({ name: g.name, endpoints: g.endpoints.map(toEndpoint) })),
     customCss: d.customCss,
+    maintenance: d.maintenance.map(toMaintenance),
+  }
+}
+
+export function toMaintenance(m: MaintenanceNotice): MaintenanceView {
+  return {
+    key: m.key,
+    title: m.title,
+    description: m.description,
+    start: iso(m.start) ?? "",
+    end: iso(m.end),
+    endpointKeys: m.endpointKeys,
   }
 }
 
@@ -94,5 +110,6 @@ export function toResult(r: Result): ResultView {
     success: r.success,
     responseTimeMs: Number(r.responseTimeMs),
     error: r.error,
+    maintenance: r.maintenance,
   }
 }
