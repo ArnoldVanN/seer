@@ -20,18 +20,22 @@ export function bucketMs(history: { start: string }[]): number {
   return history.length > 1 ? Date.parse(history[1].start) - Date.parse(history[0].start) : DAY_MS
 }
 
-// The span a bucket covers, e.g. "Oct 29, 08:00 – 12:00 UTC" or
-// "Oct 28 – Oct 29, 2026". A fixed locale, not the viewer's: these render on
-// the server and hydrate in the browser, and a locale difference would make
-// the markup mismatch.
-export function formatBucket(iso: string, stride: number): string {
+// The span a bucket covers, e.g. "Oct 29, 08:00 – 12:00 UTC",
+// "Oct 28, 20:00 – Oct 29, 04:00 UTC" or "Oct 28 – Oct 29, 2026". A fixed
+// locale, not the viewer's: these render on the server and hydrate in the
+// browser, and a locale difference would make the markup mismatch.
+export function formatBucket(iso: string, span: number): string {
   const start = new Date(iso)
+  const end = new Date(start.getTime() + span)
   const date = (d: Date, year?: boolean) =>
     d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" })
-  if (stride >= DAY_MS) {
-    if (stride === DAY_MS) return date(start, true)
-    return `${date(start)} – ${date(new Date(start.getTime() + stride - DAY_MS), true)}`
+  if (span % DAY_MS === 0 && start.getTime() % DAY_MS === 0) {
+    if (span === DAY_MS) return date(start, true)
+    return `${date(start)} – ${date(new Date(end.getTime() - DAY_MS), true)}`
   }
   const time = (d: Date) => d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
-  return `${date(start)}, ${time(start)} – ${time(new Date(start.getTime() + stride))} UTC`
+  const sameDay = Math.floor(start.getTime() / DAY_MS) === Math.floor((end.getTime() - 1) / DAY_MS)
+  return sameDay
+    ? `${date(start)}, ${time(start)} – ${time(end)} UTC`
+    : `${date(start)}, ${time(start)} – ${date(end)}, ${time(end)} UTC`
 }
