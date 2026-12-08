@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.1.7](https://github.com/ArnoldVanN/seer/compare/v0.1.6...v0.1.7) - 2026-12-08
+
+### Features
+
+- maintenance windows ([#34](https://github.com/ArnoldVanN/seer/pull/34)) ([8cad3e3](https://github.com/ArnoldVanN/seer/commit/8cad3e3b5e3bab9b82653d7148e8c33689309aca))
+
+### Bug Fixes
+
+- mobile history bars ([#32](https://github.com/ArnoldVanN/seer/pull/32)) ([a946741](https://github.com/ArnoldVanN/seer/commit/a9467414df3f42f9700548098f7ef6a6f43c459d))
+- **deps:** update all non-major dependencies ([#25](https://github.com/ArnoldVanN/seer/pull/25)) ([d85b23d](https://github.com/ArnoldVanN/seer/commit/d85b23d6477089e601f2d2838d2abc0e488d99a2))
+
+### Other
+
+- **deps:** update module github.com/gohugoio/hugo to v0.170.0 [security] ([#28](https://github.com/ArnoldVanN/seer/pull/28)) ([826ad00](https://github.com/ArnoldVanN/seer/commit/826ad00e8bd3738a4a885f20f7d94a406fcbd4b8))
+- **deps:** lock file maintenance ([#27](https://github.com/ArnoldVanN/seer/pull/27)) ([6f6cbcd](https://github.com/ArnoldVanN/seer/commit/6f6cbcd725ba64f6a08b7ebc5dfe6675f33dfb03))
+
 ## [v0.1.6](https://github.com/ArnoldVanN/seer/compare/v0.1.5...v0.1.6) - 2026-11-25
 
 ### Features
