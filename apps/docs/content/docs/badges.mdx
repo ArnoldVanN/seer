@@ -1,6 +1,6 @@
 ---
 title: Badges
-description: Embed an endpoint's status or uptime as an SVG badge.
+description: Embed an endpoint's status or uptime as an SVG badge, or read it as JSON.
 ---
 
 Every endpoint on a public dashboard has two badges, served by the web app on
@@ -19,18 +19,39 @@ each site's hostname:
 ### Options
 
 - `label` replaces the left-hand text, e.g. `?label=api`.
-- `range` (uptime only) is one of `24h`, `7d`, `30d`, `90d` or `1y`; the
+- `range` (uptime and JSON only) is one of `24h`, `7d`, `30d`, `90d` or `1y`; the
   default is `90d`, like an endpoint's page.
 
 Uptime is green from 99.9%, amber from 99% and red below that. With no checks
 in the range the badge says `no data`.
+
+### JSON
+
+`/badge/<endpoint>/json` returns the same data as JSON, for sites that draw
+their own status UI. It's served with `Access-Control-Allow-Origin: *`, so a
+browser on any origin can fetch it.
+
+```json
+{
+  "key": "api",
+  "name": "API",
+  "status": "up",
+  "uptime": 0.99982,
+  "range": "30d"
+}
+```
+
+`uptime` is a fraction from 0 to 1, and `null` when there were no checks in
+the range. `range` is the range used: the default when `?range=` is missing or
+not one of the values above. An unknown endpoint answers with a 404 and
+`{ "error": "not found" }`.
 
 ### Visibility
 
 Badges only exist for endpoints on a public dashboard of the site they're
 requested from. Endpoints that are only on private dashboards, and every
 endpoint on a [private site](/docs/configuration/sites), answer with a grey
-`not found` badge and a 404, the same as a key that doesn't exist.
+`not found` badge (or a JSON error) and a 404, the same as a key that doesn't exist.
 
 Responses are cached for 30 seconds (`Cache-Control: public, max-age=30`), on
 top of the web app's 15-second cache of public data. Image proxies such as
