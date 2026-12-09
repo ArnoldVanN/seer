@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://seer.arnovannieuwenhuyzen.com/docs
+    about: Configuration reference and guides
+  - name: Report a security vulnerability
+    url: https://github.com/ArnoldVanN/seer/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue
