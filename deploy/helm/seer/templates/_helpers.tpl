@@ -135,10 +135,16 @@ spec:
             {{- toYaml $sc | nindent 12 }}
           volumeMounts:
             - { name: config, mountPath: /config, readOnly: true }
+            {{- with $root.Values.server.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
       volumes:
         - name: config
           configMap:
             name: {{ include "seer.fullname" $root }}-config
+        {{- with $root.Values.server.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- with $v.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

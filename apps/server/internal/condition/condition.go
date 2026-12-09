@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 )
 
 // Context is what a checker observed; placeholders resolve against it.
@@ -167,8 +169,8 @@ func (c *Context) resolveValue(s string) (any, error) {
 		return nil, fmt.Errorf("unknown placeholder %s", s)
 	}
 	// Durations on the right of [CERTIFICATE_EXPIRATION] or [RESPONSE_TIME]
-	// compare as milliseconds.
-	if d, err := time.ParseDuration(s); err == nil && !isNumber(s) {
+	// compare as milliseconds. They take d, w and y as well as Go's units.
+	if d, err := config.ParseDuration(s); err == nil && s != "" && !isNumber(s) {
 		return strconv.FormatInt(d.Milliseconds(), 10), nil
 	}
 	return strings.Trim(s, `"`), nil

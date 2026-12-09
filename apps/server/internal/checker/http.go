@@ -2,13 +2,10 @@ package checker
 
 import (
 	"context"
-	"crypto/tls"
 	"io"
-	"net"
 	"net/http"
 	"net/http/httptrace"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/condition"
@@ -18,22 +15,8 @@ import (
 // Bodies past this are cut off; conditions only see the first part.
 const maxBody = 1 << 20
 
-var (
-	clientsMu sync.Mutex
-	clients   = map[bool]*http.Client{}
-)
-
-func httpClient(insecure bool) *http.Client {
-	clientsMu.Lock()
-	defer clientsMu.Unlock()
-	if c, ok := clients[insecure]; ok {
-		return c
-	}
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.TLSClientConfig = &tls.Config{InsecureSkipVerify: insecure} //nolint:gosec // opt-in per endpoint
-	// Keep-alives would hide connection problems and skew response times.
-	t.DisableKeepAlives = true
-	c := &http.Client{
+func newHTTPClient(t *http.Transport) *http.Client {
+	return &http.Client{
 		Transport: t,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if len(via) >= 10 {
@@ -42,8 +25,6 @@ func httpClient(insecure bool) *http.Client {
 			return nil
 		},
 	}
-	clients[insecure] = c
-	return c
 }
 
 func probeHTTP(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
@@ -64,16 +45,15 @@ func probeHTTP(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 		req.Header.Set(k, v)
 	}
 
-	req = req.WithContext(httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
-		GotConn: func(info httptrace.GotConnInfo) {
-			if addr, ok := info.Conn.RemoteAddr().(*net.TCPAddr); ok {
-				out.IP = addr.IP.String()
-			}
-		},
-	}))
+	req = req.WithContext(traceIP(ctx, out))
 
+	t, err := httpTransport(e)
+	if err != nil {
+		return err
+	}
+	defer t.CloseIdleConnections()
 	start := time.Now()
-	resp, err := httpClient(e.Insecure).Do(req)
+	resp, err := newHTTPClient(t).Do(req)
 	if err != nil {
 		out.ResponseTime = time.Since(start)
 		return err
@@ -81,10 +61,19 @@ func probeHTTP(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 	defer resp.Body.Close()
 	out.Connected = true
 	out.Status = resp.StatusCode
-	if resp.TLS != nil && len(resp.TLS.PeerCertificates) > 0 {
-		out.CertificateExpiration = time.Until(resp.TLS.PeerCertificates[0].NotAfter)
+	if resp.TLS != nil {
+		certExpiration(out, *resp.TLS)
 	}
 	out.Body, err = io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	out.ResponseTime = time.Since(start)
 	return err
+}
+
+// traceIP sets [IP] to the address Seer connected to. With client.proxy set
+// that is the proxy's IP, not the target's: only the proxy connects to the
+// target.
+func traceIP(ctx context.Context, out *condition.Context) context.Context {
+	return httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+		GotConn: func(info httptrace.GotConnInfo) { setIP(out, info.Conn) },
+	})
 }

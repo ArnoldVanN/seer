@@ -28,10 +28,15 @@ type Outcome struct {
 type probe func(ctx context.Context, e *config.Endpoint, out *condition.Context) error
 
 var probes = map[string]probe{
-	"http": probeHTTP,
-	"tcp":  probeTCP,
-	"dns":  probeDNS,
-	"icmp": probeICMP,
+	"http":      probeHTTP,
+	"tcp":       probeTCP,
+	"dns":       probeDNS,
+	"icmp":      probeICMP,
+	"ssh":       probeSSH,
+	"tls":       probeTLS,
+	"starttls":  probeTLS,
+	"websocket": probeWebSocket,
+	"grpc":      probeGRPC,
 }
 
 func Run(ctx context.Context, e *config.Endpoint) Outcome {

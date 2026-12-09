@@ -12,8 +12,9 @@ Highly available, self-hosted status pages and uptime monitoring.
 **📖 Documentation: [seer.arnovannieuwenhuyzen.com/docs](https://seer.arnovannieuwenhuyzen.com/docs)**
 [![Docs status](https://status.arnovannieuwenhuyzen.com/badge/seer-arnovannieuwenhuyzen-com?label=docs)](https://status.arnovannieuwenhuyzen.com/e/seer-arnovannieuwenhuyzen-com)
 
-Seer checks your endpoints (HTTP, TCP, DNS, ICMP), accepts heartbeats, and serves a public status page,
-plus private dashboards for your team. It's configured from one YAML file, like
+Seer checks your endpoints (HTTP, TCP, DNS, ICMP, SSH, TLS, WebSocket, gRPC),
+accepts heartbeats, and serves a public status page, plus private dashboards
+for your team. It's configured from one YAML file, like
 [Gatus](https://github.com/TwiN/gatus), but every replica is stateless, so you
 can run as many as you want:
 
@@ -150,7 +151,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 ## To do
 
 - [ ] Announcements / incident notes on status pages
-- [ ] More checkers: SSH, STARTTLS, WebSocket, gRPC; HTTP client options (mTLS, proxy, DNS resolver)
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support

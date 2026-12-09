@@ -23,18 +23,24 @@ func hostPort(raw string) string {
 	return raw
 }
 
+// withPort adds port to addr unless it has one. addr may be an IPv6 literal,
+// with or without brackets.
+func withPort(addr, port string) string {
+	if _, _, err := net.SplitHostPort(addr); err == nil {
+		return addr
+	}
+	return net.JoinHostPort(strings.Trim(addr, "[]"), port)
+}
+
 func probeTCP(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
 	start := time.Now()
-	var d net.Dialer
-	conn, err := d.DialContext(ctx, "tcp", hostPort(e.URL))
+	conn, err := dialer(e).DialContext(ctx, "tcp", hostPort(e.URL))
 	out.ResponseTime = time.Since(start)
 	if err != nil {
 		return err
 	}
 	defer conn.Close()
 	out.Connected = true
-	if addr, ok := conn.RemoteAddr().(*net.TCPAddr); ok {
-		out.IP = addr.IP.String()
-	}
+	setIP(out, conn)
 	return nil
 }
