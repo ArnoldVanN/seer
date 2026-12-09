@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Seer doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Configure an endpoint with …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config
+      description: The part of your Seer config involved. Remove secrets, tokens and DSNs.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Server logs or browser console output around the problem.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Seer version
+      placeholder: v0.1.7
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: How do you run Seer?
+      options:
+        - Helm chart
+        - Docker / docker compose
+        - Binary
+        - From source
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: replicas
+    attributes:
+      label: Number of replicas and Postgres version
+      placeholder: 3 replicas, Postgres 17
