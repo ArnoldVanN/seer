@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.1.8](https://github.com/ArnoldVanN/seer/compare/v0.1.7...v0.1.8) - 2026-12-09
+
+### Features
+
+- ssh, tls, starttls, websocket and grpc checks, and client options ([#35](https://github.com/ArnoldVanN/seer/pull/35)) ([6b1fe20](https://github.com/ArnoldVanN/seer/commit/6b1fe205c452bd9ef924c8afa49ec402a8d4c156))
+
 ## [v0.1.7](https://github.com/ArnoldVanN/seer/compare/v0.1.6...v0.1.7) - 2026-12-08
 
 ### Features
