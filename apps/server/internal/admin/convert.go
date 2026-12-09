@@ -38,6 +38,15 @@ func endpointFromProto(in *adminv1.Endpoint) config.Endpoint {
 	if in.Dns != nil {
 		e.DNS = &config.DNSQuery{Name: in.Dns.Name, Type: in.Dns.Type}
 	}
+	if c := in.Client; c != nil {
+		e.Client = &config.ClientOptions{Proxy: c.Proxy, DNSResolver: c.DnsResolver}
+		if t := c.Tls; t != nil {
+			e.Client.TLS = &config.ClientTLS{CertFile: t.CertFile, KeyFile: t.KeyFile, CAFile: t.CaFile}
+		}
+		if s := c.Ssh; s != nil {
+			e.Client.SSH = &config.ClientSSH{HostKeys: s.HostKeys}
+		}
+	}
 	for _, a := range in.Alerts {
 		e.Alerts = append(e.Alerts, config.Alert{
 			Type:             a.Type,
@@ -79,6 +88,15 @@ func endpointToProto(e config.Endpoint) *adminv1.Endpoint {
 	}
 	if e.DNS != nil {
 		out.Dns = &adminv1.DNSQuery{Name: e.DNS.Name, Type: e.DNS.Type}
+	}
+	if c := e.Client; c != nil {
+		out.Client = &adminv1.ClientOptions{Proxy: c.Proxy, DnsResolver: c.DNSResolver}
+		if t := c.TLS; t != nil {
+			out.Client.Tls = &adminv1.ClientTLS{CertFile: t.CertFile, KeyFile: t.KeyFile, CaFile: t.CAFile}
+		}
+		if s := c.SSH; s != nil {
+			out.Client.Ssh = &adminv1.ClientSSH{HostKeys: s.HostKeys}
+		}
 	}
 	for _, a := range e.Alerts {
 		out.Alerts = append(out.Alerts, &adminv1.Alert{

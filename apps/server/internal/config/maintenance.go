@@ -89,7 +89,7 @@ func (m Maintenance) Schedule() (Schedule, error) {
 			s.end = start.Add(m.Duration.D())
 		}
 		if m.Timezone != "" {
-			return Schedule{}, fmt.Errorf("timezone is only for weekly windows; put the offset in start")
+			return Schedule{}, fmt.Errorf("timezone is only for weekly windows: put the offset in start")
 		}
 		return s, nil
 	}
@@ -113,7 +113,7 @@ func (m Maintenance) Schedule() (Schedule, error) {
 	}
 	s.hour, s.minute = tod.Hour(), tod.Minute()
 	if m.End != "" {
-		return Schedule{}, fmt.Errorf("end is only for one-off windows; use duration")
+		return Schedule{}, fmt.Errorf("end is only for one-off windows: use duration")
 	}
 	if s.duration <= 0 || s.duration > MaxMaintenanceDuration {
 		return Schedule{}, fmt.Errorf("duration is required for a weekly window, up to 168h")

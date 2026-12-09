@@ -23,13 +23,14 @@ endpoints:
 | `group` | `""` | |
 | `description` | | Shown under the name on dashboards and on the endpoint's page. |
 | `links` | | `[{name, url}]`, shown as buttons on the endpoint's page, e.g. a runbook or the service itself. |
-| `type` | from URL | `http`, `tcp` (`tcp://host:port`), `dns` (`dns://server`), `icmp` (`icmp://host`), or `push` when there's a `token` and no URL. |
+| `type` | from URL | `http`, `tcp` (`tcp://host:port`), `dns` (`dns://server`), `icmp` (`icmp://host`), `ssh` (`ssh://host`), `tls` (`tls://host:port`), `starttls` (`starttls://host:port`), `websocket` (`ws://` or `wss://`), `grpc` (`grpc://host:port` or `grpcs://`), or `push` when there's a `token` and no URL. |
 | `url` | required | Not for push endpoints. |
 | `interval` | `60s` | |
 | `timeout` | `10s` | |
 | `paused` | `false` | Stop checks but keep it on dashboards and badges, shown as `paused`. Paused time doesn't count toward uptime, and failure counts and alerts start fresh after unpausing. |
-| `method`, `headers`, `body` | `GET` | HTTP only. A `Host` header overrides the request host. |
+| `method`, `headers`, `body` | `GET` | `method` is HTTP only. `headers` also go with WebSocket handshakes and as gRPC metadata. A `Host` header overrides the request host. `body` is also the WebSocket message. |
 | `insecure` | `false` | Skip TLS verification. |
+| `client` | | Proxy, DNS resolver, client certificates and SSH host keys. See [Client options](#client-options). |
 | `dns` | | `{name, type}` for DNS checks; type defaults to `A`. |
 | `conditions` | required | All must pass. Not for push endpoints. |
 | `token`, `grace` | | Push endpoints only; see [Push endpoints](/docs/push). |
@@ -39,7 +40,7 @@ endpoints:
 
 ## Check types
 
-<Tabs items={['HTTP', 'TCP', 'DNS', 'ICMP', 'Push']}>
+<Tabs items={['HTTP', 'TCP', 'DNS', 'ICMP', 'SSH', 'TLS', 'WebSocket', 'gRPC', 'Push']}>
   <Tab value="HTTP">
     ```yaml
     - key: website
@@ -72,6 +73,81 @@ endpoints:
     ICMP uses unprivileged ping. In Kubernetes, set `worker.privilegedIcmp`
     if your nodes don't allow it.
   </Tab>
+  <Tab value="SSH">
+    ```yaml
+    - key: bastion
+      url: ssh://bastion.internal   # port 22 unless given
+      conditions: ["[CONNECTED] == true", "[BODY] == pat(SSH-2.0-OpenSSH*)"]
+    ```
+
+    Seer completes the key exchange and disconnects before logging in, so it
+    needs no credentials and leaves no failed logins in the server's logs.
+    `[CONNECTED]` means the server got that far, and `[BODY]` is its version
+    line.
+
+    Without host keys, anything that speaks SSH on that address passes. To
+    check it's the right server, pin its keys under
+    [`client.ssh.hostKeys`](#client-options):
+
+    ```yaml
+    - key: bastion
+      url: ssh://bastion.internal
+      conditions: ["[CONNECTED] == true"]
+      client:
+        ssh:
+          hostKeys:
+            - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+    ```
+
+    Get them with `ssh-keyscan bastion.internal | cut -d' ' -f2-`, or from
+    `/etc/ssh/ssh_host_*_key.pub` on the server. Seer asks the server to sign
+    with one of the listed key types, so pinning a single key is enough, but
+    if you list several types, list the server's current key for each. A key
+    that doesn't match fails the check, and the error shows the fingerprint
+    the server presented.
+  </Tab>
+  <Tab value="TLS">
+    ```yaml
+    - key: smtps
+      url: tls://mail.acme.com:465
+      conditions: ["[CONNECTED] == true", "[CERTIFICATE_EXPIRATION] > 14d"]
+    - key: smtp-submission
+      url: starttls://mail.acme.com:587
+      conditions: ["[CONNECTED] == true", "[CERTIFICATE_EXPIRATION] > 14d"]
+    ```
+
+    `tls` handshakes straight away. `starttls` speaks SMTP first and upgrades
+    the session with `STARTTLS`. Either way, `[CONNECTED]` means the handshake
+    passed, including certificate verification unless `insecure` is set. The
+    port is required.
+  </Tab>
+  <Tab value="WebSocket">
+    ```yaml
+    - key: live-feed
+      url: wss://acme.com/ws
+      body: '{"type":"ping"}'
+      conditions: ["[STATUS] == 101", "[BODY].type == pong"]
+    ```
+
+    With a `body`, Seer sends it as a text message and reads one message back
+    into `[BODY]`. Without one it only checks the upgrade. `[STATUS]` is the
+    handshake's HTTP status.
+  </Tab>
+  <Tab value="gRPC">
+    ```yaml
+    - key: orders
+      url: grpcs://orders.internal:443/acme.orders.v1.OrderService
+      headers: { authorization: "Bearer ${ORDERS_TOKEN}" }
+      conditions: ["[BODY].status == SERVING"]
+    ```
+
+    Calls the standard [health service](https://grpc.io/docs/guides/health-checking/)
+    (`grpc.health.v1.Health/Check`). `grpc://` is plaintext HTTP/2 and
+    `grpcs://` is TLS. The path names the service to ask about, or leave it off
+    to ask about the whole server. `[BODY].status` is `SERVING`,
+    `NOT_SERVING` or `UNKNOWN`. An unknown service fails the check with
+    `NotFound`, but `[CONNECTED]` is still `true`.
+  </Tab>
   <Tab value="Push">
     ```yaml
     - key: nightly-backup
@@ -91,17 +167,45 @@ endpoints:
 
 | Placeholder | |
 |---|---|
-| `[STATUS]` | HTTP status code. |
+| `[STATUS]` | HTTP status code (WebSocket: of the handshake). |
 | `[RESPONSE_TIME]` | Milliseconds. Compare with a number or a duration (`500`, `1s`). |
-| `[BODY]` | Response body (DNS: first answer). |
+| `[BODY]` | Response body. For DNS it's the first answer, for SSH the version line, for WebSocket the first message and for gRPC `{"status": …}`. |
 | `[BODY].a.b[0].c` | JSON path into the body. |
 | `[CONNECTED]` | `true` if a connection was made. |
 | `[IP]` | Resolved IP. |
-| `[CERTIFICATE_EXPIRATION]` | Time until the TLS certificate expires, e.g. `> 7d`. |
+| `[CERTIFICATE_EXPIRATION]` | Time until the TLS certificate expires, e.g. `> 7d`. Units are `ms`, `s`, `m`, `h`, `d`, `w` and `y`. |
 | `[DNS_RCODE]` | `NOERROR`, `NXDOMAIN`, … |
 
 Functions: `len([BODY].items) > 0`, `[BODY] == pat(*ok*)`,
 `[STATUS] == any(200, 204)`.
+
+## Client options
+
+```yaml
+- key: internal-api
+  url: https://api.internal/health
+  conditions: ["[STATUS] == 200"]
+  client:
+    proxy: http://proxy.internal:3128
+    dnsResolver: tcp://10.0.0.53:53
+    tls:
+      certFile: /etc/seer/certs/tls.crt
+      keyFile: /etc/seer/certs/tls.key
+      caFile: /etc/seer/certs/ca.crt
+```
+
+| Key | Types | |
+|---|---|---|
+| `proxy` | http, websocket | An `http`, `https` or `socks5` URL. Without it, Seer uses `HTTPS_PROXY` and `NO_PROXY` from its environment. Through a proxy, `[IP]` is the proxy's IP, not the target's. |
+| `dnsResolver` | all but dns, icmp and push | A nameserver IP to resolve the host with instead of the system's: `1.1.1.1`, `udp://1.1.1.1:53` or `tcp://1.1.1.1:53`. |
+| `tls.certFile`, `tls.keyFile` | http, websocket, grpc, tls, starttls | A client certificate and its key, for mutual TLS. |
+| `tls.caFile` | http, websocket, grpc, tls, starttls | CAs to verify the server with, instead of the system's. |
+| `ssh.hostKeys` | ssh | Public keys in `authorized_keys` format. The check fails unless the server presents one of them. See the SSH tab under [Check types](#check-types). |
+
+The TLS files are PEM files on Seer's disk, read on every check, so a renewed
+certificate is used from the next check on. Any replica may run the check,
+so in Kubernetes mount them on all of them from a Secret, with the chart's
+`server.extraVolumes` and `server.extraVolumeMounts`.
 
 ## Alerts
 

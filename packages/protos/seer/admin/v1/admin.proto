@@ -129,8 +129,8 @@ message Endpoint {
   string group = 3;
   string description = 4;
   repeated seer.common.v1.Link links = 5;
-  // http, tcp, dns, icmp or push. Inferred from url when empty, or push
-  // when there's no url.
+  // http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
+  // Inferred from url when empty, or push when there's no url.
   string type = 6;
   string url = 7;
   // How often it's checked, or for push endpoints how often a ping is
@@ -167,6 +167,33 @@ message Endpoint {
   // paused. A push endpoint gets a full interval plus grace after unpausing
   // before a missed ping counts.
   bool paused = 23;
+  // How the check connects. Each option applies only to some types.
+  ClientOptions client = 24;
+}
+
+message ClientOptions {
+  // An http, https or socks5 URL. http and websocket endpoints only.
+  string proxy = 1;
+  // A nameserver IP to resolve the host with instead of the system's:
+  // "1.1.1.1", "udp://1.1.1.1:53" or "tcp://1.1.1.1:53".
+  string dns_resolver = 2;
+  // PEM files on Seer's disk, read on every check.
+  ClientTLS tls = 3;
+  ClientSSH ssh = 4;
+}
+
+message ClientSSH {
+  // Public keys in authorized_keys format, such as "ssh-ed25519 AAAA…".
+  // The check fails unless the server presents one of them. ssh endpoints only.
+  repeated string host_keys = 1;
+}
+
+message ClientTLS {
+  // A client certificate and its key, for mutual TLS.
+  string cert_file = 1;
+  string key_file = 2;
+  // CAs to verify the server with, instead of the system's.
+  string ca_file = 3;
 }
 
 message DNSQuery {

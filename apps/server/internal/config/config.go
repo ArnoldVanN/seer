@@ -219,8 +219,8 @@ type Endpoint struct {
 	// Shown under the name on dashboards and on the endpoint's page.
 	Description string `yaml:"description" json:"description,omitempty"`
 	Links       []Link `yaml:"links" json:"links,omitempty"`
-	// http, tcp, dns, icmp or push. Inferred from URL when empty, or push
-	// when there's a token and no URL.
+	// http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
+	// Inferred from URL when empty, or push when there's a token and no URL.
 	Type     string   `yaml:"type" json:"type"`
 	URL      string   `yaml:"url" json:"url"`
 	Interval Duration `yaml:"interval" json:"interval"`
@@ -236,6 +236,8 @@ type Endpoint struct {
 	Insecure bool `yaml:"insecure" json:"insecure,omitempty"`
 
 	DNS *DNSQuery `yaml:"dns" json:"dns,omitempty"`
+
+	Client *ClientOptions `yaml:"client" json:"client,omitempty"`
 
 	// Push endpoints only. Token authenticates pings; Interval is how often
 	// one is expected, and Grace how late it may be before the endpoint
@@ -509,6 +511,16 @@ func inferType(url string) string {
 		return "icmp"
 	case strings.HasPrefix(url, "dns://"):
 		return "dns"
+	case strings.HasPrefix(url, "ssh://"):
+		return "ssh"
+	case strings.HasPrefix(url, "tls://"):
+		return "tls"
+	case strings.HasPrefix(url, "starttls://"):
+		return "starttls"
+	case strings.HasPrefix(url, "ws://"), strings.HasPrefix(url, "wss://"):
+		return "websocket"
+	case strings.HasPrefix(url, "grpc://"), strings.HasPrefix(url, "grpcs://"):
+		return "grpc"
 	default:
 		return "http"
 	}
@@ -559,7 +571,7 @@ func (c *Config) validate() error {
 		}
 		for _, g := range d.Groups {
 			if !groupsIn[d.Site][g] {
-				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here; groups only match endpoints defined next to the dashboard (use endpoints: [key] for others)", where, g))
+				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here: groups only match endpoints defined next to the dashboard (use endpoints: [key] for others)", where, g))
 			}
 		}
 	}
@@ -578,7 +590,7 @@ func (c *Config) validate() error {
 		}
 		for _, g := range m.Groups {
 			if !groupsIn[m.Site][g] {
-				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here; groups only match endpoints defined next to the window (use endpoints: [key] for others)", where, g))
+				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here: groups only match endpoints defined next to the window (use endpoints: [key] for others)", where, g))
 			}
 		}
 	}
@@ -610,7 +622,19 @@ func (e Endpoint) Validate(where string, alerting Alerting) []error {
 		}
 	}
 	switch e.Type {
-	case "http", "tcp", "icmp", "push":
+	case "http", "tcp", "icmp", "push", "ssh":
+	case "tls", "starttls":
+		if u, err := url.Parse(e.URL); err != nil || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: %s endpoints need a url with a port, like %s://host:465", where, e.Type, e.Type))
+		}
+	case "websocket":
+		if !strings.HasPrefix(e.URL, "ws://") && !strings.HasPrefix(e.URL, "wss://") {
+			errs = append(errs, fmt.Errorf("%s: websocket endpoints need a ws:// or wss:// url", where))
+		}
+	case "grpc":
+		if u, err := url.Parse(e.URL); err != nil || (u.Scheme != "grpc" && u.Scheme != "grpcs") || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: grpc endpoints need a grpc:// or grpcs:// url with a port", where))
+		}
 	case "dns":
 		if e.DNS == nil || e.DNS.Name == "" {
 			errs = append(errs, fmt.Errorf("%s: dns.name is required for dns endpoints", where))
@@ -621,6 +645,7 @@ func (e Endpoint) Validate(where string, alerting Alerting) []error {
 	if e.Interval.D() < time.Second {
 		errs = append(errs, fmt.Errorf("%s: interval must be at least 1s", where))
 	}
+	errs = append(errs, e.Client.validate(where, e.Type)...)
 	for _, a := range e.Alerts {
 		switch {
 		case a.Target != "" && a.Type != "":

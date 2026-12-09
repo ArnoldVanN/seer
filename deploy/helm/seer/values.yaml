@@ -100,6 +100,14 @@ server:
   #   - name: DISCORD_WEBHOOK_URL
   #     valueFrom: { secretKeyRef: { name: discord-webhook, key: url } }
   extraEnv: []
+  # Extra volumes, e.g. client certificates for an endpoint's client.tls:
+  #   extraVolumes:
+  #     - name: client-certs
+  #       secret: { secretName: seer-client-certs }
+  #   extraVolumeMounts:
+  #     - { name: client-certs, mountPath: /etc/seer/certs, readOnly: true }
+  extraVolumes: []
+  extraVolumeMounts: []
 
 api:
   replicas: 2

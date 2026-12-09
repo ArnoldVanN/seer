@@ -32,6 +32,9 @@ func TestEvaluate(t *testing.T) {
 		{"[CONNECTED] == true", true},
 		{"[CERTIFICATE_EXPIRATION] > 48h", true},
 		{"[CERTIFICATE_EXPIRATION] > 96h", false},
+		{"[CERTIFICATE_EXPIRATION] > 1d", true},
+		{"[CERTIFICATE_EXPIRATION] < 1w", true},
+		{"[CERTIFICATE_EXPIRATION] > 7d", false},
 	}
 	for _, c := range cases {
 		got, err := Evaluate(c.cond, ctx)

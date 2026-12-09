@@ -3,7 +3,6 @@ package checker
 import (
 	"context"
 	"fmt"
-	"net"
 	"strings"
 	"time"
 
@@ -16,10 +15,7 @@ import (
 // probeDNS queries the nameserver in the endpoint URL (dns://1.1.1.1) directly.
 // [BODY] is the first answer's value, [IP] the first A/AAAA answer.
 func probeDNS(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
-	server := hostPort(e.URL)
-	if _, _, err := net.SplitHostPort(server); err != nil {
-		server = net.JoinHostPort(server, "53")
-	}
+	server := withPort(hostPort(e.URL), "53")
 	qtype, ok := dns.StringToType[strings.ToUpper(e.DNS.Type)]
 	if !ok {
 		if e.DNS.Type != "" {
