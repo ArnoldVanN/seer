@@ -66,7 +66,7 @@ app.kubernetes.io/component: {{ .component }}
 - name: SEER_CONFIG_GENERATION
   value: {{ .Release.Revision | quote }}
 - name: SEER_CONFIG
-  value: /config/seer.yaml
+  value: /config
 {{- with .Values.server.extraEnv }}
 {{ toYaml . }}
 {{- end }}

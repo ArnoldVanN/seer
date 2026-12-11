@@ -3,9 +3,30 @@ title: Overview
 description: The seer.yaml file, storage, ports and page settings.
 ---
 
-The server reads one YAML file (`-config`, or `SEER_CONFIG`, default
-`seer.yaml`). `${VAR}` references are expanded from the environment first.
+The server reads its config from `-config`, or `SEER_CONFIG`, default
+`seer.yaml`. `${VAR}` references are expanded from the environment first.
 Unknown keys are rejected.
+
+## Several files
+
+`-config` also takes a directory, whose `.yaml` and `.yml` files are read in
+name order (files starting with `.` and subdirectories are skipped), or a
+comma-separated list of files and directories:
+
+```sh
+seer all -config /etc/seer/                         # 00-base.yaml, 10-web.yaml, ...
+seer all -config seer.yaml,/etc/seer/endpoints.d/
+```
+
+The files are merged into one config: sections merge key by key and lists are
+joined, so each file can add its own endpoints, dashboards, sites or
+maintenance windows. A setting given in two files with different values is an
+error, not an override, and so is a key (an endpoint's, say) defined twice.
+Each file must parse on its own, but may refer to what another defines, like a
+dashboard listing endpoints from a different file.
+
+The Helm chart loads its config directory: `config` becomes `seer.yaml`, and
+any `.yaml` or `.yml` entry under `files` is merged in alongside it.
 
 All replicas sync the endpoint and dashboard definitions into the database on
 startup, so they always agree. During a rolling upgrade the newer config wins:
