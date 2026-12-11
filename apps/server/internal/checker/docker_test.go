@@ -84,7 +84,9 @@ func TestDockerSquidProxy(t *testing.T) {
 	needDocker(t)
 	dir := t.TempDir()
 	conf := filepath.Join(dir, "squid.conf")
-	os.WriteFile(conf, []byte("http_port 3128\nhttp_access allow all\ncache deny all\n"), 0o644)
+	if err := os.WriteFile(conf, []byte("http_port 3128\nhttp_access allow all\ncache deny all\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	addr := container(t, "3128", "--add-host=host.docker.internal:host-gateway",
 		"-v", conf+":/etc/squid/squid.conf:ro", "ubuntu/squid:latest")
 	via := &config.ClientOptions{Proxy: "http://" + addr}

@@ -203,7 +203,10 @@ func (m *email) Notify(ctx context.Context, ev Event) error {
 		return err
 	}
 	if dl, ok := ctx.Deadline(); ok {
-		conn.SetDeadline(dl)
+		if err := conn.SetDeadline(dl); err != nil {
+			conn.Close()
+			return err
+		}
 	}
 	cl, err := smtp.NewClient(conn, c.Host)
 	if err != nil {

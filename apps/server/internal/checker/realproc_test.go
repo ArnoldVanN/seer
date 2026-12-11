@@ -70,8 +70,10 @@ func TestRealSSHD(t *testing.T) {
 	}
 	port := freePort(t)
 	cfg := filepath.Join(dir, "sshd_config")
-	os.WriteFile(cfg, fmt.Appendf(nil, "Port %d\nListenAddress 127.0.0.1\nHostKey %s\nPidFile %s/sshd.pid\nStrictModes no\n",
-		port, key, dir), 0o600)
+	if err := os.WriteFile(cfg, fmt.Appendf(nil, "Port %d\nListenAddress 127.0.0.1\nHostKey %s\nPidFile %s/sshd.pid\nStrictModes no\n",
+		port, key, dir), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	start(t, port, sshd, "-D", "-e", "-f", cfg)
 
 	o := run(config.Endpoint{URL: fmt.Sprintf("ssh://127.0.0.1:%d", port)},

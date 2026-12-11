@@ -63,7 +63,9 @@ func main() {
 
 	// Dev-only tool, so default to the scripts/dev-db-up.sh database.
 	if os.Getenv("SEER_DB_DSN") == "" {
-		os.Setenv("SEER_DB_DSN", "postgres://seer:seer@localhost:5433/seer?sslmode=disable")
+		if err := os.Setenv("SEER_DB_DSN", "postgres://seer:seer@localhost:5433/seer?sslmode=disable"); err != nil {
+			log.Fatal(err)
+		}
 	}
 	cfg, err := config.Load(*configPath)
 	if err != nil {
