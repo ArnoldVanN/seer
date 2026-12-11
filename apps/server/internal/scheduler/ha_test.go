@@ -149,10 +149,7 @@ func TestHA(t *testing.T) {
 	crashedAt := time.Now()
 
 	deadline := crashedAt.Add(LiveTimeout + 2*HeartbeatInterval)
-	for {
-		if owned(workers[1])+owned(workers[2]) == n {
-			break
-		}
+	for owned(workers[1])+owned(workers[2]) != n {
 		if time.Now().After(deadline) {
 			t.Fatalf("endpoints not reassigned %s after crash", time.Since(crashedAt))
 		}

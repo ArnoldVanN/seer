@@ -33,13 +33,13 @@ pnpm dev
 
 Run what CI runs before opening a PR:
 
-| What                         | Command                                           |
-| ---------------------------- | ------------------------------------------------- |
-| Go vet and unit tests        | `cd apps/server && go vet ./... && go test ./...` |
-| Integration tests (Postgres) | `scripts/test-integration.sh`                     |
-| Lint web and docs            | `pnpm lint`                                       |
-| Build everything             | `pnpm build`                                      |
-| Protobuf lint                | `cd packages/protos && buf lint`                  |
+| What                         | Command                                                |
+| ---------------------------- | ------------------------------------------------------ |
+| Go lint and unit tests       | `cd apps/server && pnpm lint && go test ./...`         |
+| Integration tests (Postgres) | `scripts/test-integration.sh`                          |
+| Lint web and docs            | `pnpm lint`                                            |
+| Build everything             | `pnpm build`                                           |
+| Protobuf lint                | `cd packages/protos && buf lint`                       |
 
 ## Pull requests
 
