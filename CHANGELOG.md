@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.1.9](https://github.com/ArnoldVanN/seer/compare/v0.1.8...v0.1.9) - 2026-12-11
+
+### Features
+
+- JSON badges ([#38](https://github.com/ArnoldVanN/seer/pull/38)) ([22344dc](https://github.com/ArnoldVanN/seer/commit/22344dcf980720729dbaa540a105ddefd11799ed))
+
+### Other
+
+- **deps:** update module golang.org/x/net to v0.64.0 [security] ([#40](https://github.com/ArnoldVanN/seer/pull/40)) ([8d5f534](https://github.com/ArnoldVanN/seer/commit/8d5f534b33dc16754a524c5720fd03bc88e8458c))
+
 ## [v0.1.8](https://github.com/ArnoldVanN/seer/compare/v0.1.7...v0.1.8) - 2026-12-09
 
 ### Features
