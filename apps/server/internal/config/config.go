@@ -1,5 +1,6 @@
-// Package config loads seer's YAML config. ${VAR} references are expanded from
-// the environment before parsing, so secrets can stay out of the file.
+// Package config loads seer's YAML config, from one file or several merged
+// into one. ${VAR} references are expanded from the environment before
+// parsing, so secrets can stay out of the files.
 package config
 
 import (
@@ -33,7 +34,8 @@ type Config struct {
 
 	// Hash of the site, endpoint and dashboard definitions, used by config sync.
 	Hash string `yaml:"-"`
-	// Raw is the expanded file contents, served to the UI as needed.
+	// Raw is the expanded file contents, or the merged files, served to the
+	// UI as needed.
 	Raw []byte `yaml:"-"`
 
 	dashboardIndex map[string]*Dashboard
@@ -328,18 +330,11 @@ var keyPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
 // Ranges are the history ranges the UI offers.
 var Ranges = []string{"24h", "7d", "30d", "90d", "1y"}
 
-// Load reads, expands, defaults and validates the config at path.
-func Load(path string) (*Config, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	return Parse(raw)
-}
+// Parse parses one config file's contents.
+func Parse(raw []byte) (*Config, error) { return ParseFiles(File{Data: raw}) }
 
-func Parse(raw []byte) (*Config, error) {
-	expanded := []byte(os.ExpandEnv(string(raw)))
-
+// parse takes the config after env expansion and any merge.
+func parse(expanded []byte) (*Config, error) {
 	var c Config
 	dec := yaml.NewDecoder(bytes.NewReader(expanded))
 	dec.KnownFields(true)

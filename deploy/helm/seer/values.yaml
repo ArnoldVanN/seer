@@ -32,8 +32,10 @@ config:
 # -- Custom CSS loaded after the built-in theme. See https://seer.arnovannieuwenhuyzen.com/docs/theming
 customCss: ""
 
-# -- Extra files in the config ConfigMap, mounted at /config/<name>. For
-# CSS files referenced by customCssFile on sites or dashboards, e.g.
+# -- Extra files in the config ConfigMap, mounted at /config/<name>. Ones
+# ending in .yaml or .yml are config files, merged with config above, e.g.
+#   files: { endpoints-media.yaml: "endpoints: [...]" }
+# Others are for CSS referenced by customCssFile on sites or dashboards, e.g.
 #   files: { aquila.css: "..." }   and   customCssFile: /config/aquila.css
 # With Flux, fill them from files in your repo with valuesFrom.
 files: {}
