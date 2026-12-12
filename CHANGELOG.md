@@ -1,5 +1,16 @@
 # Changelog
 
+## [v0.1.10](https://github.com/ArnoldVanN/seer/compare/v0.1.9...v0.1.10) - 2026-12-12
+
+### Features
+
+- config editor for endpoints ([#44](https://github.com/ArnoldVanN/seer/pull/44)) ([79a1cec](https://github.com/ArnoldVanN/seer/commit/79a1cecb2149b79b67a48ecc39152248e7df719b))
+- load config from several files or a directory ([#41](https://github.com/ArnoldVanN/seer/pull/41)) ([481e5e9](https://github.com/ArnoldVanN/seer/commit/481e5e9ba5ccef3936f72ccc0a9c5ccbf9f81dcb))
+
+### Other
+
+- run golangci-lint instead of go vet ([#43](https://github.com/ArnoldVanN/seer/pull/43)) ([1737781](https://github.com/ArnoldVanN/seer/commit/173778120f81994a60c7d86671233a7c61093235))
+
 ## [v0.1.9](https://github.com/ArnoldVanN/seer/compare/v0.1.8...v0.1.9) - 2026-12-11
 
 ### Features
