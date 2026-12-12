@@ -1,0 +1,63 @@
+import { Code, ConnectError } from "@connectrpc/connect"
+import { ArchiveRestoreIcon, LockIcon } from "lucide-react"
+import { notFound } from "next/navigation"
+import { Suspense } from "react"
+import { DashboardSkeleton } from "@/components/DashboardPage"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Source } from "@seer/protos/admin"
+import { adminClient } from "@/lib/api"
+import { configBase, endpointHref, requireEditor } from "@/lib/editor"
+import { endpointToFields } from "@/lib/endpoint-form"
+import { DeleteEndpoint } from "../../DeleteEndpoint"
+import { EndpointForm } from "../../EndpointForm"
+import { NotEditor } from "../../NotEditor"
+
+export default function Page(props: PageProps<"/private-view/config/endpoints/[key]">) {
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <EditEndpoint {...props} />
+    </Suspense>
+  )
+}
+
+async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoints/[key]">) {
+  const { key } = await params
+  const base = configBase()
+  const viewer = await requireEditor(endpointHref(base, key))
+  if (!viewer) return <NotEditor />
+  const api = adminClient(viewer)
+  const [got, { targets }] = await Promise.all([
+    api.getEndpoint({ key }).catch((err) => {
+      if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
+      throw err
+    }),
+    api.listAlertTargets({}),
+  ])
+  if (!got.endpoint) notFound()
+  const fromConfig = got.source !== Source.API
+  return (
+    <div className="seer-config grid max-w-3xl gap-6">
+      <h1 className="text-2xl font-semibold">{got.endpoint.name || key}</h1>
+      {got.deleted && (
+        <Alert>
+          <ArchiveRestoreIcon />
+          <AlertDescription>This endpoint was deleted and its history kept. Save to restore it.</AlertDescription>
+        </Alert>
+      )}
+      {fromConfig && (
+        <Alert variant="destructive">
+          <LockIcon />
+          <AlertDescription>This endpoint is defined in the config file. Edit it there.</AlertDescription>
+        </Alert>
+      )}
+      <EndpointForm
+        initial={endpointToFields(got.endpoint)}
+        existing
+        readOnly={fromConfig}
+        targets={targets.map((t) => t.key)}
+        cancelHref={base}
+      />
+      {!fromConfig && !got.deleted && <DeleteEndpoint endpointKey={key} />}
+    </div>
+  )
+}

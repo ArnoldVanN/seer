@@ -57,6 +57,9 @@ const (
 	// AdminServiceListEndpointsProcedure is the fully-qualified name of the AdminService's
 	// ListEndpoints RPC.
 	AdminServiceListEndpointsProcedure = "/seer.admin.v1.AdminService/ListEndpoints"
+	// AdminServiceGetEndpointProcedure is the fully-qualified name of the AdminService's GetEndpoint
+	// RPC.
+	AdminServiceGetEndpointProcedure = "/seer.admin.v1.AdminService/GetEndpoint"
 	// AdminServicePutAlertTargetProcedure is the fully-qualified name of the AdminService's
 	// PutAlertTarget RPC.
 	AdminServicePutAlertTargetProcedure = "/seer.admin.v1.AdminService/PutAlertTarget"
@@ -88,6 +91,8 @@ type AdminServiceClient interface {
 	PutEndpoint(context.Context, *connect.Request[v1.PutEndpointRequest]) (*connect.Response[v1.PutEndpointResponse], error)
 	DeleteEndpoint(context.Context, *connect.Request[v1.DeleteEndpointRequest]) (*connect.Response[v1.DeleteEndpointResponse], error)
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetEndpoint(context.Context, *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error)
 	PutAlertTarget(context.Context, *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error)
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)
@@ -162,6 +167,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(adminServiceMethods.ByName("ListEndpoints")),
 			connect.WithClientOptions(opts...),
 		),
+		getEndpoint: connect.NewClient[v1.GetEndpointRequest, v1.GetEndpointResponse](
+			httpClient,
+			baseURL+AdminServiceGetEndpointProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetEndpoint")),
+			connect.WithClientOptions(opts...),
+		),
 		putAlertTarget: connect.NewClient[v1.PutAlertTargetRequest, v1.PutAlertTargetResponse](
 			httpClient,
 			baseURL+AdminServicePutAlertTargetProcedure,
@@ -212,6 +223,7 @@ type adminServiceClient struct {
 	putEndpoint             *connect.Client[v1.PutEndpointRequest, v1.PutEndpointResponse]
 	deleteEndpoint          *connect.Client[v1.DeleteEndpointRequest, v1.DeleteEndpointResponse]
 	listEndpoints           *connect.Client[v1.ListEndpointsRequest, v1.ListEndpointsResponse]
+	getEndpoint             *connect.Client[v1.GetEndpointRequest, v1.GetEndpointResponse]
 	putAlertTarget          *connect.Client[v1.PutAlertTargetRequest, v1.PutAlertTargetResponse]
 	deleteAlertTarget       *connect.Client[v1.DeleteAlertTargetRequest, v1.DeleteAlertTargetResponse]
 	listAlertTargets        *connect.Client[v1.ListAlertTargetsRequest, v1.ListAlertTargetsResponse]
@@ -265,6 +277,11 @@ func (c *adminServiceClient) ListEndpoints(ctx context.Context, req *connect.Req
 	return c.listEndpoints.CallUnary(ctx, req)
 }
 
+// GetEndpoint calls seer.admin.v1.AdminService.GetEndpoint.
+func (c *adminServiceClient) GetEndpoint(ctx context.Context, req *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error) {
+	return c.getEndpoint.CallUnary(ctx, req)
+}
+
 // PutAlertTarget calls seer.admin.v1.AdminService.PutAlertTarget.
 func (c *adminServiceClient) PutAlertTarget(ctx context.Context, req *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error) {
 	return c.putAlertTarget.CallUnary(ctx, req)
@@ -306,6 +323,8 @@ type AdminServiceHandler interface {
 	PutEndpoint(context.Context, *connect.Request[v1.PutEndpointRequest]) (*connect.Response[v1.PutEndpointResponse], error)
 	DeleteEndpoint(context.Context, *connect.Request[v1.DeleteEndpointRequest]) (*connect.Response[v1.DeleteEndpointResponse], error)
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetEndpoint(context.Context, *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error)
 	PutAlertTarget(context.Context, *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error)
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)
@@ -376,6 +395,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(adminServiceMethods.ByName("ListEndpoints")),
 		connect.WithHandlerOptions(opts...),
 	)
+	adminServiceGetEndpointHandler := connect.NewUnaryHandler(
+		AdminServiceGetEndpointProcedure,
+		svc.GetEndpoint,
+		connect.WithSchema(adminServiceMethods.ByName("GetEndpoint")),
+		connect.WithHandlerOptions(opts...),
+	)
 	adminServicePutAlertTargetHandler := connect.NewUnaryHandler(
 		AdminServicePutAlertTargetProcedure,
 		svc.PutAlertTarget,
@@ -432,6 +457,8 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceDeleteEndpointHandler.ServeHTTP(w, r)
 		case AdminServiceListEndpointsProcedure:
 			adminServiceListEndpointsHandler.ServeHTTP(w, r)
+		case AdminServiceGetEndpointProcedure:
+			adminServiceGetEndpointHandler.ServeHTTP(w, r)
 		case AdminServicePutAlertTargetProcedure:
 			adminServicePutAlertTargetHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteAlertTargetProcedure:
@@ -487,6 +514,10 @@ func (UnimplementedAdminServiceHandler) DeleteEndpoint(context.Context, *connect
 
 func (UnimplementedAdminServiceHandler) ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListEndpoints is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) GetEndpoint(context.Context, *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetEndpoint is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) PutAlertTarget(context.Context, *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error) {

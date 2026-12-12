@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/private/v1/sessions.proto.
  */
 export const file_seer_private_v1_sessions: GenFile = /*@__PURE__*/
-  fileDesc("Ch5zZWVyL3ByaXZhdGUvdjEvc2Vzc2lvbnMucHJvdG8SD3NlZXIucHJpdmF0ZS52MSJoCgdTZXNzaW9uEg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAihgEKFENyZWF0ZVNlc3Npb25SZXF1ZXN0Eg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSEgoKdXNlcl9hZ2VudBgEIAEoCRIKCgJpcBgFIAEoCRINCgVlbWFpbBgGIAEoCRIQCgh1c2VybmFtZRgHIAEoCSJOChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USCgoCaWQYASABKAkSKQoHc2Vzc2lvbhgCIAEoCzIYLnNlZXIucHJpdmF0ZS52MS5TZXNzaW9uIh8KEUdldFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIj8KEkdldFNlc3Npb25SZXNwb25zZRIpCgdzZXNzaW9uGAEgASgLMhguc2Vlci5wcml2YXRlLnYxLlNlc3Npb24iIgoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSCgoCaWQYASABKAkiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlMqcCCg5TZXNzaW9uU2VydmljZRJeCg1DcmVhdGVTZXNzaW9uEiUuc2Vlci5wcml2YXRlLnYxLkNyZWF0ZVNlc3Npb25SZXF1ZXN0GiYuc2Vlci5wcml2YXRlLnYxLkNyZWF0ZVNlc3Npb25SZXNwb25zZRJVCgpHZXRTZXNzaW9uEiIuc2Vlci5wcml2YXRlLnYxLkdldFNlc3Npb25SZXF1ZXN0GiMuc2Vlci5wcml2YXRlLnYxLkdldFNlc3Npb25SZXNwb25zZRJeCg1SZXZva2VTZXNzaW9uEiUuc2Vlci5wcml2YXRlLnYxLlJldm9rZVNlc3Npb25SZXF1ZXN0GiYuc2Vlci5wcml2YXRlLnYxLlJldm9rZVNlc3Npb25SZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5zZWVyL3ByaXZhdGUvdjEvc2Vzc2lvbnMucHJvdG8SD3NlZXIucHJpdmF0ZS52MSJoCgdTZXNzaW9uEg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAihgEKFENyZWF0ZVNlc3Npb25SZXF1ZXN0Eg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSEgoKdXNlcl9hZ2VudBgEIAEoCRIKCgJpcBgFIAEoCRINCgVlbWFpbBgGIAEoCRIQCgh1c2VybmFtZRgHIAEoCSJOChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USCgoCaWQYASABKAkSKQoHc2Vzc2lvbhgCIAEoCzIYLnNlZXIucHJpdmF0ZS52MS5TZXNzaW9uIh8KEUdldFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIlgKEkdldFNlc3Npb25SZXNwb25zZRIpCgdzZXNzaW9uGAEgASgLMhguc2Vlci5wcml2YXRlLnYxLlNlc3Npb24SFwoPY2FuX2VkaXRfY29uZmlnGAIgASgIIiIKFFJldm9rZVNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIhcKFVJldm9rZVNlc3Npb25SZXNwb25zZTKnAgoOU2Vzc2lvblNlcnZpY2USXgoNQ3JlYXRlU2Vzc2lvbhIlLnNlZXIucHJpdmF0ZS52MS5DcmVhdGVTZXNzaW9uUmVxdWVzdBomLnNlZXIucHJpdmF0ZS52MS5DcmVhdGVTZXNzaW9uUmVzcG9uc2USVQoKR2V0U2Vzc2lvbhIiLnNlZXIucHJpdmF0ZS52MS5HZXRTZXNzaW9uUmVxdWVzdBojLnNlZXIucHJpdmF0ZS52MS5HZXRTZXNzaW9uUmVzcG9uc2USXgoNUmV2b2tlU2Vzc2lvbhIlLnNlZXIucHJpdmF0ZS52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBomLnNlZXIucHJpdmF0ZS52MS5SZXZva2VTZXNzaW9uUmVzcG9uc2ViBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message seer.private.v1.Session
@@ -76,6 +76,9 @@ export const SessionSchema: GenMessage<Session, {jsonType: SessionJson}> = /*@__
  */
 export type CreateSessionRequest = Message<"seer.private.v1.CreateSessionRequest"> & {
   /**
+   * "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
+   * admin login's prefix allows a session to edit config.
+   *
    * @generated from field: string subject = 1;
    */
   subject: string;
@@ -120,6 +123,9 @@ export type CreateSessionRequest = Message<"seer.private.v1.CreateSessionRequest
  */
 export type CreateSessionRequestJson = {
   /**
+   * "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
+   * admin login's prefix allows a session to edit config.
+   *
    * @generated from field: string subject = 1;
    */
   subject?: string;
@@ -242,6 +248,14 @@ export type GetSessionResponse = Message<"seer.private.v1.GetSessionResponse"> &
    * @generated from field: seer.private.v1.Session session = 1;
    */
   session?: Session | undefined;
+
+  /**
+   * The session is the admin login's, so it may use the admin API to edit
+   * config.
+   *
+   * @generated from field: bool can_edit_config = 2;
+   */
+  canEditConfig: boolean;
 };
 
 /**
@@ -252,6 +266,14 @@ export type GetSessionResponseJson = {
    * @generated from field: seer.private.v1.Session session = 1;
    */
   session?: SessionJson;
+
+  /**
+   * The session is the admin login's, so it may use the admin API to edit
+   * config.
+   *
+   * @generated from field: bool can_edit_config = 2;
+   */
+  canEditConfig?: boolean;
 };
 
 /**

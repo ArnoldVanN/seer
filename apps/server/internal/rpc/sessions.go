@@ -8,6 +8,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/seer/apps/server/internal/auth"
 	"github.com/ArnoldVanN/seer/apps/server/internal/session"
 	privatev1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/private/v1"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/private/v1/privatev1connect"
@@ -17,6 +18,7 @@ import (
 // auth.NewWebInterceptor.
 type Sessions struct {
 	Store *session.Store
+	Editors *auth.Editors
 }
 
 var _ privatev1connect.SessionServiceHandler = (*Sessions)(nil)
@@ -42,7 +44,10 @@ func (s *Sessions) GetSession(ctx context.Context, req *connect.Request[privatev
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&privatev1.GetSessionResponse{Session: toSession(sess)}), nil
+	return connect.NewResponse(&privatev1.GetSessionResponse{
+		Session:       toSession(sess),
+		CanEditConfig: s.Editors.Allowed(sess.Subject),
+	}), nil
 }
 
 func (s *Sessions) RevokeSession(ctx context.Context, req *connect.Request[privatev1.RevokeSessionRequest]) (*connect.Response[privatev1.RevokeSessionResponse], error) {

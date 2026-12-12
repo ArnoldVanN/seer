@@ -37,10 +37,11 @@ the API's row stays and config sync logs a warning.
 
 | Call | |
 |---|---|
-| `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. |
+| `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. `PutEndpoint` with `create_only` fails with `ALREADY_EXISTS` instead of replacing. |
 | `DeleteSite`, `DeleteDashboard` | Remove. A missing key is not an error. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history; a later put brings it back. `purge: true` deletes it with its history. |
-| `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. |
+| `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. Endpoints also include their name, group and type. |
+| `GetEndpoint` | One endpoint's full definition, from the config file or the API. Config file push endpoints omit their token. |
 | `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
 | `PutMaintenanceWindow`, `DeleteMaintenanceWindow`, `ListMaintenanceWindows` | Planned or ad hoc maintenance. See below. |
 
@@ -48,6 +49,19 @@ Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
 unknown hostnames, and a hostname can only be on one site. Changes reach every
 replica within 5 seconds.
+
+## Config editor
+
+The web app has an editor for endpoints at `/internal/config`, for people
+rather than services. It uses the admin API with the signed-in user's
+session, so what it creates is owned by the API like anything else here.
+Endpoints from the config file are shown read-only.
+
+It's enabled whenever `server.internalJwtSecret` is set, for the
+[admin login](/docs/authentication) only: OIDC users can't edit, whatever
+their groups. Signed in as admin, the header has an "Edit config" link, and
+the web app can use the whole admin API for you without an API key. Each
+change is logged. Signing out, or the session expiring, revokes access.
 
 ## Push endpoints
 

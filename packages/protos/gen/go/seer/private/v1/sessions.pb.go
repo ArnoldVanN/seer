@@ -91,10 +91,12 @@ func (x *Session) GetExpiresAt() *timestamppb.Timestamp {
 }
 
 type CreateSessionRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Subject string                 `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
-	Name    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Groups  []string               `protobuf:"bytes,3,rep,name=groups,proto3" json:"groups,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
+	// admin login's prefix allows a session to edit config.
+	Subject string   `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
+	Name    string   `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Groups  []string `protobuf:"bytes,3,rep,name=groups,proto3" json:"groups,omitempty"`
 	// Recorded to tell sessions apart later.
 	UserAgent string `protobuf:"bytes,4,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
 	Ip        string `protobuf:"bytes,5,opt,name=ip,proto3" json:"ip,omitempty"`
@@ -282,8 +284,11 @@ func (x *GetSessionRequest) GetId() string {
 }
 
 type GetSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Session       *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Session *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
+	// The session is the admin login's, so it may use the admin API to edit
+	// config.
+	CanEditConfig bool `protobuf:"varint,2,opt,name=can_edit_config,json=canEditConfig,proto3" json:"can_edit_config,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -323,6 +328,13 @@ func (x *GetSessionResponse) GetSession() *Session {
 		return x.Session
 	}
 	return nil
+}
+
+func (x *GetSessionResponse) GetCanEditConfig() bool {
+	if x != nil {
+		return x.CanEditConfig
+	}
+	return false
 }
 
 type RevokeSessionRequest struct {
@@ -429,9 +441,10 @@ const file_seer_private_v1_sessions_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
 	"\asession\x18\x02 \x01(\v2\x18.seer.private.v1.SessionR\asession\"#\n" +
 	"\x11GetSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"H\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"p\n" +
 	"\x12GetSessionResponse\x122\n" +
-	"\asession\x18\x01 \x01(\v2\x18.seer.private.v1.SessionR\asession\"&\n" +
+	"\asession\x18\x01 \x01(\v2\x18.seer.private.v1.SessionR\asession\x12&\n" +
+	"\x0fcan_edit_config\x18\x02 \x01(\bR\rcanEditConfig\"&\n" +
 	"\x14RevokeSessionRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x17\n" +
 	"\x15RevokeSessionResponse2\xa7\x02\n" +

@@ -25,6 +25,8 @@ message Session {
 }
 
 message CreateSessionRequest {
+  // "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
+  // admin login's prefix allows a session to edit config.
   string subject = 1;
   string name = 2;
   repeated string groups = 3;
@@ -48,6 +50,9 @@ message GetSessionRequest {
 
 message GetSessionResponse {
   Session session = 1;
+  // The session is the admin login's, so it may use the admin API to edit
+  // config.
+  bool can_edit_config = 2;
 }
 
 message RevokeSessionRequest {
