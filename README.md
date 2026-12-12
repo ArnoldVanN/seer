@@ -18,7 +18,7 @@ for your team. It's configured from one YAML file, like
 [Gatus](https://github.com/TwiN/gatus), but every replica is stateless, so you
 can run as many as you want:
 
-- **Bring your own Postgres.** All state lives there; no SQLite, no local disk.
+- **Bring your own Postgres.** All state is stored there, with no SQLite or local disk.
 - **Checks are sharded across workers.** Kill one and its endpoints move to
   the others within ~15s. A check never runs twice for the same interval, and
   an alert never fires twice.
@@ -26,11 +26,11 @@ can run as many as you want:
   worker dying mid-send doesn't lose one.
 - **Maintenance windows**, one-off or weekly, from the config file or the
   admin API. Checks keep running but don't count as downtime or alert.
-- **Public and private dashboards** from one deployment. Private ones sit
-  under `/internal`, behind OIDC or an admin login. Unlisted ones get no tab
+- **Public and private dashboards** from one deployment. Private ones are
+  served under `/internal`, behind OIDC or an admin login. Unlisted ones get no tab
   but keep their page and their endpoints' badges.
 - **Several status pages, one deployment.** Each site has its own hostnames,
-  branding and dashboards; endpoints are shared and checked once.
+  branding and dashboards, while endpoints are shared and checked once.
 - **Live updates** streamed to the browser, from any replica.
 - **Long history without a time-series DB.** Rollups keep 2 years of hourly
   and unlimited daily history cheaply. Prometheus metrics are exported too.
@@ -47,7 +47,7 @@ docker compose up -d --build
 
 Open http://localhost:3000 for the public page and http://localhost:3000/internal
 for the private one (user `admin`, password `admin`). The demo runs three Seer
-replicas; `docker kill` one and the page keeps updating.
+replicas. `docker kill` one and the page keeps updating.
 
 On Kubernetes:
 
@@ -110,7 +110,7 @@ pnpm dev
 of fake history for the `demo-api` endpoint, then runs the Go server
 (`seer all` with `seer.example.yaml`), the Next.js dev server, the protos
 watcher and the docs site together. Regenerate the demo history with
-`cd apps/server && go run ./cmd/seed -force`; skip seeding with
+`cd apps/server && go run ./cmd/seed -force`, and skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
 
 |                      |                                                |
@@ -143,7 +143,7 @@ deploy/compose     docker compose HA demo
 `main` is production. Squash-merge feature branches with a
 [Conventional Commits](https://www.conventionalcommits.org/) PR title (`feat:`,
 `fix:`, `feat!:` …). [monotrack](https://github.com/ArnoldVanN/monotrack) then
-keeps a release PR open with the next version and `CHANGELOG.md`; merging it
+keeps a release PR open with the next version and `CHANGELOG.md`. Merging it
 tags `vX.Y.Z` and publishes the images, the Helm chart
 (`oci://ghcr.io/arnoldvann/charts/seer`) and a GitHub release. See
 `.github/workflows/release.yml`.
@@ -154,10 +154,11 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support
-- [ ] Config editor in the UI: edits are API-owned rows like the write API's. Endpoints are done (`/internal/config`, admin login only). Dashboards, sites, maintenance windows and alert targets are next, then syncing with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
+- [ ] Config editor in the UI: edits are API-owned rows like the admin API's. Endpoints are done (`/internal/config`, for editors and admins). Dashboards, sites, maintenance windows and alert targets are next, then syncing with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
 - [ ] Map an OIDC claim to groups, so `allowedGroups` can follow an identity provider's claim
 - [ ] Keep session groups current: refresh them with the provider's refresh token, and end sessions on OIDC back-channel logout
-- [ ] User management in the UI: who has signed in and when, force sign-out, block users, editor roles (so OIDC users can edit config)
+- [x] User management in the UI: who has signed in and when, sign out everywhere, block users, editor and admin roles (`/internal/users`)
+- [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites
 - [ ] Tests: OIDC against a real provider, Gateway API on kind, Playwright, scale
 
 ## License

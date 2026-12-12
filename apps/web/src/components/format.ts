@@ -54,3 +54,12 @@ export function formatWindow(start: string, end: string | null): string {
     ? `${date(s)}, ${time(s)} – ${time(e)} UTC`
     : `${date(s)}, ${time(s)} – ${date(e)}, ${time(e)} UTC`
 }
+
+// A moment, e.g. "Dec 12, 2026, 20:37 UTC". A fixed locale and time zone, for
+// the same reason as formatBucket.
+export function formatInstant(iso: string): string {
+  const d = new Date(iso)
+  const date = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+  const time = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+  return `${date}, ${time} UTC`
+}

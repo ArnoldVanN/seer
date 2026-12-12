@@ -2,19 +2,17 @@
 
 import {
   type ColumnDef,
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getSortedRowModel,
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table"
-import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, FileTextIcon, PencilIcon } from "lucide-react"
+import { FileTextIcon, PencilIcon } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
+import { SortableTable } from "@/components/SortableTable"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 export type EndpointRow = {
@@ -114,43 +112,7 @@ export function EndpointTable({ rows }: { rows: EndpointRow[] }) {
         <ToggleGroupItem value="editor">Editor ({counts.editor})</ToggleGroupItem>
         <ToggleGroupItem value="config">Config file ({counts.config})</ToggleGroupItem>
       </ToggleGroup>
-      <Table className="seer-config-table">
-        <TableHeader>
-          {table.getHeaderGroups().map((hg) => (
-            <TableRow key={hg.id}>
-              {hg.headers.map((h) => {
-                const sorted = h.column.getIsSorted()
-                const Icon = sorted === "asc" ? ArrowUpIcon : sorted === "desc" ? ArrowDownIcon : ArrowUpDownIcon
-                return (
-                  <TableHead key={h.id}>
-                    <Button variant="ghost" size="sm" className="-ml-2.5" onClick={h.column.getToggleSortingHandler()}>
-                      {flexRender(h.column.columnDef.header, h.getContext())}
-                      <Icon className={sorted ? undefined : "text-muted-foreground/60"} />
-                    </Button>
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">
-                No endpoints here.
-              </TableCell>
-            </TableRow>
-          ) : (
-            table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} className={row.original.editable ? undefined : "text-muted-foreground"}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                ))}
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+      <SortableTable table={table} className="seer-config-table" empty="No endpoints here." muted={(r) => !r.editable} />
     </div>
   )
 }

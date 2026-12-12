@@ -29,7 +29,7 @@ keeps state; Postgres is the only shared thing.
   it from outside the cluster.
 - **9090 ops:** health checks and Prometheus metrics.
 
-Visibility is decided in one place (`internal/rpc`): the web app has no
+Visibility is decided in one place (`internal/api/status`): the web app has no
 database access.
 
 ## How workers share checks

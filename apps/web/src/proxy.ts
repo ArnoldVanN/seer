@@ -4,11 +4,13 @@ import { siteAccess } from "./lib/site-lookup"
 
 // Routes the private path prefix (/internal/...) to app/private-view, on
 // whichever site the request is for, using the site's config:
-//   - a site with no private dashboards has no private area: 404;
-//   - on a private site everything is private, so other paths move under the
-//     prefix.
-// Pages check the session themselves; this only redirects early when there's
+//   - a site with no private dashboards has no private area and returns 404
+//   - on a private site everything is private, so other paths are redirected
+//     under the prefix
+// Pages check the session themselves. This only redirects early when there's
 // no session cookie at all.
+
+const MANAGEMENT = ["/config", "/users"]
 
 const SHARED = ["/auth", "/rpc", "/private-rpc", "/custom.css", "/healthz", "/badge", "/push"]
 
@@ -27,7 +29,8 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // Null when the API is unreachable: carry on and let the page report it.
+  // Null when the API is unreachable: continue and let the page report the
+  // error.
   const site = await siteAccess(requestHost(req))
   const isPrivatePath = pathname === prefix || pathname.startsWith(prefix + "/")
 
@@ -37,10 +40,11 @@ export async function proxy(req: NextRequest) {
     url.pathname = prefix + (pathname === "/" ? "" : pathname)
     return NextResponse.redirect(url)
   }
-  // The config editor isn't a dashboard, so it's served even on sites
-  // without private dashboards. Its pages check the session themselves.
-  const isEditor = pathname === `${prefix}/config` || pathname.startsWith(`${prefix}/config/`)
-  if (site && !site.private && !site.hasPrivate && !isEditor) {
+  // The config editor and user management aren't dashboards, so they're
+  // served even on sites without private dashboards. Their pages check the
+  // session themselves.
+  const isManagement = MANAGEMENT.some((p) => pathname === prefix + p || pathname.startsWith(`${prefix}${p}/`))
+  if (site && !site.private && !site.hasPrivate && !isManagement) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }
 

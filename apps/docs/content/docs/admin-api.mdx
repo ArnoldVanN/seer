@@ -1,15 +1,16 @@
 ---
 title: Admin API
-description: Create sites, dashboards, endpoints and alert targets at runtime from another service.
+description: Create sites, dashboards, endpoints and alert targets at runtime from another service, and manage users.
 ---
 
 The config file suits what you manage by hand or through GitOps. When another
 service manages status pages from its own database, such as a platform that
 gives each customer a page, it creates them through the admin API instead.
 
-The admin API is a [ConnectRPC](https://connectrpc.com) service,
-`seer.admin.v1.AdminService`, on the private port. It's off until you set an
-API key:
+The admin API is two [ConnectRPC](https://connectrpc.com) services on the
+private port: `seer.admin.v1.AdminService` for config and
+`seer.admin.v1.UserService` for [users](#users). Both are disabled until you
+set an API key:
 
 ```yaml
 server:
@@ -39,7 +40,7 @@ the API's row stays and config sync logs a warning.
 |---|---|
 | `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. `PutEndpoint` with `create_only` fails with `ALREADY_EXISTS` instead of replacing. |
 | `DeleteSite`, `DeleteDashboard` | Remove. A missing key is not an error. |
-| `DeleteEndpoint` | Disables the endpoint and keeps its history; a later put brings it back. `purge: true` deletes it with its history. |
+| `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
 | `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. Endpoints also include their name, group and type. |
 | `GetEndpoint` | One endpoint's full definition, from the config file or the API. Config file push endpoints omit their token. |
 | `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
@@ -57,17 +58,36 @@ rather than services. It uses the admin API with the signed-in user's
 session, so what it creates is owned by the API like anything else here.
 Endpoints from the config file are shown read-only.
 
-It's enabled whenever `server.internalJwtSecret` is set, for the
-[admin login](/docs/authentication) only: OIDC users can't edit, whatever
-their groups. Signed in as admin, the header has an "Edit config" link, and
-the web app can use the whole admin API for you without an API key. Each
-change is logged. Signing out, or the session expiring, revokes access.
+It's enabled whenever `server.internalJwtSecret` is set, for users with the
+editor or admin [role](/docs/authentication#roles-and-users). The admin
+account always has the admin role, and it grants roles to others. Signed in
+with a role, the header has an "Edit config" link, and the web app calls
+`AdminService` for you without an API key. Each change is logged with who
+made it. Signing out, the session expiring or losing the role revokes access.
+
+## Users
+
+`UserService` manages who may do what in the web app. Users are created on
+their first sign-in. Signed-in users need the admin role, which is also what
+the web app's `/internal/users` page uses.
+
+| Call | |
+|---|---|
+| `ListUsers` | Every user with their role, whether they're blocked and their active session count, most recent sign-in first. |
+| `GetUser` | One user with their active sessions. |
+| `SetUserRole` | `ROLE_NONE`, `ROLE_EDITOR` or `ROLE_ADMIN`. Applies immediately on every replica. |
+| `SetUserBlocked` | Blocking revokes the user's sessions and refuses their sign-ins until they're unblocked. |
+| `RevokeUserSessions` | Signs the user out everywhere. |
+
+The admin account's role can't be changed and it can't be blocked, and a
+signed-in admin can't change their own role or block themselves. Both fail
+with `FAILED_PRECONDITION`.
 
 ## Push endpoints
 
 `PutEndpoint` without a `url` creates a [push endpoint](/docs/push). Leave
-`token` empty and Seer generates one, returned in the response; later puts
-without a token keep it. Store it and send pings to `/push/<key>` on the
+`token` empty and Seer generates one and returns it in the response. Later
+puts without a token keep it. Store it and send pings to `/push/<key>` on the
 public port.
 
 ```go
@@ -136,7 +156,8 @@ was created.
 ## Kubernetes
 
 Put the key in a secret under `api-key` and point the chart at it. If the
-chart's NetworkPolicy is on, allow your service onto the private port:
+chart's NetworkPolicy is enabled, allow your service to reach the private
+port:
 
 ```yaml
 adminApi:

@@ -1,0 +1,615 @@
+package admin_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect"
+	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/push"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
+	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/events"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
+	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
+	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1/publicv1connect"
+)
+
+const key = "0123456789abcdef0123456789abcdef"
+
+func bearer(tok string) connect.ClientOption {
+	return connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			if tok != "" {
+				req.Header().Set("Authorization", "Bearer "+tok)
+			}
+			return next(ctx, req)
+		}
+	}))
+}
+
+func code(err error) connect.Code {
+	var ce *connect.Error
+	if errors.As(err, &ce) {
+		return ce.Code()
+	}
+	return 0
+}
+
+func TestAdmin(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+
+	cfg, err := config.Parse([]byte(`
+alerting:
+  webhook: { url: "https://hooks.test" }
+endpoints:
+  - { key: web, group: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
+dashboards: [{ key: main, groups: [web] }]
+sites:
+  - { key: main, hosts: [status.aquila.test], dashboards: [main] }
+maintenance:
+  - { key: past, endpoints: [web], start: "2020-01-01T00:00:00Z", end: "2020-01-02T00:00:00Z" }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+
+	st := sites.New(d, cfg.UI)
+	mux := http.NewServeMux()
+	mux.Handle(adminv1connect.NewAdminServiceHandler(
+		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: st},
+		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil, users.Editor)),
+	))
+	pub := http.NewServeMux()
+	pub.Handle(publicv1connect.NewStatusServiceHandler(status.NewPublic(d, events.NewBus(d.DSN), st)))
+	pub.Handle(push.Path, push.New(d, &scheduler.Recorder{DB: d}))
+	mux.Handle("/", status.WithSite(st, pub))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	c := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(key))
+
+	t.Run("auth", func(t *testing.T) {
+		for name, tok := range map[string]string{"no key": "", "wrong key": key + "x"} {
+			anon := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(tok))
+			_, err := anon.ListSites(ctx, connect.NewRequest(&adminv1.ListSitesRequest{}))
+			if code(err) != connect.CodeUnauthenticated {
+				t.Errorf("%s: %v, want unauthenticated", name, err)
+			}
+		}
+	})
+
+	t.Run("maintenance windows", func(t *testing.T) {
+		start := time.Date(2026, 12, 10, 22, 0, 0, 0, time.UTC)
+		put := func(w *adminv1.MaintenanceWindow) (*adminv1.MaintenanceWindow, error) {
+			resp, err := c.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{Window: w}))
+			if err != nil {
+				return nil, err
+			}
+			return resp.Msg.Window, nil
+		}
+		got, err := put(&adminv1.MaintenanceWindow{
+			Key: "outage", Title: "Platform outage", Groups: []string{"servers"},
+			Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o := got.GetOnce(); o == nil || !o.Start.AsTime().Equal(start) || o.End != nil {
+			t.Errorf("put once = %v, want an open window from %s", got, start)
+		}
+		got, err = put(&adminv1.MaintenanceWindow{
+			Key: "backup", EndpointKeys: []string{"web"},
+			Schedule: &adminv1.MaintenanceWindow_Weekly{Weekly: &adminv1.WeeklySchedule{
+				Start: "03:00", Duration: durationpb.New(30 * time.Minute), Timezone: "Europe/Amsterdam",
+			}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if w := got.GetWeekly(); w == nil || len(w.Days) != 0 || w.Duration.AsDuration() != 30*time.Minute {
+			t.Errorf("put weekly = %v, want every day for 30m", got)
+		}
+
+		for name, w := range map[string]*adminv1.MaintenanceWindow{
+			"no schedule": {Key: "x", Groups: []string{"g"}},
+			"no selector": {Key: "x", Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)}}},
+			"end first": {Key: "x", Groups: []string{"g"}, Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{
+				Start: timestamppb.New(start), End: timestamppb.New(start.Add(-time.Hour)),
+			}}},
+			"bad day": {Key: "x", Groups: []string{"g"}, Schedule: &adminv1.MaintenanceWindow_Weekly{Weekly: &adminv1.WeeklySchedule{
+				Days: []string{"someday"}, Start: "03:00", Duration: durationpb.New(time.Hour),
+			}}},
+		} {
+			if _, err := put(w); code(err) != connect.CodeInvalidArgument {
+				t.Errorf("%s: %v, want invalid argument", name, err)
+			}
+		}
+		if _, err := put(&adminv1.MaintenanceWindow{Key: "past", EndpointKeys: []string{"web"}, Schedule: &adminv1.MaintenanceWindow_Once{
+			Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)},
+		}}); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put config window: %v, want failed precondition", err)
+		}
+		if _, err := c.DeleteMaintenanceWindow(ctx, connect.NewRequest(&adminv1.DeleteMaintenanceWindowRequest{Key: "past"})); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("delete config window: %v, want failed precondition", err)
+		}
+
+		if _, err := c.DeleteMaintenanceWindow(ctx, connect.NewRequest(&adminv1.DeleteMaintenanceWindowRequest{Key: "outage"})); err != nil {
+			t.Fatal(err)
+		}
+		list, err := c.ListMaintenanceWindows(ctx, connect.NewRequest(&adminv1.ListMaintenanceWindowsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var keys []string
+		for _, it := range list.Msg.Windows {
+			keys = append(keys, fmt.Sprintf("%s:%s", it.Key, it.Source))
+		}
+		if want := []string{"backup:SOURCE_API", "past:SOURCE_CONFIG"}; !slices.Equal(keys, want) {
+			t.Errorf("windows = %v, want %v", keys, want)
+		}
+	})
+
+	t.Run("config rows are read-only", func(t *testing.T) {
+		_, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+			Key: "web", Url: "https://other.test", Conditions: []string{"[STATUS] == 200"},
+		}}))
+		if code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put endpoint: %v, want failed precondition", err)
+		}
+		_, err = c.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{Dashboard: &adminv1.Dashboard{Key: "main"}}))
+		if code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put dashboard: %v, want failed precondition", err)
+		}
+		_, err = c.PutSite(ctx, connect.NewRequest(&adminv1.PutSiteRequest{Site: &adminv1.Site{Key: "main"}}))
+		if code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put site: %v, want failed precondition", err)
+		}
+		for name, del := range map[string]func() error{
+			"endpoint": func() error {
+				_, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "web", Purge: true}))
+				return err
+			},
+			"dashboard": func() error {
+				_, err := c.DeleteDashboard(ctx, connect.NewRequest(&adminv1.DeleteDashboardRequest{Key: "main"}))
+				return err
+			},
+			"site": func() error {
+				_, err := c.DeleteSite(ctx, connect.NewRequest(&adminv1.DeleteSiteRequest{Key: "main"}))
+				return err
+			},
+		} {
+			if err := del(); code(err) != connect.CodeFailedPrecondition {
+				t.Errorf("delete %s: %v, want failed precondition", name, err)
+			}
+		}
+		e := d.Ent.Endpoint.Query().Where(endpoint.Key("web")).OnlyX(ctx)
+		if !e.Enabled || e.Source != endpoint.SourceConfig {
+			t.Errorf("config endpoint changed: %+v", e)
+		}
+	})
+
+	t.Run("validation", func(t *testing.T) {
+		for name, ep := range map[string]*adminv1.Endpoint{
+			"bad key":            {Key: "Bad Key"},
+			"http without check": {Key: "x", Url: "https://x.test"},
+			"unconfigured alert": {Key: "x", Alerts: []*adminv1.Alert{{Type: "slack"}}},
+		} {
+			_, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: ep}))
+			if code(err) != connect.CodeInvalidArgument {
+				t.Errorf("%s: %v, want invalid argument", name, err)
+			}
+		}
+		_, err := c.PutSite(ctx, connect.NewRequest(&adminv1.PutSiteRequest{Site: &adminv1.Site{
+			Key: "squatter", Hosts: []string{"Status.Aquila.test"},
+		}}))
+		if code(err) != connect.CodeAlreadyExists {
+			t.Errorf("host of another site: %v, want already exists", err)
+		}
+	})
+
+	t.Run("studio site end to end", func(t *testing.T) {
+		put, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+			Key: "aq-1-eu", Name: "EU servers", Group: "Fleets", Site: "aq-1",
+			Interval: durationpb.New(time.Minute),
+			Alerts:   []*adminv1.Alert{{Type: "webhook"}},
+		}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok := put.Msg.Endpoint.Token
+		if put.Msg.Endpoint.Type != "push" || len(tok) < config.MinPushToken {
+			t.Fatalf("push endpoint = %+v, want a generated token", put.Msg.Endpoint)
+		}
+		again, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+			Key: "aq-1-eu", Name: "EU servers", Group: "Fleets", Site: "aq-1", Interval: durationpb.New(time.Minute),
+		}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again.Msg.Endpoint.Token != tok {
+			t.Error("a second put without a token replaced the stored one")
+		}
+
+		if _, err := c.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{Dashboard: &adminv1.Dashboard{
+			Key: "aq-1", Title: "Game status", Groups: []string{"Fleets"}, Site: "aq-1",
+			DefaultRange: commonv1.HistoryRange_HISTORY_RANGE_30D,
+		}})); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := c.PutSite(ctx, connect.NewRequest(&adminv1.PutSiteRequest{Site: &adminv1.Site{
+			Key: "aq-1", Hosts: []string{"status.game.test"}, Dashboards: []string{"aq-1"},
+			Ui: &adminv1.SiteUI{Title: "Game"},
+		}})); err != nil {
+			t.Fatal(err)
+		}
+
+		status := publicv1connect.NewStatusServiceClient(http.DefaultClient, srv.URL, connect.WithInterceptors(
+			connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
+				return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+					req.Header().Set("X-Forwarded-Host", "status.game.test")
+					return next(ctx, req)
+				}
+			})))
+		sc, err := status.GetSiteConfig(ctx, connect.NewRequest(&commonv1.GetSiteConfigRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sc.Msg.Site.Key != "aq-1" || sc.Msg.Site.Title != "Game" {
+			t.Errorf("site for status.game.test = %s %q, want aq-1 \"Game\"", sc.Msg.Site.Key, sc.Msg.Site.Title)
+		}
+		dash, err := status.GetDashboard(ctx, connect.NewRequest(&commonv1.GetDashboardRequest{Key: "aq-1"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		gs := dash.Msg.Dashboard.Groups
+		if len(gs) != 1 || len(gs[0].Endpoints) != 1 || gs[0].Endpoints[0].Key != "aq-1-eu" {
+			t.Errorf("dashboard groups = %v, want the fleet endpoint", gs)
+		}
+		if dash.Msg.Dashboard.HistoryRange != commonv1.HistoryRange_HISTORY_RANGE_30D {
+			t.Errorf("history range = %v, want 30d", dash.Msg.Dashboard.HistoryRange)
+		}
+
+		req, _ := http.NewRequest("POST", srv.URL+push.Path+"aq-1-eu?status=down&msg=empty+buffer", nil)
+		req.Header.Set("Authorization", "Bearer "+tok)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
+			t.Errorf("push with the returned token: status %d", resp.StatusCode)
+		}
+
+		// Delete keeps history and a later put restores the endpoint. Purge deletes it.
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-1-eu"})); err != nil {
+			t.Fatal(err)
+		}
+		if d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).OnlyX(ctx).Enabled {
+			t.Error("deleted endpoint still enabled")
+		}
+		if _, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+			Key: "aq-1-eu", Group: "Fleets", Site: "aq-1", Interval: durationpb.New(time.Minute),
+		}})); err != nil {
+			t.Fatal(err)
+		}
+		if !d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).OnlyX(ctx).Enabled {
+			t.Error("put didn't restore the endpoint")
+		}
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-1-eu", Purge: true})); err != nil {
+			t.Fatal(err)
+		}
+		if d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).ExistX(ctx) {
+			t.Error("purged endpoint still exists")
+		}
+
+		if _, err := c.DeleteSite(ctx, connect.NewRequest(&adminv1.DeleteSiteRequest{Key: "aq-1"})); err != nil {
+			t.Fatal(err)
+		}
+		sc, err = status.GetSiteConfig(ctx, connect.NewRequest(&commonv1.GetSiteConfigRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if sc.Msg.Site.Key != "main" {
+			t.Errorf("deleted site's host now serves %s, want the default site", sc.Msg.Site.Key)
+		}
+	})
+
+	t.Run("alert targets", func(t *testing.T) {
+		for name, tg := range map[string]*adminv1.AlertTarget{
+			"no kind":            {Key: "t"},
+			"bad url":            {Key: "t", Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: "ftp://x"}}},
+			"email without smtp": {Key: "t", Kind: &adminv1.AlertTarget_Email{Email: &adminv1.EmailTarget{To: []string{"ops@game.test"}}}},
+		} {
+			_, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: tg}))
+			if code(err) != connect.CodeInvalidArgument {
+				t.Errorf("%s: %v, want invalid argument", name, err)
+			}
+		}
+
+		withAlert := func(a *adminv1.Alert) error {
+			_, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+				Key: "aq-2-eu", Site: "aq-2", Alerts: []*adminv1.Alert{a},
+			}}))
+			return err
+		}
+		if err := withAlert(&adminv1.Alert{Target: "aq-2-slack"}); code(err) != connect.CodeInvalidArgument {
+			t.Errorf("unknown target: %v, want invalid argument", err)
+		}
+		if _, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{
+			Key: "aq-2-slack", Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: "https://hooks.slack.test/x"}},
+		}})); err != nil {
+			t.Fatal(err)
+		}
+		if err := withAlert(&adminv1.Alert{Type: "webhook", Target: "aq-2-slack"}); code(err) != connect.CodeInvalidArgument {
+			t.Errorf("type and target: %v, want invalid argument", err)
+		}
+		if err := withAlert(&adminv1.Alert{Target: "aq-2-slack"}); err != nil {
+			t.Errorf("known target: %v", err)
+		}
+		list, err := c.ListAlertTargets(ctx, connect.NewRequest(&adminv1.ListAlertTargetsRequest{}))
+		if err != nil || len(list.Msg.Targets) != 1 || list.Msg.Targets[0].Key != "aq-2-slack" {
+			t.Errorf("targets = %v, %v", list.Msg.GetTargets(), err)
+		}
+		if _, err := c.DeleteAlertTarget(ctx, connect.NewRequest(&adminv1.DeleteAlertTargetRequest{Key: "aq-2-slack"})); err != nil {
+			t.Error(err)
+		}
+	})
+
+	t.Run("unlisted dashboard", func(t *testing.T) {
+		res, err := c.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{Dashboard: &adminv1.Dashboard{
+			Key: "badges", Groups: []string{"servers"}, Unlisted: true,
+		}}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !res.Msg.Dashboard.Unlisted {
+			t.Error("response dropped unlisted")
+		}
+		if !d.Ent.Dashboard.Query().Where(dashboard.Key("badges")).OnlyX(ctx).Unlisted {
+			t.Error("stored dashboard is not unlisted")
+		}
+		if _, err := c.DeleteDashboard(ctx, connect.NewRequest(&adminv1.DeleteDashboardRequest{Key: "badges"})); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("paused endpoint", func(t *testing.T) {
+		put := func(paused bool) *adminv1.Endpoint {
+			t.Helper()
+			res, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+				Key: "srv-1", Type: "push", Group: "servers", Paused: paused,
+			}}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return res.Msg.Endpoint
+		}
+		if !put(true).Paused {
+			t.Error("response dropped paused")
+		}
+		row := d.Ent.Endpoint.Query().Where(endpoint.Key("srv-1")).OnlyX(ctx)
+		if !row.Paused || row.ResumedAt != nil {
+			t.Errorf("stored: paused %v, resumed_at %v, want paused, nil", row.Paused, row.ResumedAt)
+		}
+		put(false)
+		row = d.Ent.Endpoint.Query().Where(endpoint.Key("srv-1")).OnlyX(ctx)
+		if row.Paused || row.ResumedAt == nil {
+			t.Errorf("after unpausing: paused %v, resumed_at %v, want running, set", row.Paused, row.ResumedAt)
+		}
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "srv-1", Purge: true})); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("deleting a missing key is fine", func(t *testing.T) {
+		if _, err := c.DeleteSite(ctx, connect.NewRequest(&adminv1.DeleteSiteRequest{Key: "nope"})); err != nil {
+			t.Error(err)
+		}
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "nope"})); err != nil {
+			t.Error(err)
+		}
+	})
+
+	t.Run("list", func(t *testing.T) {
+		resp, err := c.ListDashboards(ctx, connect.NewRequest(&adminv1.ListDashboardsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]adminv1.Source{}
+		for _, it := range resp.Msg.Dashboards {
+			got[it.Key] = it.Source
+		}
+		if got["main"] != adminv1.Source_SOURCE_CONFIG || got["aq-1"] != adminv1.Source_SOURCE_API {
+			t.Errorf("dashboards = %v", got)
+		}
+	})
+
+	t.Run("config sync keeps API rows", func(t *testing.T) {
+		if err := jobs.SyncConfig(ctx, d, cfg, 1, "test"); err != nil {
+			t.Fatal(err)
+		}
+		resp, err := c.ListDashboards(ctx, connect.NewRequest(&adminv1.ListDashboardsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.Msg.Dashboards) != 2 {
+			t.Errorf("after sync: %d dashboards, want config's and API's", len(resp.Msg.Dashboards))
+		}
+	})
+}
+
+func TestEditors(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+
+	cfg, err := config.Parse([]byte(`
+endpoints:
+  - { key: web, group: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
+  - { key: cron, group: web, type: push, token: config-secret-0123456789 }
+dashboards: [{ key: main, groups: [web] }]
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+
+	const secret = "fedcba9876543210fedcba9876543210"
+	sessions, people := session.New(d), users.New(d)
+	signed := &auth.Signed{Secret: secret, Sessions: sessions, Users: people}
+	mux := http.NewServeMux()
+	mux.Handle(adminv1connect.NewAdminServiceHandler(
+		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: sites.New(d, cfg.UI)},
+		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, signed, users.Editor)),
+	))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	client := func(subject string, groups ...string) (adminv1connect.AdminServiceClient, string) {
+		id, _, err := sessions.Create(ctx, session.User{Subject: subject, Groups: groups}, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok, err := auth.Mint(secret, id, time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(tok)), id
+	}
+
+	editor, editorSession := client("admin:admin")
+	// Groups don't matter, only the role does.
+	outsider, _ := client("oidc:u", "admin")
+	if err := people.SignIn(ctx, session.User{Subject: "oidc:ed", Name: "Ed"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := people.SetRole(ctx, "oidc:ed", users.Editor); err != nil {
+		t.Fatal(err)
+	}
+	oidcEditor, _ := client("oidc:ed")
+	if _, err := oidcEditor.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); err != nil {
+		t.Errorf("OIDC user with the editor role: %v", err)
+	}
+
+	if _, err := outsider.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodePermissionDenied {
+		t.Errorf("outsider: %v, want permission denied", err)
+	}
+	webTok, err := auth.MintWeb(secret, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	web := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(webTok))
+	if _, err := web.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodeUnauthenticated {
+		t.Errorf("web app token: %v, want unauthenticated", err)
+	}
+
+	_, err = editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+		Key: "api", Name: "API", Group: "api", Url: "https://api.example.com", Conditions: []string{"[STATUS] == 200"},
+	}}))
+	if err != nil {
+		t.Fatalf("editor put: %v", err)
+	}
+
+	list, err := editor.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, it := range list.Msg.Endpoints {
+		names = append(names, fmt.Sprintf("%s:%s:%s:%s", it.Key, it.Name, it.Group, it.Type))
+	}
+	if want := []string{"api:API:api:http", "cron:cron:web:push", "web:web:web:http"}; !slices.Equal(names, want) {
+		t.Errorf("list = %v, want %v", names, want)
+	}
+
+	got, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "web"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Msg.Source != adminv1.Source_SOURCE_CONFIG || got.Msg.Endpoint.Url != "https://example.com" {
+		t.Errorf("get web = %v, want the config's definition", got.Msg)
+	}
+	if _, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "nope"})); code(err) != connect.CodeNotFound {
+		t.Errorf("get unknown: %v, want not found", err)
+	}
+	cron, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "cron"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cron.Msg.Endpoint.Token != "" {
+		t.Error("get config push endpoint returned its token")
+	}
+
+	// Creating never replaces, whoever owns the key.
+	for _, k := range []string{"api", "web"} {
+		_, err := editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{CreateOnly: true, Endpoint: &adminv1.Endpoint{
+			Key: k, Url: "https://other.example.com", Conditions: []string{"[STATUS] == 200"},
+		}}))
+		if code(err) != connect.CodeAlreadyExists {
+			t.Errorf("create %s: %v, want already exists", k, err)
+		}
+	}
+
+	// A delete without purge keeps the row, disabled: Get reports it and the
+	// export omits it.
+	if _, err := editor.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "api"})); err != nil {
+		t.Fatal(err)
+	}
+	got, err = editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "api"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Msg.Deleted || got.Msg.Endpoint.Disabled || got.Msg.Source != adminv1.Source_SOURCE_API {
+		t.Errorf("get deleted api = %v, want deleted (not disabled) and API-owned", got.Msg)
+	}
+	if _, err := editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+		Key: "api", Group: "api", Url: "https://api.example.com", Conditions: []string{"[STATUS] == 200"},
+	}})); err != nil {
+		t.Fatal(err)
+	}
+	got, err = editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "api"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Msg.Deleted || got.Msg.Endpoint.Disabled {
+		t.Errorf("get restored api = %v, want neither deleted nor disabled", got.Msg)
+	}
+
+	// Signing out revokes edit access along with the session.
+	if err := sessions.Revoke(ctx, editorSession); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editor.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodeUnauthenticated {
+		t.Errorf("revoked session: %v, want unauthenticated", err)
+	}
+	// The API key still works alongside editors.
+	keyed := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(key))
+	if _, err := keyed.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); err != nil {
+		t.Errorf("API key: %v", err)
+	}
+}

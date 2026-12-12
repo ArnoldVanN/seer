@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { canEditConfig, canManageUsers } from "@/lib/roles"
 import { privateBase } from "@/lib/routing"
 import type { Viewer } from "@/lib/session"
 
@@ -10,9 +11,14 @@ export function AccountMenu({ viewer }: { viewer: Viewer }) {
       <span>
         Signed in as <strong className="text-foreground">{viewer.name}</strong>
       </span>
-      {viewer.canEditConfig && (
+      {canEditConfig(viewer.role) && (
         <Link href={`${privateBase()}/config`} className="seer-config-link hover:text-foreground hover:underline">
           Edit config
+        </Link>
+      )}
+      {canManageUsers(viewer.role) && (
+        <Link href={`${privateBase()}/users`} className="seer-users-link hover:text-foreground hover:underline">
+          Users
         </Link>
       )}
       <form action="/auth/logout" method="post">

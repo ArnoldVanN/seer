@@ -17,6 +17,17 @@ enum Status {
   STATUS_MAINTENANCE = 5;
 }
 
+// What a signed-in user may change in the web app.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  // Sees private dashboards their groups allow, nothing more.
+  ROLE_NONE = 1;
+  // Uses the config editor.
+  ROLE_EDITOR = 2;
+  // Uses the config editor and manages users.
+  ROLE_ADMIN = 3;
+}
+
 enum Visibility {
   VISIBILITY_UNSPECIFIED = 0;
   VISIBILITY_PUBLIC = 1;
@@ -43,12 +54,12 @@ message HistoryBucket {
   google.protobuf.Timestamp start = 1;
   int64 checks = 2;
   int64 successes = 3;
-  // Response times of the bucket's successful checks, in milliseconds; 0
-  // without any. A failure's time is only how long it took to fail.
+  // Response times of the bucket's successful checks, in milliseconds, or 0
+  // when there are none. A failure's time is only how long it took to fail.
   double avg_response_time_ms = 4;
   int64 min_response_time_ms = 5;
   int64 max_response_time_ms = 6;
-  // Checks during maintenance, which checks and successes leave out.
+  // Checks during maintenance, which checks and successes omit.
   int64 maintenance = 7;
 }
 
@@ -178,12 +189,12 @@ message SiteConfig {
 
   string title = 1;
   string description = 2;
-  // Empty means the default Seer logo; "none" hides it.
+  // Empty shows the default Seer logo and "none" hides it.
   string logo_url = 3;
   string favicon_url = 4;
   // User CSS, loaded after the built-in styles.
   string custom_css = 6;
-  // Logo for dark mode. Empty falls back to logo_url.
+  // Logo for dark mode. Empty uses logo_url.
   string logo_dark_url = 7;
   // Where the logo links to, e.g. the main site. Empty links to the status page.
   string home_url = 8;
@@ -192,7 +203,7 @@ message SiteConfig {
   // Everything on the site needs sign-in, public dashboards included.
   bool private = 10;
   // The site lists at least one private dashboard, so its private path
-  // prefix has something behind it.
+  // prefix serves at least one page.
   bool has_private = 11;
   // Footer text and links, shown above the "Powered by Seer" credit.
   string footer = 12;

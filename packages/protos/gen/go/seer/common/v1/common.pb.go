@@ -84,6 +84,62 @@ func (Status) EnumDescriptor() ([]byte, []int) {
 	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{0}
 }
 
+// What a signed-in user may change in the web app.
+type Role int32
+
+const (
+	Role_ROLE_UNSPECIFIED Role = 0
+	// Sees private dashboards their groups allow, nothing more.
+	Role_ROLE_NONE Role = 1
+	// Uses the config editor.
+	Role_ROLE_EDITOR Role = 2
+	// Uses the config editor and manages users.
+	Role_ROLE_ADMIN Role = 3
+)
+
+// Enum value maps for Role.
+var (
+	Role_name = map[int32]string{
+		0: "ROLE_UNSPECIFIED",
+		1: "ROLE_NONE",
+		2: "ROLE_EDITOR",
+		3: "ROLE_ADMIN",
+	}
+	Role_value = map[string]int32{
+		"ROLE_UNSPECIFIED": 0,
+		"ROLE_NONE":        1,
+		"ROLE_EDITOR":      2,
+		"ROLE_ADMIN":       3,
+	}
+)
+
+func (x Role) Enum() *Role {
+	p := new(Role)
+	*p = x
+	return p
+}
+
+func (x Role) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Role) Descriptor() protoreflect.EnumDescriptor {
+	return file_seer_common_v1_common_proto_enumTypes[1].Descriptor()
+}
+
+func (Role) Type() protoreflect.EnumType {
+	return &file_seer_common_v1_common_proto_enumTypes[1]
+}
+
+func (x Role) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Role.Descriptor instead.
+func (Role) EnumDescriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{1}
+}
+
 type Visibility int32
 
 const (
@@ -117,11 +173,11 @@ func (x Visibility) String() string {
 }
 
 func (Visibility) Descriptor() protoreflect.EnumDescriptor {
-	return file_seer_common_v1_common_proto_enumTypes[1].Descriptor()
+	return file_seer_common_v1_common_proto_enumTypes[2].Descriptor()
 }
 
 func (Visibility) Type() protoreflect.EnumType {
-	return &file_seer_common_v1_common_proto_enumTypes[1]
+	return &file_seer_common_v1_common_proto_enumTypes[2]
 }
 
 func (x Visibility) Number() protoreflect.EnumNumber {
@@ -130,7 +186,7 @@ func (x Visibility) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Visibility.Descriptor instead.
 func (Visibility) EnumDescriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{1}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{2}
 }
 
 // HistoryRange picks both the window and the bucket size of the history bars.
@@ -182,11 +238,11 @@ func (x HistoryRange) String() string {
 }
 
 func (HistoryRange) Descriptor() protoreflect.EnumDescriptor {
-	return file_seer_common_v1_common_proto_enumTypes[2].Descriptor()
+	return file_seer_common_v1_common_proto_enumTypes[3].Descriptor()
 }
 
 func (HistoryRange) Type() protoreflect.EnumType {
-	return &file_seer_common_v1_common_proto_enumTypes[2]
+	return &file_seer_common_v1_common_proto_enumTypes[3]
 }
 
 func (x HistoryRange) Number() protoreflect.EnumNumber {
@@ -195,7 +251,7 @@ func (x HistoryRange) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use HistoryRange.Descriptor instead.
 func (HistoryRange) EnumDescriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{2}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{3}
 }
 
 type HistoryBucket struct {
@@ -203,12 +259,12 @@ type HistoryBucket struct {
 	Start     *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"`
 	Checks    int64                  `protobuf:"varint,2,opt,name=checks,proto3" json:"checks,omitempty"`
 	Successes int64                  `protobuf:"varint,3,opt,name=successes,proto3" json:"successes,omitempty"`
-	// Response times of the bucket's successful checks, in milliseconds; 0
-	// without any. A failure's time is only how long it took to fail.
+	// Response times of the bucket's successful checks, in milliseconds, or 0
+	// when there are none. A failure's time is only how long it took to fail.
 	AvgResponseTimeMs float64 `protobuf:"fixed64,4,opt,name=avg_response_time_ms,json=avgResponseTimeMs,proto3" json:"avg_response_time_ms,omitempty"`
 	MinResponseTimeMs int64   `protobuf:"varint,5,opt,name=min_response_time_ms,json=minResponseTimeMs,proto3" json:"min_response_time_ms,omitempty"`
 	MaxResponseTimeMs int64   `protobuf:"varint,6,opt,name=max_response_time_ms,json=maxResponseTimeMs,proto3" json:"max_response_time_ms,omitempty"`
-	// Checks during maintenance, which checks and successes leave out.
+	// Checks during maintenance, which checks and successes omit.
 	Maintenance   int64 `protobuf:"varint,7,opt,name=maintenance,proto3" json:"maintenance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1384,12 +1440,12 @@ type SiteConfig struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Title       string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
 	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// Empty means the default Seer logo; "none" hides it.
+	// Empty shows the default Seer logo and "none" hides it.
 	LogoUrl    string `protobuf:"bytes,3,opt,name=logo_url,json=logoUrl,proto3" json:"logo_url,omitempty"`
 	FaviconUrl string `protobuf:"bytes,4,opt,name=favicon_url,json=faviconUrl,proto3" json:"favicon_url,omitempty"`
 	// User CSS, loaded after the built-in styles.
 	CustomCss string `protobuf:"bytes,6,opt,name=custom_css,json=customCss,proto3" json:"custom_css,omitempty"`
-	// Logo for dark mode. Empty falls back to logo_url.
+	// Logo for dark mode. Empty uses logo_url.
 	LogoDarkUrl string `protobuf:"bytes,7,opt,name=logo_dark_url,json=logoDarkUrl,proto3" json:"logo_dark_url,omitempty"`
 	// Where the logo links to, e.g. the main site. Empty links to the status page.
 	HomeUrl string `protobuf:"bytes,8,opt,name=home_url,json=homeUrl,proto3" json:"home_url,omitempty"`
@@ -1398,7 +1454,7 @@ type SiteConfig struct {
 	// Everything on the site needs sign-in, public dashboards included.
 	Private bool `protobuf:"varint,10,opt,name=private,proto3" json:"private,omitempty"`
 	// The site lists at least one private dashboard, so its private path
-	// prefix has something behind it.
+	// prefix serves at least one page.
 	HasPrivate bool `protobuf:"varint,11,opt,name=has_private,json=hasPrivate,proto3" json:"has_private,omitempty"`
 	// Footer text and links, shown above the "Powered by Seer" credit.
 	Footer        string  `protobuf:"bytes,12,opt,name=footer,proto3" json:"footer,omitempty"`
@@ -1732,7 +1788,13 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vSTATUS_DOWN\x10\x02\x12\x12\n" +
 	"\x0eSTATUS_UNKNOWN\x10\x03\x12\x11\n" +
 	"\rSTATUS_PAUSED\x10\x04\x12\x16\n" +
-	"\x12STATUS_MAINTENANCE\x10\x05*W\n" +
+	"\x12STATUS_MAINTENANCE\x10\x05*L\n" +
+	"\x04Role\x12\x14\n" +
+	"\x10ROLE_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tROLE_NONE\x10\x01\x12\x0f\n" +
+	"\vROLE_EDITOR\x10\x02\x12\x0e\n" +
+	"\n" +
+	"ROLE_ADMIN\x10\x03*W\n" +
 	"\n" +
 	"Visibility\x12\x1a\n" +
 	"\x16VISIBILITY_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -1759,64 +1821,65 @@ func file_seer_common_v1_common_proto_rawDescGZIP() []byte {
 	return file_seer_common_v1_common_proto_rawDescData
 }
 
-var file_seer_common_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_seer_common_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_seer_common_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_seer_common_v1_common_proto_goTypes = []any{
 	(Status)(0),                        // 0: seer.common.v1.Status
-	(Visibility)(0),                    // 1: seer.common.v1.Visibility
-	(HistoryRange)(0),                  // 2: seer.common.v1.HistoryRange
-	(*HistoryBucket)(nil),              // 3: seer.common.v1.HistoryBucket
-	(*Link)(nil),                       // 4: seer.common.v1.Link
-	(*Endpoint)(nil),                   // 5: seer.common.v1.Endpoint
-	(*EndpointGroup)(nil),              // 6: seer.common.v1.EndpointGroup
-	(*DashboardSummary)(nil),           // 7: seer.common.v1.DashboardSummary
-	(*Dashboard)(nil),                  // 8: seer.common.v1.Dashboard
-	(*MaintenanceNotice)(nil),          // 9: seer.common.v1.MaintenanceNotice
-	(*Result)(nil),                     // 10: seer.common.v1.Result
-	(*ListDashboardsRequest)(nil),      // 11: seer.common.v1.ListDashboardsRequest
-	(*ListDashboardsResponse)(nil),     // 12: seer.common.v1.ListDashboardsResponse
-	(*GetDashboardRequest)(nil),        // 13: seer.common.v1.GetDashboardRequest
-	(*GetDashboardResponse)(nil),       // 14: seer.common.v1.GetDashboardResponse
-	(*GetEndpointHistoryRequest)(nil),  // 15: seer.common.v1.GetEndpointHistoryRequest
-	(*GetEndpointHistoryResponse)(nil), // 16: seer.common.v1.GetEndpointHistoryResponse
-	(*WatchStatusRequest)(nil),         // 17: seer.common.v1.WatchStatusRequest
-	(*EndpointUpdate)(nil),             // 18: seer.common.v1.EndpointUpdate
-	(*Heartbeat)(nil),                  // 19: seer.common.v1.Heartbeat
-	(*StatusEvent)(nil),                // 20: seer.common.v1.StatusEvent
-	(*SiteConfig)(nil),                 // 21: seer.common.v1.SiteConfig
-	(*GetSiteConfigRequest)(nil),       // 22: seer.common.v1.GetSiteConfigRequest
-	(*GetSiteConfigResponse)(nil),      // 23: seer.common.v1.GetSiteConfigResponse
-	(*timestamppb.Timestamp)(nil),      // 24: google.protobuf.Timestamp
+	(Role)(0),                          // 1: seer.common.v1.Role
+	(Visibility)(0),                    // 2: seer.common.v1.Visibility
+	(HistoryRange)(0),                  // 3: seer.common.v1.HistoryRange
+	(*HistoryBucket)(nil),              // 4: seer.common.v1.HistoryBucket
+	(*Link)(nil),                       // 5: seer.common.v1.Link
+	(*Endpoint)(nil),                   // 6: seer.common.v1.Endpoint
+	(*EndpointGroup)(nil),              // 7: seer.common.v1.EndpointGroup
+	(*DashboardSummary)(nil),           // 8: seer.common.v1.DashboardSummary
+	(*Dashboard)(nil),                  // 9: seer.common.v1.Dashboard
+	(*MaintenanceNotice)(nil),          // 10: seer.common.v1.MaintenanceNotice
+	(*Result)(nil),                     // 11: seer.common.v1.Result
+	(*ListDashboardsRequest)(nil),      // 12: seer.common.v1.ListDashboardsRequest
+	(*ListDashboardsResponse)(nil),     // 13: seer.common.v1.ListDashboardsResponse
+	(*GetDashboardRequest)(nil),        // 14: seer.common.v1.GetDashboardRequest
+	(*GetDashboardResponse)(nil),       // 15: seer.common.v1.GetDashboardResponse
+	(*GetEndpointHistoryRequest)(nil),  // 16: seer.common.v1.GetEndpointHistoryRequest
+	(*GetEndpointHistoryResponse)(nil), // 17: seer.common.v1.GetEndpointHistoryResponse
+	(*WatchStatusRequest)(nil),         // 18: seer.common.v1.WatchStatusRequest
+	(*EndpointUpdate)(nil),             // 19: seer.common.v1.EndpointUpdate
+	(*Heartbeat)(nil),                  // 20: seer.common.v1.Heartbeat
+	(*StatusEvent)(nil),                // 21: seer.common.v1.StatusEvent
+	(*SiteConfig)(nil),                 // 22: seer.common.v1.SiteConfig
+	(*GetSiteConfigRequest)(nil),       // 23: seer.common.v1.GetSiteConfigRequest
+	(*GetSiteConfigResponse)(nil),      // 24: seer.common.v1.GetSiteConfigResponse
+	(*timestamppb.Timestamp)(nil),      // 25: google.protobuf.Timestamp
 }
 var file_seer_common_v1_common_proto_depIdxs = []int32{
-	24, // 0: seer.common.v1.HistoryBucket.start:type_name -> google.protobuf.Timestamp
+	25, // 0: seer.common.v1.HistoryBucket.start:type_name -> google.protobuf.Timestamp
 	0,  // 1: seer.common.v1.Endpoint.status:type_name -> seer.common.v1.Status
-	24, // 2: seer.common.v1.Endpoint.last_checked_at:type_name -> google.protobuf.Timestamp
-	3,  // 3: seer.common.v1.Endpoint.history:type_name -> seer.common.v1.HistoryBucket
-	4,  // 4: seer.common.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	5,  // 5: seer.common.v1.EndpointGroup.endpoints:type_name -> seer.common.v1.Endpoint
-	1,  // 6: seer.common.v1.DashboardSummary.visibility:type_name -> seer.common.v1.Visibility
-	1,  // 7: seer.common.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
-	6,  // 8: seer.common.v1.Dashboard.groups:type_name -> seer.common.v1.EndpointGroup
-	2,  // 9: seer.common.v1.Dashboard.history_range:type_name -> seer.common.v1.HistoryRange
-	9,  // 10: seer.common.v1.Dashboard.maintenance:type_name -> seer.common.v1.MaintenanceNotice
-	24, // 11: seer.common.v1.MaintenanceNotice.start:type_name -> google.protobuf.Timestamp
-	24, // 12: seer.common.v1.MaintenanceNotice.end:type_name -> google.protobuf.Timestamp
-	24, // 13: seer.common.v1.Result.checked_at:type_name -> google.protobuf.Timestamp
-	7,  // 14: seer.common.v1.ListDashboardsResponse.dashboards:type_name -> seer.common.v1.DashboardSummary
-	2,  // 15: seer.common.v1.GetDashboardRequest.history_range:type_name -> seer.common.v1.HistoryRange
-	8,  // 16: seer.common.v1.GetDashboardResponse.dashboard:type_name -> seer.common.v1.Dashboard
-	2,  // 17: seer.common.v1.GetEndpointHistoryRequest.history_range:type_name -> seer.common.v1.HistoryRange
-	5,  // 18: seer.common.v1.GetEndpointHistoryResponse.endpoint:type_name -> seer.common.v1.Endpoint
-	10, // 19: seer.common.v1.GetEndpointHistoryResponse.recent_results:type_name -> seer.common.v1.Result
-	9,  // 20: seer.common.v1.GetEndpointHistoryResponse.maintenance:type_name -> seer.common.v1.MaintenanceNotice
+	25, // 2: seer.common.v1.Endpoint.last_checked_at:type_name -> google.protobuf.Timestamp
+	4,  // 3: seer.common.v1.Endpoint.history:type_name -> seer.common.v1.HistoryBucket
+	5,  // 4: seer.common.v1.Endpoint.links:type_name -> seer.common.v1.Link
+	6,  // 5: seer.common.v1.EndpointGroup.endpoints:type_name -> seer.common.v1.Endpoint
+	2,  // 6: seer.common.v1.DashboardSummary.visibility:type_name -> seer.common.v1.Visibility
+	2,  // 7: seer.common.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
+	7,  // 8: seer.common.v1.Dashboard.groups:type_name -> seer.common.v1.EndpointGroup
+	3,  // 9: seer.common.v1.Dashboard.history_range:type_name -> seer.common.v1.HistoryRange
+	10, // 10: seer.common.v1.Dashboard.maintenance:type_name -> seer.common.v1.MaintenanceNotice
+	25, // 11: seer.common.v1.MaintenanceNotice.start:type_name -> google.protobuf.Timestamp
+	25, // 12: seer.common.v1.MaintenanceNotice.end:type_name -> google.protobuf.Timestamp
+	25, // 13: seer.common.v1.Result.checked_at:type_name -> google.protobuf.Timestamp
+	8,  // 14: seer.common.v1.ListDashboardsResponse.dashboards:type_name -> seer.common.v1.DashboardSummary
+	3,  // 15: seer.common.v1.GetDashboardRequest.history_range:type_name -> seer.common.v1.HistoryRange
+	9,  // 16: seer.common.v1.GetDashboardResponse.dashboard:type_name -> seer.common.v1.Dashboard
+	3,  // 17: seer.common.v1.GetEndpointHistoryRequest.history_range:type_name -> seer.common.v1.HistoryRange
+	6,  // 18: seer.common.v1.GetEndpointHistoryResponse.endpoint:type_name -> seer.common.v1.Endpoint
+	11, // 19: seer.common.v1.GetEndpointHistoryResponse.recent_results:type_name -> seer.common.v1.Result
+	10, // 20: seer.common.v1.GetEndpointHistoryResponse.maintenance:type_name -> seer.common.v1.MaintenanceNotice
 	0,  // 21: seer.common.v1.EndpointUpdate.status:type_name -> seer.common.v1.Status
-	24, // 22: seer.common.v1.EndpointUpdate.checked_at:type_name -> google.protobuf.Timestamp
-	24, // 23: seer.common.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
-	18, // 24: seer.common.v1.StatusEvent.endpoint_update:type_name -> seer.common.v1.EndpointUpdate
-	19, // 25: seer.common.v1.StatusEvent.heartbeat:type_name -> seer.common.v1.Heartbeat
-	4,  // 26: seer.common.v1.SiteConfig.footer_links:type_name -> seer.common.v1.Link
-	21, // 27: seer.common.v1.GetSiteConfigResponse.site:type_name -> seer.common.v1.SiteConfig
+	25, // 22: seer.common.v1.EndpointUpdate.checked_at:type_name -> google.protobuf.Timestamp
+	25, // 23: seer.common.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
+	19, // 24: seer.common.v1.StatusEvent.endpoint_update:type_name -> seer.common.v1.EndpointUpdate
+	20, // 25: seer.common.v1.StatusEvent.heartbeat:type_name -> seer.common.v1.Heartbeat
+	5,  // 26: seer.common.v1.SiteConfig.footer_links:type_name -> seer.common.v1.Link
+	22, // 27: seer.common.v1.GetSiteConfigResponse.site:type_name -> seer.common.v1.SiteConfig
 	28, // [28:28] is the sub-list for method output_type
 	28, // [28:28] is the sub-list for method input_type
 	28, // [28:28] is the sub-list for extension type_name
@@ -1838,7 +1901,7 @@ func file_seer_common_v1_common_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_common_v1_common_proto_rawDesc), len(file_seer_common_v1_common_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,

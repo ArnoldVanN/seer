@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 )
 
 // The init function reads all schema descriptors with runtime code
@@ -223,4 +224,30 @@ func init() {
 	siteDescPrivate := siteFields[5].Descriptor()
 	// site.DefaultPrivate holds the default value on creation for the private field.
 	site.DefaultPrivate = siteDescPrivate.Default.(bool)
+	userFields := schema.User{}.Fields()
+	_ = userFields
+	// userDescEmail is the schema descriptor for email field.
+	userDescEmail := userFields[2].Descriptor()
+	// user.DefaultEmail holds the default value on creation for the email field.
+	user.DefaultEmail = userDescEmail.Default.(string)
+	// userDescUsername is the schema descriptor for username field.
+	userDescUsername := userFields[3].Descriptor()
+	// user.DefaultUsername holds the default value on creation for the username field.
+	user.DefaultUsername = userDescUsername.Default.(string)
+	// userDescBlocked is the schema descriptor for blocked field.
+	userDescBlocked := userFields[5].Descriptor()
+	// user.DefaultBlocked holds the default value on creation for the blocked field.
+	user.DefaultBlocked = userDescBlocked.Default.(bool)
+	// userDescCreatedAt is the schema descriptor for created_at field.
+	userDescCreatedAt := userFields[6].Descriptor()
+	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
+	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
+	// userDescLastSignInAt is the schema descriptor for last_sign_in_at field.
+	userDescLastSignInAt := userFields[7].Descriptor()
+	// user.DefaultLastSignInAt holds the default value on creation for the last_sign_in_at field.
+	user.DefaultLastSignInAt = userDescLastSignInAt.Default.(func() time.Time)
+	// userDescID is the schema descriptor for id field.
+	userDescID := userFields[0].Descriptor()
+	// user.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	user.IDValidator = userDescID.Validators[0].(func(string) error)
 }

@@ -23,6 +23,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 )
 
@@ -95,6 +96,7 @@ func checkColumn(t, c string) error {
 			rollup.Table:            rollup.ValidColumn,
 			session.Table:           session.ValidColumn,
 			site.Table:              site.ValidColumn,
+			user.Table:              user.ValidColumn,
 			worker.Table:            worker.ValidColumn,
 		})
 	})

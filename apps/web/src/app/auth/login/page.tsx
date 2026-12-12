@@ -12,6 +12,7 @@ const ERRORS: Record<string, string> = {
   oidc: "Sign-in with your identity provider failed. Try again.",
   expired: "The sign-in attempt expired. Try again.",
   forbidden: "Your account doesn't have access to this site. Ask an admin to add you.",
+  blocked: "Your account is blocked. Ask an admin to unblock it.",
 }
 
 export default function LoginPage(props: PageProps<"/auth/login">) {

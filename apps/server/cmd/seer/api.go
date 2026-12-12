@@ -12,17 +12,19 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/admin"
-	"github.com/ArnoldVanN/seer/apps/server/internal/auth"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/push"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/sessions"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/events"
-	"github.com/ArnoldVanN/seer/apps/server/internal/notify"
-	"github.com/ArnoldVanN/seer/apps/server/internal/push"
-	"github.com/ArnoldVanN/seer/apps/server/internal/rpc"
-	"github.com/ArnoldVanN/seer/apps/server/internal/scheduler"
-	"github.com/ArnoldVanN/seer/apps/server/internal/session"
-	"github.com/ArnoldVanN/seer/apps/server/internal/sites"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/events"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/private/v1/privatev1connect"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1/publicv1connect"
@@ -35,9 +37,9 @@ func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Conf
 	g.Go(func() error { bus.Run(ctx); return nil })
 
 	public := http.NewServeMux()
-	public.Handle(publicv1connect.NewStatusServiceHandler(rpc.NewPublic(d, bus, siteStore)))
+	public.Handle(publicv1connect.NewStatusServiceHandler(status.NewPublic(d, bus, siteStore)))
 	public.Handle(push.Path, push.New(d, &scheduler.Recorder{DB: d, Notify: disp}))
-	serve(ctx, g, "public", cfg.Server.PublicPort, withCORS(rpc.WithSite(siteStore, public), cfg.Server.CORSOrigins))
+	serve(ctx, g, "public", cfg.Server.PublicPort, withCORS(status.WithSite(siteStore, public), cfg.Server.CORSOrigins))
 
 	private, err := privateHandler(d, cfg, bus, siteStore)
 	if err != nil {
@@ -53,22 +55,22 @@ func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Conf
 // server.adminApiKeys is set.
 func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store) (http.Handler, error) {
 	secret, keys := cfg.Server.InternalJWTSecret, cfg.Server.AdminAPIKeys
+	sessionStore, people := session.New(d), users.New(d)
 	private := http.NewServeMux()
-	var editors *auth.Editors
+	var signed *auth.Signed
 	if secret == "" {
-		log.Warn().Msg("server.internalJwtSecret is not set, so private dashboards and the config editor are disabled")
+		log.Warn().Msg("server.internalJwtSecret is not set, so private dashboards and the web app's config editor and user management are disabled")
 	} else {
 		if err := checkSecret(secret); err != nil {
 			return nil, err
 		}
-		sessions := session.New(d)
-		editors = &auth.Editors{Secret: secret, Sessions: sessions}
+		signed = &auth.Signed{Secret: secret, Sessions: sessionStore, Users: people}
 		private.Handle(privatev1connect.NewPrivateStatusServiceHandler(
-			rpc.NewPrivate(d, bus, siteStore, sessions),
-			connect.WithInterceptors(auth.NewInterceptor(secret, sessions)),
+			status.NewPrivate(d, bus, siteStore, sessionStore),
+			connect.WithInterceptors(auth.NewInterceptor(secret, sessionStore)),
 		))
 		private.Handle(privatev1connect.NewSessionServiceHandler(
-			&rpc.Sessions{Store: sessions, Editors: editors},
+			&sessions.Service{Store: sessionStore, Users: people},
 			connect.WithInterceptors(auth.NewWebInterceptor(secret)),
 		))
 	}
@@ -78,10 +80,14 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 
 	// The admin API isn't scoped to a site, so it skips WithSite.
 	root := http.NewServeMux()
-	root.Handle("/", rpc.WithSite(siteStore, private))
+	root.Handle("/", status.WithSite(siteStore, private))
 	root.Handle(adminv1connect.NewAdminServiceHandler(
 		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: siteStore},
-		connect.WithInterceptors(auth.NewAdminInterceptor(keys, editors)),
+		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor)),
+	))
+	root.Handle(adminv1connect.NewUserServiceHandler(
+		&admin.UserService{Users: people, Sessions: sessionStore},
+		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Admin)),
 	))
 	return root, nil
 }
