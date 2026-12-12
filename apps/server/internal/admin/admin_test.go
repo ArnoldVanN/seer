@@ -24,6 +24,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/push"
 	"github.com/ArnoldVanN/seer/apps/server/internal/rpc"
 	"github.com/ArnoldVanN/seer/apps/server/internal/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/session"
 	"github.com/ArnoldVanN/seer/apps/server/internal/sites"
 	"github.com/ArnoldVanN/seer/apps/server/internal/testdb"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -79,7 +80,7 @@ maintenance:
 	mux := http.NewServeMux()
 	mux.Handle(adminv1connect.NewAdminServiceHandler(
 		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: st},
-		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key})),
+		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil)),
 	))
 	pub := http.NewServeMux()
 	pub.Handle(publicv1connect.NewStatusServiceHandler(rpc.NewPublic(d, events.NewBus(d.DSN), st)))
@@ -458,4 +459,149 @@ maintenance:
 			t.Errorf("after sync: %d dashboards, want config's and API's", len(resp.Msg.Dashboards))
 		}
 	})
+}
+
+func TestEditors(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+
+	cfg, err := config.Parse([]byte(`
+endpoints:
+  - { key: web, group: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
+  - { key: cron, group: web, type: push, token: config-secret-0123456789 }
+dashboards: [{ key: main, groups: [web] }]
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+
+	const secret = "fedcba9876543210fedcba9876543210"
+	sessions := session.New(d)
+	editors := &auth.Editors{Secret: secret, Sessions: sessions}
+	mux := http.NewServeMux()
+	mux.Handle(adminv1connect.NewAdminServiceHandler(
+		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: sites.New(d, cfg.UI)},
+		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, editors)),
+	))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	client := func(subject string, groups ...string) (adminv1connect.AdminServiceClient, string) {
+		id, _, err := sessions.Create(ctx, session.User{Subject: subject, Groups: groups}, "", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		tok, err := auth.Mint(secret, id, time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(tok)), id
+	}
+
+	editor, editorSession := client("admin:admin", "admin")
+	// Groups don't matter, not even the admin login's.
+	outsider, _ := client("oidc:u", "admin")
+
+	if _, err := outsider.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodePermissionDenied {
+		t.Errorf("outsider: %v, want permission denied", err)
+	}
+	webTok, err := auth.MintWeb(secret, time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	web := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(webTok))
+	if _, err := web.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodeUnauthenticated {
+		t.Errorf("web app token: %v, want unauthenticated", err)
+	}
+	if !editors.Allowed("admin:admin") || editors.Allowed("oidc:admin:x") || (*auth.Editors)(nil).Allowed("admin:admin") {
+		t.Error("Allowed doesn't admit only the admin login")
+	}
+
+	_, err = editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+		Key: "api", Name: "API", Group: "api", Url: "https://api.example.com", Conditions: []string{"[STATUS] == 200"},
+	}}))
+	if err != nil {
+		t.Fatalf("editor put: %v", err)
+	}
+
+	list, err := editor.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, it := range list.Msg.Endpoints {
+		names = append(names, fmt.Sprintf("%s:%s:%s:%s", it.Key, it.Name, it.Group, it.Type))
+	}
+	if want := []string{"api:API:api:http", "cron:cron:web:push", "web:web:web:http"}; !slices.Equal(names, want) {
+		t.Errorf("list = %v, want %v", names, want)
+	}
+
+	got, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "web"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Msg.Source != adminv1.Source_SOURCE_CONFIG || got.Msg.Endpoint.Url != "https://example.com" {
+		t.Errorf("get web = %v, want the config's definition", got.Msg)
+	}
+	if _, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "nope"})); code(err) != connect.CodeNotFound {
+		t.Errorf("get unknown: %v, want not found", err)
+	}
+	cron, err := editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "cron"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cron.Msg.Endpoint.Token != "" {
+		t.Error("get config push endpoint returned its token")
+	}
+
+	// Creating never replaces, whoever owns the key.
+	for _, k := range []string{"api", "web"} {
+		_, err := editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{CreateOnly: true, Endpoint: &adminv1.Endpoint{
+			Key: k, Url: "https://other.example.com", Conditions: []string{"[STATUS] == 200"},
+		}}))
+		if code(err) != connect.CodeAlreadyExists {
+			t.Errorf("create %s: %v, want already exists", k, err)
+		}
+	}
+
+	// A delete without purge keeps the row, disabled: Get reports it and the
+	// export omits it.
+	if _, err := editor.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "api"})); err != nil {
+		t.Fatal(err)
+	}
+	got, err = editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "api"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Msg.Deleted || got.Msg.Endpoint.Disabled || got.Msg.Source != adminv1.Source_SOURCE_API {
+		t.Errorf("get deleted api = %v, want deleted (not disabled) and API-owned", got.Msg)
+	}
+	if _, err := editor.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
+		Key: "api", Group: "api", Url: "https://api.example.com", Conditions: []string{"[STATUS] == 200"},
+	}})); err != nil {
+		t.Fatal(err)
+	}
+	got, err = editor.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "api"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Msg.Deleted || got.Msg.Endpoint.Disabled {
+		t.Errorf("get restored api = %v, want neither deleted nor disabled", got.Msg)
+	}
+
+	// Signing out ends edit access with the session.
+	if err := sessions.Revoke(ctx, editorSession); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := editor.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); code(err) != connect.CodeUnauthenticated {
+		t.Errorf("revoked session: %v, want unauthenticated", err)
+	}
+	// The API key still works alongside editors.
+	keyed := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(key))
+	if _, err := keyed.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{})); err != nil {
+		t.Errorf("API key: %v", err)
+	}
 }

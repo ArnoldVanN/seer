@@ -37,7 +37,10 @@ export async function proxy(req: NextRequest) {
     url.pathname = prefix + (pathname === "/" ? "" : pathname)
     return NextResponse.redirect(url)
   }
-  if (site && !site.private && !site.hasPrivate) {
+  // The config editor isn't a dashboard, so it's served even on sites
+  // without private dashboards. Its pages check the session themselves.
+  const isEditor = pathname === `${prefix}/config` || pathname.startsWith(`${prefix}/config/`)
+  if (site && !site.private && !site.hasPrivate && !isEditor) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }
 

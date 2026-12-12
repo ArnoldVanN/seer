@@ -51,22 +51,31 @@ type Interceptor struct {
 // NewInterceptor accepts viewer tokens whose session is still active.
 func NewInterceptor(secret string, sessions *session.Store) *Interceptor {
 	return &Interceptor{verify: func(ctx context.Context, header string) (context.Context, error) {
-		c, err := parse(secret, Audience, header)
+		v, err := viewer(ctx, secret, sessions, header)
 		if err != nil {
 			return nil, err
 		}
-		if c.SessionID == "" {
-			return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("token has no session"))
-		}
-		s, err := sessions.Active(ctx, c.SessionID)
-		if errors.Is(err, session.ErrInvalid) {
-			return nil, connect.NewError(connect.CodeUnauthenticated, err)
-		}
-		if err != nil {
-			return nil, connect.NewError(connect.CodeUnavailable, err)
-		}
-		return context.WithValue(ctx, ctxKey{}, Viewer{Subject: s.Subject, Groups: s.Groups, SessionID: c.SessionID}), nil
+		return context.WithValue(ctx, ctxKey{}, v), nil
 	}}
+}
+
+// viewer checks a viewer token and the session it names.
+func viewer(ctx context.Context, secret string, sessions *session.Store, header string) (Viewer, error) {
+	c, err := parse(secret, Audience, header)
+	if err != nil {
+		return Viewer{}, err
+	}
+	if c.SessionID == "" {
+		return Viewer{}, connect.NewError(connect.CodeUnauthenticated, errors.New("token has no session"))
+	}
+	s, err := sessions.Active(ctx, c.SessionID)
+	if errors.Is(err, session.ErrInvalid) {
+		return Viewer{}, connect.NewError(connect.CodeUnauthenticated, err)
+	}
+	if err != nil {
+		return Viewer{}, connect.NewError(connect.CodeUnavailable, err)
+	}
+	return Viewer{Subject: s.Subject, Groups: s.Groups, SessionID: c.SessionID}, nil
 }
 
 // NewWebInterceptor accepts the web app's own tokens.

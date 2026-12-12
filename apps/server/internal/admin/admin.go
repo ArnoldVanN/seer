@@ -339,7 +339,7 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[adminv1
 	}
 	resp := &adminv1.ListDashboardsResponse{}
 	for _, r := range rows {
-		resp.Dashboards = append(resp.Dashboards, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site})
+		resp.Dashboards = append(resp.Dashboards, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Name: r.Title})
 	}
 	return connect.NewResponse(resp), nil
 }
@@ -354,6 +354,15 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	e := endpointFromProto(in)
 	if e.Site != "" && !config.ValidKey(e.Site) {
 		return nil, invalid([]error{fmt.Errorf("site: invalid key %q", e.Site)})
+	}
+	if req.Msg.CreateOnly {
+		taken, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(e.Key)).Exist(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if taken {
+			return nil, connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("an endpoint with key %q already exists", e.Key))
+		}
 	}
 
 	// A push endpoint without a token keeps its stored one, so a reconcile
@@ -459,7 +468,46 @@ func (s *Service) ListEndpoints(ctx context.Context, _ *connect.Request[adminv1.
 	}
 	resp := &adminv1.ListEndpointsResponse{}
 	for _, r := range rows {
-		resp.Endpoints = append(resp.Endpoints, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Enabled: r.Enabled, Paused: r.Paused})
+		resp.Endpoints = append(resp.Endpoints, &adminv1.Item{
+			Key:     r.Key,
+			Source:  source(string(r.Source)),
+			Site:    r.Site,
+			Enabled: r.Enabled,
+			Paused:  r.Paused,
+			Name:    r.Name,
+			Group:   r.GroupName,
+			Type:    r.Type,
+		})
 	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.GetEndpointRequest]) (*connect.Response[adminv1.GetEndpointResponse], error) {
+	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(req.Msg.Key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no endpoint %q", req.Msg.Key))
+	}
+	if err != nil {
+		return nil, err
+	}
+	var e config.Endpoint
+	if err := json.Unmarshal(row.Spec, &e); err != nil {
+		return nil, fmt.Errorf("endpoint %s: decode spec: %w", row.Key, err)
+	}
+	e.Site = row.Site
+	e.Paused = row.Paused
+	resp := &adminv1.GetEndpointResponse{Source: source(string(row.Source))}
+	if row.Source == endpoint.SourceAPI {
+		// A delete without purge only clears the column.
+		resp.Deleted = !row.Enabled && e.IsEnabled()
+	} else {
+		// The config file's token may be read from a secret in its environment.
+		e.Token = ""
+		if !row.Enabled {
+			off := false
+			e.Enabled = &off
+		}
+	}
+	resp.Endpoint = endpointToProto(e)
 	return connect.NewResponse(resp), nil
 }

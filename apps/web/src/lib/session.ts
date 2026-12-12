@@ -20,6 +20,8 @@ export type Viewer = {
   sub: string
   name: string
   groups: string[]
+  // The admin login, so they may use the config editor.
+  canEditConfig: boolean
 }
 
 export const SESSION_COOKIE = "seer_session"
@@ -88,9 +90,9 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const sid = await sessionId((await cookies()).get(SESSION_COOKIE)?.value)
   if (!sid) return null
   try {
-    const { session } = await sessionClient().getSession({ id: sid })
+    const { session, canEditConfig } = await sessionClient().getSession({ id: sid })
     if (!session) return null
-    return { sid, sub: session.subject, name: session.name, groups: session.groups }
+    return { sid, sub: session.subject, name: session.name, groups: session.groups, canEditConfig }
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.NotFound) return null
     throw err

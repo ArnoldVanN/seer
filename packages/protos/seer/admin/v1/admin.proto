@@ -8,8 +8,9 @@ import "seer/common/v1/common.proto";
 
 // Creates and removes sites, dashboards, endpoints, alert targets and
 // maintenance windows at runtime, for a
-// service that manages them from its own database. Served on the private
-// port behind an admin API key (server.adminApiKeys).
+// service that manages them from its own database, and for the config editor
+// in the web app. Served on the private port behind an admin API key
+// (server.adminApiKeys), or the admin login's signed-in session.
 //
 // Rows created here are owned by the API: config sync never changes them,
 // and this service never changes rows that came from the config file. A
@@ -29,6 +30,8 @@ service AdminService {
   rpc PutEndpoint(PutEndpointRequest) returns (PutEndpointResponse);
   rpc DeleteEndpoint(DeleteEndpointRequest) returns (DeleteEndpointResponse);
   rpc ListEndpoints(ListEndpointsRequest) returns (ListEndpointsResponse);
+  // The full definition, for config rows too. NOT_FOUND for an unknown key.
+  rpc GetEndpoint(GetEndpointRequest) returns (GetEndpointResponse);
 
   rpc PutAlertTarget(PutAlertTargetRequest) returns (PutAlertTargetResponse);
   // Alerts that name a deleted target are dropped when they're sent.
@@ -48,8 +51,9 @@ enum Source {
   SOURCE_API = 2;
 }
 
-// What a List returns per row: enough to find rows to delete. Alert targets
-// only come from this service, so theirs are all SOURCE_API.
+// What a List returns per row: enough to find rows to delete, or to list
+// them in the config editor. Alert targets are only created through this
+// service, so theirs are all SOURCE_API.
 message Item {
   string key = 1;
   Source source = 2;
@@ -59,6 +63,12 @@ message Item {
   bool enabled = 4;
   // Endpoints only.
   bool paused = 5;
+  // An endpoint's name or a dashboard's title.
+  string name = 6;
+  // Endpoints only.
+  string group = 7;
+  // Endpoints only: http, tcp, push, …
+  string type = 8;
 }
 
 message Site {
@@ -286,6 +296,9 @@ message ListDashboardsResponse {
 
 message PutEndpointRequest {
   Endpoint endpoint = 1;
+  // Fails with ALREADY_EXISTS instead of replacing an endpoint with the
+  // same key, from the config file or the API.
+  bool create_only = 2;
 }
 
 message PutEndpointResponse {
@@ -306,6 +319,19 @@ message ListEndpointsRequest {}
 
 message ListEndpointsResponse {
   repeated Item endpoints = 1;
+}
+
+message GetEndpointRequest {
+  string key = 1;
+}
+
+message GetEndpointResponse {
+  // As stored, defaults filled in. Config file push endpoints omit
+  // their token.
+  Endpoint endpoint = 1;
+  Source source = 2;
+  // Deleted without purge: a Put restores it.
+  bool deleted = 3;
 }
 
 message PutAlertTargetRequest {
