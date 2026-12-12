@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/common/v1/common.proto.
  */
 export const file_seer_common_v1_common: GenFile = /*@__PURE__*/
-  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkiqgIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBWdyb3VwGAMgASgJEiYKBnN0YXR1cxgEIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgGIAEoAxIOCgZ1cHRpbWUYByABKAESLgoHaGlzdG9yeRgIIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCSABKAkSIwoFbGlua3MYCiADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkoKDUVuZHBvaW50R3JvdXASDAoEbmFtZRgBIAEoCRIrCgllbmRwb2ludHMYAiADKAsyGC5zZWVyLmNvbW1vbi52MS5FbmRwb2ludCJeChBEYXNoYm9hcmRTdW1tYXJ5EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eSKcAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRItCgZncm91cHMYBCADKAsyHS5zZWVyLmNvbW1vbi52MS5FbmRwb2ludEdyb3VwEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIrABChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2UiKwoSV2F0Y2hTdGF0dXNSZXF1ZXN0EhUKDWRhc2hib2FyZF9rZXkYASABKAkioAEKDkVuZHBvaW50VXBkYXRlEgsKA2tleRgBIAEoCRImCgZzdGF0dXMYAiABKA4yFi5zZWVyLmNvbW1vbi52MS5TdGF0dXMSLgoKY2hlY2tlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcmVzcG9uc2VfdGltZV9tcxgEIAEoAxIPCgdzdWNjZXNzGAUgASgIIjMKCUhlYXJ0YmVhdBImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigQEKC1N0YXR1c0V2ZW50EjkKD2VuZHBvaW50X3VwZGF0ZRgBIAEoCzIeLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50VXBkYXRlSAASLgoJaGVhcnRiZWF0GAIgASgLMhkuc2Vlci5jb21tb24udjEuSGVhcnRiZWF0SABCBwoFZXZlbnQiqQIKClNpdGVDb25maWcSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSEwoLZmF2aWNvbl91cmwYBCABKAkSEgoKY3VzdG9tX2NzcxgGIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAcgASgJEhAKCGhvbWVfdXJsGAggASgJEgsKA2tleRgJIAEoCRIPCgdwcml2YXRlGAogASgIEhMKC2hhc19wcml2YXRlGAsgASgIEg4KBmZvb3RlchgMIAEoCRIqCgxmb290ZXJfbGlua3MYDSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhcKD2hpZGVfcG93ZXJlZF9ieRgOIAEoCEoECAUQBlIFbGlua3MiFgoUR2V0U2l0ZUNvbmZpZ1JlcXVlc3QiQQoVR2V0U2l0ZUNvbmZpZ1Jlc3BvbnNlEigKBHNpdGUYASABKAsyGi5zZWVyLmNvbW1vbi52MS5TaXRlQ29uZmlnKn8KBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglTVEFUVVNfVVAQARIPCgtTVEFUVVNfRE9XThACEhIKDlNUQVRVU19VTktOT1dOEAMSEQoNU1RBVFVTX1BBVVNFRBAEEhYKElNUQVRVU19NQUlOVEVOQU5DRRAFKlcKClZpc2liaWxpdHkSGgoWVklTSUJJTElUWV9VTlNQRUNJRklFRBAAEhUKEVZJU0lCSUxJVFlfUFVCTElDEAESFgoSVklTSUJJTElUWV9QUklWQVRFEAIqngEKDEhpc3RvcnlSYW5nZRIdChlISVNUT1JZX1JBTkdFX1VOU1BFQ0lGSUVEEAASFQoRSElTVE9SWV9SQU5HRV8yNEgQARIUChBISVNUT1JZX1JBTkdFXzdEEAISFQoRSElTVE9SWV9SQU5HRV8zMEQQAxIVChFISVNUT1JZX1JBTkdFXzkwRBAEEhQKEEhJU1RPUllfUkFOR0VfMVkQBWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkiqgIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBWdyb3VwGAMgASgJEiYKBnN0YXR1cxgEIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgGIAEoAxIOCgZ1cHRpbWUYByABKAESLgoHaGlzdG9yeRgIIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCSABKAkSIwoFbGlua3MYCiADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkoKDUVuZHBvaW50R3JvdXASDAoEbmFtZRgBIAEoCRIrCgllbmRwb2ludHMYAiADKAsyGC5zZWVyLmNvbW1vbi52MS5FbmRwb2ludCJeChBEYXNoYm9hcmRTdW1tYXJ5EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eSKcAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRItCgZncm91cHMYBCADKAsyHS5zZWVyLmNvbW1vbi52MS5FbmRwb2ludEdyb3VwEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIrABChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2UiKwoSV2F0Y2hTdGF0dXNSZXF1ZXN0EhUKDWRhc2hib2FyZF9rZXkYASABKAkioAEKDkVuZHBvaW50VXBkYXRlEgsKA2tleRgBIAEoCRImCgZzdGF0dXMYAiABKA4yFi5zZWVyLmNvbW1vbi52MS5TdGF0dXMSLgoKY2hlY2tlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcmVzcG9uc2VfdGltZV9tcxgEIAEoAxIPCgdzdWNjZXNzGAUgASgIIjMKCUhlYXJ0YmVhdBImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigQEKC1N0YXR1c0V2ZW50EjkKD2VuZHBvaW50X3VwZGF0ZRgBIAEoCzIeLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50VXBkYXRlSAASLgoJaGVhcnRiZWF0GAIgASgLMhkuc2Vlci5jb21tb24udjEuSGVhcnRiZWF0SABCBwoFZXZlbnQiqQIKClNpdGVDb25maWcSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSEwoLZmF2aWNvbl91cmwYBCABKAkSEgoKY3VzdG9tX2NzcxgGIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAcgASgJEhAKCGhvbWVfdXJsGAggASgJEgsKA2tleRgJIAEoCRIPCgdwcml2YXRlGAogASgIEhMKC2hhc19wcml2YXRlGAsgASgIEg4KBmZvb3RlchgMIAEoCRIqCgxmb290ZXJfbGlua3MYDSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhcKD2hpZGVfcG93ZXJlZF9ieRgOIAEoCEoECAUQBlIFbGlua3MiFgoUR2V0U2l0ZUNvbmZpZ1JlcXVlc3QiQQoVR2V0U2l0ZUNvbmZpZ1Jlc3BvbnNlEigKBHNpdGUYASABKAsyGi5zZWVyLmNvbW1vbi52MS5TaXRlQ29uZmlnKn8KBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglTVEFUVVNfVVAQARIPCgtTVEFUVVNfRE9XThACEhIKDlNUQVRVU19VTktOT1dOEAMSEQoNU1RBVFVTX1BBVVNFRBAEEhYKElNUQVRVU19NQUlOVEVOQU5DRRAFKkwKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEg0KCVJPTEVfTk9ORRABEg8KC1JPTEVfRURJVE9SEAISDgoKUk9MRV9BRE1JThADKlcKClZpc2liaWxpdHkSGgoWVklTSUJJTElUWV9VTlNQRUNJRklFRBAAEhUKEVZJU0lCSUxJVFlfUFVCTElDEAESFgoSVklTSUJJTElUWV9QUklWQVRFEAIqngEKDEhpc3RvcnlSYW5nZRIdChlISVNUT1JZX1JBTkdFX1VOU1BFQ0lGSUVEEAASFQoRSElTVE9SWV9SQU5HRV8yNEgQARIUChBISVNUT1JZX1JBTkdFXzdEEAISFQoRSElTVE9SWV9SQU5HRV8zMEQQAxIVChFISVNUT1JZX1JBTkdFXzkwRBAEEhQKEEhJU1RPUllfUkFOR0VfMVkQBWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message seer.common.v1.HistoryBucket
@@ -34,8 +34,8 @@ export type HistoryBucket = Message<"seer.common.v1.HistoryBucket"> & {
   successes: bigint;
 
   /**
-   * Response times of the bucket's successful checks, in milliseconds; 0
-   * without any. A failure's time is only how long it took to fail.
+   * Response times of the bucket's successful checks, in milliseconds, or 0
+   * when there are none. A failure's time is only how long it took to fail.
    *
    * @generated from field: double avg_response_time_ms = 4;
    */
@@ -52,7 +52,7 @@ export type HistoryBucket = Message<"seer.common.v1.HistoryBucket"> & {
   maxResponseTimeMs: bigint;
 
   /**
-   * Checks during maintenance, which checks and successes leave out.
+   * Checks during maintenance, which checks and successes omit.
    *
    * @generated from field: int64 maintenance = 7;
    */
@@ -79,8 +79,8 @@ export type HistoryBucketJson = {
   successes?: string;
 
   /**
-   * Response times of the bucket's successful checks, in milliseconds; 0
-   * without any. A failure's time is only how long it took to fail.
+   * Response times of the bucket's successful checks, in milliseconds, or 0
+   * when there are none. A failure's time is only how long it took to fail.
    *
    * @generated from field: double avg_response_time_ms = 4;
    */
@@ -97,7 +97,7 @@ export type HistoryBucketJson = {
   maxResponseTimeMs?: string;
 
   /**
-   * Checks during maintenance, which checks and successes leave out.
+   * Checks during maintenance, which checks and successes omit.
    *
    * @generated from field: int64 maintenance = 7;
    */
@@ -1012,7 +1012,7 @@ export type SiteConfig = Message<"seer.common.v1.SiteConfig"> & {
   description: string;
 
   /**
-   * Empty means the default Seer logo; "none" hides it.
+   * Empty shows the default Seer logo and "none" hides it.
    *
    * @generated from field: string logo_url = 3;
    */
@@ -1031,7 +1031,7 @@ export type SiteConfig = Message<"seer.common.v1.SiteConfig"> & {
   customCss: string;
 
   /**
-   * Logo for dark mode. Empty falls back to logo_url.
+   * Logo for dark mode. Empty uses logo_url.
    *
    * @generated from field: string logo_dark_url = 7;
    */
@@ -1060,7 +1060,7 @@ export type SiteConfig = Message<"seer.common.v1.SiteConfig"> & {
 
   /**
    * The site lists at least one private dashboard, so its private path
-   * prefix has something behind it.
+   * prefix serves at least one page.
    *
    * @generated from field: bool has_private = 11;
    */
@@ -1099,7 +1099,7 @@ export type SiteConfigJson = {
   description?: string;
 
   /**
-   * Empty means the default Seer logo; "none" hides it.
+   * Empty shows the default Seer logo and "none" hides it.
    *
    * @generated from field: string logo_url = 3;
    */
@@ -1118,7 +1118,7 @@ export type SiteConfigJson = {
   customCss?: string;
 
   /**
-   * Logo for dark mode. Empty falls back to logo_url.
+   * Logo for dark mode. Empty uses logo_url.
    *
    * @generated from field: string logo_dark_url = 7;
    */
@@ -1147,7 +1147,7 @@ export type SiteConfigJson = {
 
   /**
    * The site lists at least one private dashboard, so its private path
-   * prefix has something behind it.
+   * prefix serves at least one page.
    *
    * @generated from field: bool has_private = 11;
    */
@@ -1278,6 +1278,52 @@ export const StatusSchema: GenEnum<Status, StatusJson> = /*@__PURE__*/
   enumDesc(file_seer_common_v1_common, 0);
 
 /**
+ * What a signed-in user may change in the web app.
+ *
+ * @generated from enum seer.common.v1.Role
+ */
+export enum Role {
+  /**
+   * @generated from enum value: ROLE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Sees private dashboards their groups allow, nothing more.
+   *
+   * @generated from enum value: ROLE_NONE = 1;
+   */
+  NONE = 1,
+
+  /**
+   * Uses the config editor.
+   *
+   * @generated from enum value: ROLE_EDITOR = 2;
+   */
+  EDITOR = 2,
+
+  /**
+   * Uses the config editor and manages users.
+   *
+   * @generated from enum value: ROLE_ADMIN = 3;
+   */
+  ADMIN = 3,
+}
+
+/**
+ * What a signed-in user may change in the web app.
+ *
+ * @generated from enum seer.common.v1.Role
+ */
+export type RoleJson = "ROLE_UNSPECIFIED" | "ROLE_NONE" | "ROLE_EDITOR" | "ROLE_ADMIN";
+
+/**
+ * Describes the enum seer.common.v1.Role.
+ */
+export const RoleSchema: GenEnum<Role, RoleJson> = /*@__PURE__*/
+  enumDesc(file_seer_common_v1_common, 1);
+
+/**
  * @generated from enum seer.common.v1.Visibility
  */
 export enum Visibility {
@@ -1306,7 +1352,7 @@ export type VisibilityJson = "VISIBILITY_UNSPECIFIED" | "VISIBILITY_PUBLIC" | "V
  * Describes the enum seer.common.v1.Visibility.
  */
 export const VisibilitySchema: GenEnum<Visibility, VisibilityJson> = /*@__PURE__*/
-  enumDesc(file_seer_common_v1_common, 1);
+  enumDesc(file_seer_common_v1_common, 2);
 
 /**
  * HistoryRange picks both the window and the bucket size of the history bars.
@@ -1368,5 +1414,5 @@ export type HistoryRangeJson = "HISTORY_RANGE_UNSPECIFIED" | "HISTORY_RANGE_24H"
  * Describes the enum seer.common.v1.HistoryRange.
  */
 export const HistoryRangeSchema: GenEnum<HistoryRange, HistoryRangeJson> = /*@__PURE__*/
-  enumDesc(file_seer_common_v1_common, 2);
+  enumDesc(file_seer_common_v1_common, 3);
 

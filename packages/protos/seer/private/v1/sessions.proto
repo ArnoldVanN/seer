@@ -3,15 +3,17 @@ syntax = "proto3";
 package seer.private.v1;
 
 import "google/protobuf/timestamp.proto";
+import "seer/common/v1/common.proto";
 
 // Signed-in viewers' sessions, kept in Postgres so they can be revoked.
 // Served on the internal port to the web app itself, behind an internal JWT
 // with the "seer-web" audience. None of these use GET: session IDs must not
-// end up in URLs or access logs.
+// appear in URLs or access logs.
 service SessionService {
-  // Starts a session for a viewer the web app has signed in.
+  // Starts a session for a viewer the web app has signed in, and records the
+  // sign-in. PERMISSION_DENIED for a blocked user.
   rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
-  // Looks up an active session; NOT_FOUND once it's expired or revoked.
+  // Looks up an active session. NOT_FOUND once it's expired or revoked.
   rpc GetSession(GetSessionRequest) returns (GetSessionResponse);
   // Ends a session (sign-out). Revoking an unknown session is not an error.
   rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
@@ -26,11 +28,11 @@ message Session {
 
 message CreateSessionRequest {
   // "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
-  // admin login's prefix allows a session to edit config.
+  // admin login always has the admin role.
   string subject = 1;
   string name = 2;
   repeated string groups = 3;
-  // Recorded to tell sessions apart later.
+  // Recorded to distinguish sessions.
   string user_agent = 4;
   string ip = 5;
   // Who the session belongs to, when known. Only verified emails.
@@ -50,9 +52,9 @@ message GetSessionRequest {
 
 message GetSessionResponse {
   Session session = 1;
-  // The session is the admin login's, so it may use the admin API to edit
-  // config.
-  bool can_edit_config = 2;
+  // The session's user's role, which decides what it may do through the
+  // admin API.
+  seer.common.v1.Role role = 2;
 }
 
 message RevokeSessionRequest {

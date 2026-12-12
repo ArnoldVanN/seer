@@ -7,6 +7,7 @@
 package privatev1
 
 import (
+	v1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -93,11 +94,11 @@ func (x *Session) GetExpiresAt() *timestamppb.Timestamp {
 type CreateSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
-	// admin login's prefix allows a session to edit config.
+	// admin login always has the admin role.
 	Subject string   `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
 	Name    string   `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Groups  []string `protobuf:"bytes,3,rep,name=groups,proto3" json:"groups,omitempty"`
-	// Recorded to tell sessions apart later.
+	// Recorded to distinguish sessions.
 	UserAgent string `protobuf:"bytes,4,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
 	Ip        string `protobuf:"bytes,5,opt,name=ip,proto3" json:"ip,omitempty"`
 	// Who the session belongs to, when known. Only verified emails.
@@ -286,9 +287,9 @@ func (x *GetSessionRequest) GetId() string {
 type GetSessionResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Session *Session               `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	// The session is the admin login's, so it may use the admin API to edit
-	// config.
-	CanEditConfig bool `protobuf:"varint,2,opt,name=can_edit_config,json=canEditConfig,proto3" json:"can_edit_config,omitempty"`
+	// The session's user's role, which decides what it may do through the
+	// admin API.
+	Role          v1.Role `protobuf:"varint,2,opt,name=role,proto3,enum=seer.common.v1.Role" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -330,11 +331,11 @@ func (x *GetSessionResponse) GetSession() *Session {
 	return nil
 }
 
-func (x *GetSessionResponse) GetCanEditConfig() bool {
+func (x *GetSessionResponse) GetRole() v1.Role {
 	if x != nil {
-		return x.CanEditConfig
+		return x.Role
 	}
-	return false
+	return v1.Role(0)
 }
 
 type RevokeSessionRequest struct {
@@ -421,7 +422,7 @@ var File_seer_private_v1_sessions_proto protoreflect.FileDescriptor
 
 const file_seer_private_v1_sessions_proto_rawDesc = "" +
 	"\n" +
-	"\x1eseer/private/v1/sessions.proto\x12\x0fseer.private.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\x01\n" +
+	"\x1eseer/private/v1/sessions.proto\x12\x0fseer.private.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\x8a\x01\n" +
 	"\aSession\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x16\n" +
@@ -441,10 +442,10 @@ const file_seer_private_v1_sessions_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x122\n" +
 	"\asession\x18\x02 \x01(\v2\x18.seer.private.v1.SessionR\asession\"#\n" +
 	"\x11GetSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"p\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"r\n" +
 	"\x12GetSessionResponse\x122\n" +
-	"\asession\x18\x01 \x01(\v2\x18.seer.private.v1.SessionR\asession\x12&\n" +
-	"\x0fcan_edit_config\x18\x02 \x01(\bR\rcanEditConfig\"&\n" +
+	"\asession\x18\x01 \x01(\v2\x18.seer.private.v1.SessionR\asession\x12(\n" +
+	"\x04role\x18\x02 \x01(\x0e2\x14.seer.common.v1.RoleR\x04role\"&\n" +
 	"\x14RevokeSessionRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x17\n" +
 	"\x15RevokeSessionResponse2\xa7\x02\n" +
@@ -477,22 +478,24 @@ var file_seer_private_v1_sessions_proto_goTypes = []any{
 	(*RevokeSessionRequest)(nil),  // 5: seer.private.v1.RevokeSessionRequest
 	(*RevokeSessionResponse)(nil), // 6: seer.private.v1.RevokeSessionResponse
 	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(v1.Role)(0),                  // 8: seer.common.v1.Role
 }
 var file_seer_private_v1_sessions_proto_depIdxs = []int32{
 	7, // 0: seer.private.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
 	0, // 1: seer.private.v1.CreateSessionResponse.session:type_name -> seer.private.v1.Session
 	0, // 2: seer.private.v1.GetSessionResponse.session:type_name -> seer.private.v1.Session
-	1, // 3: seer.private.v1.SessionService.CreateSession:input_type -> seer.private.v1.CreateSessionRequest
-	3, // 4: seer.private.v1.SessionService.GetSession:input_type -> seer.private.v1.GetSessionRequest
-	5, // 5: seer.private.v1.SessionService.RevokeSession:input_type -> seer.private.v1.RevokeSessionRequest
-	2, // 6: seer.private.v1.SessionService.CreateSession:output_type -> seer.private.v1.CreateSessionResponse
-	4, // 7: seer.private.v1.SessionService.GetSession:output_type -> seer.private.v1.GetSessionResponse
-	6, // 8: seer.private.v1.SessionService.RevokeSession:output_type -> seer.private.v1.RevokeSessionResponse
-	6, // [6:9] is the sub-list for method output_type
-	3, // [3:6] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	8, // 3: seer.private.v1.GetSessionResponse.role:type_name -> seer.common.v1.Role
+	1, // 4: seer.private.v1.SessionService.CreateSession:input_type -> seer.private.v1.CreateSessionRequest
+	3, // 5: seer.private.v1.SessionService.GetSession:input_type -> seer.private.v1.GetSessionRequest
+	5, // 6: seer.private.v1.SessionService.RevokeSession:input_type -> seer.private.v1.RevokeSessionRequest
+	2, // 7: seer.private.v1.SessionService.CreateSession:output_type -> seer.private.v1.CreateSessionResponse
+	4, // 8: seer.private.v1.SessionService.GetSession:output_type -> seer.private.v1.GetSessionResponse
+	6, // 9: seer.private.v1.SessionService.RevokeSession:output_type -> seer.private.v1.RevokeSessionResponse
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_seer_private_v1_sessions_proto_init() }

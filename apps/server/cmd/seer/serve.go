@@ -11,8 +11,8 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/sites"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 )
 
 func opsHandler(d *db.DB, siteStore *sites.Store) http.Handler {

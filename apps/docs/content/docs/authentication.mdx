@@ -3,9 +3,9 @@ title: Authentication
 description: Sign-in for private dashboards, with OIDC or a static admin account.
 ---
 
-Private dashboards need a sign-in. The web app handles it; users and groups
-come from your identity provider (or one static admin account), and sessions
-are kept in Postgres. Configure either or both.
+Private dashboards need a sign-in, which the web app handles. Users and
+groups come from your identity provider or one static admin account, and
+sessions are stored in Postgres. Configure either or both.
 
 ## OIDC
 
@@ -25,7 +25,7 @@ In Helm these are `auth.oidc.*`.
 
 Access is checked twice:
 
-1. **Sign-in.** A user is let in if they're in any `SEER_OIDC_ALLOWED_GROUPS`
+1. **Sign-in.** A user is admitted if they're in any `SEER_OIDC_ALLOWED_GROUPS`
    group *or* have a verified email on a `SEER_OIDC_ALLOWED_DOMAINS` domain.
    Everyone else sees "doesn't have access" and gets no session.
 2. **Each dashboard.** A private dashboard's `allowedGroups` decides who sees
@@ -40,17 +40,37 @@ any account can authenticate. There, set `SEER_OIDC_ALLOWED_DOMAINS`.
 
 ### Sessions
 
-A session lasts 8 hours and is stored in Postgres; the browser's cookie only
-holds its ID, and the database only that ID's hash. Signing out ends the
+A session lasts 8 hours and is stored in Postgres. The browser's cookie only
+holds its ID, and the database only that ID's hash. Signing out revokes the
 session on the server, so a copied cookie stops working too.
 
 A session keeps the groups the user had at sign-in. Removing someone from a
 group in your provider takes effect at their next sign-in.
 
-<Callout>
-  Managing users from the UI, such as signing someone out everywhere or
-  blocking them, is coming soon.
-</Callout>
+## Roles and users
+
+Everyone who signs in is recorded as a user, with a role that decides what
+they may change in the web app:
+
+| Role | |
+|---|---|
+| None | Sees the private dashboards their groups allow. The default. |
+| Editor | Also uses the [config editor](/docs/admin-api#config-editor). |
+| Admin | Also manages users. |
+
+The [admin account](#admin-account) is always an admin and can't be blocked,
+so there's always a way to sign in and grant roles. Admins manage users at
+`/internal/users`, linked from the header as "Users":
+
+- **Role**: applies immediately, without signing in again.
+- **Block**: signs the user out everywhere and refuses their sign-ins until
+  they're unblocked.
+- **Sign out everywhere**: revokes every session of the user. They can sign
+  in again.
+
+An admin can't change their own role or block themselves, so they can't lock
+themselves out. Services can do the same through the admin API's
+[`UserService`](/docs/admin-api#users).
 
 ## Admin account
 
@@ -73,8 +93,8 @@ from it are refused until the window ends. The address is the last
 its own.
 
 In Helm these are `auth.admin.username`, `password` (or `passwordHash`) and
-`groups`. A `password` set in values ends up in the chart's secret, but also
-in Helm's release history. To keep it out of your values entirely, put it in
+`groups`. A `password` set in values is stored in the chart's secret, but
+also in Helm's release history. To keep it out of your values entirely, put it in
 a secret and set `auth.admin.existingSecret`:
 
 ```sh

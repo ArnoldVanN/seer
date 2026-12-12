@@ -46,9 +46,10 @@ const (
 
 // SessionServiceClient is a client for the seer.private.v1.SessionService service.
 type SessionServiceClient interface {
-	// Starts a session for a viewer the web app has signed in.
+	// Starts a session for a viewer the web app has signed in, and records the
+	// sign-in. PERMISSION_DENIED for a blocked user.
 	CreateSession(context.Context, *connect.Request[v1.CreateSessionRequest]) (*connect.Response[v1.CreateSessionResponse], error)
-	// Looks up an active session; NOT_FOUND once it's expired or revoked.
+	// Looks up an active session. NOT_FOUND once it's expired or revoked.
 	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error)
 	// Ends a session (sign-out). Revoking an unknown session is not an error.
 	RevokeSession(context.Context, *connect.Request[v1.RevokeSessionRequest]) (*connect.Response[v1.RevokeSessionResponse], error)
@@ -110,9 +111,10 @@ func (c *sessionServiceClient) RevokeSession(ctx context.Context, req *connect.R
 
 // SessionServiceHandler is an implementation of the seer.private.v1.SessionService service.
 type SessionServiceHandler interface {
-	// Starts a session for a viewer the web app has signed in.
+	// Starts a session for a viewer the web app has signed in, and records the
+	// sign-in. PERMISSION_DENIED for a blocked user.
 	CreateSession(context.Context, *connect.Request[v1.CreateSessionRequest]) (*connect.Response[v1.CreateSessionResponse], error)
-	// Looks up an active session; NOT_FOUND once it's expired or revoked.
+	// Looks up an active session. NOT_FOUND once it's expired or revoked.
 	GetSession(context.Context, *connect.Request[v1.GetSessionRequest]) (*connect.Response[v1.GetSessionResponse], error)
 	// Ends a session (sign-out). Revoking an unknown session is not an error.
 	RevokeSession(context.Context, *connect.Request[v1.RevokeSessionRequest]) (*connect.Response[v1.RevokeSessionResponse], error)

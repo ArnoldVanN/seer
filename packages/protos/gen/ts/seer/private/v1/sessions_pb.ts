@@ -6,13 +6,15 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp, TimestampJson } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Role, RoleJson } from "../../common/v1/common_pb";
+import { file_seer_common_v1_common } from "../../common/v1/common_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file seer/private/v1/sessions.proto.
  */
 export const file_seer_private_v1_sessions: GenFile = /*@__PURE__*/
-  fileDesc("Ch5zZWVyL3ByaXZhdGUvdjEvc2Vzc2lvbnMucHJvdG8SD3NlZXIucHJpdmF0ZS52MSJoCgdTZXNzaW9uEg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAihgEKFENyZWF0ZVNlc3Npb25SZXF1ZXN0Eg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSEgoKdXNlcl9hZ2VudBgEIAEoCRIKCgJpcBgFIAEoCRINCgVlbWFpbBgGIAEoCRIQCgh1c2VybmFtZRgHIAEoCSJOChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USCgoCaWQYASABKAkSKQoHc2Vzc2lvbhgCIAEoCzIYLnNlZXIucHJpdmF0ZS52MS5TZXNzaW9uIh8KEUdldFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIlgKEkdldFNlc3Npb25SZXNwb25zZRIpCgdzZXNzaW9uGAEgASgLMhguc2Vlci5wcml2YXRlLnYxLlNlc3Npb24SFwoPY2FuX2VkaXRfY29uZmlnGAIgASgIIiIKFFJldm9rZVNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJIhcKFVJldm9rZVNlc3Npb25SZXNwb25zZTKnAgoOU2Vzc2lvblNlcnZpY2USXgoNQ3JlYXRlU2Vzc2lvbhIlLnNlZXIucHJpdmF0ZS52MS5DcmVhdGVTZXNzaW9uUmVxdWVzdBomLnNlZXIucHJpdmF0ZS52MS5DcmVhdGVTZXNzaW9uUmVzcG9uc2USVQoKR2V0U2Vzc2lvbhIiLnNlZXIucHJpdmF0ZS52MS5HZXRTZXNzaW9uUmVxdWVzdBojLnNlZXIucHJpdmF0ZS52MS5HZXRTZXNzaW9uUmVzcG9uc2USXgoNUmV2b2tlU2Vzc2lvbhIlLnNlZXIucHJpdmF0ZS52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBomLnNlZXIucHJpdmF0ZS52MS5SZXZva2VTZXNzaW9uUmVzcG9uc2ViBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5zZWVyL3ByaXZhdGUvdjEvc2Vzc2lvbnMucHJvdG8SD3NlZXIucHJpdmF0ZS52MSJoCgdTZXNzaW9uEg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAihgEKFENyZWF0ZVNlc3Npb25SZXF1ZXN0Eg8KB3N1YmplY3QYASABKAkSDAoEbmFtZRgCIAEoCRIOCgZncm91cHMYAyADKAkSEgoKdXNlcl9hZ2VudBgEIAEoCRIKCgJpcBgFIAEoCRINCgVlbWFpbBgGIAEoCRIQCgh1c2VybmFtZRgHIAEoCSJOChVDcmVhdGVTZXNzaW9uUmVzcG9uc2USCgoCaWQYASABKAkSKQoHc2Vzc2lvbhgCIAEoCzIYLnNlZXIucHJpdmF0ZS52MS5TZXNzaW9uIh8KEUdldFNlc3Npb25SZXF1ZXN0EgoKAmlkGAEgASgJImMKEkdldFNlc3Npb25SZXNwb25zZRIpCgdzZXNzaW9uGAEgASgLMhguc2Vlci5wcml2YXRlLnYxLlNlc3Npb24SIgoEcm9sZRgCIAEoDjIULnNlZXIuY29tbW9uLnYxLlJvbGUiIgoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSCgoCaWQYASABKAkiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlMqcCCg5TZXNzaW9uU2VydmljZRJeCg1DcmVhdGVTZXNzaW9uEiUuc2Vlci5wcml2YXRlLnYxLkNyZWF0ZVNlc3Npb25SZXF1ZXN0GiYuc2Vlci5wcml2YXRlLnYxLkNyZWF0ZVNlc3Npb25SZXNwb25zZRJVCgpHZXRTZXNzaW9uEiIuc2Vlci5wcml2YXRlLnYxLkdldFNlc3Npb25SZXF1ZXN0GiMuc2Vlci5wcml2YXRlLnYxLkdldFNlc3Npb25SZXNwb25zZRJeCg1SZXZva2VTZXNzaW9uEiUuc2Vlci5wcml2YXRlLnYxLlJldm9rZVNlc3Npb25SZXF1ZXN0GiYuc2Vlci5wcml2YXRlLnYxLlJldm9rZVNlc3Npb25SZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_timestamp, file_seer_common_v1_common]);
 
 /**
  * @generated from message seer.private.v1.Session
@@ -77,7 +79,7 @@ export const SessionSchema: GenMessage<Session, {jsonType: SessionJson}> = /*@__
 export type CreateSessionRequest = Message<"seer.private.v1.CreateSessionRequest"> & {
   /**
    * "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
-   * admin login's prefix allows a session to edit config.
+   * admin login always has the admin role.
    *
    * @generated from field: string subject = 1;
    */
@@ -94,7 +96,7 @@ export type CreateSessionRequest = Message<"seer.private.v1.CreateSessionRequest
   groups: string[];
 
   /**
-   * Recorded to tell sessions apart later.
+   * Recorded to distinguish sessions.
    *
    * @generated from field: string user_agent = 4;
    */
@@ -124,7 +126,7 @@ export type CreateSessionRequest = Message<"seer.private.v1.CreateSessionRequest
 export type CreateSessionRequestJson = {
   /**
    * "admin:<username>" for the admin login, "oidc:<sub>" for OIDC. The
-   * admin login's prefix allows a session to edit config.
+   * admin login always has the admin role.
    *
    * @generated from field: string subject = 1;
    */
@@ -141,7 +143,7 @@ export type CreateSessionRequestJson = {
   groups?: string[];
 
   /**
-   * Recorded to tell sessions apart later.
+   * Recorded to distinguish sessions.
    *
    * @generated from field: string user_agent = 4;
    */
@@ -250,12 +252,12 @@ export type GetSessionResponse = Message<"seer.private.v1.GetSessionResponse"> &
   session?: Session | undefined;
 
   /**
-   * The session is the admin login's, so it may use the admin API to edit
-   * config.
+   * The session's user's role, which decides what it may do through the
+   * admin API.
    *
-   * @generated from field: bool can_edit_config = 2;
+   * @generated from field: seer.common.v1.Role role = 2;
    */
-  canEditConfig: boolean;
+  role: Role;
 };
 
 /**
@@ -268,12 +270,12 @@ export type GetSessionResponseJson = {
   session?: SessionJson;
 
   /**
-   * The session is the admin login's, so it may use the admin API to edit
-   * config.
+   * The session's user's role, which decides what it may do through the
+   * admin API.
    *
-   * @generated from field: bool can_edit_config = 2;
+   * @generated from field: seer.common.v1.Role role = 2;
    */
-  canEditConfig?: boolean;
+  role?: RoleJson;
 };
 
 /**
@@ -333,13 +335,14 @@ export const RevokeSessionResponseSchema: GenMessage<RevokeSessionResponse, {jso
  * Signed-in viewers' sessions, kept in Postgres so they can be revoked.
  * Served on the internal port to the web app itself, behind an internal JWT
  * with the "seer-web" audience. None of these use GET: session IDs must not
- * end up in URLs or access logs.
+ * appear in URLs or access logs.
  *
  * @generated from service seer.private.v1.SessionService
  */
 export const SessionService: GenService<{
   /**
-   * Starts a session for a viewer the web app has signed in.
+   * Starts a session for a viewer the web app has signed in, and records the
+   * sign-in. PERMISSION_DENIED for a blocked user.
    *
    * @generated from rpc seer.private.v1.SessionService.CreateSession
    */
@@ -349,7 +352,7 @@ export const SessionService: GenService<{
     output: typeof CreateSessionResponseSchema;
   },
   /**
-   * Looks up an active session; NOT_FOUND once it's expired or revoked.
+   * Looks up an active session. NOT_FOUND once it's expired or revoked.
    *
    * @generated from rpc seer.private.v1.SessionService.GetSession
    */

@@ -1,16 +1,19 @@
 // Dev-time tool: backfills a year of fake history for the demo-api endpoint
-// so every chart range has something to show. Run by scripts/dev-db-up.sh.
+// so every chart range has something to show, and adds test users for the
+// users pages. Run by scripts/dev-db-up.sh.
 //
 //	go run ./cmd/seed [-config ../../seer.example.yaml] [-force]
 //
 // SEER_DB_DSN defaults to the dev database from scripts/dev-db-up.sh.
 //
 // It skips if the endpoint already has history, unless -force, which deletes
-// and regenerates it.
+// and regenerates it. Test users that already exist are left unchanged.
 package main
 
 import (
 	"context"
+	stdsql "database/sql"
+	"errors"
 	"flag"
 	"log"
 	"math"
@@ -22,10 +25,11 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
-	"github.com/ArnoldVanN/seer/apps/server/internal/cluster"
+	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/jobs"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/cluster"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
 const (
@@ -79,6 +83,7 @@ func main() {
 	if err := jobs.SyncConfig(ctx, d, cfg, 0, "seed"); err != nil {
 		log.Fatal(err)
 	}
+	seedUsers(ctx, d)
 
 	ep, err := d.Ent.Endpoint.Query().Where(endpoint.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -223,4 +228,36 @@ func sample(rng *rand.Rand, at, now time.Time) (ok bool, rtMs int64, maint bool)
 		return false, 5000, false
 	}
 	return true, int64(max(20, rt)), false
+}
+
+// OIDC users, one in each state the users pages show. Dev has no OIDC
+// provider, so they can't sign in.
+var testUsers = []struct {
+	subject, name, email string
+	role                 user.Role
+	blocked              bool
+}{
+	{"oidc:dev-editor", "Erin Editor", "erin@example.com", user.RoleEditor, false},
+	{"oidc:dev-viewer", "Victor Viewer", "victor@example.com", user.RoleNone, false},
+	{"oidc:dev-blocked", "Bob Blocked", "bob@example.com", user.RoleNone, true},
+}
+
+func seedUsers(ctx context.Context, d *db.DB) {
+	for i, u := range testUsers {
+		signedIn := time.Now().Add(-time.Duration(i+1) * 26 * time.Hour)
+		err := d.Ent.User.Create().
+			SetID(u.subject).
+			SetName(u.name).
+			SetEmail(u.email).
+			SetRole(u.role).
+			SetBlocked(u.blocked).
+			SetCreatedAt(signedIn.Add(-30 * 24 * time.Hour)).
+			SetLastSignInAt(signedIn).
+			OnConflictColumns(user.FieldID).
+			DoNothing().
+			Exec(ctx)
+		if err != nil && !errors.Is(err, stdsql.ErrNoRows) {
+			log.Fatal(err)
+		}
+	}
 }

@@ -1,31 +1,23 @@
 import "server-only"
 import { Code, ConnectError } from "@connectrpc/connect"
 import { privateBase } from "./routing"
-import { getViewer, requireViewer, type Viewer } from "./session"
+import { canEditConfig } from "./roles"
+import { requireViewerWith, type Viewer, viewerWith } from "./session"
 
 export const configBase = () => `${privateBase()}/config`
 
 // An endpoint's edit page, or "new" for the create page.
 export const endpointHref = (base: string, key: string) => `${base}/endpoints/${encodeURIComponent(key)}`
 
-export const NO_EDIT_ACCESS = "You can't edit config. Sign in again as admin."
+export const NO_EDIT_ACCESS = "Your account can't edit config. Ask an admin for the editor role."
 
-// For config editor pages: the viewer, or null when they may not edit.
-// Signed-out viewers are redirected to the login page.
-export async function requireEditor(next: string): Promise<Viewer | null> {
-  const viewer = await requireViewer(next)
-  return viewer.canEditConfig ? viewer : null
-}
+export const requireEditor = (next: string): Promise<Viewer | null> => requireViewerWith(next, canEditConfig)
 
-// For config editor actions: the viewer, or null when they may not edit.
-export async function currentEditor(): Promise<Viewer | null> {
-  const viewer = await getViewer()
-  return viewer?.canEditConfig ? viewer : null
-}
+export const currentEditor = (): Promise<Viewer | null> => viewerWith(canEditConfig)
 
-// What to tell an editor about a failed admin API call. Validation errors
+// What to tell the viewer about a failed admin API call. Validation errors
 // come one per line.
-export function editorError(err: unknown): string {
+export function editorError(err: unknown, noAccess = NO_EDIT_ACCESS): string {
   if (err instanceof ConnectError) {
     switch (err.code) {
       case Code.InvalidArgument:
@@ -35,9 +27,9 @@ export function editorError(err: unknown): string {
         return err.rawMessage
       case Code.PermissionDenied:
       case Code.Unauthenticated:
-        return NO_EDIT_ACCESS
+        return noAccess
     }
   }
-  console.error("config editor:", err)
+  console.error("admin API:", err)
   return "Seer's API couldn't save the change. Try again."
 }

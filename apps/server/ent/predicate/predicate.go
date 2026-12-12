@@ -39,5 +39,8 @@ type Session func(*sql.Selector)
 // Site is the predicate function for site builders.
 type Site func(*sql.Selector)
 
+// User is the predicate function for user builders.
+type User func(*sql.Selector)
+
 // Worker is the predicate function for worker builders.
 type Worker func(*sql.Selector)

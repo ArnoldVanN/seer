@@ -22,11 +22,11 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/notify"
-	"github.com/ArnoldVanN/seer/apps/server/internal/scheduler"
-	"github.com/ArnoldVanN/seer/apps/server/internal/sites"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 )
 
 var version = "dev"

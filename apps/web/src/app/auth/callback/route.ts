@@ -1,3 +1,4 @@
+import { Code, ConnectError } from "@connectrpc/connect"
 import { connection, NextResponse, type NextRequest } from "next/server"
 import * as client from "openid-client"
 import { env } from "@/lib/env"
@@ -6,7 +7,6 @@ import { requestOrigin, safeNext } from "@/lib/origin"
 import { createSession, sessionCookieOptions, SESSION_COOKIE } from "@/lib/session"
 
 export async function GET(req: NextRequest) {
-  // Request-time only; without this Cache Components prerenders the handler.
   await connection()
   const o = env.oidc()
   if (!o) return new Response("OIDC is not configured", { status: 404 })
@@ -50,10 +50,9 @@ export async function GET(req: NextRequest) {
     return res
   }
 
-  const res = NextResponse.redirect(new URL(safeNext(flow.next), origin))
-  res.cookies.set(
-    SESSION_COOKIE,
-    await createSession(
+  let cookie: string
+  try {
+    cookie = await createSession(
       {
         sub: `oidc:${claims.sub}`,
         name,
@@ -63,9 +62,16 @@ export async function GET(req: NextRequest) {
         username: typeof claims.preferred_username === "string" ? claims.preferred_username : undefined,
       },
       req.headers,
-    ),
-    sessionCookieOptions(origin.startsWith("https://")),
-  )
+    )
+  } catch (err) {
+    if (!(err instanceof ConnectError && err.code === Code.PermissionDenied)) throw err
+    const res = NextResponse.redirect(new URL("/auth/login?error=blocked", origin))
+    res.cookies.delete({ name: OIDC_FLOW_COOKIE, path: "/auth" })
+    return res
+  }
+
+  const res = NextResponse.redirect(new URL(safeNext(flow.next), origin))
+  res.cookies.set(SESSION_COOKIE, cookie, sessionCookieOptions(origin.startsWith("https://")))
   res.cookies.delete({ name: OIDC_FLOW_COOKIE, path: "/auth" })
   return res
 }

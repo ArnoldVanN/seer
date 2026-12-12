@@ -6,10 +6,12 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { cache } from "react"
 import { sessionClient } from "./api"
+import type { Role } from "./roles"
 import { env } from "./env"
 import { clientAddress } from "./origin"
 
-// Sessions live in the Go API's database, so signing out ends them for good.
+// Sessions are stored in the Go API's database, so signing out revokes them
+// permanently.
 // The cookie holds only the session's ID, encrypted so a cookie we didn't
 // issue is rejected without asking the API.
 
@@ -20,8 +22,7 @@ export type Viewer = {
   sub: string
   name: string
   groups: string[]
-  // The admin login, so they may use the config editor.
-  canEditConfig: boolean
+  role: Role
 }
 
 export const SESSION_COOKIE = "seer_session"
@@ -52,7 +53,7 @@ export async function sessionId(cookie: string | undefined): Promise<string | nu
 }
 
 // Starts a session for a signed-in user and returns the cookie value. Email
-// and username are stored so an admin can tell who a session belongs to; pass
+// and username are stored so an admin can tell who a session belongs to. Pass
 // email only when the provider verified it.
 export async function createSession(
   user: { sub: string; name: string; groups: string[]; email?: string; username?: string },
@@ -70,7 +71,7 @@ export async function createSession(
   return seal(id)
 }
 
-// Ends the session a cookie names. Unknown sessions are fine.
+// Revokes the session a cookie names. An unknown session is not an error.
 export async function revokeSession(cookie: string | undefined) {
   const id = await sessionId(cookie)
   if (id) await sessionClient().revokeSession({ id })
@@ -84,15 +85,15 @@ export const sessionCookieOptions = (secure: boolean) => ({
   maxAge: SESSION_TTL_SECONDS,
 })
 
-// The signed-in viewer, or null when signed out or the session ended. Cached
-// per request, since the header and the page both ask.
+// The signed-in viewer, or null when signed out or the session expired or was
+// revoked. Cached per request, since the header and the page both ask.
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const sid = await sessionId((await cookies()).get(SESSION_COOKIE)?.value)
   if (!sid) return null
   try {
-    const { session, canEditConfig } = await sessionClient().getSession({ id: sid })
+    const { session, role } = await sessionClient().getSession({ id: sid })
     if (!session) return null
-    return { sid, sub: session.subject, name: session.name, groups: session.groups, canEditConfig }
+    return { sid, sub: session.subject, name: session.name, groups: session.groups, role }
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.NotFound) return null
     throw err
@@ -104,4 +105,18 @@ export async function requireViewer(next: string): Promise<Viewer> {
   const v = await getViewer()
   if (!v) redirect(`/auth/login?next=${encodeURIComponent(next)}`)
   return v
+}
+
+// For pages behind a role: the viewer, or null when their role doesn't
+// allow the page. Signed-out viewers are redirected to the login page.
+export async function requireViewerWith(next: string, allowed: (role: Role) => boolean): Promise<Viewer | null> {
+  const viewer = await requireViewer(next)
+  return allowed(viewer.role) ? viewer : null
+}
+
+// For actions behind a role: the viewer, or null when signed out or their
+// role doesn't allow the action.
+export async function viewerWith(allowed: (role: Role) => boolean): Promise<Viewer | null> {
+  const viewer = await getViewer()
+  return viewer && allowed(viewer.role) ? viewer : null
 }

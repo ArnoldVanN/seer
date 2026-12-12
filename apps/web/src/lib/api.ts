@@ -2,6 +2,7 @@ import "server-only"
 import { createClient, type Interceptor } from "@connectrpc/connect"
 import { createConnectTransport } from "@connectrpc/connect-node"
 import { AdminService } from "@seer/protos/admin"
+import { UserService } from "@seer/protos/users"
 import { StatusService } from "@seer/protos/public"
 import { PrivateStatusService } from "@seer/protos/private"
 import { SessionService } from "@seer/protos/sessions"
@@ -74,20 +75,20 @@ export function sessionClient() {
   )
 }
 
-// The config editor's calls to the admin API, made for a viewer the server
-// lets edit (the admin login).
-export function adminClient(viewer: Viewer) {
+// Admin API calls made with the viewer's session. The API checks their role.
+function viewerTransport(viewer: Viewer) {
   const auth: Interceptor = (next) => async (req) => {
     req.header.set("Authorization", `Bearer ${await mintInternalToken(viewer.sid)}`)
     return next(req)
   }
-  return createClient(
-    AdminService,
-    createConnectTransport({
-      baseUrl: env.privateApiUrl(),
-      httpVersion: "1.1",
-      defaultTimeoutMs: TIMEOUT_MS,
-      interceptors: [auth],
-    }),
-  )
+  return createConnectTransport({
+    baseUrl: env.privateApiUrl(),
+    httpVersion: "1.1",
+    defaultTimeoutMs: TIMEOUT_MS,
+    interceptors: [auth],
+  })
 }
+
+export const adminClient = (viewer: Viewer) => createClient(AdminService, viewerTransport(viewer))
+
+export const userClient = (viewer: Viewer) => createClient(UserService, viewerTransport(viewer))

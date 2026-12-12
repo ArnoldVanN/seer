@@ -36,6 +36,8 @@ type Tx struct {
 	Session *SessionClient
 	// Site is the client for interacting with the Site builders.
 	Site *SiteClient
+	// User is the client for interacting with the User builders.
+	User *UserClient
 	// Worker is the client for interacting with the Worker builders.
 	Worker *WorkerClient
 
@@ -180,6 +182,7 @@ func (tx *Tx) init() {
 	tx.Rollup = NewRollupClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Site = NewSiteClient(tx.config)
+	tx.User = NewUserClient(tx.config)
 	tx.Worker = NewWorkerClient(tx.config)
 }
 
