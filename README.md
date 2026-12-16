@@ -154,10 +154,10 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support
-- [ ] Config editor in the UI: edits are API-owned rows like the admin API's. Endpoints are done (`/internal/config`, for editors and admins). Dashboards, sites, maintenance windows and alert targets are next, then syncing with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
+- [ ] Config editor in the UI: edits are API-owned rows like the admin API's. Endpoints and dashboards are done (`/internal/config`, for editors and admins). Sites, maintenance windows and alert targets are next.
+- [ ] Syncync config with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
 - [ ] Map an OIDC claim to groups, so `allowedGroups` can follow an identity provider's claim
 - [ ] Keep session groups current: refresh them with the provider's refresh token, and end sessions on OIDC back-channel logout
-- [x] User management in the UI: who has signed in and when, sign out everywhere, block users, editor and admin roles (`/internal/users`)
 - [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites
 - [ ] Tests: OIDC against a real provider, Gateway API on kind, Playwright, scale
 

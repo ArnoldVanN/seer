@@ -397,6 +397,59 @@ maintenance:
 		}
 	})
 
+	t.Run("get and create-only dashboard", func(t *testing.T) {
+		put := func(createOnly bool) error {
+			_, err := c.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{CreateOnly: createOnly, Dashboard: &adminv1.Dashboard{
+				Key: "ops", Title: "Ops", Visibility: commonv1.Visibility_VISIBILITY_PRIVATE, EndpointKeys: []string{"web"}, Unlisted: true,
+			}}))
+			return err
+		}
+		if err := put(true); err != nil {
+			t.Fatal(err)
+		}
+		if err := put(true); code(err) != connect.CodeAlreadyExists {
+			t.Errorf("second create: %v, want already exists", err)
+		}
+		if err := put(false); err != nil {
+			t.Errorf("update: %v", err)
+		}
+		// A new dashboard can't take the key of the config file's.
+		_, err := c.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{CreateOnly: true, Dashboard: &adminv1.Dashboard{Key: "main"}}))
+		if code(err) != connect.CodeAlreadyExists {
+			t.Errorf("create over config: %v, want already exists", err)
+		}
+
+		got, err := c.GetDashboard(ctx, connect.NewRequest(&adminv1.GetDashboardRequest{Key: "ops"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		g := got.Msg.Dashboard
+		if got.Msg.Source != adminv1.Source_SOURCE_API || g.Title != "Ops" || g.Visibility != commonv1.Visibility_VISIBILITY_PRIVATE ||
+			!g.Unlisted || len(g.EndpointKeys) != 1 || g.DefaultRange != commonv1.HistoryRange_HISTORY_RANGE_90D {
+			t.Errorf("get ops = %v", got.Msg)
+		}
+		main, err := c.GetDashboard(ctx, connect.NewRequest(&adminv1.GetDashboardRequest{Key: "main"}))
+		if err != nil || main.Msg.Source != adminv1.Source_SOURCE_CONFIG || len(main.Msg.Dashboard.Groups) != 1 {
+			t.Errorf("get main = %v, %v", main.Msg, err)
+		}
+		if _, err := c.GetDashboard(ctx, connect.NewRequest(&adminv1.GetDashboardRequest{Key: "nope"})); code(err) != connect.CodeNotFound {
+			t.Errorf("get unknown: %v, want not found", err)
+		}
+
+		list, err := c.ListDashboards(ctx, connect.NewRequest(&adminv1.ListDashboardsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, it := range list.Msg.Dashboards {
+			if it.Key == "ops" && (it.Visibility != commonv1.Visibility_VISIBILITY_PRIVATE || !it.Unlisted) {
+				t.Errorf("listed ops = %v", it)
+			}
+		}
+		if _, err := c.DeleteDashboard(ctx, connect.NewRequest(&adminv1.DeleteDashboardRequest{Key: "ops"})); err != nil {
+			t.Fatal(err)
+		}
+	})
+
 	t.Run("paused endpoint", func(t *testing.T) {
 		put := func(paused bool) *adminv1.Endpoint {
 			t.Helper()

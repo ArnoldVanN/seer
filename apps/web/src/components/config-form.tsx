@@ -127,7 +127,7 @@ function SelectField({ name, label, options }: SelectFieldProps<FieldValues>) {
                 <SelectItem key={o.value} value={o.value}>
                   <div className="grid">
                     <span>{o.label}</span>
-                    <span className="text-xs text-muted-foreground">{o.description}</span>
+                    {o.description && <span className="text-xs text-muted-foreground">{o.description}</span>}
                   </div>
                 </SelectItem>
               ))}

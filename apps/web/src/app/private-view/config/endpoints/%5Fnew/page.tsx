@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, requireEditor } from "@/lib/editor"
+import { configBase, newEndpointHref, requireEditor } from "@/lib/editor"
 import { emptyEndpoint } from "@/lib/endpoint-form"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
@@ -16,7 +16,7 @@ export default function Page() {
 
 async function NewEndpoint() {
   const base = configBase()
-  const viewer = await requireEditor(endpointHref(base, "new"))
+  const viewer = await requireEditor(newEndpointHref(base))
   if (!viewer) return <NotEditor />
   const { targets } = await adminClient(viewer).listAlertTargets({})
   return (

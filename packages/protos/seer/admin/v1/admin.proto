@@ -26,6 +26,8 @@ service AdminService {
   rpc PutDashboard(PutDashboardRequest) returns (PutDashboardResponse);
   rpc DeleteDashboard(DeleteDashboardRequest) returns (DeleteDashboardResponse);
   rpc ListDashboards(ListDashboardsRequest) returns (ListDashboardsResponse);
+  // The full definition, for config rows too. NOT_FOUND for an unknown key.
+  rpc GetDashboard(GetDashboardRequest) returns (GetDashboardResponse);
 
   rpc PutEndpoint(PutEndpointRequest) returns (PutEndpointResponse);
   rpc DeleteEndpoint(DeleteEndpointRequest) returns (DeleteEndpointResponse);
@@ -69,6 +71,10 @@ message Item {
   string group = 7;
   // Endpoints only: http, tcp, push, …
   string type = 8;
+  // Dashboards only.
+  seer.common.v1.Visibility visibility = 9;
+  // Dashboards only.
+  bool unlisted = 10;
 }
 
 message Site {
@@ -276,6 +282,9 @@ message ListSitesResponse {
 
 message PutDashboardRequest {
   Dashboard dashboard = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a dashboard with the
+  // same key, from the config file or the API.
+  bool create_only = 2;
 }
 
 message PutDashboardResponse {
@@ -292,6 +301,15 @@ message ListDashboardsRequest {}
 
 message ListDashboardsResponse {
   repeated Item dashboards = 1;
+}
+
+message GetDashboardRequest {
+  string key = 1;
+}
+message GetDashboardResponse {
+  // As stored, defaults filled in.
+  Dashboard dashboard = 1;
+  Source source = 2;
 }
 
 message PutEndpointRequest {

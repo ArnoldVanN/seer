@@ -6,8 +6,20 @@ import { requireViewerWith, type Viewer, viewerWith } from "./session"
 
 export const configBase = () => `${privateBase()}/config`
 
-// An endpoint's edit page, or "new" for the create page.
+// The create pages' segment. Keys start with a letter or digit, so no edit
+// page can have this path. The route folders spell it %5Fnew because Next.js
+// treats folders starting with _ as private.
+const NEW = "_new"
+
 export const endpointHref = (base: string, key: string) => `${base}/endpoints/${encodeURIComponent(key)}`
+
+export const newEndpointHref = (base: string) => `${base}/endpoints/${NEW}`
+
+export const dashboardsHref = (base: string) => `${base}/dashboards`
+
+export const dashboardHref = (base: string, key: string) => `${dashboardsHref(base)}/${encodeURIComponent(key)}`
+
+export const newDashboardHref = (base: string) => `${dashboardsHref(base)}/${NEW}`
 
 export const NO_EDIT_ACCESS = "Your account can't edit config. Ask an admin for the editor role."
 
