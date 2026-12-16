@@ -1,5 +1,22 @@
 # Changelog
 
+## [v0.1.10](https://github.com/ArnoldVanN/seer/compare/v0.1.9...v0.1.10) - 2026-12-16
+
+### Features
+
+- config editor for dashboards ([#48](https://github.com/ArnoldVanN/seer/pull/48)) ([c3d66de](https://github.com/ArnoldVanN/seer/commit/c3d66de4079c7c0e3201f4d4ea76ffd525126e4f))
+- user management with roles ([#45](https://github.com/ArnoldVanN/seer/pull/45)) ([d1239a2](https://github.com/ArnoldVanN/seer/commit/d1239a2e0ef2631b5f6c750251b3a104cf2c2dc5))
+- config editor for endpoints ([#44](https://github.com/ArnoldVanN/seer/pull/44)) ([79a1cec](https://github.com/ArnoldVanN/seer/commit/79a1cecb2149b79b67a48ecc39152248e7df719b))
+- load config from several files or a directory ([#41](https://github.com/ArnoldVanN/seer/pull/41)) ([481e5e9](https://github.com/ArnoldVanN/seer/commit/481e5e9ba5ccef3936f72ccc0a9c5ccbf9f81dcb))
+
+### Bug Fixes
+
+- **deps:** update all non-major dependencies ([#46](https://github.com/ArnoldVanN/seer/pull/46)) ([c4f0a60](https://github.com/ArnoldVanN/seer/commit/c4f0a60a07b8379b1eeb190aaa617bad990859f2))
+
+### Other
+
+- run golangci-lint instead of go vet ([#43](https://github.com/ArnoldVanN/seer/pull/43)) ([1737781](https://github.com/ArnoldVanN/seer/commit/173778120f81994a60c7d86671233a7c61093235))
+
 ## [v0.1.9](https://github.com/ArnoldVanN/seer/compare/v0.1.8...v0.1.9) - 2026-12-11
 
 ### Features
