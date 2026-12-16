@@ -62,6 +62,16 @@ func guarded(err error, kind, key string) error {
 	return err
 }
 
+// created maps the error of a create-only put's plain insert. The unique key
+// rejects a taken key there, because a lookup before the insert races with a
+// concurrent create of the same key.
+func created(err error, kind, key string) error {
+	if ent.IsConstraintError(err) {
+		return connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("%s with key %q already exists", kind, key))
+	}
+	return err
+}
+
 func onlyAPI(field string) sql.ConflictOption {
 	return sql.UpdateWhere(sql.EQ(field, "api"))
 }
@@ -277,7 +287,7 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
-	err := s.DB.Ent.Dashboard.Create().
+	create := s.DB.Ent.Dashboard.Create().
 		SetKey(d.Key).
 		SetTitle(d.Title).
 		SetVisibility(dashboard.Visibility(d.Visibility)).
@@ -290,17 +300,25 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		SetDefaultRange(d.DefaultRange).
 		SetCustomCSS(d.CustomCSS).
 		SetUnlisted(d.Unlisted).
-		SetSource(dashboard.SourceAPI).
-		OnConflict(sql.ConflictColumns(dashboard.FieldKey), sql.ResolveWithNewValues(), onlyAPI(dashboard.FieldSource)).
-		Exec(ctx)
-	if err := guarded(err, "dashboard", d.Key); err != nil {
+		SetSource(dashboard.SourceAPI)
+	var err error
+	if req.Msg.CreateOnly {
+		err = created(create.Exec(ctx), "a dashboard", d.Key)
+	} else {
+		err = guarded(create.OnConflict(sql.ConflictColumns(dashboard.FieldKey), sql.ResolveWithNewValues(), onlyAPI(dashboard.FieldSource)).Exec(ctx), "dashboard", d.Key)
+	}
+	if err != nil {
 		return nil, err
 	}
 	// A site listing every dashboard resolves them when its sites load.
 	if s.Sites != nil {
 		s.Sites.Invalidate()
 	}
-	return connect.NewResponse(&adminv1.PutDashboardResponse{Dashboard: &adminv1.Dashboard{
+	return connect.NewResponse(&adminv1.PutDashboardResponse{Dashboard: dashboardToProto(d)}), nil
+}
+
+func dashboardToProto(d config.Dashboard) *adminv1.Dashboard {
+	return &adminv1.Dashboard{
 		Key:           d.Key,
 		Title:         d.Title,
 		Description:   d.Description,
@@ -312,7 +330,7 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		CustomCss:     d.CustomCSS,
 		Unlisted:      d.Unlisted,
 		Site:          d.Site,
-	}}), nil
+	}
 }
 
 func (s *Service) DeleteDashboard(ctx context.Context, req *connect.Request[adminv1.DeleteDashboardRequest]) (*connect.Response[adminv1.DeleteDashboardResponse], error) {
@@ -339,9 +357,42 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[adminv1
 	}
 	resp := &adminv1.ListDashboardsResponse{}
 	for _, r := range rows {
-		resp.Dashboards = append(resp.Dashboards, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Name: r.Title})
+		resp.Dashboards = append(resp.Dashboards, &adminv1.Item{
+			Key:        r.Key,
+			Source:     source(string(r.Source)),
+			Site:       r.Site,
+			Name:       r.Title,
+			Visibility: visibilityToProto(string(r.Visibility)),
+			Unlisted:   r.Unlisted,
+		})
 	}
 	return connect.NewResponse(resp), nil
+}
+
+func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1.GetDashboardRequest]) (*connect.Response[adminv1.GetDashboardResponse], error) {
+	r, err := s.DB.Ent.Dashboard.Query().Where(dashboard.Key(req.Msg.Key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no dashboard %q", req.Msg.Key))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return connect.NewResponse(&adminv1.GetDashboardResponse{
+		Source: source(string(r.Source)),
+		Dashboard: dashboardToProto(config.Dashboard{
+			Key:           r.Key,
+			Title:         r.Title,
+			Description:   r.Description,
+			Visibility:    string(r.Visibility),
+			Groups:        r.Groups,
+			Endpoints:     r.EndpointKeys,
+			AllowedGroups: r.AllowedGroups,
+			DefaultRange:  r.DefaultRange,
+			CustomCSS:     r.CustomCSS,
+			Unlisted:      r.Unlisted,
+			Site:          r.Site,
+		}),
+	}), nil
 }
 
 // Endpoints
@@ -354,15 +405,6 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	e := endpointFromProto(in)
 	if e.Site != "" && !config.ValidKey(e.Site) {
 		return nil, invalid([]error{fmt.Errorf("site: invalid key %q", e.Site)})
-	}
-	if req.Msg.CreateOnly {
-		taken, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(e.Key)).Exist(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if taken {
-			return nil, connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("an endpoint with key %q already exists", e.Key))
-		}
 	}
 
 	// A push endpoint without a token keeps its stored one, so a reconcile
@@ -398,7 +440,7 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	if err != nil {
 		return nil, err
 	}
-	err = s.DB.Ent.Endpoint.Create().
+	create := s.DB.Ent.Endpoint.Create().
 		SetKey(e.Key).
 		SetName(e.Name).
 		SetGroupName(e.Group).
@@ -408,10 +450,13 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		SetPaused(e.Paused).
 		SetSpec(spec).
 		SetSite(e.Site).
-		SetSource(endpoint.SourceAPI).
-		OnConflict(sql.ConflictColumns(endpoint.FieldKey), sql.ResolveWithNewValues(), db.StampResume(), onlyAPI(endpoint.FieldSource)).
-		Exec(ctx)
-	if err := guarded(err, "endpoint", e.Key); err != nil {
+		SetSource(endpoint.SourceAPI)
+	if req.Msg.CreateOnly {
+		err = created(create.Exec(ctx), "an endpoint", e.Key)
+	} else {
+		err = guarded(create.OnConflict(sql.ConflictColumns(endpoint.FieldKey), sql.ResolveWithNewValues(), db.StampResume(), onlyAPI(endpoint.FieldSource)).Exec(ctx), "endpoint", e.Key)
+	}
+	if err != nil {
 		return nil, err
 	}
 	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(e)}), nil

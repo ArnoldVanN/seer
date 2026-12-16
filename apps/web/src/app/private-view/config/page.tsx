@@ -5,7 +5,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, requireEditor } from "@/lib/editor"
+import { configBase, endpointHref, newEndpointHref, requireEditor } from "@/lib/editor"
+import { ConfigNav } from "./ConfigNav"
 import { EndpointTable } from "./EndpointTable"
 import { NotEditor } from "./NotEditor"
 
@@ -26,6 +27,7 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
 
   return (
     <div className="seer-config grid gap-6">
+      <ConfigNav base={base} active="endpoints" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Endpoints</h1>
@@ -36,7 +38,7 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
         </div>
         <div className="flex gap-2">
           <Button asChild className="seer-button">
-            <Link href={endpointHref(base, "new")}>New endpoint</Link>
+            <Link href={newEndpointHref(base)}>New endpoint</Link>
           </Button>
         </div>
       </div>

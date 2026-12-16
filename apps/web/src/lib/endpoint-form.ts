@@ -12,10 +12,9 @@ import {
 import { LinkSchema } from "@seer/protos/common"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
+import { FieldError, keyField, lines, REQUIRED, siteField } from "./form-fields"
 
-const KEY = /^[a-z0-9][a-z0-9_-]*$/
-const REQUIRED = "Required"
-const KEY_MESSAGE = "Lowercase letters, digits, - and _ only, starting with a letter or digit"
+export { FieldError, keyFromName } from "./form-fields"
 
 // Checks a field with the same parser fieldsToEndpoint uses, so the client
 // and the server agree on what's valid.
@@ -49,10 +48,10 @@ const alertSchema = z.object({
 // those are checked at the end.
 export const endpointSchema = z
   .object({
-    key: z.string().trim().min(1, REQUIRED).regex(KEY, KEY_MESSAGE),
+    key: keyField,
     name: z.string().trim().min(1, REQUIRED),
     group: z.string(),
-    site: z.string().trim().refine((s) => !s || KEY.test(s), KEY_MESSAGE),
+    site: siteField,
     description: z.string(),
     links: z.string().refine(parses(parseLinks), "Each line needs a name, then the URL"),
     type: z.string(),
@@ -91,16 +90,6 @@ export const endpointSchema = z
 
 export type EndpointFields = z.infer<typeof endpointSchema>
 export type AlertFields = z.infer<typeof alertSchema>
-
-// A key made from a name: "Payments API" becomes "payments-api".
-export function keyFromName(name: string): string {
-  return name
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/^[-_]+|-+$/g, "")
-}
 
 // The form's type for an endpoint whose type the API infers from the URL.
 // The API's own value is "", which a select item can't hold.
@@ -271,15 +260,6 @@ export function fieldsToEndpoint(f: EndpointFields): Endpoint {
       })
     }),
   })
-}
-
-export class FieldError extends Error {}
-
-function lines(s: string): string[] {
-  return s
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
 }
 
 function parseLinks(s: string) {

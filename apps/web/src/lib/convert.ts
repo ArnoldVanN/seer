@@ -35,7 +35,7 @@ export function toRange(r: Range | undefined): HistoryRange {
   return r ? HISTORY_RANGES[r] : HistoryRange.HISTORY_RANGE_UNSPECIFIED
 }
 
-function fromRange(r: HistoryRange): Range {
+export function fromRange(r: HistoryRange): Range {
   return (Object.keys(HISTORY_RANGES) as Range[]).find((k) => HISTORY_RANGES[k] === r) ?? DEFAULT_RANGE
 }
 

@@ -8,12 +8,10 @@ import {
   type SortingState,
   useReactTable,
 } from "@tanstack/react-table"
-import { FileTextIcon, PencilIcon } from "lucide-react"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
-import { Badge } from "@/components/ui/badge"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { type Origin, OriginFilter, originColumn } from "./origin"
 
 export type EndpointRow = {
   key: string
@@ -25,8 +23,6 @@ export type EndpointRow = {
   editable: boolean
   state: "Active" | "Paused" | "Disabled"
 }
-
-type Origin = "all" | "editor" | "config"
 
 const columns: ColumnDef<EndpointRow>[] = [
   {
@@ -47,23 +43,7 @@ const columns: ColumnDef<EndpointRow>[] = [
     cell: ({ getValue }) => getValue<string>() || <span className="text-muted-foreground">top level</span>,
   },
   { accessorKey: "type", header: "Type" },
-  {
-    accessorKey: "editable",
-    header: "Defined in",
-    filterFn: (row, _, value: Origin) => value === "all" || row.original.editable === (value === "editor"),
-    cell: ({ getValue }) =>
-      getValue<boolean>() ? (
-        <Badge>
-          <PencilIcon data-icon="inline-start" />
-          Editor
-        </Badge>
-      ) : (
-        <Badge variant="outline" className="text-muted-foreground">
-          <FileTextIcon data-icon="inline-start" />
-          Config file
-        </Badge>
-      ),
-  },
+  originColumn<EndpointRow>(),
   {
     accessorKey: "state",
     header: "State",
@@ -95,23 +75,9 @@ export function EndpointTable({ rows }: { rows: EndpointRow[] }) {
     getFilteredRowModel: getFilteredRowModel(),
   })
 
-  const editable = rows.filter((r) => r.editable).length
-  const counts = { all: rows.length, editor: editable, config: rows.length - editable }
-
   return (
     <div className="grid gap-3">
-      <ToggleGroup
-        type="single"
-        size="sm"
-        variant="outline"
-        value={origin}
-        onValueChange={(v) => v && setOrigin(v as Origin)}
-        aria-label="Defined in"
-      >
-        <ToggleGroupItem value="all">All ({counts.all})</ToggleGroupItem>
-        <ToggleGroupItem value="editor">Editor ({counts.editor})</ToggleGroupItem>
-        <ToggleGroupItem value="config">Config file ({counts.config})</ToggleGroupItem>
-      </ToggleGroup>
+      <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
       <SortableTable table={table} className="seer-config-table" empty="No endpoints here." muted={(r) => !r.editable} />
     </div>
   )

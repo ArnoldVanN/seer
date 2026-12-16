@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/admin.proto.
  */
 export const file_seer_admin_v1_admin: GenFile = /*@__PURE__*/
-  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxIpQBCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDQoFZ3JvdXAYByABKAkSDAoEdHlwZRgIIAEoCSKaAQoEU2l0ZRILCgNrZXkYASABKAkSDQoFaG9zdHMYAiADKAkSEgoKZGFzaGJvYXJkcxgDIAMoCRIWCg5hbGxfZGFzaGJvYXJkcxgEIAEoCBIPCgdwcml2YXRlGAUgASgIEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEiEKAnVpGAcgASgLMhUuc2Vlci5hZG1pbi52MS5TaXRlVUki/gEKBlNpdGVVSRINCgV0aXRsZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIQCghsb2dvX3VybBgDIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAQgASgJEhAKCGhvbWVfdXJsGAUgASgJEhMKC2Zhdmljb25fdXJsGAYgASgJEhIKCmN1c3RvbV9jc3MYByABKAkSDgoGZm9vdGVyGAggASgJEioKDGZvb3Rlcl9saW5rcxgJIAMoCzIULnNlZXIuY29tbW9uLnYxLkxpbmsSHAoPaGlkZV9wb3dlcmVkX2J5GAogASgISACIAQFCEgoQX2hpZGVfcG93ZXJlZF9ieSKUAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIuCgp2aXNpYmlsaXR5GAQgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIOCgZncm91cHMYBSADKAkSFQoNZW5kcG9pbnRfa2V5cxgGIAMoCRIWCg5hbGxvd2VkX2dyb3VwcxgHIAMoCRIzCg1kZWZhdWx0X3JhbmdlGAggASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlEhIKCmN1c3RvbV9jc3MYCSABKAkSDAoEc2l0ZRgKIAEoCRIQCgh1bmxpc3RlZBgLIAEoCCKmBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZ3JvdXAYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoFbGlua3MYBSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBiABKAkSCwoDdXJsGAcgASgJEisKCGludGVydmFsGAggASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCiABKAgSDgoGbWV0aG9kGAsgASgJEjUKB2hlYWRlcnMYDCADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GA0gASgJEhAKCGluc2VjdXJlGA4gASgIEiQKA2RucxgPIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YECABKAkSKAoFZ3JhY2UYESABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgSIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgTIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgUIAEoBRIkCgZhbGVydHMYFSADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFiABKAkSDgoGcGF1c2VkGBcgASgIEiwKBmNsaWVudBgYIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIqQBCgVBbGVydBIMCgR0eXBlGAEgASgJEhkKEWZhaWx1cmVfdGhyZXNob2xkGAIgASgFEhkKEXN1Y2Nlc3NfdGhyZXNob2xkGAMgASgFEh0KEHNlbmRfb25fcmVzb2x2ZWQYBCABKAhIAIgBARITCgtkZXNjcmlwdGlvbhgFIAEoCRIOCgZ0YXJnZXQYBiABKAlCEwoRX3NlbmRfb25fcmVzb2x2ZWQi2gEKC0FsZXJ0VGFyZ2V0EgsKA2tleRgBIAEoCRIvCgd3ZWJob29rGAIgASgLMhwuc2Vlci5hZG1pbi52MS5XZWJob29rVGFyZ2V0SAASKgoFc2xhY2sYAyABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIsCgdkaXNjb3JkGAQgASgLMhkuc2Vlci5hZG1pbi52MS5DaGF0VGFyZ2V0SAASKwoFZW1haWwYBSABKAsyGi5zZWVyLmFkbWluLnYxLkVtYWlsVGFyZ2V0SABCBgoEa2luZCKYAQoNV2ViaG9va1RhcmdldBILCgN1cmwYASABKAkSDgoGbWV0aG9kGAIgASgJEjoKB2hlYWRlcnMYAyADKAsyKS5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXQuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiEKCkNoYXRUYXJnZXQSEwoLd2ViaG9va191cmwYASABKAkiGQoLRW1haWxUYXJnZXQSCgoCdG8YASADKAkiMwoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSI0Cg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSIgChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkiFAoSRGVsZXRlU2l0ZVJlc3BvbnNlIhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iQgoTUHV0RGFzaGJvYXJkUmVxdWVzdBIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZCJDChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZCIlChZEZWxldGVEYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSIZChdEZWxldGVEYXNoYm9hcmRSZXNwb25zZSIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiQQoWTGlzdERhc2hib2FyZHNSZXNwb25zZRInCgpkYXNoYm9hcmRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIlQKElB1dEVuZHBvaW50UmVxdWVzdBIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSEwoLY3JlYXRlX29ubHkYAiABKAgiQAoTUHV0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQiMwoVRGVsZXRlRW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCRINCgVwdXJnZRgCIAEoCCIYChZEZWxldGVFbmRwb2ludFJlc3BvbnNlIhYKFExpc3RFbmRwb2ludHNSZXF1ZXN0Ij8KFUxpc3RFbmRwb2ludHNSZXNwb25zZRImCgllbmRwb2ludHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iIQoSR2V0RW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ4ChNHZXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIPCgdkZWxldGVkGAMgASgIIkMKFVB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBIqCgZ0YXJnZXQYASABKAsyGi5zZWVyLmFkbWluLnYxLkFsZXJ0VGFyZ2V0IkQKFlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USKgoGdGFyZ2V0GAEgASgLMhouc2Vlci5hZG1pbi52MS5BbGVydFRhcmdldCInChhEZWxldGVBbGVydFRhcmdldFJlcXVlc3QSCwoDa2V5GAEgASgJIhsKGURlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2UiGQoXTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QiQAoYTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEiQKB3RhcmdldHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0i4wEKEU1haW50ZW5hbmNlV2luZG93EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRzaXRlGAQgASgJEg4KBmdyb3VwcxgFIAMoCRIVCg1lbmRwb2ludF9rZXlzGAYgAygJEisKBG9uY2UYByABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgIIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJPChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdyJQChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3ciLQoeRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCSIhCh9EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlIh8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtKkMKBlNvdXJjZRIWChJTT1VSQ0VfVU5TUEVDSUZJRUQQABIRCg1TT1VSQ0VfQ09ORklHEAESDgoKU09VUkNFX0FQSRACMooMCgxBZG1pblNlcnZpY2USSAoHUHV0U2l0ZRIdLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLlB1dFNpdGVSZXNwb25zZRJRCgpEZWxldGVTaXRlEiAuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVxdWVzdBohLnNlZXIuYWRtaW4udjEuRGVsZXRlU2l0ZVJlc3BvbnNlEk4KCUxpc3RTaXRlcxIfLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVzcG9uc2USVwoMUHV0RGFzaGJvYXJkEiIuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXF1ZXN0GiMuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXNwb25zZRJgCg9EZWxldGVEYXNoYm9hcmQSJS5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlcXVlc3QaJi5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlc3BvbnNlEl0KDkxpc3REYXNoYm9hcmRzEiQuc2Vlci5hZG1pbi52MS5MaXN0RGFzaGJvYXJkc1JlcXVlc3QaJS5zZWVyLmFkbWluLnYxLkxpc3REYXNoYm9hcmRzUmVzcG9uc2USVAoLUHV0RW5kcG9pbnQSIS5zZWVyLmFkbWluLnYxLlB1dEVuZHBvaW50UmVxdWVzdBoiLnNlZXIuYWRtaW4udjEuUHV0RW5kcG9pbnRSZXNwb25zZRJdCg5EZWxldGVFbmRwb2ludBIkLnNlZXIuYWRtaW4udjEuRGVsZXRlRW5kcG9pbnRSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5EZWxldGVFbmRwb2ludFJlc3BvbnNlEloKDUxpc3RFbmRwb2ludHMSIy5zZWVyLmFkbWluLnYxLkxpc3RFbmRwb2ludHNSZXF1ZXN0GiQuc2Vlci5hZG1pbi52MS5MaXN0RW5kcG9pbnRzUmVzcG9uc2USVAoLR2V0RW5kcG9pbnQSIS5zZWVyLmFkbWluLnYxLkdldEVuZHBvaW50UmVxdWVzdBoiLnNlZXIuYWRtaW4udjEuR2V0RW5kcG9pbnRSZXNwb25zZRJdCg5QdXRBbGVydFRhcmdldBIkLnNlZXIuYWRtaW4udjEuUHV0QWxlcnRUYXJnZXRSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5QdXRBbGVydFRhcmdldFJlc3BvbnNlEmYKEURlbGV0ZUFsZXJ0VGFyZ2V0Eicuc2Vlci5hZG1pbi52MS5EZWxldGVBbGVydFRhcmdldFJlcXVlc3QaKC5zZWVyLmFkbWluLnYxLkRlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2USYwoQTGlzdEFsZXJ0VGFyZ2V0cxImLnNlZXIuYWRtaW4udjEuTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QaJy5zZWVyLmFkbWluLnYxLkxpc3RBbGVydFRhcmdldHNSZXNwb25zZRJvChRQdXRNYWludGVuYW5jZVdpbmRvdxIqLnNlZXIuYWRtaW4udjEuUHV0TWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0Gisuc2Vlci5hZG1pbi52MS5QdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEngKF0RlbGV0ZU1haW50ZW5hbmNlV2luZG93Ei0uc2Vlci5hZG1pbi52MS5EZWxldGVNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaLi5zZWVyLmFkbWluLnYxLkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USdQoWTGlzdE1haW50ZW5hbmNlV2luZG93cxIsLnNlZXIuYWRtaW4udjEuTGlzdE1haW50ZW5hbmNlV2luZG93c1JlcXVlc3QaLS5zZWVyLmFkbWluLnYxLkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
+  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxItYBCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDQoFZ3JvdXAYByABKAkSDAoEdHlwZRgIIAEoCRIuCgp2aXNpYmlsaXR5GAkgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIQCgh1bmxpc3RlZBgKIAEoCCKaAQoEU2l0ZRILCgNrZXkYASABKAkSDQoFaG9zdHMYAiADKAkSEgoKZGFzaGJvYXJkcxgDIAMoCRIWCg5hbGxfZGFzaGJvYXJkcxgEIAEoCBIPCgdwcml2YXRlGAUgASgIEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEiEKAnVpGAcgASgLMhUuc2Vlci5hZG1pbi52MS5TaXRlVUki/gEKBlNpdGVVSRINCgV0aXRsZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIQCghsb2dvX3VybBgDIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAQgASgJEhAKCGhvbWVfdXJsGAUgASgJEhMKC2Zhdmljb25fdXJsGAYgASgJEhIKCmN1c3RvbV9jc3MYByABKAkSDgoGZm9vdGVyGAggASgJEioKDGZvb3Rlcl9saW5rcxgJIAMoCzIULnNlZXIuY29tbW9uLnYxLkxpbmsSHAoPaGlkZV9wb3dlcmVkX2J5GAogASgISACIAQFCEgoQX2hpZGVfcG93ZXJlZF9ieSKUAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIuCgp2aXNpYmlsaXR5GAQgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIOCgZncm91cHMYBSADKAkSFQoNZW5kcG9pbnRfa2V5cxgGIAMoCRIWCg5hbGxvd2VkX2dyb3VwcxgHIAMoCRIzCg1kZWZhdWx0X3JhbmdlGAggASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlEhIKCmN1c3RvbV9jc3MYCSABKAkSDAoEc2l0ZRgKIAEoCRIQCgh1bmxpc3RlZBgLIAEoCCKmBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZ3JvdXAYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoFbGlua3MYBSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBiABKAkSCwoDdXJsGAcgASgJEisKCGludGVydmFsGAggASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCiABKAgSDgoGbWV0aG9kGAsgASgJEjUKB2hlYWRlcnMYDCADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GA0gASgJEhAKCGluc2VjdXJlGA4gASgIEiQKA2RucxgPIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YECABKAkSKAoFZ3JhY2UYESABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgSIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgTIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgUIAEoBRIkCgZhbGVydHMYFSADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFiABKAkSDgoGcGF1c2VkGBcgASgIEiwKBmNsaWVudBgYIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIqQBCgVBbGVydBIMCgR0eXBlGAEgASgJEhkKEWZhaWx1cmVfdGhyZXNob2xkGAIgASgFEhkKEXN1Y2Nlc3NfdGhyZXNob2xkGAMgASgFEh0KEHNlbmRfb25fcmVzb2x2ZWQYBCABKAhIAIgBARITCgtkZXNjcmlwdGlvbhgFIAEoCRIOCgZ0YXJnZXQYBiABKAlCEwoRX3NlbmRfb25fcmVzb2x2ZWQi2gEKC0FsZXJ0VGFyZ2V0EgsKA2tleRgBIAEoCRIvCgd3ZWJob29rGAIgASgLMhwuc2Vlci5hZG1pbi52MS5XZWJob29rVGFyZ2V0SAASKgoFc2xhY2sYAyABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIsCgdkaXNjb3JkGAQgASgLMhkuc2Vlci5hZG1pbi52MS5DaGF0VGFyZ2V0SAASKwoFZW1haWwYBSABKAsyGi5zZWVyLmFkbWluLnYxLkVtYWlsVGFyZ2V0SABCBgoEa2luZCKYAQoNV2ViaG9va1RhcmdldBILCgN1cmwYASABKAkSDgoGbWV0aG9kGAIgASgJEjoKB2hlYWRlcnMYAyADKAsyKS5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXQuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiEKCkNoYXRUYXJnZXQSEwoLd2ViaG9va191cmwYASABKAkiGQoLRW1haWxUYXJnZXQSCgoCdG8YASADKAkiMwoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSI0Cg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSIgChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkiFAoSRGVsZXRlU2l0ZVJlc3BvbnNlIhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iVwoTUHV0RGFzaGJvYXJkUmVxdWVzdBIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBITCgtjcmVhdGVfb25seRgCIAEoCCJDChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZCIlChZEZWxldGVEYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSIZChdEZWxldGVEYXNoYm9hcmRSZXNwb25zZSIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiQQoWTGlzdERhc2hib2FyZHNSZXNwb25zZRInCgpkYXNoYm9hcmRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIiIKE0dldERhc2hib2FyZFJlcXVlc3QSCwoDa2V5GAEgASgJImoKFEdldERhc2hib2FyZFJlc3BvbnNlEisKCWRhc2hib2FyZBgBIAEoCzIYLnNlZXIuYWRtaW4udjEuRGFzaGJvYXJkEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlIlQKElB1dEVuZHBvaW50UmVxdWVzdBIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSEwoLY3JlYXRlX29ubHkYAiABKAgiQAoTUHV0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQiMwoVRGVsZXRlRW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCRINCgVwdXJnZRgCIAEoCCIYChZEZWxldGVFbmRwb2ludFJlc3BvbnNlIhYKFExpc3RFbmRwb2ludHNSZXF1ZXN0Ij8KFUxpc3RFbmRwb2ludHNSZXNwb25zZRImCgllbmRwb2ludHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iIQoSR2V0RW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ4ChNHZXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIPCgdkZWxldGVkGAMgASgIIkMKFVB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBIqCgZ0YXJnZXQYASABKAsyGi5zZWVyLmFkbWluLnYxLkFsZXJ0VGFyZ2V0IkQKFlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USKgoGdGFyZ2V0GAEgASgLMhouc2Vlci5hZG1pbi52MS5BbGVydFRhcmdldCInChhEZWxldGVBbGVydFRhcmdldFJlcXVlc3QSCwoDa2V5GAEgASgJIhsKGURlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2UiGQoXTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QiQAoYTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEiQKB3RhcmdldHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0i4wEKEU1haW50ZW5hbmNlV2luZG93EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRzaXRlGAQgASgJEg4KBmdyb3VwcxgFIAMoCRIVCg1lbmRwb2ludF9rZXlzGAYgAygJEisKBG9uY2UYByABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgIIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJPChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdyJQChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3ciLQoeRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCSIhCh9EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlIh8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtKkMKBlNvdXJjZRIWChJTT1VSQ0VfVU5TUEVDSUZJRUQQABIRCg1TT1VSQ0VfQ09ORklHEAESDgoKU09VUkNFX0FQSRACMuMMCgxBZG1pblNlcnZpY2USSAoHUHV0U2l0ZRIdLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLlB1dFNpdGVSZXNwb25zZRJRCgpEZWxldGVTaXRlEiAuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVxdWVzdBohLnNlZXIuYWRtaW4udjEuRGVsZXRlU2l0ZVJlc3BvbnNlEk4KCUxpc3RTaXRlcxIfLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVzcG9uc2USVwoMUHV0RGFzaGJvYXJkEiIuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXF1ZXN0GiMuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXNwb25zZRJgCg9EZWxldGVEYXNoYm9hcmQSJS5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlcXVlc3QaJi5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlc3BvbnNlEl0KDkxpc3REYXNoYm9hcmRzEiQuc2Vlci5hZG1pbi52MS5MaXN0RGFzaGJvYXJkc1JlcXVlc3QaJS5zZWVyLmFkbWluLnYxLkxpc3REYXNoYm9hcmRzUmVzcG9uc2USVwoMR2V0RGFzaGJvYXJkEiIuc2Vlci5hZG1pbi52MS5HZXREYXNoYm9hcmRSZXF1ZXN0GiMuc2Vlci5hZG1pbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZRJUCgtQdXRFbmRwb2ludBIhLnNlZXIuYWRtaW4udjEuUHV0RW5kcG9pbnRSZXF1ZXN0GiIuc2Vlci5hZG1pbi52MS5QdXRFbmRwb2ludFJlc3BvbnNlEl0KDkRlbGV0ZUVuZHBvaW50EiQuc2Vlci5hZG1pbi52MS5EZWxldGVFbmRwb2ludFJlcXVlc3QaJS5zZWVyLmFkbWluLnYxLkRlbGV0ZUVuZHBvaW50UmVzcG9uc2USWgoNTGlzdEVuZHBvaW50cxIjLnNlZXIuYWRtaW4udjEuTGlzdEVuZHBvaW50c1JlcXVlc3QaJC5zZWVyLmFkbWluLnYxLkxpc3RFbmRwb2ludHNSZXNwb25zZRJUCgtHZXRFbmRwb2ludBIhLnNlZXIuYWRtaW4udjEuR2V0RW5kcG9pbnRSZXF1ZXN0GiIuc2Vlci5hZG1pbi52MS5HZXRFbmRwb2ludFJlc3BvbnNlEl0KDlB1dEFsZXJ0VGFyZ2V0EiQuc2Vlci5hZG1pbi52MS5QdXRBbGVydFRhcmdldFJlcXVlc3QaJS5zZWVyLmFkbWluLnYxLlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USZgoRRGVsZXRlQWxlcnRUYXJnZXQSJy5zZWVyLmFkbWluLnYxLkRlbGV0ZUFsZXJ0VGFyZ2V0UmVxdWVzdBooLnNlZXIuYWRtaW4udjEuRGVsZXRlQWxlcnRUYXJnZXRSZXNwb25zZRJjChBMaXN0QWxlcnRUYXJnZXRzEiYuc2Vlci5hZG1pbi52MS5MaXN0QWxlcnRUYXJnZXRzUmVxdWVzdBonLnNlZXIuYWRtaW4udjEuTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEm8KFFB1dE1haW50ZW5hbmNlV2luZG93Eiouc2Vlci5hZG1pbi52MS5QdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaKy5zZWVyLmFkbWluLnYxLlB1dE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USeAoXRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3cSLS5zZWVyLmFkbWluLnYxLkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVxdWVzdBouLnNlZXIuYWRtaW4udjEuRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXNwb25zZRJ1ChZMaXN0TWFpbnRlbmFuY2VXaW5kb3dzEiwuc2Vlci5hZG1pbi52MS5MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVxdWVzdBotLnNlZXIuYWRtaW4udjEuTGlzdE1haW50ZW5hbmNlV2luZG93c1Jlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
 
 /**
  * What a List returns per row: enough to find rows to delete, or to list
@@ -75,6 +75,20 @@ export type Item = Message<"seer.admin.v1.Item"> & {
    * @generated from field: string type = 8;
    */
   type: string;
+
+  /**
+   * Dashboards only.
+   *
+   * @generated from field: seer.common.v1.Visibility visibility = 9;
+   */
+  visibility: Visibility;
+
+  /**
+   * Dashboards only.
+   *
+   * @generated from field: bool unlisted = 10;
+   */
+  unlisted: boolean;
 };
 
 /**
@@ -136,6 +150,20 @@ export type ItemJson = {
    * @generated from field: string type = 8;
    */
   type?: string;
+
+  /**
+   * Dashboards only.
+   *
+   * @generated from field: seer.common.v1.Visibility visibility = 9;
+   */
+  visibility?: VisibilityJson;
+
+  /**
+   * Dashboards only.
+   *
+   * @generated from field: bool unlisted = 10;
+   */
+  unlisted?: boolean;
 };
 
 /**
@@ -1519,6 +1547,14 @@ export type PutDashboardRequest = Message<"seer.admin.v1.PutDashboardRequest"> &
    * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
    */
   dashboard?: Dashboard | undefined;
+
+  /**
+   * Fails with ALREADY_EXISTS instead of replacing a dashboard with the
+   * same key, from the config file or the API.
+   *
+   * @generated from field: bool create_only = 2;
+   */
+  createOnly: boolean;
 };
 
 /**
@@ -1529,6 +1565,14 @@ export type PutDashboardRequestJson = {
    * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
    */
   dashboard?: DashboardJson;
+
+  /**
+   * Fails with ALREADY_EXISTS instead of replacing a dashboard with the
+   * same key, from the config file or the API.
+   *
+   * @generated from field: bool create_only = 2;
+   */
+  createOnly?: boolean;
 };
 
 /**
@@ -1658,6 +1702,74 @@ export const ListDashboardsResponseSchema: GenMessage<ListDashboardsResponse, {j
   messageDesc(file_seer_admin_v1_admin, 25);
 
 /**
+ * @generated from message seer.admin.v1.GetDashboardRequest
+ */
+export type GetDashboardRequest = Message<"seer.admin.v1.GetDashboardRequest"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+};
+
+/**
+ * @generated from message seer.admin.v1.GetDashboardRequest
+ */
+export type GetDashboardRequestJson = {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.GetDashboardRequest.
+ * Use `create(GetDashboardRequestSchema)` to create a new message.
+ */
+export const GetDashboardRequestSchema: GenMessage<GetDashboardRequest, {jsonType: GetDashboardRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 26);
+
+/**
+ * @generated from message seer.admin.v1.GetDashboardResponse
+ */
+export type GetDashboardResponse = Message<"seer.admin.v1.GetDashboardResponse"> & {
+  /**
+   * As stored, defaults filled in.
+   *
+   * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
+   */
+  dashboard?: Dashboard | undefined;
+
+  /**
+   * @generated from field: seer.admin.v1.Source source = 2;
+   */
+  source: Source;
+};
+
+/**
+ * @generated from message seer.admin.v1.GetDashboardResponse
+ */
+export type GetDashboardResponseJson = {
+  /**
+   * As stored, defaults filled in.
+   *
+   * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
+   */
+  dashboard?: DashboardJson;
+
+  /**
+   * @generated from field: seer.admin.v1.Source source = 2;
+   */
+  source?: SourceJson;
+};
+
+/**
+ * Describes the message seer.admin.v1.GetDashboardResponse.
+ * Use `create(GetDashboardResponseSchema)` to create a new message.
+ */
+export const GetDashboardResponseSchema: GenMessage<GetDashboardResponse, {jsonType: GetDashboardResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 27);
+
+/**
  * @generated from message seer.admin.v1.PutEndpointRequest
  */
 export type PutEndpointRequest = Message<"seer.admin.v1.PutEndpointRequest"> & {
@@ -1698,7 +1810,7 @@ export type PutEndpointRequestJson = {
  * Use `create(PutEndpointRequestSchema)` to create a new message.
  */
 export const PutEndpointRequestSchema: GenMessage<PutEndpointRequest, {jsonType: PutEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 26);
+  messageDesc(file_seer_admin_v1_admin, 28);
 
 /**
  * @generated from message seer.admin.v1.PutEndpointResponse
@@ -1729,7 +1841,7 @@ export type PutEndpointResponseJson = {
  * Use `create(PutEndpointResponseSchema)` to create a new message.
  */
 export const PutEndpointResponseSchema: GenMessage<PutEndpointResponse, {jsonType: PutEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 27);
+  messageDesc(file_seer_admin_v1_admin, 29);
 
 /**
  * @generated from message seer.admin.v1.DeleteEndpointRequest
@@ -1772,7 +1884,7 @@ export type DeleteEndpointRequestJson = {
  * Use `create(DeleteEndpointRequestSchema)` to create a new message.
  */
 export const DeleteEndpointRequestSchema: GenMessage<DeleteEndpointRequest, {jsonType: DeleteEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 28);
+  messageDesc(file_seer_admin_v1_admin, 30);
 
 /**
  * @generated from message seer.admin.v1.DeleteEndpointResponse
@@ -1791,7 +1903,7 @@ export type DeleteEndpointResponseJson = {
  * Use `create(DeleteEndpointResponseSchema)` to create a new message.
  */
 export const DeleteEndpointResponseSchema: GenMessage<DeleteEndpointResponse, {jsonType: DeleteEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 29);
+  messageDesc(file_seer_admin_v1_admin, 31);
 
 /**
  * @generated from message seer.admin.v1.ListEndpointsRequest
@@ -1810,7 +1922,7 @@ export type ListEndpointsRequestJson = {
  * Use `create(ListEndpointsRequestSchema)` to create a new message.
  */
 export const ListEndpointsRequestSchema: GenMessage<ListEndpointsRequest, {jsonType: ListEndpointsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 30);
+  messageDesc(file_seer_admin_v1_admin, 32);
 
 /**
  * @generated from message seer.admin.v1.ListEndpointsResponse
@@ -1837,7 +1949,7 @@ export type ListEndpointsResponseJson = {
  * Use `create(ListEndpointsResponseSchema)` to create a new message.
  */
 export const ListEndpointsResponseSchema: GenMessage<ListEndpointsResponse, {jsonType: ListEndpointsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 31);
+  messageDesc(file_seer_admin_v1_admin, 33);
 
 /**
  * @generated from message seer.admin.v1.GetEndpointRequest
@@ -1864,7 +1976,7 @@ export type GetEndpointRequestJson = {
  * Use `create(GetEndpointRequestSchema)` to create a new message.
  */
 export const GetEndpointRequestSchema: GenMessage<GetEndpointRequest, {jsonType: GetEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 32);
+  messageDesc(file_seer_admin_v1_admin, 34);
 
 /**
  * @generated from message seer.admin.v1.GetEndpointResponse
@@ -1921,7 +2033,7 @@ export type GetEndpointResponseJson = {
  * Use `create(GetEndpointResponseSchema)` to create a new message.
  */
 export const GetEndpointResponseSchema: GenMessage<GetEndpointResponse, {jsonType: GetEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 33);
+  messageDesc(file_seer_admin_v1_admin, 35);
 
 /**
  * @generated from message seer.admin.v1.PutAlertTargetRequest
@@ -1948,7 +2060,7 @@ export type PutAlertTargetRequestJson = {
  * Use `create(PutAlertTargetRequestSchema)` to create a new message.
  */
 export const PutAlertTargetRequestSchema: GenMessage<PutAlertTargetRequest, {jsonType: PutAlertTargetRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 34);
+  messageDesc(file_seer_admin_v1_admin, 36);
 
 /**
  * @generated from message seer.admin.v1.PutAlertTargetResponse
@@ -1975,7 +2087,7 @@ export type PutAlertTargetResponseJson = {
  * Use `create(PutAlertTargetResponseSchema)` to create a new message.
  */
 export const PutAlertTargetResponseSchema: GenMessage<PutAlertTargetResponse, {jsonType: PutAlertTargetResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 35);
+  messageDesc(file_seer_admin_v1_admin, 37);
 
 /**
  * @generated from message seer.admin.v1.DeleteAlertTargetRequest
@@ -2002,7 +2114,7 @@ export type DeleteAlertTargetRequestJson = {
  * Use `create(DeleteAlertTargetRequestSchema)` to create a new message.
  */
 export const DeleteAlertTargetRequestSchema: GenMessage<DeleteAlertTargetRequest, {jsonType: DeleteAlertTargetRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 36);
+  messageDesc(file_seer_admin_v1_admin, 38);
 
 /**
  * @generated from message seer.admin.v1.DeleteAlertTargetResponse
@@ -2021,7 +2133,7 @@ export type DeleteAlertTargetResponseJson = {
  * Use `create(DeleteAlertTargetResponseSchema)` to create a new message.
  */
 export const DeleteAlertTargetResponseSchema: GenMessage<DeleteAlertTargetResponse, {jsonType: DeleteAlertTargetResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 37);
+  messageDesc(file_seer_admin_v1_admin, 39);
 
 /**
  * @generated from message seer.admin.v1.ListAlertTargetsRequest
@@ -2040,7 +2152,7 @@ export type ListAlertTargetsRequestJson = {
  * Use `create(ListAlertTargetsRequestSchema)` to create a new message.
  */
 export const ListAlertTargetsRequestSchema: GenMessage<ListAlertTargetsRequest, {jsonType: ListAlertTargetsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 38);
+  messageDesc(file_seer_admin_v1_admin, 40);
 
 /**
  * @generated from message seer.admin.v1.ListAlertTargetsResponse
@@ -2067,7 +2179,7 @@ export type ListAlertTargetsResponseJson = {
  * Use `create(ListAlertTargetsResponseSchema)` to create a new message.
  */
 export const ListAlertTargetsResponseSchema: GenMessage<ListAlertTargetsResponse, {jsonType: ListAlertTargetsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 39);
+  messageDesc(file_seer_admin_v1_admin, 41);
 
 /**
  * Planned maintenance for some endpoints. Their checks keep running, but
@@ -2199,7 +2311,7 @@ export type MaintenanceWindowJson = {
  * Use `create(MaintenanceWindowSchema)` to create a new message.
  */
 export const MaintenanceWindowSchema: GenMessage<MaintenanceWindow, {jsonType: MaintenanceWindowJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 40);
+  messageDesc(file_seer_admin_v1_admin, 42);
 
 /**
  * @generated from message seer.admin.v1.OnceSchedule
@@ -2242,7 +2354,7 @@ export type OnceScheduleJson = {
  * Use `create(OnceScheduleSchema)` to create a new message.
  */
 export const OnceScheduleSchema: GenMessage<OnceSchedule, {jsonType: OnceScheduleJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 41);
+  messageDesc(file_seer_admin_v1_admin, 43);
 
 /**
  * @generated from message seer.admin.v1.WeeklySchedule
@@ -2315,7 +2427,7 @@ export type WeeklyScheduleJson = {
  * Use `create(WeeklyScheduleSchema)` to create a new message.
  */
 export const WeeklyScheduleSchema: GenMessage<WeeklySchedule, {jsonType: WeeklyScheduleJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 42);
+  messageDesc(file_seer_admin_v1_admin, 44);
 
 /**
  * @generated from message seer.admin.v1.PutMaintenanceWindowRequest
@@ -2342,7 +2454,7 @@ export type PutMaintenanceWindowRequestJson = {
  * Use `create(PutMaintenanceWindowRequestSchema)` to create a new message.
  */
 export const PutMaintenanceWindowRequestSchema: GenMessage<PutMaintenanceWindowRequest, {jsonType: PutMaintenanceWindowRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 43);
+  messageDesc(file_seer_admin_v1_admin, 45);
 
 /**
  * @generated from message seer.admin.v1.PutMaintenanceWindowResponse
@@ -2369,7 +2481,7 @@ export type PutMaintenanceWindowResponseJson = {
  * Use `create(PutMaintenanceWindowResponseSchema)` to create a new message.
  */
 export const PutMaintenanceWindowResponseSchema: GenMessage<PutMaintenanceWindowResponse, {jsonType: PutMaintenanceWindowResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 44);
+  messageDesc(file_seer_admin_v1_admin, 46);
 
 /**
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowRequest
@@ -2396,7 +2508,7 @@ export type DeleteMaintenanceWindowRequestJson = {
  * Use `create(DeleteMaintenanceWindowRequestSchema)` to create a new message.
  */
 export const DeleteMaintenanceWindowRequestSchema: GenMessage<DeleteMaintenanceWindowRequest, {jsonType: DeleteMaintenanceWindowRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 45);
+  messageDesc(file_seer_admin_v1_admin, 47);
 
 /**
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowResponse
@@ -2415,7 +2527,7 @@ export type DeleteMaintenanceWindowResponseJson = {
  * Use `create(DeleteMaintenanceWindowResponseSchema)` to create a new message.
  */
 export const DeleteMaintenanceWindowResponseSchema: GenMessage<DeleteMaintenanceWindowResponse, {jsonType: DeleteMaintenanceWindowResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 46);
+  messageDesc(file_seer_admin_v1_admin, 48);
 
 /**
  * @generated from message seer.admin.v1.ListMaintenanceWindowsRequest
@@ -2434,7 +2546,7 @@ export type ListMaintenanceWindowsRequestJson = {
  * Use `create(ListMaintenanceWindowsRequestSchema)` to create a new message.
  */
 export const ListMaintenanceWindowsRequestSchema: GenMessage<ListMaintenanceWindowsRequest, {jsonType: ListMaintenanceWindowsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 47);
+  messageDesc(file_seer_admin_v1_admin, 49);
 
 /**
  * @generated from message seer.admin.v1.ListMaintenanceWindowsResponse
@@ -2461,7 +2573,7 @@ export type ListMaintenanceWindowsResponseJson = {
  * Use `create(ListMaintenanceWindowsResponseSchema)` to create a new message.
  */
 export const ListMaintenanceWindowsResponseSchema: GenMessage<ListMaintenanceWindowsResponse, {jsonType: ListMaintenanceWindowsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 48);
+  messageDesc(file_seer_admin_v1_admin, 50);
 
 /**
  * @generated from enum seer.admin.v1.Source
@@ -2562,6 +2674,16 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof ListDashboardsRequestSchema;
     output: typeof ListDashboardsResponseSchema;
+  },
+  /**
+   * The full definition, for config rows too. NOT_FOUND for an unknown key.
+   *
+   * @generated from rpc seer.admin.v1.AdminService.GetDashboard
+   */
+  getDashboard: {
+    methodKind: "unary";
+    input: typeof GetDashboardRequestSchema;
+    output: typeof GetDashboardResponseSchema;
   },
   /**
    * @generated from rpc seer.admin.v1.AdminService.PutEndpoint

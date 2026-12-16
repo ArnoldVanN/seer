@@ -48,6 +48,9 @@ const (
 	// AdminServiceListDashboardsProcedure is the fully-qualified name of the AdminService's
 	// ListDashboards RPC.
 	AdminServiceListDashboardsProcedure = "/seer.admin.v1.AdminService/ListDashboards"
+	// AdminServiceGetDashboardProcedure is the fully-qualified name of the AdminService's GetDashboard
+	// RPC.
+	AdminServiceGetDashboardProcedure = "/seer.admin.v1.AdminService/GetDashboard"
 	// AdminServicePutEndpointProcedure is the fully-qualified name of the AdminService's PutEndpoint
 	// RPC.
 	AdminServicePutEndpointProcedure = "/seer.admin.v1.AdminService/PutEndpoint"
@@ -88,6 +91,8 @@ type AdminServiceClient interface {
 	PutDashboard(context.Context, *connect.Request[v1.PutDashboardRequest]) (*connect.Response[v1.PutDashboardResponse], error)
 	DeleteDashboard(context.Context, *connect.Request[v1.DeleteDashboardRequest]) (*connect.Response[v1.DeleteDashboardResponse], error)
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetDashboard(context.Context, *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error)
 	PutEndpoint(context.Context, *connect.Request[v1.PutEndpointRequest]) (*connect.Response[v1.PutEndpointResponse], error)
 	DeleteEndpoint(context.Context, *connect.Request[v1.DeleteEndpointRequest]) (*connect.Response[v1.DeleteEndpointResponse], error)
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
@@ -147,6 +152,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+AdminServiceListDashboardsProcedure,
 			connect.WithSchema(adminServiceMethods.ByName("ListDashboards")),
+			connect.WithClientOptions(opts...),
+		),
+		getDashboard: connect.NewClient[v1.GetDashboardRequest, v1.GetDashboardResponse](
+			httpClient,
+			baseURL+AdminServiceGetDashboardProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetDashboard")),
 			connect.WithClientOptions(opts...),
 		),
 		putEndpoint: connect.NewClient[v1.PutEndpointRequest, v1.PutEndpointResponse](
@@ -220,6 +231,7 @@ type adminServiceClient struct {
 	putDashboard            *connect.Client[v1.PutDashboardRequest, v1.PutDashboardResponse]
 	deleteDashboard         *connect.Client[v1.DeleteDashboardRequest, v1.DeleteDashboardResponse]
 	listDashboards          *connect.Client[v1.ListDashboardsRequest, v1.ListDashboardsResponse]
+	getDashboard            *connect.Client[v1.GetDashboardRequest, v1.GetDashboardResponse]
 	putEndpoint             *connect.Client[v1.PutEndpointRequest, v1.PutEndpointResponse]
 	deleteEndpoint          *connect.Client[v1.DeleteEndpointRequest, v1.DeleteEndpointResponse]
 	listEndpoints           *connect.Client[v1.ListEndpointsRequest, v1.ListEndpointsResponse]
@@ -260,6 +272,11 @@ func (c *adminServiceClient) DeleteDashboard(ctx context.Context, req *connect.R
 // ListDashboards calls seer.admin.v1.AdminService.ListDashboards.
 func (c *adminServiceClient) ListDashboards(ctx context.Context, req *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error) {
 	return c.listDashboards.CallUnary(ctx, req)
+}
+
+// GetDashboard calls seer.admin.v1.AdminService.GetDashboard.
+func (c *adminServiceClient) GetDashboard(ctx context.Context, req *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error) {
+	return c.getDashboard.CallUnary(ctx, req)
 }
 
 // PutEndpoint calls seer.admin.v1.AdminService.PutEndpoint.
@@ -320,6 +337,8 @@ type AdminServiceHandler interface {
 	PutDashboard(context.Context, *connect.Request[v1.PutDashboardRequest]) (*connect.Response[v1.PutDashboardResponse], error)
 	DeleteDashboard(context.Context, *connect.Request[v1.DeleteDashboardRequest]) (*connect.Response[v1.DeleteDashboardResponse], error)
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetDashboard(context.Context, *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error)
 	PutEndpoint(context.Context, *connect.Request[v1.PutEndpointRequest]) (*connect.Response[v1.PutEndpointResponse], error)
 	DeleteEndpoint(context.Context, *connect.Request[v1.DeleteEndpointRequest]) (*connect.Response[v1.DeleteEndpointResponse], error)
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
@@ -375,6 +394,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		AdminServiceListDashboardsProcedure,
 		svc.ListDashboards,
 		connect.WithSchema(adminServiceMethods.ByName("ListDashboards")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceGetDashboardHandler := connect.NewUnaryHandler(
+		AdminServiceGetDashboardProcedure,
+		svc.GetDashboard,
+		connect.WithSchema(adminServiceMethods.ByName("GetDashboard")),
 		connect.WithHandlerOptions(opts...),
 	)
 	adminServicePutEndpointHandler := connect.NewUnaryHandler(
@@ -451,6 +476,8 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceDeleteDashboardHandler.ServeHTTP(w, r)
 		case AdminServiceListDashboardsProcedure:
 			adminServiceListDashboardsHandler.ServeHTTP(w, r)
+		case AdminServiceGetDashboardProcedure:
+			adminServiceGetDashboardHandler.ServeHTTP(w, r)
 		case AdminServicePutEndpointProcedure:
 			adminServicePutEndpointHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteEndpointProcedure:
@@ -502,6 +529,10 @@ func (UnimplementedAdminServiceHandler) DeleteDashboard(context.Context, *connec
 
 func (UnimplementedAdminServiceHandler) ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListDashboards is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) GetDashboard(context.Context, *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetDashboard is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) PutEndpoint(context.Context, *connect.Request[v1.PutEndpointRequest]) (*connect.Response[v1.PutEndpointResponse], error) {
