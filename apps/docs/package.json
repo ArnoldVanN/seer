@@ -10,11 +10,11 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "fumadocs-core": "16.20.0",
+    "fumadocs-core": "16.20.6",
     "fumadocs-mdx": "15.6.6",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.0",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.6",
     "lucide-react": "^1.63.0",
-    "next": "16.5.1",
+    "next": "16.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -25,11 +25,11 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.5.1",
+    "eslint-config-next": "16.5.2",
     "postcss": "^8.5.31",
     "serve": "^14.2.6",
     "tailwindcss": "^4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@10.34.9"
+  "packageManager": "pnpm@10.34.10"
 }
