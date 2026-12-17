@@ -61,7 +61,7 @@ Endpoints from the config file are shown read-only.
 It's enabled whenever `server.internalJwtSecret` is set, for users with the
 editor or admin [role](/docs/authentication#roles-and-users). The admin
 account always has the admin role, and it grants roles to others. Signed in
-with a role, the header has an "Edit config" link, and the web app calls
+with a role, the header has a "Config" menu, and the web app calls
 `AdminService` for you without an API key. Each change is logged with who
 made it. Signing out, the session expiring or losing the role revokes access.
 

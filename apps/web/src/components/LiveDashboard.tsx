@@ -8,7 +8,7 @@ import { PrivateStatusService } from "@seer/protos/private"
 import { ChevronRight, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -25,6 +25,12 @@ type Props = {
   scope: "public" | "private"
   linkBase: string
   range: string
+  // Rendered below the status banner and maintenance notices. The controls
+  // join the search and status filter when those are shown, and sit beside
+  // the heading otherwise.
+  tabs: ReactNode
+  heading: ReactNode
+  controls: ReactNode
 }
 
 // A clock for "12s ago" labels, ticking every 5s. The server snapshot is null
@@ -126,7 +132,7 @@ function useCollapsedGroups(dashboardKey: string) {
 
 // Renders a dashboard and keeps it live over the WatchStatus stream. On
 // reconnect it refreshes the server-rendered snapshot to catch anything missed.
-export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
+export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, controls }: Props) {
   const [dash, setDash] = useState(initial)
   const [snapshot, setSnapshot] = useState(initial)
   const [live, setLive] = useState(false)
@@ -252,9 +258,17 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
         onShowDown={toolbar ? () => setFilter("down") : undefined}
       />
       <MaintenanceNotices notices={dash.maintenance} endpoints={all} now={now} onSelect={reveal} />
+      {tabs}
+      {!toolbar && (
+        <div className="seer-toolbar mb-4 flex flex-wrap items-center justify-between gap-3">
+          {heading}
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">{controls}</div>
+        </div>
+      )}
+      {toolbar && heading && <div className="mb-4">{heading}</div>}
       {toolbar && (
-        <div className="seer-filters mb-6 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        <div className="seer-filters mb-6 flex flex-wrap items-center gap-2">
+          <div className="relative min-w-full flex-1 sm:min-w-48">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               type="search"
@@ -290,6 +304,7 @@ export function LiveDashboard({ initial, scope, linkBase, range }: Props) {
               Unstable{counts.unstable > 0 && ` (${counts.unstable})`}
             </ToggleGroupItem>
           </ToggleGroup>
+          <div className="seer-toolbar flex flex-wrap items-center gap-2 max-sm:order-first sm:ml-auto">{controls}</div>
         </div>
       )}
       {groups.map((g) => {

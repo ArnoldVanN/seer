@@ -52,6 +52,8 @@ export async function getSite(host: string): Promise<SiteView> {
     footer: site?.footer ?? "",
     footerLinks: toLinks(site?.footerLinks ?? []),
     hidePoweredBy: site?.hidePoweredBy ?? false,
+    private: site?.private ?? false,
+    hasPrivate: site?.hasPrivate ?? false,
   }
 }
 

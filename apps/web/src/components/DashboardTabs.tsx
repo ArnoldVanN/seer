@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { DashboardSummary, Range } from "@/lib/types"
 
 export function DashboardTabs({
@@ -16,29 +16,25 @@ export function DashboardTabs({
   pickedRange?: Range
 }) {
   const query = pickedRange ? `?range=${pickedRange}` : ""
-  if (dashboards.length < 2) return null
   return (
     // overflow-x-auto alone also makes the nav scroll vertically, so a
-    // sub-pixel overflow shows a scrollbar. The padding (undone by the negative
-    // margin) keeps focus rings from being clipped.
-    <nav
-      className="seer-tabs -m-1 mb-3 flex gap-1 overflow-x-auto overflow-y-hidden p-1"
-      aria-label="Dashboards"
-    >
+    // sub-pixel overflow shows a scrollbar.
+    <nav className="seer-tabs flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden" aria-label="Dashboards">
       {dashboards.map((d) => {
         const active = d.key === current
         return (
-          <Button key={d.key} asChild variant={active ? "outline" : "ghost"} size="sm" className="rounded-full">
-            <Link
-              href={`${linkBase}/d/${d.key}${query}`}
-              className="seer-tab"
-              data-visibility={d.visibility}
-              aria-current={active ? "page" : undefined}
-            >
-              {d.title}
-              {d.visibility === "private" && <span className="text-xs text-muted-foreground">internal</span>}
-            </Link>
-          </Button>
+          <Link
+            key={d.key}
+            href={`${linkBase}/d/${d.key}${query}`}
+            className={cn(
+              "seer-tab -mb-px shrink-0 border-b-2 px-3 py-2 text-lg font-semibold whitespace-nowrap transition-colors outline-none focus-visible:rounded-t-md focus-visible:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
+              active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+            data-visibility={d.visibility}
+            aria-current={active ? "page" : undefined}
+          >
+            {d.title}
+          </Link>
         )
       })}
     </nav>

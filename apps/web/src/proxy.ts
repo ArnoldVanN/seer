@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { PRIVATE_ROUTE, privateBase } from "./lib/routing"
+import { isUnder, PRIVATE_ROUTE, privateBase } from "./lib/routing"
 import { siteAccess } from "./lib/site-lookup"
 
 // Routes the private path prefix (/internal/...) to app/private-view, on
@@ -22,17 +22,17 @@ export async function proxy(req: NextRequest) {
   const prefix = privateBase()
 
   // The private route tree is only reachable through the rewrite below.
-  if (pathname === PRIVATE_ROUTE || pathname.startsWith(PRIVATE_ROUTE + "/")) {
+  if (isUnder(pathname, PRIVATE_ROUTE)) {
     return new NextResponse("Not found", { status: 404 })
   }
-  if (SHARED.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+  if (SHARED.some((p) => isUnder(pathname, p))) {
     return NextResponse.next()
   }
 
   // Null when the API is unreachable: continue and let the page report the
   // error.
   const site = await siteAccess(requestHost(req))
-  const isPrivatePath = pathname === prefix || pathname.startsWith(prefix + "/")
+  const isPrivatePath = isUnder(pathname, prefix)
 
   if (!isPrivatePath) {
     if (!site?.private) return NextResponse.next()
@@ -43,7 +43,7 @@ export async function proxy(req: NextRequest) {
   // The config editor and user management aren't dashboards, so they're
   // served even on sites without private dashboards. Their pages check the
   // session themselves.
-  const isManagement = MANAGEMENT.some((p) => pathname === prefix + p || pathname.startsWith(`${prefix}${p}/`))
+  const isManagement = MANAGEMENT.some((p) => isUnder(pathname, prefix + p))
   if (site && !site.private && !site.hasPrivate && !isManagement) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }

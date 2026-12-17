@@ -44,3 +44,10 @@ Private dashboards live under `/internal` on each site (set with
 private dashboards on a hostname of their own, give them their own
 [site](/docs/configuration/sites). On a site with no private dashboards, `/internal`
 is a 404.
+
+Signed-in users switch between the public view at `/` and the private view
+under `/internal` with the Public / Private switch above the dashboard. The
+private view lists only private dashboards, and links to a public dashboard
+under `/internal` redirect to its public page. On a
+[private site](/docs/configuration/sites) there's no public view, so the
+private view lists every dashboard and has no switch.

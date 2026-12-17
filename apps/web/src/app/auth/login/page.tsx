@@ -35,7 +35,7 @@ async function Login({ searchParams }: PageProps<"/auth/login">) {
     <Card className="seer-login mx-auto mt-12 max-w-sm">
       <CardHeader>
         <CardTitle className="text-xl">Sign in</CardTitle>
-        <CardDescription>Sign in to see internal dashboards.</CardDescription>
+        <CardDescription>Sign in to see private dashboards.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         {error && (

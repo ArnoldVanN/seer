@@ -21,6 +21,15 @@ export const dashboardHref = (base: string, key: string) => `${dashboardsHref(ba
 
 export const newDashboardHref = (base: string) => `${dashboardsHref(base)}/${NEW}`
 
+// The editor's sections, in the order the header menu and the config tabs
+// list them.
+export const CONFIG_SECTIONS = [
+  { id: "endpoints", label: "Endpoints", href: (base: string) => base },
+  { id: "dashboards", label: "Dashboards", href: dashboardsHref },
+] as const
+
+export type ConfigSection = (typeof CONFIG_SECTIONS)[number]["id"]
+
 export const NO_EDIT_ACCESS = "Your account can't edit config. Ask an admin for the editor role."
 
 export const requireEditor = (next: string): Promise<Viewer | null> => requireViewerWith(next, canEditConfig)

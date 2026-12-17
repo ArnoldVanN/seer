@@ -1,8 +1,10 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import type { DashboardSummary, DashboardView, Range } from "@/lib/types"
+import type { View } from "@/lib/views"
 import { DashboardTabs } from "./DashboardTabs"
 import { LiveDashboard } from "./LiveDashboard"
 import { RangePicker } from "./RangePicker"
+import { ViewSwitch } from "./ViewSwitch"
 
 export function DashboardPage({
   dashboard,
@@ -11,6 +13,7 @@ export function DashboardPage({
   scope,
   linkBase,
   pagePath,
+  view = null,
 }: {
   dashboard: DashboardView
   dashboards: DashboardSummary[]
@@ -19,7 +22,12 @@ export function DashboardPage({
   scope: "public" | "private"
   linkBase: string
   pagePath: string
+  // The view switch's current view, null to omit the switch.
+  view?: View | null
 }) {
+  // With tabs, the current tab names the dashboard, so the heading is only
+  // read by screen readers.
+  const tabs = dashboards.length > 1
   return (
     <>
       {/* React hoists this into <head>; the precedence puts it after the
@@ -29,14 +37,6 @@ export function DashboardPage({
           {dashboard.customCss}
         </style>
       )}
-      <DashboardTabs dashboards={dashboards} current={dashboard.key} linkBase={linkBase} pickedRange={pickedRange} />
-      <div className="seer-toolbar mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="seer-dashboard-title text-2xl font-semibold">{dashboard.title}</h1>
-        <RangePicker current={dashboard.range} base={pagePath} />
-      </div>
-      {dashboard.description && (
-        <p className="seer-dashboard-description -mt-1 mb-4 text-sm text-muted-foreground">{dashboard.description}</p>
-      )}
       {/* Keyed so switching dashboards resets search, filters and live state. */}
       <LiveDashboard
         key={dashboard.key}
@@ -44,6 +44,30 @@ export function DashboardPage({
         scope={scope}
         linkBase={linkBase}
         range={dashboard.range}
+        tabs={
+          tabs && (
+            <div className="seer-switcher mb-4 border-b">
+              <h1 className="seer-dashboard-title sr-only">{dashboard.title}</h1>
+              <DashboardTabs dashboards={dashboards} current={dashboard.key} linkBase={linkBase} pickedRange={pickedRange} />
+            </div>
+          )
+        }
+        heading={
+          (!tabs || dashboard.description) && (
+            <div className="min-w-0">
+              {!tabs && <h1 className="seer-dashboard-title text-2xl font-semibold">{dashboard.title}</h1>}
+              {dashboard.description && (
+                <p className="seer-dashboard-description text-sm text-muted-foreground">{dashboard.description}</p>
+              )}
+            </div>
+          )
+        }
+        controls={
+          <>
+            {view && <ViewSwitch current={view} />}
+            <RangePicker current={dashboard.range} base={pagePath} />
+          </>
+        }
       />
     </>
   )
@@ -52,8 +76,8 @@ export function DashboardPage({
 export function DashboardSkeleton() {
   return (
     <div className="seer-dashboard seer-skeleton space-y-6" aria-busy="true">
-      <Skeleton className="h-8 w-48" />
       <Skeleton className="h-14 w-full rounded-xl" />
+      <Skeleton className="h-8 w-48" />
       <Skeleton className="h-40 w-full rounded-xl" />
     </div>
   )
