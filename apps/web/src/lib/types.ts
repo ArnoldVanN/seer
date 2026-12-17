@@ -82,6 +82,10 @@ export type SiteView = {
   footer: string
   footerLinks: LinkView[]
   hidePoweredBy: boolean
+  // Everything on the site needs sign-in.
+  private: boolean
+  // At least one private dashboard is served under the private path prefix.
+  hasPrivate: boolean
 }
 
 export const RANGES = ["24h", "7d", "30d", "90d", "1y"] as const

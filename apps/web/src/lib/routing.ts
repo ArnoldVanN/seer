@@ -7,3 +7,6 @@ export const PRIVATE_ROUTE = "/private-view"
 export function privateBase(): string {
   return (process.env.SEER_PRIVATE_PATH_PREFIX || "/internal").replace(/\/$/, "")
 }
+
+// Whether path is base or below it.
+export const isUnder = (path: string, base: string) => path === base || path.startsWith(base + "/")

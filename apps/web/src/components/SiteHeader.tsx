@@ -1,8 +1,12 @@
 import Link from "next/link"
 import { connection } from "next/server"
-import { AccountMenu } from "@/components/AccountMenu"
+import { type NavItem, SiteNav } from "@/components/SiteNav"
 import { currentSite } from "@/lib/data"
-import { getViewer } from "@/lib/session"
+import { CONFIG_SECTIONS, configBase } from "@/lib/editor"
+import { canEditConfig, canManageUsers, Role, roleLabel } from "@/lib/roles"
+import { privateBase } from "@/lib/routing"
+import { getViewer, type Viewer } from "@/lib/session"
+import type { SiteView } from "@/lib/types"
 
 const headerClass = "seer-header mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-4 pt-7 pb-5"
 
@@ -28,9 +32,35 @@ export async function SiteHeader() {
           {brand}
         </Link>
       )}
-      {viewer && <AccountMenu viewer={viewer} />}
+      {viewer && <SiteNav {...navFor(site, viewer)} />}
     </header>
   )
+}
+
+function navFor(site: SiteView | null, viewer: Viewer) {
+  const prefix = privateBase()
+  // Both views count as Dashboards. The view switch on the page moves between
+  // them, and a private site has only the private view.
+  const links: NavItem[] = [
+    {
+      label: "Dashboards",
+      href: site?.private ? prefix : "/",
+      exact: ["/", prefix],
+      under: ["/d", "/e", `${prefix}/d`, `${prefix}/e`],
+    },
+  ]
+
+  const base = configBase()
+  const config: NavItem[] = canEditConfig(viewer.role)
+    ? CONFIG_SECTIONS.map((c) => {
+        const href = c.href(base)
+        return { label: c.label, href, exact: [href], under: [`${base}/${c.id}`] }
+      })
+    : []
+  const users = `${prefix}/users`
+  const admin: NavItem[] = canManageUsers(viewer.role) ? [{ label: "Users", href: users, exact: [], under: [users] }] : []
+
+  return { links, config, admin, account: { name: viewer.name, role: viewer.role === Role.NONE ? "" : roleLabel(viewer.role) } }
 }
 
 export function SiteHeaderFallback() {
