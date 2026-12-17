@@ -1,11 +1,13 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useContext, useState, useTransition } from "react"
+import { useContext, useId, useState, useTransition } from "react"
 import { FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form"
 import { formFields, ReadOnly, Section } from "@/components/config-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   ALERT_DEFAULTS,
   type AlertFields,
@@ -15,15 +17,20 @@ import {
   type EndpointFields,
   endpointSchema,
   keyFromName,
+  templateSchema,
 } from "@/lib/endpoint-form"
+import { applyTemplate, type TemplateOption, urlExample } from "@/lib/template-form"
 import { NewSiteDialog } from "./sites/NewSiteDialog"
 import { saveEndpoint } from "./actions"
+import { saveTemplate } from "./templates/actions"
 
 const { TextField, SelectField, CheckField, SiteField } = formFields<EndpointFields>()
 
 const REQUEST_TYPES = new Set([AUTO_TYPE, "http", "websocket"])
 const TLS_TYPES = new Set([AUTO_TYPE, "http", "tls", "starttls", "websocket", "grpc"])
 const DURATION_HINT = "e.g. 30s, 1m or 1h30m."
+// A template has no URL to infer the type from.
+const TEMPLATE_TYPES = ENDPOINT_TYPES.filter((t) => t.value !== AUTO_TYPE)
 
 type Props = {
   initial: EndpointFields
@@ -35,12 +42,26 @@ type Props = {
   targets: string[]
   // Keys of every site.
   sites: string[]
+  // Edits a check template instead: the settings without the fields each
+  // endpoint sets itself.
+  template?: boolean
+  // Templates a new endpoint can start from.
+  templates?: TemplateOption[]
   cancelHref: string
 }
 
-export function EndpointForm({ initial, existing = false, readOnly = false, targets, sites, cancelHref }: Props) {
+export function EndpointForm({
+  initial,
+  existing = false,
+  readOnly = false,
+  targets,
+  sites,
+  template = false,
+  templates = [],
+  cancelHref,
+}: Props) {
   const form = useForm<EndpointFields>({
-    resolver: zodResolver(endpointSchema),
+    resolver: zodResolver(template ? templateSchema : endpointSchema),
     defaultValues: initial,
     mode: "onTouched",
   })
@@ -49,12 +70,15 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
   // A new endpoint's key follows its name until the key is edited by hand.
   const [keyFollowsName, setKeyFollowsName] = useState(!existing)
   const type = useWatch({ control: form.control, name: "type" })
+  // Counts template picks. The sections that start collapsed remount on each
+  // pick, so they open when the template fills them in.
+  const [picks, setPicks] = useState(0)
   const push = type === "push"
 
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await saveEndpoint(fields, { create: !existing })
+      const res = await (template ? saveTemplate : saveEndpoint)(fields, { create: !existing })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as keyof EndpointFields, { message }, { shouldFocus: true })
@@ -66,11 +90,11 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
-          <Section title="Endpoint">
+          <Section title={template ? "Template" : "Endpoint"}>
             <TextField
               name="name"
               label="Name"
-              hint="Shown on dashboards."
+              hint={template ? "Shown in the template pickers." : "Shown on dashboards."}
               onValueChange={(name) => {
                 if (keyFollowsName) form.setValue("key", keyFromName(name), { shouldValidate: form.formState.isSubmitted })
               }}
@@ -78,51 +102,87 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
             <TextField
               name="key"
               label="Key"
-              hint={existing ? "Can't change once created." : "Generated from the name. Used in URLs and badges."}
+              hint={
+                existing ? "Can't change once created." : `Generated from the name.${template ? "" : " Used in URLs and badges."}`
+              }
               readOnly={existing}
               onValueChange={(key) => setKeyFollowsName(key === "")}
             />
-            <SiteField
-              name="site"
-              label="Site"
-              sites={sites}
-              hint="Its alert titles and metrics name the site."
-              create={(p) => <NewSiteDialog {...p} />}
-            />
-            <TextField name="description" label="Description" optional wide />
-            <TextField
-              name="links"
-              label="Links"
-              optional
-              wide
-              multiline
-              placeholder="Runbook https://wiki.example.com/api"
-              hint="Extra links on the endpoint's page, like a runbook. One per line: name, then URL."
-            />
+            {template ? (
+              <TextField
+                name="description"
+                label="Description"
+                optional
+                wide
+                hint="Shown when picking the template. Say what it checks and which URL it expects."
+              />
+            ) : (
+              <>
+                <SiteField
+                  name="site"
+                  label="Site"
+                  sites={sites}
+                  hint="Its alert titles and metrics name the site."
+                  create={(p) => <NewSiteDialog {...p} />}
+                />
+                <TextField name="description" label="Description" optional wide />
+                <TextField
+                  name="links"
+                  label="Links"
+                  optional
+                  wide
+                  multiline
+                  placeholder="Runbook https://wiki.example.com/api"
+                  hint="Extra links on the endpoint's page, like a runbook. One per line: name, then URL."
+                />
+              </>
+            )}
           </Section>
 
           <Section title="Check">
-            <SelectField name="type" label="Type" options={ENDPOINT_TYPES} />
-            {!push && <TextField name="url" label="URL" hint="e.g. https://…, tcp://host:port or icmp://host" />}
+            {!existing && !template && templates.length > 0 && (
+              <TemplatePicker
+                templates={templates}
+                onPick={(t) => {
+                  form.reset(applyTemplate(form.getValues(), t), { keepDefaultValues: true })
+                  setPicks((n) => n + 1)
+                }}
+              />
+            )}
+            <SelectField name="type" label="Type" options={template ? TEMPLATE_TYPES : ENDPOINT_TYPES} />
+            {!push && !template && (
+              <TextField
+                name="url"
+                label="URL"
+                placeholder={type === AUTO_TYPE ? undefined : urlExample(type)}
+                hint="e.g. https://…, tcp://host:port or icmp://host"
+              />
+            )}
             <TextField
               name="interval"
               label="Interval"
               hint={`${push ? "How often a ping is expected" : "How often it's checked"}, ${DURATION_HINT}`}
             />
             {!push && <TextField name="timeout" label="Timeout" hint={DURATION_HINT} />}
-            <CheckField name="paused" label="Paused" hint="Stops checks. Stays on dashboards as paused." />
-            <CheckField name="disabled" label="Disabled" hint="Stops checks and hides it. History is kept." />
+            {!template && (
+              <>
+                <CheckField name="paused" label="Paused" hint="Stops checks. Stays on dashboards as paused." />
+                <CheckField name="disabled" label="Disabled" hint="Stops checks and hides it. History is kept." />
+              </>
+            )}
           </Section>
 
           {push && (
             <Section title="Push">
-              <TextField
-                name="token"
-                label="Token"
-                optional
-                autoComplete="off"
-                hint={existing ? "Empty keeps the current token." : "Empty generates one."}
-              />
+              {!template && (
+                <TextField
+                  name="token"
+                  label="Token"
+                  optional
+                  autoComplete="off"
+                  hint={existing ? "Empty keeps the current token." : "Empty generates one."}
+                />
+              )}
               <TextField name="grace" label="Grace" optional hint={`How late a ping may be. Empty is half the interval, at most 5m. ${DURATION_HINT}`} />
             </Section>
           )}
@@ -145,7 +205,7 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
 
           {type === "dns" && (
             <Section title="DNS query">
-              <TextField name="dnsName" label="Name" placeholder="example.com" />
+              {!template && <TextField name="dnsName" label="Name" placeholder="example.com" />}
               <TextField name="dnsType" label="Record type" optional placeholder="A" />
             </Section>
           )}
@@ -167,7 +227,7 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
           )}
 
           {!push && (
-            <Section title="Connection options" defaultOpen={hasClientOptions(initial)}>
+            <Section key={`client-${picks}`} title="Connection options" defaultOpen={hasClientOptions(form.getValues())}>
               <TextField name="proxy" label="Proxy" optional hint="http(s) or socks5 URL. HTTP and WebSocket only." />
               <TextField name="dnsResolver" label="DNS resolver" optional hint='A nameserver, e.g. "1.1.1.1" or "tcp://1.1.1.1:53".' />
               <TextField name="tlsCertFile" label="Client certificate file" optional hint="PEM on Seer's disk, for mutual TLS." />
@@ -177,7 +237,7 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
             </Section>
           )}
 
-          <Alerts targets={targets} />
+          <Alerts key={`alerts-${picks}`} targets={targets} />
 
           {error && (
             <Alert variant="destructive">
@@ -197,6 +257,47 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
         </form>
       </FormProvider>
     </ReadOnly.Provider>
+  )
+}
+
+// Picks the template whose settings replace the form's. The fields each
+// endpoint sets itself, such as the name and URL, keep their values.
+function TemplatePicker({ templates, onPick }: { templates: TemplateOption[]; onPick: (t: TemplateOption) => void }) {
+  const [picked, setPicked] = useState<TemplateOption>()
+  const id = useId()
+  return (
+    <Field className="sm:col-span-2">
+      <FieldLabel htmlFor={id}>
+        Start from template<span className="font-normal text-muted-foreground">(optional)</span>
+      </FieldLabel>
+      <Select
+        value={picked?.key ?? ""}
+        onValueChange={(key) => {
+          const t = templates.find((t) => t.key === key)
+          if (!t) return
+          setPicked(t)
+          onPick(t)
+        }}
+      >
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue placeholder="Pick a template">{picked?.name}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {templates.map((t) => (
+            <SelectItem key={t.key} value={t.key}>
+              <div className="grid">
+                <span>{t.name}</span>
+                {t.description && <span className="text-xs text-muted-foreground">{t.description}</span>}
+              </div>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <FieldDescription>
+        Fills in the settings below: the check, request, conditions, connection options and alerts. The name, URL and site
+        keep their values.
+      </FieldDescription>
+    </Field>
   )
 }
 

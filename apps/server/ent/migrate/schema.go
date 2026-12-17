@@ -21,6 +21,21 @@ var (
 		Columns:    AlertTargetsColumns,
 		PrimaryKey: []*schema.Column{AlertTargetsColumns[0]},
 	}
+	// CheckTemplatesColumns holds the columns for the "check_templates" table.
+	CheckTemplatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Default: ""},
+		{Name: "spec", Type: field.TypeBytes},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// CheckTemplatesTable holds the schema information for the "check_templates" table.
+	CheckTemplatesTable = &schema.Table{
+		Name:       "check_templates",
+		Columns:    CheckTemplatesColumns,
+		PrimaryKey: []*schema.Column{CheckTemplatesColumns[0]},
+	}
 	// ConfigVersionsColumns holds the columns for the "config_versions" table.
 	ConfigVersionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -330,6 +345,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AlertTargetsTable,
+		CheckTemplatesTable,
 		ConfigVersionsTable,
 		DashboardsTable,
 		EndpointsTable,

@@ -15,8 +15,8 @@ import { FieldError, keyField, lines, linksField, linksToText, parseLinks, parse
 
 export { FieldError, keyFromName } from "./form-fields"
 
-const duration = z.string().trim().refine(parses((s) => parseDuration("", s)), "Use a duration like 30s, 1m or 1h30m")
-const requiredDuration = z.string().trim().min(1, REQUIRED).pipe(duration)
+export const duration = z.string().trim().refine(parses((s) => parseDuration("", s)), "Use a duration like 30s, 1m or 1h30m")
+export const requiredDuration = z.string().trim().min(1, REQUIRED).pipe(duration)
 const count = z.string().trim().refine(parses((s) => parseCount("", s)), "A whole number, at least 1")
 const requiredCount = z.string().trim().min(1, REQUIRED).pipe(count)
 
@@ -33,47 +33,57 @@ const alertSchema = z.object({
 // The config editor's endpoint form, as plain strings and booleans so it
 // can be passed between the server and the client component. List fields
 // are one entry per line. Which fields are required depends on the type, so
-// those are checked at the end.
-export const endpointSchema = z
-  .object({
-    key: keyField,
-    name: z.string().trim().min(1, REQUIRED),
-    site: siteField,
-    description: z.string(),
-    links: linksField,
-    type: z.string(),
-    url: z.string(),
-    interval: requiredDuration,
-    timeout: duration,
-    paused: z.boolean(),
-    disabled: z.boolean(),
-    method: z.string(),
-    headers: z.string().refine(parses(parseHeaders), "Write each line as Name: value"),
-    body: z.string(),
-    insecure: z.boolean(),
-    dnsName: z.string(),
-    dnsType: z.string(),
-    token: z.string(),
-    grace: duration,
-    conditions: z.string(),
-    failureThreshold: requiredCount,
-    successThreshold: requiredCount,
-    proxy: z.string(),
-    dnsResolver: z.string(),
-    tlsCertFile: z.string(),
-    tlsKeyFile: z.string(),
-    tlsCaFile: z.string(),
-    sshHostKeys: z.string(),
-    alerts: z.array(alertSchema),
-  })
-  .superRefine((f, ctx) => {
-    const required = (path: string) => ctx.addIssue({ code: "custom", path: [path], message: REQUIRED })
-    if (f.type === "push") return
-    if (!f.url.trim()) required("url")
-    if (!f.timeout.trim()) required("timeout")
-    if (!lines(f.conditions).length) required("conditions")
-    if (f.type === "dns" && !f.dnsName.trim()) required("dnsName")
-  })
+// those are checked at the end. The check template form uses the same
+// fields, with the template's key, name and description in the endpoint's.
+const endpointFields = z.object({
+  key: keyField,
+  name: z.string().trim().min(1, REQUIRED),
+  site: siteField,
+  description: z.string(),
+  links: linksField,
+  type: z.string(),
+  url: z.string(),
+  interval: requiredDuration,
+  timeout: duration,
+  paused: z.boolean(),
+  disabled: z.boolean(),
+  method: z.string(),
+  headers: z.string().refine(parses(parseHeaders), "Write each line as Name: value"),
+  body: z.string(),
+  insecure: z.boolean(),
+  dnsName: z.string(),
+  dnsType: z.string(),
+  token: z.string(),
+  grace: duration,
+  conditions: z.string(),
+  failureThreshold: requiredCount,
+  successThreshold: requiredCount,
+  proxy: z.string(),
+  dnsResolver: z.string(),
+  tlsCertFile: z.string(),
+  tlsKeyFile: z.string(),
+  tlsCaFile: z.string(),
+  sshHostKeys: z.string(),
+  alerts: z.array(alertSchema),
+})
+
+export const endpointSchema = endpointFields.superRefine((f, ctx) => {
+  const required = (path: string) => ctx.addIssue({ code: "custom", path: [path], message: REQUIRED })
+  if (f.type === "push") return
+  if (!f.url.trim()) required("url")
+  if (!f.timeout.trim()) required("timeout")
+  if (!lines(f.conditions).length) required("conditions")
+  if (f.type === "dns" && !f.dnsName.trim()) required("dnsName")
+})
+
+// A template has no URL to infer its type from, so the type is required.
+export const templateSchema = endpointFields.superRefine((f, ctx) => {
+  const required = (path: string) => ctx.addIssue({ code: "custom", path: [path], message: REQUIRED })
+  if (f.type === AUTO_TYPE) ctx.addIssue({ code: "custom", path: ["type"], message: "Pick a type" })
+  if (f.type === "push") return
+  if (!f.timeout.trim()) required("timeout")
+  if (!lines(f.conditions).length) required("conditions")
+})
 
 export type EndpointFields = z.infer<typeof endpointSchema>
 export type AlertFields = z.infer<typeof alertSchema>

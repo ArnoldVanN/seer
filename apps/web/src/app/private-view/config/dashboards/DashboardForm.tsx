@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { type DashboardFields, dashboardSchema, RANGE_OPTIONS, VISIBILITY_OPTIONS } from "@/lib/dashboard-form"
 import { keyFromName } from "@/lib/form-fields"
+import type { TemplateOption } from "@/lib/template-form"
 import { NewEndpointDialog } from "../NewEndpointDialog"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveDashboard } from "./actions"
@@ -27,10 +28,21 @@ type Props = {
   endpoints: KeyOption[]
   // Keys of every site.
   sites: string[]
+  // Templates for endpoints created from the section pickers.
+  templates: TemplateOption[]
   cancelHref: string
 }
 
-export function DashboardForm({ initial, existing = false, readOnly = false, implicit = false, endpoints, sites, cancelHref }: Props) {
+export function DashboardForm({
+  initial,
+  existing = false,
+  readOnly = false,
+  implicit = false,
+  endpoints,
+  sites,
+  templates,
+  cancelHref,
+}: Props) {
   const form = useForm<DashboardFields>({
     resolver: zodResolver(dashboardSchema),
     defaultValues: initial,
@@ -107,7 +119,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
                 includes endpoints made here.
               </p>
             ) : (
-              <SectionsField endpoints={endpoints} site={site} />
+              <SectionsField endpoints={endpoints} site={site} templates={templates} />
             )}
           </Section>
 
@@ -140,7 +152,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
 // The dashboard's sections, in order. Each one picks its endpoints from those
 // no other section has, since an endpoint is on a dashboard once. Endpoints
 // created from a picker are on the dashboard's site.
-function SectionsField({ endpoints: given, site }: { endpoints: KeyOption[]; site: string }) {
+function SectionsField({ endpoints: given, site, templates }: { endpoints: KeyOption[]; site: string; templates: TemplateOption[] }) {
   const { control } = useFormContext<DashboardFields>()
   const { fields, append, remove, move } = useFieldArray({ control, name: "sections" })
   const sections = useWatch({ control, name: "sections" })
@@ -190,6 +202,7 @@ function SectionsField({ endpoints: given, site }: { endpoints: KeyOption[]; sit
                 <NewEndpointDialog
                   {...p}
                   site={site}
+                  templates={templates}
                   onCreated={(o) => {
                     setCreated((c) => [...c, o])
                     p.onCreated(o)

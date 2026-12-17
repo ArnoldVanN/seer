@@ -62,7 +62,12 @@ type TextFieldProps<T extends FieldValues> = {
   onValueChange?: (v: string) => void
 }
 
-type SelectFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; options: Option[] }
+type SelectFieldProps<T extends FieldValues> = {
+  name: FieldPath<T>
+  label: string
+  options: Option[]
+  onValueChange?: (v: string) => void
+}
 
 type CheckFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; hint?: string }
 
@@ -147,7 +152,7 @@ function TextField({ name, label, hint, optional, wide, multiline, mono, onValue
   )
 }
 
-function SelectField({ name, label, options }: SelectFieldProps<FieldValues>) {
+function SelectField({ name, label, options, onValueChange }: SelectFieldProps<FieldValues>) {
   const { control } = useFormContext()
   const id = useId()
   return (
@@ -157,7 +162,13 @@ function SelectField({ name, label, options }: SelectFieldProps<FieldValues>) {
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={id}>{label}</FieldLabel>
-          <Select value={field.value} onValueChange={field.onChange}>
+          <Select
+            value={field.value}
+            onValueChange={(v) => {
+              field.onChange(v)
+              onValueChange?.(v)
+            }}
+          >
             <SelectTrigger id={id} className="w-full" aria-invalid={fieldState.invalid}>
               {/* Only the label in the trigger, not the description. */}
               <SelectValue>{options.find((o) => o.value === field.value)?.label ?? field.value}</SelectValue>

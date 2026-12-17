@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/configversion"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
@@ -86,6 +87,7 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			alerttarget.Table:       alerttarget.ValidColumn,
+			checktemplate.Table:     checktemplate.ValidColumn,
 			configversion.Table:     configversion.ValidColumn,
 			dashboard.Table:         dashboard.ValidColumn,
 			endpoint.Table:          endpoint.ValidColumn,

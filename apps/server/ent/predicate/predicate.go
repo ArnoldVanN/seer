@@ -9,6 +9,9 @@ import (
 // AlertTarget is the predicate function for alerttarget builders.
 type AlertTarget func(*sql.Selector)
 
+// CheckTemplate is the predicate function for checktemplate builders.
+type CheckTemplate func(*sql.Selector)
+
 // ConfigVersion is the predicate function for configversion builders.
 type ConfigVersion func(*sql.Selector)
 

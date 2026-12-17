@@ -1,57 +1,106 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useMemo, useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 import { type CreateDialogProps, formFields } from "@/components/config-form"
 import { CreateDialog, CreateForm } from "@/components/create-dialog"
-import { emptyEndpoint, keyFromName } from "@/lib/endpoint-form"
+import { duration, emptyEndpoint, keyFromName, requiredDuration } from "@/lib/endpoint-form"
 import { keyField, REQUIRED } from "@/lib/form-fields"
+import { applyTemplate, type TemplateOption, urlExample, urlFitsType } from "@/lib/template-form"
 import { saveEndpoint } from "./actions"
 
-const schema = z.object({
-  name: z.string().trim().min(1, REQUIRED),
-  key: keyField,
-  url: z
-    .string()
-    .trim()
-    .min(1, REQUIRED)
-    .regex(/^https?:\/\/\S+$/i, "An http:// or https:// URL"),
-})
+type Fields = { template: string; name: string; key: string; url: string; dnsName: string; interval: string; timeout: string }
 
-type Fields = z.infer<typeof schema>
+const { TextField, SelectField } = formFields<Fields>()
 
-const { TextField } = formFields<Fields>()
+// The template picked first, when it exists.
+const DEFAULT_TEMPLATE = "website"
 
-// Creates an HTTP endpoint with the endpoint form's defaults, on the given
-// site.
-export function NewEndpointDialog({ site, ...props }: CreateDialogProps & { site: string }) {
+function schemaFor(templates: TemplateOption[]) {
+  return z
+    .object({
+      template: z.string(),
+      name: z.string().trim().min(1, REQUIRED),
+      key: keyField,
+      url: z.string(),
+      dnsName: z.string(),
+      interval: requiredDuration,
+      timeout: duration,
+    })
+    .superRefine((f, ctx) => {
+      const type = templates.find((t) => t.key === f.template)?.fields.type
+      if (type !== "push" && !f.url.trim()) ctx.addIssue({ code: "custom", path: ["url"], message: REQUIRED })
+      else if (type !== "push" && !urlFitsType(type ?? "", f.url)) {
+        ctx.addIssue({ code: "custom", path: ["url"], message: `Use a URL like ${urlExample(type ?? "")}` })
+      }
+      if (type === "dns" && !f.dnsName.trim()) ctx.addIssue({ code: "custom", path: ["dnsName"], message: REQUIRED })
+      if (type !== "push" && !f.timeout.trim()) ctx.addIssue({ code: "custom", path: ["timeout"], message: REQUIRED })
+    })
+}
+
+// Creates an endpoint from a check template, on the given site. Without
+// templates it uses the endpoint form's defaults.
+export function NewEndpointDialog({ site, templates, ...props }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
   return (
     <CreateDialog
       open={props.open}
       onOpenChange={props.onOpenChange}
       title="New endpoint"
-      description={`Checks the URL every minute and expects status 200${site ? `. It belongs to site ${site}` : ""}. Edit the endpoint afterwards for other check types and settings.`}
+      description={`${templates.length ? "Copies the check settings from a template" : "Uses the endpoint form's defaults"}${site ? `. It belongs to site ${site}` : ""}. Edit the endpoint afterwards for more settings.`}
     >
-      <NewEndpointForm site={site} {...props} />
+      <NewEndpointForm site={site} templates={templates} {...props} />
     </CreateDialog>
   )
 }
 
-function NewEndpointForm({ site, name, onCreated }: CreateDialogProps & { site: string }) {
+function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
+  const schema = useMemo(() => schemaFor(templates), [templates])
+  const initial = templates.find((t) => t.key === DEFAULT_TEMPLATE) ?? templates[0]
   const form = useForm<Fields>({
     resolver: zodResolver(schema),
-    defaultValues: { name, key: keyFromName(name), url: "" },
+    defaultValues: {
+      template: initial?.key ?? "",
+      name,
+      key: keyFromName(name),
+      url: "",
+      dnsName: "",
+      interval: (initial?.fields ?? emptyEndpoint).interval,
+      timeout: (initial?.fields ?? emptyEndpoint).timeout,
+    },
     mode: "onTouched",
   })
   const [keyFollowsName, setKeyFollowsName] = useState(true)
+  const templateKey = useWatch({ control: form.control, name: "template" })
+  const picked = templates.find((t) => t.key === templateKey)
+  const type = picked?.fields.type ?? ""
   return (
     <CreateForm
       form={form}
-      save={(f) => saveEndpoint({ ...emptyEndpoint, ...f, site }, { create: true, inline: true })}
+      save={(f) => {
+        const base = picked ? applyTemplate(emptyEndpoint, picked) : emptyEndpoint
+        const own = { name: f.name, key: f.key, url: f.url, dnsName: f.dnsName, interval: f.interval, timeout: f.timeout, site }
+        return saveEndpoint({ ...base, ...own }, { create: true, inline: true })
+      }}
       onSaved={(f) => onCreated({ key: f.key.trim(), label: f.name.trim(), detail: site ? `site ${site}` : undefined })}
     >
+      {templates.length > 0 && (
+        <div className="grid gap-2">
+          <SelectField
+            name="template"
+            label="Template"
+            options={templates.map((t) => ({ value: t.key, label: t.name, description: t.description }))}
+            onValueChange={(key) => {
+              const t = templates.find((t) => t.key === key)
+              if (!t) return
+              form.setValue("interval", t.fields.interval, { shouldValidate: form.formState.isSubmitted })
+              form.setValue("timeout", t.fields.timeout, { shouldValidate: form.formState.isSubmitted })
+            }}
+          />
+          {picked?.description && <p className="text-sm text-muted-foreground">{picked.description}</p>}
+        </div>
+      )}
       <TextField
         name="name"
         label="Name"
@@ -60,7 +109,20 @@ function NewEndpointForm({ site, name, onCreated }: CreateDialogProps & { site: 
         }}
       />
       <TextField name="key" label="Key" hint="Generated from the name." onValueChange={(k) => setKeyFollowsName(k === "")} />
-      <TextField name="url" label="URL" placeholder="https://example.com/health" />
+      {type === "push" ? (
+        <p className="text-sm text-muted-foreground">Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.</p>
+      ) : (
+        <TextField name="url" label="URL" placeholder={urlExample(type)} />
+      )}
+      {type === "dns" && <TextField name="dnsName" label="Name to resolve" placeholder="example.com" />}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          name="interval"
+          label="Interval"
+          hint={type === "push" ? "How often a ping is expected." : "How often it's checked."}
+        />
+        {type !== "push" && <TextField name="timeout" label="Timeout" />}
+      </div>
     </CreateForm>
   )
 }

@@ -3,6 +3,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, newEndpointHref, requireEditor } from "@/lib/editor"
 import { emptyEndpoint } from "@/lib/endpoint-form"
+import { templateOption } from "@/lib/template-form"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
 import { siteKeys } from "../../sites/options"
@@ -20,7 +21,11 @@ async function NewEndpoint() {
   const viewer = await requireEditor(newEndpointHref(base))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [{ targets }, { sites }] = await Promise.all([api.listAlertTargets({}), api.listSites({})])
+  const [{ targets }, { sites }, { templates }] = await Promise.all([
+    api.listAlertTargets({}),
+    api.listSites({}),
+    api.listCheckTemplates({}),
+  ])
   return (
     <div className="seer-config grid max-w-3xl gap-6">
       <h1 className="text-2xl font-semibold">New endpoint</h1>
@@ -28,6 +33,7 @@ async function NewEndpoint() {
         initial={emptyEndpoint}
         targets={targets.map((t) => t.key)}
         sites={siteKeys(sites)}
+        templates={templates.map(templateOption)}
         cancelHref={base}
       />
     </div>

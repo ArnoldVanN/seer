@@ -83,6 +83,18 @@ const (
 	// AdminServiceListMaintenanceWindowsProcedure is the fully-qualified name of the AdminService's
 	// ListMaintenanceWindows RPC.
 	AdminServiceListMaintenanceWindowsProcedure = "/seer.admin.v1.AdminService/ListMaintenanceWindows"
+	// AdminServicePutCheckTemplateProcedure is the fully-qualified name of the AdminService's
+	// PutCheckTemplate RPC.
+	AdminServicePutCheckTemplateProcedure = "/seer.admin.v1.AdminService/PutCheckTemplate"
+	// AdminServiceDeleteCheckTemplateProcedure is the fully-qualified name of the AdminService's
+	// DeleteCheckTemplate RPC.
+	AdminServiceDeleteCheckTemplateProcedure = "/seer.admin.v1.AdminService/DeleteCheckTemplate"
+	// AdminServiceListCheckTemplatesProcedure is the fully-qualified name of the AdminService's
+	// ListCheckTemplates RPC.
+	AdminServiceListCheckTemplatesProcedure = "/seer.admin.v1.AdminService/ListCheckTemplates"
+	// AdminServiceGetCheckTemplateProcedure is the fully-qualified name of the AdminService's
+	// GetCheckTemplate RPC.
+	AdminServiceGetCheckTemplateProcedure = "/seer.admin.v1.AdminService/GetCheckTemplate"
 )
 
 // AdminServiceClient is a client for the seer.admin.v1.AdminService service.
@@ -109,6 +121,12 @@ type AdminServiceClient interface {
 	PutMaintenanceWindow(context.Context, *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error)
 	DeleteMaintenanceWindow(context.Context, *connect.Request[v1.DeleteMaintenanceWindowRequest]) (*connect.Response[v1.DeleteMaintenanceWindowResponse], error)
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
+	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
+	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
+	// Every template in full, by name.
+	ListCheckTemplates(context.Context, *connect.Request[v1.ListCheckTemplatesRequest]) (*connect.Response[v1.ListCheckTemplatesResponse], error)
+	// NOT_FOUND for an unknown key.
+	GetCheckTemplate(context.Context, *connect.Request[v1.GetCheckTemplateRequest]) (*connect.Response[v1.GetCheckTemplateResponse], error)
 }
 
 // NewAdminServiceClient constructs a client for the seer.admin.v1.AdminService service. By default,
@@ -230,6 +248,30 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(adminServiceMethods.ByName("ListMaintenanceWindows")),
 			connect.WithClientOptions(opts...),
 		),
+		putCheckTemplate: connect.NewClient[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse](
+			httpClient,
+			baseURL+AdminServicePutCheckTemplateProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("PutCheckTemplate")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteCheckTemplate: connect.NewClient[v1.DeleteCheckTemplateRequest, v1.DeleteCheckTemplateResponse](
+			httpClient,
+			baseURL+AdminServiceDeleteCheckTemplateProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("DeleteCheckTemplate")),
+			connect.WithClientOptions(opts...),
+		),
+		listCheckTemplates: connect.NewClient[v1.ListCheckTemplatesRequest, v1.ListCheckTemplatesResponse](
+			httpClient,
+			baseURL+AdminServiceListCheckTemplatesProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("ListCheckTemplates")),
+			connect.WithClientOptions(opts...),
+		),
+		getCheckTemplate: connect.NewClient[v1.GetCheckTemplateRequest, v1.GetCheckTemplateResponse](
+			httpClient,
+			baseURL+AdminServiceGetCheckTemplateProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetCheckTemplate")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -253,6 +295,10 @@ type adminServiceClient struct {
 	putMaintenanceWindow    *connect.Client[v1.PutMaintenanceWindowRequest, v1.PutMaintenanceWindowResponse]
 	deleteMaintenanceWindow *connect.Client[v1.DeleteMaintenanceWindowRequest, v1.DeleteMaintenanceWindowResponse]
 	listMaintenanceWindows  *connect.Client[v1.ListMaintenanceWindowsRequest, v1.ListMaintenanceWindowsResponse]
+	putCheckTemplate        *connect.Client[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse]
+	deleteCheckTemplate     *connect.Client[v1.DeleteCheckTemplateRequest, v1.DeleteCheckTemplateResponse]
+	listCheckTemplates      *connect.Client[v1.ListCheckTemplatesRequest, v1.ListCheckTemplatesResponse]
+	getCheckTemplate        *connect.Client[v1.GetCheckTemplateRequest, v1.GetCheckTemplateResponse]
 }
 
 // PutSite calls seer.admin.v1.AdminService.PutSite.
@@ -345,6 +391,26 @@ func (c *adminServiceClient) ListMaintenanceWindows(ctx context.Context, req *co
 	return c.listMaintenanceWindows.CallUnary(ctx, req)
 }
 
+// PutCheckTemplate calls seer.admin.v1.AdminService.PutCheckTemplate.
+func (c *adminServiceClient) PutCheckTemplate(ctx context.Context, req *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error) {
+	return c.putCheckTemplate.CallUnary(ctx, req)
+}
+
+// DeleteCheckTemplate calls seer.admin.v1.AdminService.DeleteCheckTemplate.
+func (c *adminServiceClient) DeleteCheckTemplate(ctx context.Context, req *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error) {
+	return c.deleteCheckTemplate.CallUnary(ctx, req)
+}
+
+// ListCheckTemplates calls seer.admin.v1.AdminService.ListCheckTemplates.
+func (c *adminServiceClient) ListCheckTemplates(ctx context.Context, req *connect.Request[v1.ListCheckTemplatesRequest]) (*connect.Response[v1.ListCheckTemplatesResponse], error) {
+	return c.listCheckTemplates.CallUnary(ctx, req)
+}
+
+// GetCheckTemplate calls seer.admin.v1.AdminService.GetCheckTemplate.
+func (c *adminServiceClient) GetCheckTemplate(ctx context.Context, req *connect.Request[v1.GetCheckTemplateRequest]) (*connect.Response[v1.GetCheckTemplateResponse], error) {
+	return c.getCheckTemplate.CallUnary(ctx, req)
+}
+
 // AdminServiceHandler is an implementation of the seer.admin.v1.AdminService service.
 type AdminServiceHandler interface {
 	PutSite(context.Context, *connect.Request[v1.PutSiteRequest]) (*connect.Response[v1.PutSiteResponse], error)
@@ -369,6 +435,12 @@ type AdminServiceHandler interface {
 	PutMaintenanceWindow(context.Context, *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error)
 	DeleteMaintenanceWindow(context.Context, *connect.Request[v1.DeleteMaintenanceWindowRequest]) (*connect.Response[v1.DeleteMaintenanceWindowResponse], error)
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
+	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
+	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
+	// Every template in full, by name.
+	ListCheckTemplates(context.Context, *connect.Request[v1.ListCheckTemplatesRequest]) (*connect.Response[v1.ListCheckTemplatesResponse], error)
+	// NOT_FOUND for an unknown key.
+	GetCheckTemplate(context.Context, *connect.Request[v1.GetCheckTemplateRequest]) (*connect.Response[v1.GetCheckTemplateResponse], error)
 }
 
 // NewAdminServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -486,6 +558,30 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(adminServiceMethods.ByName("ListMaintenanceWindows")),
 		connect.WithHandlerOptions(opts...),
 	)
+	adminServicePutCheckTemplateHandler := connect.NewUnaryHandler(
+		AdminServicePutCheckTemplateProcedure,
+		svc.PutCheckTemplate,
+		connect.WithSchema(adminServiceMethods.ByName("PutCheckTemplate")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceDeleteCheckTemplateHandler := connect.NewUnaryHandler(
+		AdminServiceDeleteCheckTemplateProcedure,
+		svc.DeleteCheckTemplate,
+		connect.WithSchema(adminServiceMethods.ByName("DeleteCheckTemplate")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceListCheckTemplatesHandler := connect.NewUnaryHandler(
+		AdminServiceListCheckTemplatesProcedure,
+		svc.ListCheckTemplates,
+		connect.WithSchema(adminServiceMethods.ByName("ListCheckTemplates")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceGetCheckTemplateHandler := connect.NewUnaryHandler(
+		AdminServiceGetCheckTemplateProcedure,
+		svc.GetCheckTemplate,
+		connect.WithSchema(adminServiceMethods.ByName("GetCheckTemplate")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/seer.admin.v1.AdminService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case AdminServicePutSiteProcedure:
@@ -524,6 +620,14 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceDeleteMaintenanceWindowHandler.ServeHTTP(w, r)
 		case AdminServiceListMaintenanceWindowsProcedure:
 			adminServiceListMaintenanceWindowsHandler.ServeHTTP(w, r)
+		case AdminServicePutCheckTemplateProcedure:
+			adminServicePutCheckTemplateHandler.ServeHTTP(w, r)
+		case AdminServiceDeleteCheckTemplateProcedure:
+			adminServiceDeleteCheckTemplateHandler.ServeHTTP(w, r)
+		case AdminServiceListCheckTemplatesProcedure:
+			adminServiceListCheckTemplatesHandler.ServeHTTP(w, r)
+		case AdminServiceGetCheckTemplateProcedure:
+			adminServiceGetCheckTemplateHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -603,4 +707,20 @@ func (UnimplementedAdminServiceHandler) DeleteMaintenanceWindow(context.Context,
 
 func (UnimplementedAdminServiceHandler) ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListMaintenanceWindows is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.PutCheckTemplate is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.DeleteCheckTemplate is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) ListCheckTemplates(context.Context, *connect.Request[v1.ListCheckTemplatesRequest]) (*connect.Response[v1.ListCheckTemplatesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListCheckTemplates is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) GetCheckTemplate(context.Context, *connect.Request[v1.GetCheckTemplateRequest]) (*connect.Response[v1.GetCheckTemplateResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetCheckTemplate is not implemented"))
 }

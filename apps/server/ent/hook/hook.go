@@ -21,6 +21,18 @@ func (f AlertTargetFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AlertTargetMutation", m)
 }
 
+// The CheckTemplateFunc type is an adapter to allow the use of ordinary
+// function as CheckTemplate mutator.
+type CheckTemplateFunc func(context.Context, *ent.CheckTemplateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CheckTemplateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CheckTemplateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CheckTemplateMutation", m)
+}
+
 // The ConfigVersionFunc type is an adapter to allow the use of ordinary
 // function as ConfigVersion mutator.
 type ConfigVersionFunc func(context.Context, *ent.ConfigVersionMutation) (ent.Value, error)

@@ -1,6 +1,6 @@
-// Package admin implements the admin API: sites, dashboards, endpoints and
-// alert targets created at runtime by another service. Rows written here are owned by the
-// API. Config sync leaves them alone, and this package never changes rows the
+// Package admin implements the admin API: sites, dashboards, endpoints, alert
+// targets and check templates created at runtime by another service. Rows
+// written here are owned by the API. Config sync leaves them alone, and this package never changes rows the
 // config owns: every write is guarded by source = 'api' in the database.
 package admin
 

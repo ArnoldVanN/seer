@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// AlertTarget is the client for interacting with the AlertTarget builders.
 	AlertTarget *AlertTargetClient
+	// CheckTemplate is the client for interacting with the CheckTemplate builders.
+	CheckTemplate *CheckTemplateClient
 	// ConfigVersion is the client for interacting with the ConfigVersion builders.
 	ConfigVersion *ConfigVersionClient
 	// Dashboard is the client for interacting with the Dashboard builders.
@@ -172,6 +174,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AlertTarget = NewAlertTargetClient(tx.config)
+	tx.CheckTemplate = NewCheckTemplateClient(tx.config)
 	tx.ConfigVersion = NewConfigVersionClient(tx.config)
 	tx.Dashboard = NewDashboardClient(tx.config)
 	tx.Endpoint = NewEndpointClient(tx.config)
