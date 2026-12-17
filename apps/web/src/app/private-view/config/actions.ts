@@ -13,7 +13,10 @@ export type SaveState = {
 
 // Puts the endpoint. A new endpoint never replaces an existing endpoint with
 // the same key.
-export async function saveEndpoint(fields: EndpointFields, opts: { create: boolean }): Promise<SaveState> {
+// An inline save, from a create dialog in another form, neither revalidates
+// nor redirects: revalidating re-renders the page and remounts that form,
+// discarding its unsaved changes.
+export async function saveEndpoint(fields: EndpointFields, opts: { create: boolean; inline?: boolean }): Promise<SaveState> {
   const parsed = endpointSchema.safeParse(fields)
   if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n") }
   const viewer = await currentEditor()
@@ -26,6 +29,7 @@ export async function saveEndpoint(fields: EndpointFields, opts: { create: boole
     }
     return { error: err instanceof FieldError ? err.message : editorError(err) }
   }
+  if (opts.inline) return {}
   invalidateAfterEdit()
   redirect(`${configBase()}?saved=${encodeURIComponent(parsed.data.key)}`)
 }

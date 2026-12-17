@@ -56,7 +56,9 @@ replica within 5 seconds.
 The web app has an editor for endpoints, dashboards and sites at
 `/internal/config`, for people rather than services. It uses the admin API
 with the signed-in user's session, so what it creates is owned by the API like
-anything else here. Rows from the config file are shown read-only.
+anything else here. Rows from the config file are shown read-only. The site,
+endpoint and dashboard pickers end with a create item, which creates the
+missing item in a dialog and keeps the unsaved changes in the form.
 
 It's enabled whenever `server.internalJwtSecret` is set, for users with the
 editor or admin [role](/docs/authentication#roles-and-users). The admin

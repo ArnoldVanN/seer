@@ -16,6 +16,7 @@ import {
   endpointSchema,
   keyFromName,
 } from "@/lib/endpoint-form"
+import { NewSiteDialog } from "./sites/NewSiteDialog"
 import { saveEndpoint } from "./actions"
 
 const { TextField, SelectField, CheckField, SiteField } = formFields<EndpointFields>()
@@ -81,7 +82,13 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
               readOnly={existing}
               onValueChange={(key) => setKeyFollowsName(key === "")}
             />
-            <SiteField name="site" label="Site" sites={sites} hint="Its alert titles and metrics name the site." />
+            <SiteField
+              name="site"
+              label="Site"
+              sites={sites}
+              hint="Its alert titles and metrics name the site."
+              create={(p) => <NewSiteDialog {...p} />}
+            />
             <TextField name="description" label="Description" optional wide />
             <TextField
               name="links"
