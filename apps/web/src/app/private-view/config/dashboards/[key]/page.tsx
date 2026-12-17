@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
 import { dashboardToFields } from "@/lib/dashboard-form"
+import { templateOption } from "@/lib/template-form"
 import { configBase, dashboardHref, dashboardsHref, freshFormKey, requireEditor } from "@/lib/editor"
 import { NotEditor } from "../../NotEditor"
 import { DashboardForm } from "../DashboardForm"
@@ -28,13 +29,14 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
   const viewer = await requireEditor(dashboardHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { endpoints }, { sites }] = await Promise.all([
+  const [got, { endpoints }, { sites }, { templates }] = await Promise.all([
     api.getDashboard({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listEndpoints({}),
     api.listSites({}),
+    api.listCheckTemplates({}),
   ])
   if (!got.dashboard) notFound()
   const fromConfig = got.source !== Source.API
@@ -54,6 +56,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
         implicit={got.implicit}
         endpoints={endpointOptions(endpoints)}
         sites={siteKeys(sites)}
+        templates={templates.map(templateOption)}
         cancelHref={dashboardsHref(base)}
       />
       {!fromConfig && <DeleteDashboard dashboardKey={key} />}

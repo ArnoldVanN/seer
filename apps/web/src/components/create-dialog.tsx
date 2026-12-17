@@ -67,7 +67,16 @@ export function CreateForm<T extends FieldValues>({
     return form.handleSubmit((fields) =>
       startTransition(async () => {
         setError(undefined)
-        const res = await save(fields)
+        let res: Saved
+        try {
+          res = await save(fields)
+        } catch (err) {
+          // Shown here instead of the error boundary, which would replace the
+          // form behind the dialog and its unsaved changes.
+          console.error("create dialog:", err)
+          setError("Seer couldn't create it. Try again.")
+          return
+        }
         const shown = Object.keys(form.getValues())
         const other: string[] = res.error ? [res.error] : []
         for (const [name, message] of Object.entries(res.fieldErrors ?? {})) {

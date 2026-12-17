@@ -1,6 +1,6 @@
 ---
 title: Admin API
-description: Create sites, dashboards, endpoints and alert targets at runtime from another service, and manage users.
+description: Create sites, dashboards, endpoints, alert targets and check templates at runtime from another service, and manage users.
 ---
 
 The config file suits what you manage by hand or through GitOps. When another
@@ -45,6 +45,7 @@ the API's row stays and config sync logs a warning.
 | `GetSite`, `GetDashboard`, `GetEndpoint` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. |
 | `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
 | `PutMaintenanceWindow`, `DeleteMaintenanceWindow`, `ListMaintenanceWindows` | Planned or ad hoc maintenance. See below. |
+| `PutCheckTemplate`, `DeleteCheckTemplate`, `ListCheckTemplates`, `GetCheckTemplate` | Check settings a new endpoint can start from. See below. |
 
 Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
@@ -53,7 +54,7 @@ replica within 5 seconds.
 
 ## Config editor
 
-The web app has an editor for endpoints, dashboards and sites at
+The web app has an editor for endpoints, dashboards, sites and check templates at
 `/internal/config`, for people rather than services. It uses the admin API
 with the signed-in user's session, so what it creates is owned by the API like
 anything else here. Rows from the config file are shown read-only. The site,
@@ -167,6 +168,35 @@ admin.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindow
 Checks while a window is open, including missed pushes, don't count toward
 uptime and don't alert. A window doesn't change results recorded before it
 was created.
+
+## Check templates
+
+A check template holds the settings a new endpoint can start from: its type,
+interval, conditions, request, connection options and alerts. Creating an
+endpoint from a template in the config editor copies them, so editing a
+template later changes only endpoints created after the edit. Templates have
+no URL or site, since each endpoint sets its own.
+
+```go
+admin.PutCheckTemplate(ctx, connect.NewRequest(&adminv1.PutCheckTemplateRequest{
+	Template: &adminv1.CheckTemplate{
+		Key:         "postgres",
+		Name:        "Postgres",
+		Description: "Checks that the database accepts connections. Use a tcp://host:5432 URL.",
+		Endpoint: &adminv1.Endpoint{
+			Type:       "tcp",
+			Interval:   durationpb.New(30 * time.Second),
+			Conditions: []string{"[CONNECTED] == true"},
+		},
+	},
+}))
+```
+
+The type is required. Seer starts with templates for common checks: a
+website, a JSON health check, a TLS certificate, a TCP port, a DNS record, a
+ping, an SSH server, a WebSocket, gRPC health and a push heartbeat. They're
+ordinary templates, so edit or delete them like any other. Deleted ones aren't
+recreated.
 
 ## Kubernetes
 

@@ -28,12 +28,19 @@ export const siteHref = (base: string, key: string) => `${sitesHref(base)}/${enc
 
 export const newSiteHref = (base: string) => `${sitesHref(base)}/${NEW}`
 
+export const templatesHref = (base: string) => `${base}/templates`
+
+export const templateHref = (base: string, key: string) => `${templatesHref(base)}/${encodeURIComponent(key)}`
+
+export const newTemplateHref = (base: string) => `${templatesHref(base)}/${NEW}`
+
 // The editor's sections, in the order the header menu and the config tabs
 // list them.
 export const CONFIG_SECTIONS = [
   { id: "endpoints", label: "Endpoints", href: (base: string) => base },
   { id: "dashboards", label: "Dashboards", href: dashboardsHref },
   { id: "sites", label: "Sites", href: sitesHref },
+  { id: "templates", label: "Check templates", href: templatesHref },
 ] as const
 
 export type ConfigSection = (typeof CONFIG_SECTIONS)[number]["id"]

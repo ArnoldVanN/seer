@@ -6,10 +6,10 @@ import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "seer/common/v1/common.proto";
 
-// Creates and removes sites, dashboards, endpoints, alert targets and
-// maintenance windows at runtime, for a
-// service that manages them from its own database, and for the config editor
-// in the web app. Served on the private port behind an admin API key
+// Creates and removes sites, dashboards, endpoints, alert targets,
+// maintenance windows and check templates at runtime, for a service that
+// manages them from its own database, and for the config editor in the web
+// app. Served on the private port behind an admin API key
 // (server.adminApiKeys), or the admin login's signed-in session.
 //
 // Rows created here are owned by the API: config sync never changes them,
@@ -45,6 +45,13 @@ service AdminService {
   rpc PutMaintenanceWindow(PutMaintenanceWindowRequest) returns (PutMaintenanceWindowResponse);
   rpc DeleteMaintenanceWindow(DeleteMaintenanceWindowRequest) returns (DeleteMaintenanceWindowResponse);
   rpc ListMaintenanceWindows(ListMaintenanceWindowsRequest) returns (ListMaintenanceWindowsResponse);
+
+  rpc PutCheckTemplate(PutCheckTemplateRequest) returns (PutCheckTemplateResponse);
+  rpc DeleteCheckTemplate(DeleteCheckTemplateRequest) returns (DeleteCheckTemplateResponse);
+  // Every template in full, by name.
+  rpc ListCheckTemplates(ListCheckTemplatesRequest) returns (ListCheckTemplatesResponse);
+  // NOT_FOUND for an unknown key.
+  rpc GetCheckTemplate(GetCheckTemplateRequest) returns (GetCheckTemplateResponse);
 }
 
 enum Source {
@@ -379,6 +386,51 @@ message GetEndpointResponse {
   Source source = 2;
   // Deleted without purge: a Put restores it.
   bool deleted = 3;
+}
+
+// Check settings a new endpoint can start from. Creating an endpoint copies
+// them, so editing the template later leaves existing endpoints alone. Seer
+// starts with a set of common checks.
+message CheckTemplate {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+  // The settings to copy. Its type is required. Its key, name, description,
+  // links, site, url, token, paused and disabled are ignored, since each
+  // endpoint sets its own.
+  Endpoint endpoint = 4;
+}
+
+message PutCheckTemplateRequest {
+  CheckTemplate template = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a template with the same
+  // key.
+  bool create_only = 2;
+}
+
+message PutCheckTemplateResponse {
+  // As stored, without the ignored endpoint fields.
+  CheckTemplate template = 1;
+}
+
+message DeleteCheckTemplateRequest {
+  string key = 1;
+}
+
+message DeleteCheckTemplateResponse {}
+
+message ListCheckTemplatesRequest {}
+
+message ListCheckTemplatesResponse {
+  repeated CheckTemplate templates = 1;
+}
+
+message GetCheckTemplateRequest {
+  string key = 1;
+}
+
+message GetCheckTemplateResponse {
+  CheckTemplate template = 1;
 }
 
 message PutAlertTargetRequest {

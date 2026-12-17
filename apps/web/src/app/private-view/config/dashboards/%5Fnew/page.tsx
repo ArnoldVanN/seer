@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { emptyDashboard } from "@/lib/dashboard-form"
+import { templateOption } from "@/lib/template-form"
 import { configBase, dashboardsHref, freshFormKey, newDashboardHref, requireEditor } from "@/lib/editor"
 import { NotEditor } from "../../NotEditor"
 import { DashboardForm } from "../DashboardForm"
@@ -21,7 +22,11 @@ async function NewDashboard() {
   const viewer = await requireEditor(newDashboardHref(base))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [{ endpoints }, { sites }] = await Promise.all([api.listEndpoints({}), api.listSites({})])
+  const [{ endpoints }, { sites }, { templates }] = await Promise.all([
+    api.listEndpoints({}),
+    api.listSites({}),
+    api.listCheckTemplates({}),
+  ])
   return (
     <div className="seer-config grid max-w-3xl gap-6">
       <h1 className="text-2xl font-semibold">New dashboard</h1>
@@ -29,6 +34,7 @@ async function NewDashboard() {
         initial={emptyDashboard}
         endpoints={endpointOptions(endpoints)}
         sites={siteKeys(sites)}
+        templates={templates.map(templateOption)}
         cancelHref={dashboardsHref(base)}
       />
     </div>

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/configversion"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
@@ -36,6 +37,22 @@ func init() {
 	alerttarget.DefaultUpdatedAt = alerttargetDescUpdatedAt.Default.(func() time.Time)
 	// alerttarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	alerttarget.UpdateDefaultUpdatedAt = alerttargetDescUpdatedAt.UpdateDefault.(func() time.Time)
+	checktemplateFields := schema.CheckTemplate{}.Fields()
+	_ = checktemplateFields
+	// checktemplateDescKey is the schema descriptor for key field.
+	checktemplateDescKey := checktemplateFields[0].Descriptor()
+	// checktemplate.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	checktemplate.KeyValidator = checktemplateDescKey.Validators[0].(func(string) error)
+	// checktemplateDescDescription is the schema descriptor for description field.
+	checktemplateDescDescription := checktemplateFields[2].Descriptor()
+	// checktemplate.DefaultDescription holds the default value on creation for the description field.
+	checktemplate.DefaultDescription = checktemplateDescDescription.Default.(string)
+	// checktemplateDescUpdatedAt is the schema descriptor for updated_at field.
+	checktemplateDescUpdatedAt := checktemplateFields[4].Descriptor()
+	// checktemplate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	checktemplate.DefaultUpdatedAt = checktemplateDescUpdatedAt.Default.(func() time.Time)
+	// checktemplate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	checktemplate.UpdateDefaultUpdatedAt = checktemplateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	configversionFields := schema.ConfigVersion{}.Fields()
 	_ = configversionFields
 	// configversionDescAppliedAt is the schema descriptor for applied_at field.
