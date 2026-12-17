@@ -21,6 +21,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
+	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/maintenance"
@@ -58,17 +59,13 @@ func (s *Service) windows(ctx context.Context) *maintenance.Set {
 // upcomingWithin is how far ahead dashboards list maintenance.
 const upcomingWithin = 7 * 24 * time.Hour
 
-func target(e *ent.Endpoint) maintenance.Target {
-	return maintenance.Target{Key: e.Key, Group: e.GroupName, Site: e.Site}
-}
-
 func notices(set *maintenance.Set, eps []*ent.Endpoint, now time.Time) []*commonv1.MaintenanceNotice {
-	targets := make([]maintenance.Target, len(eps))
+	keys := make([]string, len(eps))
 	for i, e := range eps {
-		targets[i] = target(e)
+		keys[i] = e.Key
 	}
 	var out []*commonv1.MaintenanceNotice
-	for _, o := range set.Upcoming(targets, now, upcomingWithin) {
+	for _, o := range set.Upcoming(keys, now, upcomingWithin) {
 		n := &commonv1.MaintenanceNotice{
 			Key:          o.Key,
 			Title:        o.Title,
@@ -172,29 +169,35 @@ func (s *Service) dashboard(ctx context.Context, key string) (*ent.Dashboard, er
 	return d, err
 }
 
-// endpointsOf returns a dashboard's enabled endpoints, ordered by the
-// dashboard's group order and then by name.
-func (s *Service) endpointsOf(ctx context.Context, d *ent.Dashboard) ([]*ent.Endpoint, error) {
-	eps, err := s.DB.Ent.Endpoint.Query().
-		Where(
-			endpoint.Enabled(true),
-			endpoint.Or(endpoint.GroupNameIn(d.Groups...), endpoint.KeyIn(d.EndpointKeys...)),
-		).
-		Order(ent.Asc(endpoint.FieldName)).
-		WithState().
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	eps = slices.DeleteFunc(eps, func(e *ent.Endpoint) bool { return !shows(d, e) })
-	rank := func(e *ent.Endpoint) int {
-		if i := slices.Index(d.Groups, e.GroupName); i >= 0 {
-			return i
+// endpointsOf returns a dashboard's sections and its enabled endpoints by
+// key. Disabled and unknown keys in its sections have no endpoint.
+func (s *Service) endpointsOf(ctx context.Context, d *ent.Dashboard) ([]schema.Section, map[string]*ent.Endpoint, error) {
+	q := s.DB.Ent.Endpoint.Query().Where(endpoint.Enabled(true))
+	if d.TopLevelEndpoints {
+		q = q.Where(endpoint.Site("")).Order(ent.Asc(endpoint.FieldName), ent.Asc(endpoint.FieldKey))
+	} else {
+		var keys []string
+		for _, sec := range d.Sections {
+			keys = append(keys, sec.Endpoints...)
 		}
-		return len(d.Groups)
+		q = q.Where(endpoint.KeyIn(keys...))
 	}
-	slices.SortStableFunc(eps, func(a, b *ent.Endpoint) int { return rank(a) - rank(b) })
-	return eps, nil
+	eps, err := q.WithState().All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	sections := d.Sections
+	if d.TopLevelEndpoints {
+		sections = []schema.Section{{}}
+		for _, e := range eps {
+			sections[0].Endpoints = append(sections[0].Endpoints, e.Key)
+		}
+	}
+	byKey := make(map[string]*ent.Endpoint, len(eps))
+	for _, e := range eps {
+		byKey[e.Key] = e
+	}
+	return sections, byKey, nil
 }
 
 func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[commonv1.ListDashboardsRequest]) (*connect.Response[commonv1.ListDashboardsResponse], error) {
@@ -219,9 +222,17 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 	if err != nil {
 		return nil, err
 	}
-	eps, err := s.endpointsOf(ctx, d)
+	sections, byKey, err := s.endpointsOf(ctx, d)
 	if err != nil {
 		return nil, err
+	}
+	var eps []*ent.Endpoint
+	for _, sec := range sections {
+		for _, k := range sec.Endpoints {
+			if e, ok := byKey[k]; ok {
+				eps = append(eps, e)
+			}
+		}
 	}
 	out := &commonv1.Dashboard{
 		Key:          d.Key,
@@ -241,25 +252,32 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 	set, now := s.windows(ctx), time.Now()
 	out.Maintenance = notices(set, eps, now)
 
-	var cur *commonv1.EndpointGroup
-	for _, e := range eps {
-		if cur == nil || cur.Name != e.GroupName {
-			cur = &commonv1.EndpointGroup{Name: e.GroupName}
-			out.Groups = append(out.Groups, cur)
+	for _, sec := range sections {
+		cur := &commonv1.Section{Title: sec.Title}
+		for _, k := range sec.Endpoints {
+			if e, ok := byKey[k]; ok {
+				cur.Endpoints = append(cur.Endpoints, s.toEndpoint(e, hist[e.ID], set, now))
+			}
 		}
-		cur.Endpoints = append(cur.Endpoints, s.toEndpoint(e, hist[e.ID], set, now))
+		// A section whose endpoints are all disabled or gone is left out.
+		if len(cur.Endpoints) > 0 {
+			out.Sections = append(out.Sections, cur)
+		}
 	}
 	return connect.NewResponse(&commonv1.GetDashboardResponse{Dashboard: out}), nil
 }
 
-// shows reports whether a dashboard includes an endpoint: listed by key from
-// anywhere, or in one of its groups and owned by the same site, so two sites
-// can each have a group with the same name.
+// shows reports whether a dashboard includes the endpoint.
 func shows(d *ent.Dashboard, e *ent.Endpoint) bool {
-	if slices.Contains(d.EndpointKeys, e.Key) {
-		return true
+	if d.TopLevelEndpoints {
+		return e.Site == ""
 	}
-	return slices.Contains(d.Groups, e.GroupName) && e.Site == d.Site
+	for _, sec := range d.Sections {
+		if slices.Contains(sec.Endpoints, e.Key) {
+			return true
+		}
+	}
+	return false
 }
 
 // visibleEndpoint finds an endpoint that is on at least one dashboard the
@@ -394,13 +412,13 @@ func (s *Service) WatchStatus(ctx context.Context, req *connect.Request[commonv1
 		if err != nil {
 			return nil, err
 		}
-		eps, err := s.endpointsOf(ctx, d)
+		_, byKey, err := s.endpointsOf(ctx, d)
 		if err != nil {
 			return nil, err
 		}
-		keys := make(map[string]bool, len(eps))
-		for _, e := range eps {
-			keys[e.Key] = true
+		keys := make(map[string]bool, len(byKey))
+		for k := range byKey {
+			keys[k] = true
 		}
 		return keys, nil
 	}
@@ -576,7 +594,6 @@ func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket, se
 	out := &commonv1.Endpoint{
 		Key:     e.Key,
 		Name:    e.Name,
-		Group:   e.GroupName,
 		Status:  commonv1.Status_STATUS_UNKNOWN,
 		History: hist,
 	}
@@ -599,7 +616,7 @@ func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket, se
 	switch {
 	case e.Paused:
 		out.Status = commonv1.Status_STATUS_PAUSED
-	case set.Active(target(e), now):
+	case set.Active(e.Key, now):
 		out.Status = commonv1.Status_STATUS_MAINTENANCE
 	}
 	var checks, ok int64

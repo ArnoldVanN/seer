@@ -50,7 +50,7 @@ func next(s state, out checker.Outcome, spec *config.Endpoint) (state, []notify.
 			Target:       a.Target,
 			EndpointKey:  spec.Key,
 			EndpointName: spec.Name,
-			Group:        spec.Group,
+			Site:         spec.Site,
 			Description:  a.Description,
 			At:           at,
 			URL:          spec.URL,

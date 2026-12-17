@@ -44,7 +44,6 @@ config:
     title: Acme status
   endpoints:
     - key: website
-      group: web
       url: https://acme.com
       interval: 30s
       conditions: ["[STATUS] == 200"]
@@ -55,6 +54,6 @@ See [Kubernetes](/docs/kubernetes) for the chart's options.
 ## Next steps
 
 - [Configure endpoints](/docs/configuration/endpoints) and their conditions.
-- [Group them into dashboards](/docs/configuration/dashboards), public or private.
+- [Arrange them into dashboards](/docs/configuration/dashboards), public or private.
 - [Set up sign-in](/docs/authentication) for private dashboards.
 - [Restyle the pages](/docs/theming) with custom CSS.

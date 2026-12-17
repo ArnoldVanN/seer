@@ -89,7 +89,6 @@ func maintenanceFromProto(in *adminv1.MaintenanceWindow) (config.Maintenance, []
 		Key:         in.Key,
 		Title:       strings.TrimSpace(in.Title),
 		Description: strings.TrimSpace(in.Description),
-		Groups:      in.Groups,
 		Endpoints:   in.EndpointKeys,
 		Site:        in.Site,
 	}
@@ -122,7 +121,6 @@ func maintenanceToProto(m config.Maintenance) *adminv1.MaintenanceWindow {
 		Title:        m.Title,
 		Description:  m.Description,
 		Site:         m.Site,
-		Groups:       m.Groups,
 		EndpointKeys: m.Endpoints,
 	}
 	if len(m.Every) > 0 {

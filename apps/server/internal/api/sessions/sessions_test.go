@@ -41,9 +41,9 @@ func TestSessions(t *testing.T) {
 	ctx := context.Background()
 	cfg, err := config.Parse([]byte(`
 endpoints:
-  - { key: db, group: infra, url: "tcp://x:5432", conditions: ["[CONNECTED] == true"] }
+  - { key: db, url: "tcp://x:5432", conditions: ["[CONNECTED] == true"] }
 dashboards:
-  - { key: ops, visibility: private, groups: [infra], allowedGroups: [sre] }
+  - { key: ops, visibility: private, sections: [{ endpoints: [db] }], allowedGroups: [sre] }
 `))
 	if err != nil {
 		t.Fatal(err)

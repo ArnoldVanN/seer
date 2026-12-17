@@ -133,6 +133,7 @@ func (h *Handler) lookup(r *http.Request, key string) (*ent.Endpoint, *config.En
 		log.Error().Err(err).Str("endpoint", key).Msg("bad endpoint spec")
 		return nil, nil, false
 	}
+	spec.Site = e.Site
 	return e, &spec, true
 }
 

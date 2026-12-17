@@ -191,14 +191,19 @@ type Link struct {
 	URL  string `yaml:"url" json:"url"`
 }
 
+// Section is a titled part of a dashboard: its endpoints, in order.
+type Section struct {
+	Title     string   `yaml:"title" json:"title,omitempty"`
+	Endpoints []string `yaml:"endpoints" json:"endpoints"`
+}
+
 type Dashboard struct {
-	Key           string   `yaml:"key" json:"key"`
-	Title         string   `yaml:"title" json:"title"`
-	Description   string   `yaml:"description" json:"description,omitempty"`
-	Visibility    string   `yaml:"visibility" json:"visibility"`
-	Groups        []string `yaml:"groups" json:"groups"`
-	Endpoints     []string `yaml:"endpoints" json:"endpoints"`
-	AllowedGroups []string `yaml:"allowedGroups" json:"allowedGroups"`
+	Key           string    `yaml:"key" json:"key"`
+	Title         string    `yaml:"title" json:"title"`
+	Description   string    `yaml:"description" json:"description,omitempty"`
+	Visibility    string    `yaml:"visibility" json:"visibility"`
+	Sections      []Section `yaml:"sections" json:"sections"`
+	AllowedGroups []string  `yaml:"allowedGroups" json:"allowedGroups"`
 	// History range shown when the URL doesn't pick one: 24h, 7d, 30d, 90d or 1y.
 	DefaultRange string `yaml:"defaultRange" json:"defaultRange,omitempty"`
 	// CSS for this dashboard's page, after the site's.
@@ -208,16 +213,18 @@ type Dashboard struct {
 	// home page. Its page and its endpoints' badges still work.
 	Unlisted bool `yaml:"unlisted" json:"unlisted,omitempty"`
 
-	// Key of the site that defines it; empty when defined at the top level.
+	// Key of the site that defines it, empty at the top level.
 	Site string `yaml:"-" json:"-"`
+	// Set on the dashboard made for a config without dashboards. It shows
+	// every enabled top-level endpoint, by name, instead of sections.
+	TopLevelEndpoints bool `yaml:"-" json:"topLevelEndpoints,omitempty"`
 }
 
 func (c *Config) DashboardByKey(key string) *Dashboard { return c.dashboardIndex[key] }
 
 type Endpoint struct {
-	Key   string `yaml:"key" json:"key"`
-	Name  string `yaml:"name" json:"name"`
-	Group string `yaml:"group" json:"group"`
+	Key  string `yaml:"key" json:"key"`
+	Name string `yaml:"name" json:"name"`
 	// Shown under the name on dashboards and on the endpoint's page.
 	Description string `yaml:"description" json:"description,omitempty"`
 	Links       []Link `yaml:"links" json:"links,omitempty"`
@@ -255,7 +262,7 @@ type Endpoint struct {
 
 	Alerts []Alert `yaml:"alerts" json:"alerts,omitempty"`
 
-	// Key of the site that defines it; empty when defined at the top level.
+	// Key of the site that defines it, empty at the top level.
 	Site string `yaml:"-" json:"-"`
 }
 
@@ -419,18 +426,11 @@ func (c *Config) applyDefaults() {
 		c.Endpoints[i].ApplyDefaults()
 	}
 
-	// With no dashboards configured, everything goes on one public page, which
-	// is what a Gatus user would expect.
+	// With no dashboards configured, every top-level endpoint goes on one
+	// public page, which is what a Gatus user would expect. That includes
+	// endpoints made in the editor later, so it lists none by key.
 	if len(c.Dashboards) == 0 {
-		groups := []string{}
-		seen := map[string]bool{}
-		for _, e := range c.Endpoints {
-			if !seen[e.Group] {
-				seen[e.Group] = true
-				groups = append(groups, e.Group)
-			}
-		}
-		c.Dashboards = []Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", Groups: groups}}
+		c.Dashboards = []Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", TopLevelEndpoints: true}}
 	}
 	for i := range c.Dashboards {
 		c.Dashboards[i].ApplyDefaults()
@@ -543,14 +543,6 @@ func (c *Config) validate() error {
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
 	errs = append(errs, c.Alerting.validate()...)
 
-	// Groups that exist per scope: site key, or "" for the top level.
-	groupsIn := map[string]map[string]bool{}
-	for _, e := range c.Endpoints {
-		if groupsIn[e.Site] == nil {
-			groupsIn[e.Site] = map[string]bool{}
-		}
-		groupsIn[e.Site][e.Group] = true
-	}
 	dkeys := map[string]bool{}
 	for i, d := range c.Dashboards {
 		where := d.where(i)
@@ -559,14 +551,11 @@ func (c *Config) validate() error {
 		}
 		dkeys[d.Key] = true
 		errs = append(errs, d.Validate(where)...)
-		for _, k := range d.Endpoints {
-			if !keys[k] {
-				errs = append(errs, fmt.Errorf("%s: unknown endpoint %q", where, k))
-			}
-		}
-		for _, g := range d.Groups {
-			if !groupsIn[d.Site][g] {
-				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here: groups only match endpoints defined next to the dashboard (use endpoints: [key] for others)", where, g))
+		for j, sec := range d.Sections {
+			for _, k := range sec.Endpoints {
+				if !keys[k] {
+					errs = append(errs, fmt.Errorf("%s: sections[%d]: unknown endpoint %q", where, j, k))
+				}
 			}
 		}
 	}
@@ -581,11 +570,6 @@ func (c *Config) validate() error {
 		for _, k := range m.Endpoints {
 			if !keys[k] {
 				errs = append(errs, fmt.Errorf("%s: unknown endpoint %q", where, k))
-			}
-		}
-		for _, g := range m.Groups {
-			if !groupsIn[m.Site][g] {
-				errs = append(errs, fmt.Errorf("%s: no endpoints in group %q here: groups only match endpoints defined next to the window (use endpoints: [key] for others)", where, g))
 			}
 		}
 	}
@@ -673,6 +657,18 @@ func (d Dashboard) Validate(where string) []error {
 	}
 	if !slices.Contains(Ranges, d.DefaultRange) {
 		errs = append(errs, fmt.Errorf("%s: defaultRange must be one of %s", where, strings.Join(Ranges, ", ")))
+	}
+	seen := map[string]bool{}
+	for i, sec := range d.Sections {
+		if len(sec.Endpoints) == 0 {
+			errs = append(errs, fmt.Errorf("%s: sections[%d]: endpoints is required", where, i))
+		}
+		for _, k := range sec.Endpoints {
+			if seen[k] {
+				errs = append(errs, fmt.Errorf("%s: sections[%d]: endpoint %q is already on the dashboard", where, i, k))
+			}
+			seen[k] = true
+		}
 	}
 	return errs
 }

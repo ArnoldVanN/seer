@@ -38,8 +38,8 @@ func TestSyncConfigLeavesAPIRowsAlone(t *testing.T) {
 
 	sync(1, `
 dashboards:
-  - { key: status, title: Status, visibility: public, endpoints: [a] }
-  - { key: shared-dash, title: from config, visibility: public, endpoints: [a] }
+  - { key: status, title: Status, visibility: public, sections: [{ endpoints: [a] }] }
+  - { key: shared-dash, title: from config, visibility: public, sections: [{ endpoints: [a] }] }
 endpoints:
   - { key: a, url: "http://a", conditions: ["[STATUS] == 200"] }
   - { key: shared, name: from config, url: "http://shared", conditions: ["[STATUS] == 200"] }
@@ -61,7 +61,7 @@ endpoints:
 	// Dropping everything from the config disables and deletes only config rows.
 	sync(2, `
 dashboards:
-  - { key: other, title: Other, visibility: public, endpoints: [b] }
+  - { key: other, title: Other, visibility: public, sections: [{ endpoints: [b] }] }
 endpoints:
   - { key: b, url: "http://b", conditions: ["[STATUS] == 200"] }
 `)

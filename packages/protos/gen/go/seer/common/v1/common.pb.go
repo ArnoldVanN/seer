@@ -405,15 +405,14 @@ type Endpoint struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
 	Key                string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Group              string                 `protobuf:"bytes,3,opt,name=group,proto3" json:"group,omitempty"`
-	Status             Status                 `protobuf:"varint,4,opt,name=status,proto3,enum=seer.common.v1.Status" json:"status,omitempty"`
-	LastCheckedAt      *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_checked_at,json=lastCheckedAt,proto3" json:"last_checked_at,omitempty"`
-	LastResponseTimeMs int64                  `protobuf:"varint,6,opt,name=last_response_time_ms,json=lastResponseTimeMs,proto3" json:"last_response_time_ms,omitempty"`
+	Status             Status                 `protobuf:"varint,3,opt,name=status,proto3,enum=seer.common.v1.Status" json:"status,omitempty"`
+	LastCheckedAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=last_checked_at,json=lastCheckedAt,proto3" json:"last_checked_at,omitempty"`
+	LastResponseTimeMs int64                  `protobuf:"varint,5,opt,name=last_response_time_ms,json=lastResponseTimeMs,proto3" json:"last_response_time_ms,omitempty"`
 	// Uptime over the requested history range, 0..1.
-	Uptime        float64          `protobuf:"fixed64,7,opt,name=uptime,proto3" json:"uptime,omitempty"`
-	History       []*HistoryBucket `protobuf:"bytes,8,rep,name=history,proto3" json:"history,omitempty"`
-	Description   string           `protobuf:"bytes,9,opt,name=description,proto3" json:"description,omitempty"`
-	Links         []*Link          `protobuf:"bytes,10,rep,name=links,proto3" json:"links,omitempty"`
+	Uptime        float64          `protobuf:"fixed64,6,opt,name=uptime,proto3" json:"uptime,omitempty"`
+	History       []*HistoryBucket `protobuf:"bytes,7,rep,name=history,proto3" json:"history,omitempty"`
+	Description   string           `protobuf:"bytes,8,opt,name=description,proto3" json:"description,omitempty"`
+	Links         []*Link          `protobuf:"bytes,9,rep,name=links,proto3" json:"links,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -458,13 +457,6 @@ func (x *Endpoint) GetKey() string {
 func (x *Endpoint) GetName() string {
 	if x != nil {
 		return x.Name
-	}
-	return ""
-}
-
-func (x *Endpoint) GetGroup() string {
-	if x != nil {
-		return x.Group
 	}
 	return ""
 }
@@ -518,28 +510,30 @@ func (x *Endpoint) GetLinks() []*Link {
 	return nil
 }
 
-type EndpointGroup struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Endpoints     []*Endpoint            `protobuf:"bytes,2,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+// A titled part of a dashboard.
+type Section struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty for an untitled section.
+	Title         string      `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Endpoints     []*Endpoint `protobuf:"bytes,2,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *EndpointGroup) Reset() {
-	*x = EndpointGroup{}
+func (x *Section) Reset() {
+	*x = Section{}
 	mi := &file_seer_common_v1_common_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *EndpointGroup) String() string {
+func (x *Section) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*EndpointGroup) ProtoMessage() {}
+func (*Section) ProtoMessage() {}
 
-func (x *EndpointGroup) ProtoReflect() protoreflect.Message {
+func (x *Section) ProtoReflect() protoreflect.Message {
 	mi := &file_seer_common_v1_common_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -551,19 +545,19 @@ func (x *EndpointGroup) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use EndpointGroup.ProtoReflect.Descriptor instead.
-func (*EndpointGroup) Descriptor() ([]byte, []int) {
+// Deprecated: Use Section.ProtoReflect.Descriptor instead.
+func (*Section) Descriptor() ([]byte, []int) {
 	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *EndpointGroup) GetName() string {
+func (x *Section) GetTitle() string {
 	if x != nil {
-		return x.Name
+		return x.Title
 	}
 	return ""
 }
 
-func (x *EndpointGroup) GetEndpoints() []*Endpoint {
+func (x *Section) GetEndpoints() []*Endpoint {
 	if x != nil {
 		return x.Endpoints
 	}
@@ -635,7 +629,7 @@ type Dashboard struct {
 	Key        string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	Title      string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
 	Visibility Visibility             `protobuf:"varint,3,opt,name=visibility,proto3,enum=seer.common.v1.Visibility" json:"visibility,omitempty"`
-	Groups     []*EndpointGroup       `protobuf:"bytes,4,rep,name=groups,proto3" json:"groups,omitempty"`
+	Sections   []*Section             `protobuf:"bytes,4,rep,name=sections,proto3" json:"sections,omitempty"`
 	// CSS for this dashboard's page, after the site's.
 	CustomCss   string `protobuf:"bytes,5,opt,name=custom_css,json=customCss,proto3" json:"custom_css,omitempty"`
 	Description string `protobuf:"bytes,6,opt,name=description,proto3" json:"description,omitempty"`
@@ -700,9 +694,9 @@ func (x *Dashboard) GetVisibility() Visibility {
 	return Visibility_VISIBILITY_UNSPECIFIED
 }
 
-func (x *Dashboard) GetGroups() []*EndpointGroup {
+func (x *Dashboard) GetSections() []*Section {
 	if x != nil {
-		return x.Groups
+		return x.Sections
 	}
 	return nil
 }
@@ -1444,22 +1438,22 @@ type SiteConfig struct {
 	LogoUrl    string `protobuf:"bytes,3,opt,name=logo_url,json=logoUrl,proto3" json:"logo_url,omitempty"`
 	FaviconUrl string `protobuf:"bytes,4,opt,name=favicon_url,json=faviconUrl,proto3" json:"favicon_url,omitempty"`
 	// User CSS, loaded after the built-in styles.
-	CustomCss string `protobuf:"bytes,6,opt,name=custom_css,json=customCss,proto3" json:"custom_css,omitempty"`
+	CustomCss string `protobuf:"bytes,5,opt,name=custom_css,json=customCss,proto3" json:"custom_css,omitempty"`
 	// Logo for dark mode. Empty uses logo_url.
-	LogoDarkUrl string `protobuf:"bytes,7,opt,name=logo_dark_url,json=logoDarkUrl,proto3" json:"logo_dark_url,omitempty"`
+	LogoDarkUrl string `protobuf:"bytes,6,opt,name=logo_dark_url,json=logoDarkUrl,proto3" json:"logo_dark_url,omitempty"`
 	// Where the logo links to, e.g. the main site. Empty links to the status page.
-	HomeUrl string `protobuf:"bytes,8,opt,name=home_url,json=homeUrl,proto3" json:"home_url,omitempty"`
+	HomeUrl string `protobuf:"bytes,7,opt,name=home_url,json=homeUrl,proto3" json:"home_url,omitempty"`
 	// The site this config is for. See Config.sites.
-	Key string `protobuf:"bytes,9,opt,name=key,proto3" json:"key,omitempty"`
+	Key string `protobuf:"bytes,8,opt,name=key,proto3" json:"key,omitempty"`
 	// Everything on the site needs sign-in, public dashboards included.
-	Private bool `protobuf:"varint,10,opt,name=private,proto3" json:"private,omitempty"`
+	Private bool `protobuf:"varint,9,opt,name=private,proto3" json:"private,omitempty"`
 	// The site lists at least one private dashboard, so its private path
 	// prefix serves at least one page.
-	HasPrivate bool `protobuf:"varint,11,opt,name=has_private,json=hasPrivate,proto3" json:"has_private,omitempty"`
+	HasPrivate bool `protobuf:"varint,10,opt,name=has_private,json=hasPrivate,proto3" json:"has_private,omitempty"`
 	// Footer text and links, shown above the "Powered by Seer" credit.
-	Footer        string  `protobuf:"bytes,12,opt,name=footer,proto3" json:"footer,omitempty"`
-	FooterLinks   []*Link `protobuf:"bytes,13,rep,name=footer_links,json=footerLinks,proto3" json:"footer_links,omitempty"`
-	HidePoweredBy bool    `protobuf:"varint,14,opt,name=hide_powered_by,json=hidePoweredBy,proto3" json:"hide_powered_by,omitempty"`
+	Footer        string  `protobuf:"bytes,11,opt,name=footer,proto3" json:"footer,omitempty"`
+	FooterLinks   []*Link `protobuf:"bytes,12,rep,name=footer_links,json=footerLinks,proto3" json:"footer_links,omitempty"`
+	HidePoweredBy bool    `protobuf:"varint,13,opt,name=hide_powered_by,json=hidePoweredBy,proto3" json:"hide_powered_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1680,35 +1674,33 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vmaintenance\x18\a \x01(\x03R\vmaintenance\",\n" +
 	"\x04Link\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\"\x8c\x03\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\"\xf6\x02\n" +
 	"\bEndpoint\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05group\x18\x03 \x01(\tR\x05group\x12.\n" +
-	"\x06status\x18\x04 \x01(\x0e2\x16.seer.common.v1.StatusR\x06status\x12B\n" +
-	"\x0flast_checked_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rlastCheckedAt\x121\n" +
-	"\x15last_response_time_ms\x18\x06 \x01(\x03R\x12lastResponseTimeMs\x12\x16\n" +
-	"\x06uptime\x18\a \x01(\x01R\x06uptime\x127\n" +
-	"\ahistory\x18\b \x03(\v2\x1d.seer.common.v1.HistoryBucketR\ahistory\x12 \n" +
-	"\vdescription\x18\t \x01(\tR\vdescription\x12*\n" +
-	"\x05links\x18\n" +
-	" \x03(\v2\x14.seer.common.v1.LinkR\x05links\"[\n" +
-	"\rEndpointGroup\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x126\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12.\n" +
+	"\x06status\x18\x03 \x01(\x0e2\x16.seer.common.v1.StatusR\x06status\x12B\n" +
+	"\x0flast_checked_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\rlastCheckedAt\x121\n" +
+	"\x15last_response_time_ms\x18\x05 \x01(\x03R\x12lastResponseTimeMs\x12\x16\n" +
+	"\x06uptime\x18\x06 \x01(\x01R\x06uptime\x127\n" +
+	"\ahistory\x18\a \x03(\v2\x1d.seer.common.v1.HistoryBucketR\ahistory\x12 \n" +
+	"\vdescription\x18\b \x01(\tR\vdescription\x12*\n" +
+	"\x05links\x18\t \x03(\v2\x14.seer.common.v1.LinkR\x05links\"W\n" +
+	"\aSection\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x126\n" +
 	"\tendpoints\x18\x02 \x03(\v2\x18.seer.common.v1.EndpointR\tendpoints\"v\n" +
 	"\x10DashboardSummary\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12:\n" +
 	"\n" +
 	"visibility\x18\x03 \x01(\x0e2\x1a.seer.common.v1.VisibilityR\n" +
-	"visibility\"\xef\x02\n" +
+	"visibility\"\xed\x02\n" +
 	"\tDashboard\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12:\n" +
 	"\n" +
 	"visibility\x18\x03 \x01(\x0e2\x1a.seer.common.v1.VisibilityR\n" +
-	"visibility\x125\n" +
-	"\x06groups\x18\x04 \x03(\v2\x1d.seer.common.v1.EndpointGroupR\x06groups\x12\x1d\n" +
+	"visibility\x123\n" +
+	"\bsections\x18\x04 \x03(\v2\x17.seer.common.v1.SectionR\bsections\x12\x1d\n" +
 	"\n" +
 	"custom_css\x18\x05 \x01(\tR\tcustomCss\x12 \n" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\x12A\n" +
@@ -1759,7 +1751,7 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vStatusEvent\x12I\n" +
 	"\x0fendpoint_update\x18\x01 \x01(\v2\x1e.seer.common.v1.EndpointUpdateH\x00R\x0eendpointUpdate\x129\n" +
 	"\theartbeat\x18\x02 \x01(\v2\x19.seer.common.v1.HeartbeatH\x00R\theartbeatB\a\n" +
-	"\x05event\"\xb1\x03\n" +
+	"\x05event\"\xa4\x03\n" +
 	"\n" +
 	"SiteConfig\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
@@ -1768,17 +1760,17 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vfavicon_url\x18\x04 \x01(\tR\n" +
 	"faviconUrl\x12\x1d\n" +
 	"\n" +
-	"custom_css\x18\x06 \x01(\tR\tcustomCss\x12\"\n" +
-	"\rlogo_dark_url\x18\a \x01(\tR\vlogoDarkUrl\x12\x19\n" +
-	"\bhome_url\x18\b \x01(\tR\ahomeUrl\x12\x10\n" +
-	"\x03key\x18\t \x01(\tR\x03key\x12\x18\n" +
-	"\aprivate\x18\n" +
-	" \x01(\bR\aprivate\x12\x1f\n" +
-	"\vhas_private\x18\v \x01(\bR\n" +
+	"custom_css\x18\x05 \x01(\tR\tcustomCss\x12\"\n" +
+	"\rlogo_dark_url\x18\x06 \x01(\tR\vlogoDarkUrl\x12\x19\n" +
+	"\bhome_url\x18\a \x01(\tR\ahomeUrl\x12\x10\n" +
+	"\x03key\x18\b \x01(\tR\x03key\x12\x18\n" +
+	"\aprivate\x18\t \x01(\bR\aprivate\x12\x1f\n" +
+	"\vhas_private\x18\n" +
+	" \x01(\bR\n" +
 	"hasPrivate\x12\x16\n" +
-	"\x06footer\x18\f \x01(\tR\x06footer\x127\n" +
-	"\ffooter_links\x18\r \x03(\v2\x14.seer.common.v1.LinkR\vfooterLinks\x12&\n" +
-	"\x0fhide_powered_by\x18\x0e \x01(\bR\rhidePoweredByJ\x04\b\x05\x10\x06R\x05links\"\x16\n" +
+	"\x06footer\x18\v \x01(\tR\x06footer\x127\n" +
+	"\ffooter_links\x18\f \x03(\v2\x14.seer.common.v1.LinkR\vfooterLinks\x12&\n" +
+	"\x0fhide_powered_by\x18\r \x01(\bR\rhidePoweredBy\"\x16\n" +
 	"\x14GetSiteConfigRequest\"G\n" +
 	"\x15GetSiteConfigResponse\x12.\n" +
 	"\x04site\x18\x01 \x01(\v2\x1a.seer.common.v1.SiteConfigR\x04site*\x7f\n" +
@@ -1831,7 +1823,7 @@ var file_seer_common_v1_common_proto_goTypes = []any{
 	(*HistoryBucket)(nil),              // 4: seer.common.v1.HistoryBucket
 	(*Link)(nil),                       // 5: seer.common.v1.Link
 	(*Endpoint)(nil),                   // 6: seer.common.v1.Endpoint
-	(*EndpointGroup)(nil),              // 7: seer.common.v1.EndpointGroup
+	(*Section)(nil),                    // 7: seer.common.v1.Section
 	(*DashboardSummary)(nil),           // 8: seer.common.v1.DashboardSummary
 	(*Dashboard)(nil),                  // 9: seer.common.v1.Dashboard
 	(*MaintenanceNotice)(nil),          // 10: seer.common.v1.MaintenanceNotice
@@ -1857,10 +1849,10 @@ var file_seer_common_v1_common_proto_depIdxs = []int32{
 	25, // 2: seer.common.v1.Endpoint.last_checked_at:type_name -> google.protobuf.Timestamp
 	4,  // 3: seer.common.v1.Endpoint.history:type_name -> seer.common.v1.HistoryBucket
 	5,  // 4: seer.common.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	6,  // 5: seer.common.v1.EndpointGroup.endpoints:type_name -> seer.common.v1.Endpoint
+	6,  // 5: seer.common.v1.Section.endpoints:type_name -> seer.common.v1.Endpoint
 	2,  // 6: seer.common.v1.DashboardSummary.visibility:type_name -> seer.common.v1.Visibility
 	2,  // 7: seer.common.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
-	7,  // 8: seer.common.v1.Dashboard.groups:type_name -> seer.common.v1.EndpointGroup
+	7,  // 8: seer.common.v1.Dashboard.sections:type_name -> seer.common.v1.Section
 	3,  // 9: seer.common.v1.Dashboard.history_range:type_name -> seer.common.v1.HistoryRange
 	10, // 10: seer.common.v1.Dashboard.maintenance:type_name -> seer.common.v1.MaintenanceNotice
 	25, // 11: seer.common.v1.MaintenanceNotice.start:type_name -> google.protobuf.Timestamp

@@ -1,16 +1,17 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, XIcon } from "lucide-react"
 import { useState, useTransition } from "react"
-import { FormProvider, useForm, useWatch } from "react-hook-form"
-import { formFields, ReadOnly, Section } from "@/components/config-form"
+import { type FieldPath, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form"
+import { formFields, type KeyOption, ReadOnly, Section } from "@/components/config-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { type DashboardFields, dashboardSchema, RANGE_OPTIONS, VISIBILITY_OPTIONS } from "@/lib/dashboard-form"
 import { keyFromName } from "@/lib/form-fields"
 import { saveDashboard } from "./actions"
 
-const { TextField, SelectField, CheckField } = formFields<DashboardFields>()
+const { TextField, SelectField, CheckField, KeyListField, SiteField } = formFields<DashboardFields>()
 
 type Props = {
   initial: DashboardFields
@@ -18,12 +19,16 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
-  // Endpoint groups per site key, for the groups hint. The top level is "".
-  groupsBySite: Record<string, string[]>
+  // Made by config sync for a config without dashboards.
+  implicit?: boolean
+  // Every endpoint, from the config file and the editor.
+  endpoints: KeyOption[]
+  // Keys of every site.
+  sites: string[]
   cancelHref: string
 }
 
-export function DashboardForm({ initial, existing = false, readOnly = false, groupsBySite, cancelHref }: Props) {
+export function DashboardForm({ initial, existing = false, readOnly = false, implicit = false, endpoints, sites, cancelHref }: Props) {
   const form = useForm<DashboardFields>({
     resolver: zodResolver(dashboardSchema),
     defaultValues: initial,
@@ -33,8 +38,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, gro
   const [error, setError] = useState<string>()
   // A new dashboard's key follows its title until the key is edited by hand.
   const [keyFollowsTitle, setKeyFollowsTitle] = useState(!existing)
-  const [key, site, visibility] = useWatch({ control: form.control, name: ["key", "site", "visibility"] })
-  const groups = groupsBySite[site.trim()] ?? []
+  const [key, visibility] = useWatch({ control: form.control, name: ["key", "visibility"] })
 
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
@@ -42,7 +46,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, gro
       const res = await saveDashboard(fields, { create: !existing })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
-        form.setError(name as keyof DashboardFields, { message }, { shouldFocus: true })
+        form.setError(name as FieldPath<DashboardFields>, { message }, { shouldFocus: true })
       }
     }),
   )
@@ -69,11 +73,11 @@ export function DashboardForm({ initial, existing = false, readOnly = false, gro
               onValueChange={(key) => setKeyFollowsTitle(key === "")}
             />
             <TextField name="description" label="Description" optional wide multiline hint="Shown above the endpoints." />
-            <TextField
+            <SiteField
               name="site"
               label="Site"
-              optional
-              hint="Key of the site it belongs to. Its groups only match that site's endpoints. Leave empty if you don't use sites."
+              sites={sites}
+              hint="The site shows it, after the dashboards the site lists."
             />
             <SelectField name="defaultRange" label="Default history range" options={RANGE_OPTIONS} />
             <SelectField name="visibility" label="Visibility" options={VISIBILITY_OPTIONS} />
@@ -93,26 +97,15 @@ export function DashboardForm({ initial, existing = false, readOnly = false, gro
             />
           </Section>
 
-          <Section title="Endpoints">
-            <TextField
-              name="groups"
-              label="Groups"
-              optional
-              multiline
-              hint={
-                groups.length
-                  ? `Endpoint groups shown, in order, one per line. On this site: ${groups.join(", ")}.`
-                  : "Endpoint groups shown, in order, one per line. No endpoints on this site have a group yet."
-              }
-            />
-            <TextField
-              name="endpointKeys"
-              label="Endpoints"
-              optional
-              multiline
-              mono
-              hint="Endpoint keys shown after the groups, one per line. They may be on any site."
-            />
+          <Section title="Sections">
+            {implicit ? (
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                The config file has no dashboards, so this dashboard shows every enabled endpoint not on a site, by name. That
+                includes endpoints made here.
+              </p>
+            ) : (
+              <SectionsField endpoints={endpoints} />
+            )}
           </Section>
 
           <Section title="Custom CSS" defaultOpen={initial.customCss !== ""}>
@@ -138,5 +131,62 @@ export function DashboardForm({ initial, existing = false, readOnly = false, gro
         </form>
       </FormProvider>
     </ReadOnly.Provider>
+  )
+}
+
+// The dashboard's sections, in order. Each one picks its endpoints from those
+// no other section has, since an endpoint is on a dashboard once.
+function SectionsField({ endpoints }: { endpoints: KeyOption[] }) {
+  const { control } = useFormContext<DashboardFields>()
+  const { fields, append, remove, move } = useFieldArray({ control, name: "sections" })
+  const sections = useWatch({ control, name: "sections" })
+  return (
+    <div className="grid gap-3 sm:col-span-2">
+      {fields.map((f, i) => {
+        const elsewhere = new Set(sections.flatMap((s, j) => (j === i ? [] : s.endpoints)))
+        return (
+          <div key={f.id} className="seer-dashboard-section grid gap-4 rounded-md border p-3 sm:grid-cols-2">
+            <div className="flex items-center gap-1 sm:col-span-2">
+              <span className="flex-1 text-sm font-medium">Section {i + 1}</span>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Move section ${i + 1} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                <ArrowUpIcon />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Move section ${i + 1} down`}
+                disabled={i === fields.length - 1}
+                onClick={() => move(i, i + 1)}
+              >
+                <ArrowDownIcon />
+              </Button>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove section ${i + 1}`} onClick={() => remove(i)}>
+                <XIcon />
+              </Button>
+            </div>
+            <TextField
+              name={`sections.${i}.title`}
+              label="Title"
+              optional
+              wide
+              hint="Shown above the section's endpoints. Visitors can collapse a titled section."
+            />
+            <KeyListField
+              name={`sections.${i}.endpoints`}
+              label="Endpoints"
+              noun="endpoint"
+              options={endpoints.filter((o) => !elsewhere.has(o.key))}
+              hint="Shown in this order. They may be on any site."
+            />
+          </div>
+        )
+      })}
+      {fields.length === 0 && <p className="text-sm text-muted-foreground">No sections. The dashboard shows no endpoints.</p>}
+      <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => append({ title: "", endpoints: [] })}>
+        <PlusIcon />
+        Add section
+      </Button>
+    </div>
   )
 }

@@ -19,7 +19,6 @@ func (Endpoint) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("key").Unique().NotEmpty(),
 		field.String("name"),
-		field.String("group_name").Default(""),
 		field.String("type"),
 		field.Int("interval_seconds").Positive(),
 		field.Bool("enabled").Default(true),

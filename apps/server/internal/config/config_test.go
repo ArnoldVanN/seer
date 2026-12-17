@@ -48,7 +48,7 @@ func TestExampleConfig(t *testing.T) {
 func TestDefaultsAndValidation(t *testing.T) {
 	c, err := Parse([]byte(`
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
   - { key: b, url: "tcp://b:1", conditions: ["[CONNECTED] == true"] }
 `))
 	if err != nil {
@@ -71,7 +71,7 @@ endpoints:
   - { key: dup, url: "x", conditions: ["a == b"] }
   - { key: linked, url: "x", conditions: ["a == b"], links: [{ name: Runbook }] }
 dashboards:
-  - { key: d, visibility: secret, endpoints: [nope], defaultRange: 2d }
+  - { key: d, visibility: secret, sections: [{ endpoints: [nope] }], defaultRange: 2d }
 `))
 	if err == nil {
 		t.Fatal("expected validation errors")
@@ -165,11 +165,11 @@ endpoints:
 func TestSites(t *testing.T) {
 	const eps = `
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
 `
 	c, err := Parse([]byte(eps + `
 ui: { title: Base, homeUrl: https://base, footerLinks: [{ name: Privacy, url: /privacy }], hidePoweredBy: true }
-dashboards: [{ key: one, groups: [web] }, { key: two, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }, { key: two, sections: [{ endpoints: [a] }] }]
 sites:
   - { key: first, dashboards: [one] }
   - { key: second, hosts: [Status.Example.com], ui: { title: Second, hidePoweredBy: false }, dashboards: [two] }
@@ -192,7 +192,7 @@ sites:
 	}
 
 	all, err := Parse([]byte(eps + `
-dashboards: [{ key: one, groups: [web] }, { key: two, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }, { key: two, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one] }, { key: admin, hosts: [x], dashboards: ["*"], private: true }]
 `))
 	if err != nil {
@@ -212,19 +212,19 @@ sites: [{ key: a, dashboards: [one] }, { key: admin, hosts: [x], dashboards: ["*
 
 	for name, cfg := range map[string]string{
 		"second site without hosts": `
-dashboards: [{ key: one, groups: [web] }, { key: two, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }, { key: two, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one] }, { key: b, dashboards: [two] }]`,
 		"duplicate host": `
-dashboards: [{ key: one, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, hosts: [x], dashboards: [one] }, { key: b, hosts: [x], dashboards: [one] }]`,
 		"dashboard on no site": `
-dashboards: [{ key: one, groups: [web] }, { key: two, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }, { key: two, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one] }]`,
 		"allowedGroups on a public site": `
-dashboards: [{ key: one, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one], allowedGroups: [x] }]`,
 		"unknown dashboard": `
-dashboards: [{ key: one, groups: [web] }]
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one, nope] }]`,
 	} {
 		if _, err := Parse([]byte(eps + cfg)); err == nil {
@@ -240,9 +240,9 @@ func TestDashboardCSSFile(t *testing.T) {
 	}
 	c, err := Parse([]byte(`
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
 dashboards:
-  - { key: one, groups: [web], customCss: ".inline{}", customCssFile: ` + f + ` }
+  - { key: one, sections: [{ endpoints: [a] }], customCss: ".inline{}", customCssFile: ` + f + ` }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -252,9 +252,9 @@ dashboards:
 	}
 	if _, err := Parse([]byte(`
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
 dashboards:
-  - { key: one, groups: [web], customCssFile: /nonexistent.css }
+  - { key: one, sections: [{ endpoints: [a] }], customCssFile: /nonexistent.css }
 `)); err == nil || !strings.Contains(err.Error(), "dashboards[0]") {
 		t.Errorf("missing file: err = %v, want one naming dashboards[0]", err)
 	}
@@ -267,7 +267,7 @@ func TestSiteCSSFile(t *testing.T) {
 	}
 	c, err := Parse([]byte(`
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
 ui: { customCss: ".base{}" }
 sites:
   - { key: s, dashboards: ["*"], ui: { customCss: ".inline{}", customCssFile: ` + f + ` } }
@@ -283,22 +283,22 @@ sites:
 func TestNestedSites(t *testing.T) {
 	c, err := Parse([]byte(`
 endpoints:
-  - { key: db, group: infra, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
+  - { key: db, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
 dashboards:
-  - { key: infra, groups: [infra] }
+  - { key: infra, sections: [{ title: Infra, endpoints: [db] }] }
 sites:
   - key: home
     endpoints:
-      - { key: portfolio, group: Sites, url: "https://a", conditions: ["[STATUS] == 200"] }
+      - { key: example-web, url: "https://a", conditions: ["[STATUS] == 200"] }
     dashboards:
-      - { key: home, groups: [Sites], endpoints: [db] }
+      - { key: home, sections: [{ title: Sites, endpoints: [example-web] }, { endpoints: [db] }] }
       - infra
   - key: acme
     hosts: [acme.test]
     endpoints:
-      - { key: acme-web, group: Sites, url: "https://b", conditions: ["[STATUS] == 200"] }
+      - { key: acme-web, url: "https://b", conditions: ["[STATUS] == 200"] }
     dashboards:
-      - { key: acme, groups: [Sites] }
+      - { key: acme, sections: [{ endpoints: [acme-web] }] }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -314,7 +314,7 @@ sites:
 		owner["dashboard "+d.Key] = d.Site
 	}
 	for k, want := range map[string]string{
-		"portfolio": "home", "acme-web": "acme", "db": "",
+		"example-web": "home", "acme-web": "acme", "db": "",
 		"dashboard home": "home", "dashboard acme": "acme", "dashboard infra": "",
 	} {
 		if owner[k] != want {
@@ -323,23 +323,75 @@ sites:
 	}
 
 	for name, cfg := range map[string]string{
-		"site dashboard using a top-level group": `
-endpoints: [{ key: db, group: infra, url: "tcp://db:1", conditions: ["[CONNECTED] == true"] }]
-sites: [{ key: a, dashboards: [{ key: d, groups: [infra] }] }]`,
+		"section with an unknown endpoint": `
+endpoints: [{ key: db, url: "tcp://db:1", conditions: ["[CONNECTED] == true"] }]
+sites: [{ key: a, dashboards: [{ key: d, sections: [{ endpoints: [nope] }] }] }]`,
 		"duplicate key across sites": `
 sites:
-  - { key: a, endpoints: [{ key: x, group: g, url: "https://a", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: da, groups: [g] }] }
-  - { key: b, hosts: [b], endpoints: [{ key: x, group: g, url: "https://b", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: db, groups: [g] }] }`,
+  - { key: a, endpoints: [{ key: x, url: "https://a", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: da, sections: [{ endpoints: [x] }] }] }
+  - { key: b, hosts: [b], endpoints: [{ key: x, url: "https://b", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: db, sections: [{ endpoints: [x] }] }] }`,
 		"unknown field in a nested dashboard": `
-endpoints: [{ key: e, group: g, url: "https://a", conditions: ["[STATUS] == 200"] }]
-dashboards: [{ key: top, groups: [g] }]
-sites: [{ key: a, dashboards: [top, { key: d, grups: [g] }] }]`,
+endpoints: [{ key: e, url: "https://a", conditions: ["[STATUS] == 200"] }]
+dashboards: [{ key: top, sections: [{ endpoints: [e] }] }]
+sites: [{ key: a, dashboards: [top, { key: d, sectons: [{ endpoints: [e] }] }] }]`,
 	} {
 		_, err := Parse([]byte(cfg))
 		if err == nil {
 			t.Errorf("%s: want an error", name)
 		} else {
 			t.Logf("%s: %v", name, err)
+		}
+	}
+}
+
+func TestSections(t *testing.T) {
+	c, err := Parse([]byte(`
+endpoints:
+  - { key: site, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: cdn, url: "https://b", conditions: ["[STATUS] == 200"] }
+  - { key: db, url: "tcp://db:1", conditions: ["[CONNECTED] == true"] }
+dashboards:
+  - key: one
+    sections:
+      - { title: Web, endpoints: [cdn, site] }
+      - { endpoints: [db] }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := c.DashboardByKey("one").Sections
+	if len(got) != 2 || got[0].Title != "Web" || !slices.Equal(got[0].Endpoints, []string{"cdn", "site"}) || got[1].Title != "" {
+		t.Errorf("sections = %+v", got)
+	}
+
+	implicit, err := Parse([]byte(`
+endpoints:
+  - { key: site, url: "https://a", conditions: ["[STATUS] == 200"] }
+  - { key: cdn, url: "https://b", conditions: ["[STATUS] == 200"] }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := implicit.Dashboards[0]; !d.TopLevelEndpoints || len(d.Sections) != 0 {
+		t.Errorf("implicit dashboard = %+v, want every top-level endpoint and no sections", d)
+	}
+	if _, err := Parse([]byte("ui: { title: X }\nendpoints: []\n")); err != nil {
+		t.Errorf("config without endpoints or dashboards: %v", err)
+	}
+
+	const eps = `
+endpoints:
+  - { key: site, url: "https://a", conditions: ["[STATUS] == 200"] }
+`
+	for name, c := range map[string]struct{ cfg, want string }{
+		"empty section": {eps + `
+dashboards: [{ key: one, sections: [{ title: Web }] }]`, "sections[0]: endpoints is required"},
+		"endpoint in two sections": {eps + `
+dashboards: [{ key: one, sections: [{ endpoints: [site] }, { endpoints: [site] }] }]`, "already on the dashboard"},
+	} {
+		_, err := Parse([]byte(c.cfg))
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want it to mention %q", name, err, c.want)
 		}
 	}
 }

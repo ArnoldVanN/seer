@@ -21,7 +21,6 @@ export type LinkView = { name: string; url: string }
 export type EndpointView = {
   key: string
   name: string
-  group: string
   description: string
   links: LinkView[]
   status: Status
@@ -38,7 +37,8 @@ export type DashboardView = {
   description: string
   // The range the history covers: the requested one or the dashboard's default.
   range: Range
-  groups: { name: string; endpoints: EndpointView[] }[]
+  // An untitled section has an empty title.
+  sections: { title: string; endpoints: EndpointView[] }[]
   // The dashboard's own CSS from config, if any.
   customCss: string
   maintenance: MaintenanceView[]

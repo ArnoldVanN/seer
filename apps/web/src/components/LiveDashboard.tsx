@@ -78,11 +78,11 @@ function matchesFilter(e: EndpointView, f: Filter): boolean {
   return true
 }
 
-function matchesQuery(e: EndpointView, group: string, q: string): boolean {
-  return !q || [e.name, e.key, e.description, group].some((s) => s.toLowerCase().includes(q))
+function matchesQuery(e: EndpointView, section: string, q: string): boolean {
+  return !q || [e.name, e.key, e.description, section].some((s) => s.toLowerCase().includes(q))
 }
 
-// Collapsed groups are remembered per dashboard in localStorage. Read through
+// Collapsed sections are remembered by title per dashboard in localStorage. Read through
 // useSyncExternalStore so the server render (everything expanded) hydrates
 // cleanly; the raw string is the snapshot so it's stable between reads.
 const COLLAPSE_EVENT = "seer:collapse"
@@ -101,13 +101,13 @@ function readCollapsed(storageKey: string): string {
     return "[]"
   }
 }
-function writeCollapsed(storageKey: string, groups: string[]) {
+function writeCollapsed(storageKey: string, titles: string[]) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(groups))
+    localStorage.setItem(storageKey, JSON.stringify(titles))
   } catch {}
   window.dispatchEvent(new Event(COLLAPSE_EVENT))
 }
-function useCollapsedGroups(dashboardKey: string) {
+function useCollapsedSections(dashboardKey: string) {
   const storageKey = `seer:collapsed:${dashboardKey}`
   const raw = useSyncExternalStore(
     subscribeCollapsed,
@@ -122,9 +122,9 @@ function useCollapsedGroups(dashboardKey: string) {
       return new Set<string>()
     }
   }, [raw])
-  const toggle = (group: string) => {
+  const toggle = (title: string) => {
     const next = new Set(collapsed)
-    if (!next.delete(group)) next.add(group)
+    if (!next.delete(title)) next.add(title)
     writeCollapsed(storageKey, [...next])
   }
   return [collapsed, toggle] as const
@@ -151,7 +151,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
     setFilterState(v)
     setUrlParam("status", v === "all" ? "" : v)
   }
-  const [collapsed, toggleGroup] = useCollapsedGroups(initial.key)
+  const [collapsed, toggleSection] = useCollapsedSections(initial.key)
   // n makes revealing the same endpoint again restart the highlight.
   const [highlight, setHighlight] = useState<{ key: string; n: number } | null>(null)
   const router = useRouter()
@@ -213,27 +213,27 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
     return () => abort.abort()
   }, [initial.key, scope, router])
 
-  const all = dash.groups.flatMap((g) => g.endpoints)
+  const all = dash.sections.flatMap((s) => s.endpoints)
   // Without the toolbar there's no way to see or undo a filter from the URL,
   // so ignore it.
   const toolbar = all.length >= TOOLBAR_MIN_ENDPOINTS
   const q = toolbar ? query.trim().toLowerCase() : ""
   const f = toolbar ? filter : "all"
   const filtering = q !== "" || f !== "all"
-  const groups = dash.groups
-    .map((g) => ({ ...g, shown: g.endpoints.filter((e) => matchesFilter(e, f) && matchesQuery(e, g.name, q)) }))
-    .filter((g) => g.shown.length > 0)
+  const sections = dash.sections
+    .map((s, i) => ({ ...s, i, shown: s.endpoints.filter((e) => matchesFilter(e, f) && matchesQuery(e, s.title, q)) }))
+    .filter((s) => s.shown.length > 0)
   // Shows an endpoint named in a maintenance notice: clears filters that hide
-  // it, expands its group, then scrolls to it and highlights it.
+  // it, expands its section, then scrolls to it and highlights it.
   const reveal = (key: string) => {
-    const g = dash.groups.find((g) => g.endpoints.some((e) => e.key === key))
-    const e = g?.endpoints.find((e) => e.key === key)
-    if (!g || !e) return
-    if (!matchesFilter(e, f) || !matchesQuery(e, g.name, q)) {
+    const s = dash.sections.find((s) => s.endpoints.some((e) => e.key === key))
+    const e = s?.endpoints.find((e) => e.key === key)
+    if (!s || !e) return
+    if (!matchesFilter(e, f) || !matchesQuery(e, s.title, q)) {
       setQuery("")
       setFilter("all")
     }
-    if (g.name && collapsed.has(g.name)) toggleGroup(g.name)
+    if (s.title && collapsed.has(s.title)) toggleSection(s.title)
     setHighlight((h) => ({ key, n: (h?.n ?? 0) + 1 }))
   }
   useEffect(() => {
@@ -307,24 +307,24 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
           <div className="seer-toolbar flex flex-wrap items-center gap-2 max-sm:order-first sm:ml-auto">{controls}</div>
         </div>
       )}
-      {groups.map((g) => {
-        // Filtering shows every match, even inside collapsed groups.
-        const open = !g.name || filtering || !collapsed.has(g.name)
+      {sections.map((s) => {
+        // Filtering shows every match, even inside collapsed sections.
+        const open = !s.title || filtering || !collapsed.has(s.title)
         return (
-          <section key={g.name} className="seer-group mb-6" data-group={g.name} data-collapsed={!open}>
-            {g.name && (
-              <GroupHeader
-                name={g.name}
-                endpoints={g.endpoints}
+          <section key={s.i} className="seer-section mb-6" data-section={s.title} data-collapsed={!open}>
+            {s.title && (
+              <SectionHeader
+                title={s.title}
+                endpoints={s.endpoints}
                 open={open}
                 disabled={filtering}
-                onToggle={() => toggleGroup(g.name)}
+                onToggle={() => toggleSection(s.title)}
               />
             )}
             {open && (
               <Card className="py-0">
                 <ul className="seer-endpoints divide-y">
-                  {g.shown.map((e) => (
+                  {s.shown.map((e) => (
                     <EndpointRow
                       key={highlight?.key === e.key ? `${e.key}:${highlight.n}` : e.key}
                       e={e}
@@ -340,7 +340,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
         )
       })}
       {all.length === 0 && <p className="seer-empty py-12 text-center text-muted-foreground">No endpoints on this dashboard yet.</p>}
-      {all.length > 0 && groups.length === 0 && (
+      {all.length > 0 && sections.length === 0 && (
         <div className="seer-empty flex flex-col items-center gap-3 py-12 text-muted-foreground">
           No endpoints match.
           <Button
@@ -359,16 +359,16 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
   )
 }
 
-// Group title that collapses the group. While collapsed it still shows how
-// many endpoints are up, so a hidden outage isn't missed.
-function GroupHeader({
-  name,
+// Section title that collapses the section. While collapsed it still shows
+// how many endpoints are up, so a hidden outage isn't missed.
+function SectionHeader({
+  title,
   endpoints,
   open,
   disabled,
   onToggle,
 }: {
-  name: string
+  title: string
   endpoints: EndpointView[]
   open: boolean
   disabled: boolean
@@ -395,10 +395,10 @@ function GroupHeader({
       onClick={onToggle}
       disabled={disabled}
       aria-expanded={open}
-      className="seer-group-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground"
+      className="seer-section-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground"
     >
       <ChevronRight className={cn("size-3.5 transition-transform", open && "rotate-90")} />
-      <span>{name}</span>
+      <span>{title}</span>
       {!open && (
         <span className="ml-auto flex items-center gap-2 tracking-normal normal-case">
           <span className="seer-status-dot" data-status={status} />
@@ -418,9 +418,9 @@ function applyUpdate(
 ): DashboardView {
   return {
     ...d,
-    groups: d.groups.map((g) => ({
-      ...g,
-      endpoints: g.endpoints.map((e) => {
+    sections: d.sections.map((s) => ({
+      ...s,
+      endpoints: s.endpoints.map((e) => {
         if (e.key !== key) return e
         // Count the check into the newest bar so it moves without a reload.
         const history = e.history.slice()

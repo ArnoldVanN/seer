@@ -9,23 +9,11 @@ import {
   type Endpoint,
   EndpointSchema,
 } from "@seer/protos/admin"
-import { LinkSchema } from "@seer/protos/common"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
-import { FieldError, keyField, lines, REQUIRED, siteField } from "./form-fields"
+import { FieldError, keyField, lines, linksField, linksToText, parseLinks, parses, REQUIRED, siteField } from "./form-fields"
 
 export { FieldError, keyFromName } from "./form-fields"
-
-// Checks a field with the same parser fieldsToEndpoint uses, so the client
-// and the server agree on what's valid.
-const parses = (parse: (s: string) => unknown) => (s: string) => {
-  try {
-    parse(s)
-    return true
-  } catch {
-    return false
-  }
-}
 
 const duration = z.string().trim().refine(parses((s) => parseDuration("", s)), "Use a duration like 30s, 1m or 1h30m")
 const requiredDuration = z.string().trim().min(1, REQUIRED).pipe(duration)
@@ -50,10 +38,9 @@ export const endpointSchema = z
   .object({
     key: keyField,
     name: z.string().trim().min(1, REQUIRED),
-    group: z.string(),
     site: siteField,
     description: z.string(),
-    links: z.string().refine(parses(parseLinks), "Each line needs a name, then the URL"),
+    links: linksField,
     type: z.string(),
     url: z.string(),
     interval: requiredDuration,
@@ -132,7 +119,6 @@ export const ALERT_DEFAULTS = { failureThreshold: "3", successThreshold: "2" }
 export const emptyEndpoint: EndpointFields = {
   key: "",
   name: "",
-  group: "",
   site: "",
   description: "",
   links: "",
@@ -166,10 +152,9 @@ export function endpointToFields(e: Endpoint): EndpointFields {
   return {
     key: e.key,
     name: e.name,
-    group: e.group,
     site: e.site,
     description: e.description,
-    links: e.links.map((l) => `${l.name} ${l.url}`).join("\n"),
+    links: linksToText(e.links),
     type: e.type || AUTO_TYPE,
     url: e.url,
     interval: formatDuration(e.interval),
@@ -223,7 +208,6 @@ export function fieldsToEndpoint(f: EndpointFields): Endpoint {
   return create(EndpointSchema, {
     key: f.key.trim(),
     name: f.name.trim(),
-    group: f.group.trim(),
     site: f.site.trim(),
     description: f.description.trim(),
     links: parseLinks(f.links),
@@ -259,14 +243,6 @@ export function fieldsToEndpoint(f: EndpointFields): Endpoint {
         description: a.description.trim(),
       })
     }),
-  })
-}
-
-function parseLinks(s: string) {
-  return lines(s).map((l, i) => {
-    const at = l.search(/\s+\S+$/)
-    if (at < 0) throw new FieldError(`Links, line ${i + 1}: give a name, then the URL`)
-    return create(LinkSchema, { name: l.slice(0, at).trim(), url: l.slice(at).trim() })
   })
 }
 

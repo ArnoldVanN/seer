@@ -7,7 +7,6 @@ description: What to check, how often, and what counts as up.
 endpoints:
   - key: api
     name: API
-    group: api
     url: https://api.example.com/health
     interval: 30s
     conditions:
@@ -20,7 +19,6 @@ endpoints:
 |---|---|---|
 | `key` | required | Stable id (`[a-z0-9_-]`). Renaming it starts a new history. |
 | `name` | key | |
-| `group` | `""` | |
 | `description` | | Shown under the name on dashboards and on the endpoint's page. |
 | `links` | | `[{name, url}]`, shown as buttons on the endpoint's page, e.g. a runbook or the service itself. |
 | `type` | from URL | `http`, `tcp` (`tcp://host:port`), `dns` (`dns://server`), `icmp` (`icmp://host`), `ssh` (`ssh://host`), `tls` (`tls://host:port`), `starttls` (`starttls://host:port`), `websocket` (`ws://` or `wss://`), `grpc` (`grpc://host:port` or `grpcs://`), or `push` when there's a `token` and no URL. |

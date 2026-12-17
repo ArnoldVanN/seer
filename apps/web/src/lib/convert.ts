@@ -55,7 +55,6 @@ export function toEndpoint(e: Endpoint): EndpointView {
   return {
     key: e.key,
     name: e.name,
-    group: e.group,
     description: e.description,
     links: toLinks(e.links),
     status: toStatus(e.status),
@@ -83,7 +82,7 @@ export function toDashboard(d: Dashboard): DashboardView {
     visibility: vis(d.visibility),
     description: d.description,
     range: fromRange(d.historyRange),
-    groups: d.groups.map((g) => ({ name: g.name, endpoints: g.endpoints.map(toEndpoint) })),
+    sections: d.sections.map((s) => ({ title: s.title, endpoints: s.endpoints.map(toEndpoint) })),
     customCss: d.customCss,
     maintenance: d.maintenance.map(toMaintenance),
   }

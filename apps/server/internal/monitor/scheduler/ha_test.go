@@ -80,7 +80,7 @@ func TestHA(t *testing.T) {
 	cfg := &config.Config{}
 	for i := range n {
 		e := config.Endpoint{
-			Key: fmt.Sprintf("ep-%02d", i), Name: fmt.Sprintf("ep %d", i), Group: "g", Type: "http",
+			Key: fmt.Sprintf("ep-%02d", i), Name: fmt.Sprintf("ep %d", i), Type: "http",
 			URL: srv.URL, Method: "GET", Interval: config.Duration(time.Second), Timeout: config.Duration(time.Second),
 			Conditions: []string{"[STATUS] == 200"}, FailureThreshold: 1, SuccessThreshold: 1,
 		}
@@ -90,7 +90,11 @@ func TestHA(t *testing.T) {
 		}
 		cfg.Endpoints = append(cfg.Endpoints, e)
 	}
-	cfg.Dashboards = []config.Dashboard{{Key: "default", Title: "x", Visibility: "public", Groups: []string{"g"}}}
+	keys := make([]string, n)
+	for i, e := range cfg.Endpoints {
+		keys[i] = e.Key
+	}
+	cfg.Dashboards = []config.Dashboard{{Key: "default", Title: "x", Visibility: "public", Sections: []config.Section{{Endpoints: keys}}}}
 	cfg.Hash = "test"
 	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
 		t.Fatal(err)
@@ -217,14 +221,14 @@ func TestPushHA(t *testing.T) {
 
 	period := 1500 * time.Millisecond
 	spec := config.Endpoint{
-		Key: "cron", Name: "cron", Group: "g", Type: "push", Token: "0123456789abcdef",
+		Key: "cron", Name: "cron", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Second), Grace: config.Duration(500 * time.Millisecond),
 		Timeout: config.Duration(time.Second), FailureThreshold: 1, SuccessThreshold: 1,
 		Alerts: []config.Alert{{Type: "test", FailureThreshold: 1, SuccessThreshold: 1}},
 	}
 	cfg := &config.Config{
 		Endpoints:  []config.Endpoint{spec},
-		Dashboards: []config.Dashboard{{Key: "default", Title: "x", Visibility: "public", Groups: []string{"g"}}},
+		Dashboards: []config.Dashboard{{Key: "default", Title: "x", Visibility: "public", Sections: []config.Section{{Endpoints: []string{"cron"}}}}},
 		Hash:       "test",
 	}
 	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {

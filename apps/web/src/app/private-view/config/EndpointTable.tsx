@@ -17,7 +17,6 @@ export type EndpointRow = {
   key: string
   href: string
   name: string
-  group: string
   site: string
   type: string
   editable: boolean
@@ -36,7 +35,6 @@ const columns: ColumnDef<EndpointRow>[] = [
       </Link>
     ),
   },
-  { accessorKey: "group", header: "Group" },
   {
     accessorKey: "site",
     header: "Site",

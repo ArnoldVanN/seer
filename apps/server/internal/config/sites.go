@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -25,11 +27,9 @@ type Site struct {
 	// keys of dashboards defined elsewhere ("*" for every dashboard). Public
 	// ones are on the site's root, private ones under the private path prefix.
 	DashboardEntries []SiteDashboard `yaml:"dashboards"`
-	// Endpoints owned by this site. Its dashboards match groups among these
-	// only, so two sites can each have a group with the same name.
+	// Endpoints owned by this site. Their alerts and metrics name it.
 	Endpoints []Endpoint `yaml:"endpoints"`
-	// Maintenance windows owned by this site. Their groups match among the
-	// site's endpoints, like its dashboards'.
+	// Maintenance windows owned by this site.
 	Maintenance []Maintenance `yaml:"maintenance"`
 
 	// Resolved dashboard keys, in order.
@@ -137,6 +137,22 @@ func NormalizeHost(h string) string {
 		return host
 	}
 	return h
+}
+
+var hostnamePattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$`)
+
+// ValidHost reports whether h is a hostname or IP address, with an optional
+// port. NormalizeHost alone would turn a pasted URL like
+// https://status.example.com into the host "https".
+func ValidHost(h string) bool {
+	h = strings.ToLower(strings.TrimSpace(h))
+	if host, port, err := net.SplitHostPort(h); err == nil {
+		if _, err := strconv.ParseUint(port, 10, 16); err != nil {
+			return false
+		}
+		h = host
+	}
+	return net.ParseIP(h) != nil || hostnamePattern.MatchString(h)
 }
 
 // applySiteDefaults runs after dashboard defaults. Without sites, everything

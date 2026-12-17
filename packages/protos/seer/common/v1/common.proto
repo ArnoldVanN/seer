@@ -71,19 +71,20 @@ message Link {
 message Endpoint {
   string key = 1;
   string name = 2;
-  string group = 3;
-  Status status = 4;
-  google.protobuf.Timestamp last_checked_at = 5;
-  int64 last_response_time_ms = 6;
+  Status status = 3;
+  google.protobuf.Timestamp last_checked_at = 4;
+  int64 last_response_time_ms = 5;
   // Uptime over the requested history range, 0..1.
-  double uptime = 7;
-  repeated HistoryBucket history = 8;
-  string description = 9;
-  repeated Link links = 10;
+  double uptime = 6;
+  repeated HistoryBucket history = 7;
+  string description = 8;
+  repeated Link links = 9;
 }
 
-message EndpointGroup {
-  string name = 1;
+// A titled part of a dashboard.
+message Section {
+  // Empty for an untitled section.
+  string title = 1;
   repeated Endpoint endpoints = 2;
 }
 
@@ -97,7 +98,7 @@ message Dashboard {
   string key = 1;
   string title = 2;
   Visibility visibility = 3;
-  repeated EndpointGroup groups = 4;
+  repeated Section sections = 4;
   // CSS for this dashboard's page, after the site's.
   string custom_css = 5;
   string description = 6;
@@ -183,32 +184,28 @@ message StatusEvent {
 }
 
 message SiteConfig {
-  // Was a list of header links, replaced by home_url.
-  reserved 5;
-  reserved "links";
-
   string title = 1;
   string description = 2;
   // Empty shows the default Seer logo and "none" hides it.
   string logo_url = 3;
   string favicon_url = 4;
   // User CSS, loaded after the built-in styles.
-  string custom_css = 6;
+  string custom_css = 5;
   // Logo for dark mode. Empty uses logo_url.
-  string logo_dark_url = 7;
+  string logo_dark_url = 6;
   // Where the logo links to, e.g. the main site. Empty links to the status page.
-  string home_url = 8;
+  string home_url = 7;
   // The site this config is for. See Config.sites.
-  string key = 9;
+  string key = 8;
   // Everything on the site needs sign-in, public dashboards included.
-  bool private = 10;
+  bool private = 9;
   // The site lists at least one private dashboard, so its private path
   // prefix serves at least one page.
-  bool has_private = 11;
+  bool has_private = 10;
   // Footer text and links, shown above the "Powered by Seer" credit.
-  string footer = 12;
-  repeated Link footer_links = 13;
-  bool hide_powered_by = 14;
+  string footer = 11;
+  repeated Link footer_links = 12;
+  bool hide_powered_by = 13;
 }
 
 message GetSiteConfigRequest {}

@@ -39,6 +39,8 @@ const (
 	AdminServiceDeleteSiteProcedure = "/seer.admin.v1.AdminService/DeleteSite"
 	// AdminServiceListSitesProcedure is the fully-qualified name of the AdminService's ListSites RPC.
 	AdminServiceListSitesProcedure = "/seer.admin.v1.AdminService/ListSites"
+	// AdminServiceGetSiteProcedure is the fully-qualified name of the AdminService's GetSite RPC.
+	AdminServiceGetSiteProcedure = "/seer.admin.v1.AdminService/GetSite"
 	// AdminServicePutDashboardProcedure is the fully-qualified name of the AdminService's PutDashboard
 	// RPC.
 	AdminServicePutDashboardProcedure = "/seer.admin.v1.AdminService/PutDashboard"
@@ -88,6 +90,8 @@ type AdminServiceClient interface {
 	PutSite(context.Context, *connect.Request[v1.PutSiteRequest]) (*connect.Response[v1.PutSiteResponse], error)
 	DeleteSite(context.Context, *connect.Request[v1.DeleteSiteRequest]) (*connect.Response[v1.DeleteSiteResponse], error)
 	ListSites(context.Context, *connect.Request[v1.ListSitesRequest]) (*connect.Response[v1.ListSitesResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetSite(context.Context, *connect.Request[v1.GetSiteRequest]) (*connect.Response[v1.GetSiteResponse], error)
 	PutDashboard(context.Context, *connect.Request[v1.PutDashboardRequest]) (*connect.Response[v1.PutDashboardResponse], error)
 	DeleteDashboard(context.Context, *connect.Request[v1.DeleteDashboardRequest]) (*connect.Response[v1.DeleteDashboardResponse], error)
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
@@ -134,6 +138,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+AdminServiceListSitesProcedure,
 			connect.WithSchema(adminServiceMethods.ByName("ListSites")),
+			connect.WithClientOptions(opts...),
+		),
+		getSite: connect.NewClient[v1.GetSiteRequest, v1.GetSiteResponse](
+			httpClient,
+			baseURL+AdminServiceGetSiteProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetSite")),
 			connect.WithClientOptions(opts...),
 		),
 		putDashboard: connect.NewClient[v1.PutDashboardRequest, v1.PutDashboardResponse](
@@ -228,6 +238,7 @@ type adminServiceClient struct {
 	putSite                 *connect.Client[v1.PutSiteRequest, v1.PutSiteResponse]
 	deleteSite              *connect.Client[v1.DeleteSiteRequest, v1.DeleteSiteResponse]
 	listSites               *connect.Client[v1.ListSitesRequest, v1.ListSitesResponse]
+	getSite                 *connect.Client[v1.GetSiteRequest, v1.GetSiteResponse]
 	putDashboard            *connect.Client[v1.PutDashboardRequest, v1.PutDashboardResponse]
 	deleteDashboard         *connect.Client[v1.DeleteDashboardRequest, v1.DeleteDashboardResponse]
 	listDashboards          *connect.Client[v1.ListDashboardsRequest, v1.ListDashboardsResponse]
@@ -257,6 +268,11 @@ func (c *adminServiceClient) DeleteSite(ctx context.Context, req *connect.Reques
 // ListSites calls seer.admin.v1.AdminService.ListSites.
 func (c *adminServiceClient) ListSites(ctx context.Context, req *connect.Request[v1.ListSitesRequest]) (*connect.Response[v1.ListSitesResponse], error) {
 	return c.listSites.CallUnary(ctx, req)
+}
+
+// GetSite calls seer.admin.v1.AdminService.GetSite.
+func (c *adminServiceClient) GetSite(ctx context.Context, req *connect.Request[v1.GetSiteRequest]) (*connect.Response[v1.GetSiteResponse], error) {
+	return c.getSite.CallUnary(ctx, req)
 }
 
 // PutDashboard calls seer.admin.v1.AdminService.PutDashboard.
@@ -334,6 +350,8 @@ type AdminServiceHandler interface {
 	PutSite(context.Context, *connect.Request[v1.PutSiteRequest]) (*connect.Response[v1.PutSiteResponse], error)
 	DeleteSite(context.Context, *connect.Request[v1.DeleteSiteRequest]) (*connect.Response[v1.DeleteSiteResponse], error)
 	ListSites(context.Context, *connect.Request[v1.ListSitesRequest]) (*connect.Response[v1.ListSitesResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetSite(context.Context, *connect.Request[v1.GetSiteRequest]) (*connect.Response[v1.GetSiteResponse], error)
 	PutDashboard(context.Context, *connect.Request[v1.PutDashboardRequest]) (*connect.Response[v1.PutDashboardResponse], error)
 	DeleteDashboard(context.Context, *connect.Request[v1.DeleteDashboardRequest]) (*connect.Response[v1.DeleteDashboardResponse], error)
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
@@ -376,6 +394,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		AdminServiceListSitesProcedure,
 		svc.ListSites,
 		connect.WithSchema(adminServiceMethods.ByName("ListSites")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceGetSiteHandler := connect.NewUnaryHandler(
+		AdminServiceGetSiteProcedure,
+		svc.GetSite,
+		connect.WithSchema(adminServiceMethods.ByName("GetSite")),
 		connect.WithHandlerOptions(opts...),
 	)
 	adminServicePutDashboardHandler := connect.NewUnaryHandler(
@@ -470,6 +494,8 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceDeleteSiteHandler.ServeHTTP(w, r)
 		case AdminServiceListSitesProcedure:
 			adminServiceListSitesHandler.ServeHTTP(w, r)
+		case AdminServiceGetSiteProcedure:
+			adminServiceGetSiteHandler.ServeHTTP(w, r)
 		case AdminServicePutDashboardProcedure:
 			adminServicePutDashboardHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteDashboardProcedure:
@@ -517,6 +543,10 @@ func (UnimplementedAdminServiceHandler) DeleteSite(context.Context, *connect.Req
 
 func (UnimplementedAdminServiceHandler) ListSites(context.Context, *connect.Request[v1.ListSitesRequest]) (*connect.Response[v1.ListSitesResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListSites is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) GetSite(context.Context, *connect.Request[v1.GetSiteRequest]) (*connect.Response[v1.GetSiteResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetSite is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) PutDashboard(context.Context, *connect.Request[v1.PutDashboardRequest]) (*connect.Response[v1.PutDashboardResponse], error) {

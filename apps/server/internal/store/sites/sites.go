@@ -202,10 +202,11 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 		}
 		if r.AllDashboards {
 			st.Dashboards = all
-		} else if r.Source == site.SourceConfig {
-			// Only the config file changes a config site's list, so dashboards
-			// made through the admin API or the web app's editor that name the
-			// site are listed after it. An API site lists exactly its own.
+		} else {
+			// A site shows the dashboards that belong to it, plus the others
+			// it lists. Its list sets the order, and dashboards it omits that
+			// belong to it come after, so a config site also shows those made
+			// in the editor or through the admin API.
 			extra := bySite[r.Key]
 			if r.TopLevelDashboards {
 				extra = append(slices.Clone(extra), bySite[""]...)

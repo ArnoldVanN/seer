@@ -57,7 +57,7 @@ The body is the event as JSON:
   "alertType": "webhook",
   "endpointKey": "api",
   "endpointName": "API",
-  "group": "core",
+  "site": "acme",
   "description": "Paging the API team",
   "at": "2026-10-29T08:00:00Z",
   "url": "https://api.acme.com/health",
@@ -66,13 +66,16 @@ The body is the event as JSON:
 }
 ```
 
-`kind` is `triggered` or `resolved`. A triggered event lists the conditions
+`site` is the key of the [site](/docs/configuration/sites) the endpoint is
+defined in, and is omitted at the top level. `kind` is `triggered` or `resolved`. A triggered event lists the conditions
 that failed, with the value each one saw, how many checks in a row failed,
 and `error` if the check couldn't reach the endpoint at all. A resolved event
 has none of those, but has `downSince` when Seer knows when the endpoint went
 down. Any non-2xx response counts as a failure.
 
-Slack, Discord and email show the same details as fields.
+Slack, Discord and email show the same details as fields. Their titles start with
+the site when there is one, as in `acme / API is down`, so endpoints with the
+same name on different sites can be told apart.
 
 ## slack
 

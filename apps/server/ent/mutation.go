@@ -1022,10 +1022,9 @@ type DashboardMutation struct {
 	visibility           *dashboard.Visibility
 	position             *int
 	addposition          *int
-	groups               *[]string
-	appendgroups         []string
-	endpoint_keys        *[]string
-	appendendpoint_keys  []string
+	sections             *[]schema.Section
+	appendsections       []schema.Section
+	top_level_endpoints  *bool
 	allowed_groups       *[]string
 	appendallowed_groups []string
 	site                 *string
@@ -1302,134 +1301,105 @@ func (m *DashboardMutation) ResetPosition() {
 	m.addposition = nil
 }
 
-// SetGroups sets the "groups" field.
-func (m *DashboardMutation) SetGroups(s []string) {
-	m.groups = &s
-	m.appendgroups = nil
+// SetSections sets the "sections" field.
+func (m *DashboardMutation) SetSections(s []schema.Section) {
+	m.sections = &s
+	m.appendsections = nil
 }
 
-// Groups returns the value of the "groups" field in the mutation.
-func (m *DashboardMutation) Groups() (r []string, exists bool) {
-	v := m.groups
+// Sections returns the value of the "sections" field in the mutation.
+func (m *DashboardMutation) Sections() (r []schema.Section, exists bool) {
+	v := m.sections
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldGroups returns the old "groups" field's value of the Dashboard entity.
+// OldSections returns the old "sections" field's value of the Dashboard entity.
 // If the Dashboard object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DashboardMutation) OldGroups(ctx context.Context) (v []string, err error) {
+func (m *DashboardMutation) OldSections(ctx context.Context) (v []schema.Section, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGroups is only allowed on UpdateOne operations")
+		return v, errors.New("OldSections is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGroups requires an ID field in the mutation")
+		return v, errors.New("OldSections requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGroups: %w", err)
+		return v, fmt.Errorf("querying old value for OldSections: %w", err)
 	}
-	return oldValue.Groups, nil
+	return oldValue.Sections, nil
 }
 
-// AppendGroups adds s to the "groups" field.
-func (m *DashboardMutation) AppendGroups(s []string) {
-	m.appendgroups = append(m.appendgroups, s...)
+// AppendSections adds s to the "sections" field.
+func (m *DashboardMutation) AppendSections(s []schema.Section) {
+	m.appendsections = append(m.appendsections, s...)
 }
 
-// AppendedGroups returns the list of values that were appended to the "groups" field in this mutation.
-func (m *DashboardMutation) AppendedGroups() ([]string, bool) {
-	if len(m.appendgroups) == 0 {
+// AppendedSections returns the list of values that were appended to the "sections" field in this mutation.
+func (m *DashboardMutation) AppendedSections() ([]schema.Section, bool) {
+	if len(m.appendsections) == 0 {
 		return nil, false
 	}
-	return m.appendgroups, true
+	return m.appendsections, true
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (m *DashboardMutation) ClearGroups() {
-	m.groups = nil
-	m.appendgroups = nil
-	m.clearedFields[dashboard.FieldGroups] = struct{}{}
+// ClearSections clears the value of the "sections" field.
+func (m *DashboardMutation) ClearSections() {
+	m.sections = nil
+	m.appendsections = nil
+	m.clearedFields[dashboard.FieldSections] = struct{}{}
 }
 
-// GroupsCleared returns if the "groups" field was cleared in this mutation.
-func (m *DashboardMutation) GroupsCleared() bool {
-	_, ok := m.clearedFields[dashboard.FieldGroups]
+// SectionsCleared returns if the "sections" field was cleared in this mutation.
+func (m *DashboardMutation) SectionsCleared() bool {
+	_, ok := m.clearedFields[dashboard.FieldSections]
 	return ok
 }
 
-// ResetGroups resets all changes to the "groups" field.
-func (m *DashboardMutation) ResetGroups() {
-	m.groups = nil
-	m.appendgroups = nil
-	delete(m.clearedFields, dashboard.FieldGroups)
+// ResetSections resets all changes to the "sections" field.
+func (m *DashboardMutation) ResetSections() {
+	m.sections = nil
+	m.appendsections = nil
+	delete(m.clearedFields, dashboard.FieldSections)
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (m *DashboardMutation) SetEndpointKeys(s []string) {
-	m.endpoint_keys = &s
-	m.appendendpoint_keys = nil
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (m *DashboardMutation) SetTopLevelEndpoints(b bool) {
+	m.top_level_endpoints = &b
 }
 
-// EndpointKeys returns the value of the "endpoint_keys" field in the mutation.
-func (m *DashboardMutation) EndpointKeys() (r []string, exists bool) {
-	v := m.endpoint_keys
+// TopLevelEndpoints returns the value of the "top_level_endpoints" field in the mutation.
+func (m *DashboardMutation) TopLevelEndpoints() (r bool, exists bool) {
+	v := m.top_level_endpoints
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldEndpointKeys returns the old "endpoint_keys" field's value of the Dashboard entity.
+// OldTopLevelEndpoints returns the old "top_level_endpoints" field's value of the Dashboard entity.
 // If the Dashboard object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DashboardMutation) OldEndpointKeys(ctx context.Context) (v []string, err error) {
+func (m *DashboardMutation) OldTopLevelEndpoints(ctx context.Context) (v bool, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEndpointKeys is only allowed on UpdateOne operations")
+		return v, errors.New("OldTopLevelEndpoints is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEndpointKeys requires an ID field in the mutation")
+		return v, errors.New("OldTopLevelEndpoints requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEndpointKeys: %w", err)
+		return v, fmt.Errorf("querying old value for OldTopLevelEndpoints: %w", err)
 	}
-	return oldValue.EndpointKeys, nil
+	return oldValue.TopLevelEndpoints, nil
 }
 
-// AppendEndpointKeys adds s to the "endpoint_keys" field.
-func (m *DashboardMutation) AppendEndpointKeys(s []string) {
-	m.appendendpoint_keys = append(m.appendendpoint_keys, s...)
-}
-
-// AppendedEndpointKeys returns the list of values that were appended to the "endpoint_keys" field in this mutation.
-func (m *DashboardMutation) AppendedEndpointKeys() ([]string, bool) {
-	if len(m.appendendpoint_keys) == 0 {
-		return nil, false
-	}
-	return m.appendendpoint_keys, true
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (m *DashboardMutation) ClearEndpointKeys() {
-	m.endpoint_keys = nil
-	m.appendendpoint_keys = nil
-	m.clearedFields[dashboard.FieldEndpointKeys] = struct{}{}
-}
-
-// EndpointKeysCleared returns if the "endpoint_keys" field was cleared in this mutation.
-func (m *DashboardMutation) EndpointKeysCleared() bool {
-	_, ok := m.clearedFields[dashboard.FieldEndpointKeys]
-	return ok
-}
-
-// ResetEndpointKeys resets all changes to the "endpoint_keys" field.
-func (m *DashboardMutation) ResetEndpointKeys() {
-	m.endpoint_keys = nil
-	m.appendendpoint_keys = nil
-	delete(m.clearedFields, dashboard.FieldEndpointKeys)
+// ResetTopLevelEndpoints resets all changes to the "top_level_endpoints" field.
+func (m *DashboardMutation) ResetTopLevelEndpoints() {
+	m.top_level_endpoints = nil
 }
 
 // SetAllowedGroups sets the "allowed_groups" field.
@@ -1760,11 +1730,11 @@ func (m *DashboardMutation) Fields() []string {
 	if m.position != nil {
 		fields = append(fields, dashboard.FieldPosition)
 	}
-	if m.groups != nil {
-		fields = append(fields, dashboard.FieldGroups)
+	if m.sections != nil {
+		fields = append(fields, dashboard.FieldSections)
 	}
-	if m.endpoint_keys != nil {
-		fields = append(fields, dashboard.FieldEndpointKeys)
+	if m.top_level_endpoints != nil {
+		fields = append(fields, dashboard.FieldTopLevelEndpoints)
 	}
 	if m.allowed_groups != nil {
 		fields = append(fields, dashboard.FieldAllowedGroups)
@@ -1803,10 +1773,10 @@ func (m *DashboardMutation) Field(name string) (ent.Value, bool) {
 		return m.Visibility()
 	case dashboard.FieldPosition:
 		return m.Position()
-	case dashboard.FieldGroups:
-		return m.Groups()
-	case dashboard.FieldEndpointKeys:
-		return m.EndpointKeys()
+	case dashboard.FieldSections:
+		return m.Sections()
+	case dashboard.FieldTopLevelEndpoints:
+		return m.TopLevelEndpoints()
 	case dashboard.FieldAllowedGroups:
 		return m.AllowedGroups()
 	case dashboard.FieldSite:
@@ -1838,10 +1808,10 @@ func (m *DashboardMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldVisibility(ctx)
 	case dashboard.FieldPosition:
 		return m.OldPosition(ctx)
-	case dashboard.FieldGroups:
-		return m.OldGroups(ctx)
-	case dashboard.FieldEndpointKeys:
-		return m.OldEndpointKeys(ctx)
+	case dashboard.FieldSections:
+		return m.OldSections(ctx)
+	case dashboard.FieldTopLevelEndpoints:
+		return m.OldTopLevelEndpoints(ctx)
 	case dashboard.FieldAllowedGroups:
 		return m.OldAllowedGroups(ctx)
 	case dashboard.FieldSite:
@@ -1893,19 +1863,19 @@ func (m *DashboardMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetPosition(v)
 		return nil
-	case dashboard.FieldGroups:
-		v, ok := value.([]string)
+	case dashboard.FieldSections:
+		v, ok := value.([]schema.Section)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetGroups(v)
+		m.SetSections(v)
 		return nil
-	case dashboard.FieldEndpointKeys:
-		v, ok := value.([]string)
+	case dashboard.FieldTopLevelEndpoints:
+		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEndpointKeys(v)
+		m.SetTopLevelEndpoints(v)
 		return nil
 	case dashboard.FieldAllowedGroups:
 		v, ok := value.([]string)
@@ -2001,11 +1971,8 @@ func (m *DashboardMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *DashboardMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(dashboard.FieldGroups) {
-		fields = append(fields, dashboard.FieldGroups)
-	}
-	if m.FieldCleared(dashboard.FieldEndpointKeys) {
-		fields = append(fields, dashboard.FieldEndpointKeys)
+	if m.FieldCleared(dashboard.FieldSections) {
+		fields = append(fields, dashboard.FieldSections)
 	}
 	if m.FieldCleared(dashboard.FieldAllowedGroups) {
 		fields = append(fields, dashboard.FieldAllowedGroups)
@@ -2024,11 +1991,8 @@ func (m *DashboardMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *DashboardMutation) ClearField(name string) error {
 	switch name {
-	case dashboard.FieldGroups:
-		m.ClearGroups()
-		return nil
-	case dashboard.FieldEndpointKeys:
-		m.ClearEndpointKeys()
+	case dashboard.FieldSections:
+		m.ClearSections()
 		return nil
 	case dashboard.FieldAllowedGroups:
 		m.ClearAllowedGroups()
@@ -2053,11 +2017,11 @@ func (m *DashboardMutation) ResetField(name string) error {
 	case dashboard.FieldPosition:
 		m.ResetPosition()
 		return nil
-	case dashboard.FieldGroups:
-		m.ResetGroups()
+	case dashboard.FieldSections:
+		m.ResetSections()
 		return nil
-	case dashboard.FieldEndpointKeys:
-		m.ResetEndpointKeys()
+	case dashboard.FieldTopLevelEndpoints:
+		m.ResetTopLevelEndpoints()
 		return nil
 	case dashboard.FieldAllowedGroups:
 		m.ResetAllowedGroups()
@@ -2140,7 +2104,6 @@ type EndpointMutation struct {
 	id                   *int
 	key                  *string
 	name                 *string
-	group_name           *string
 	_type                *string
 	interval_seconds     *int
 	addinterval_seconds  *int
@@ -2336,42 +2299,6 @@ func (m *EndpointMutation) OldName(ctx context.Context) (v string, err error) {
 // ResetName resets all changes to the "name" field.
 func (m *EndpointMutation) ResetName() {
 	m.name = nil
-}
-
-// SetGroupName sets the "group_name" field.
-func (m *EndpointMutation) SetGroupName(s string) {
-	m.group_name = &s
-}
-
-// GroupName returns the value of the "group_name" field in the mutation.
-func (m *EndpointMutation) GroupName() (r string, exists bool) {
-	v := m.group_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGroupName returns the old "group_name" field's value of the Endpoint entity.
-// If the Endpoint object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EndpointMutation) OldGroupName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGroupName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGroupName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGroupName: %w", err)
-	}
-	return oldValue.GroupName, nil
-}
-
-// ResetGroupName resets all changes to the "group_name" field.
-func (m *EndpointMutation) ResetGroupName() {
-	m.group_name = nil
 }
 
 // SetType sets the "type" field.
@@ -2966,15 +2893,12 @@ func (m *EndpointMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EndpointMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 11)
 	if m.key != nil {
 		fields = append(fields, endpoint.FieldKey)
 	}
 	if m.name != nil {
 		fields = append(fields, endpoint.FieldName)
-	}
-	if m.group_name != nil {
-		fields = append(fields, endpoint.FieldGroupName)
 	}
 	if m._type != nil {
 		fields = append(fields, endpoint.FieldType)
@@ -3015,8 +2939,6 @@ func (m *EndpointMutation) Field(name string) (ent.Value, bool) {
 		return m.Key()
 	case endpoint.FieldName:
 		return m.Name()
-	case endpoint.FieldGroupName:
-		return m.GroupName()
 	case endpoint.FieldType:
 		return m.GetType()
 	case endpoint.FieldIntervalSeconds:
@@ -3048,8 +2970,6 @@ func (m *EndpointMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldKey(ctx)
 	case endpoint.FieldName:
 		return m.OldName(ctx)
-	case endpoint.FieldGroupName:
-		return m.OldGroupName(ctx)
 	case endpoint.FieldType:
 		return m.OldType(ctx)
 	case endpoint.FieldIntervalSeconds:
@@ -3090,13 +3010,6 @@ func (m *EndpointMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
-		return nil
-	case endpoint.FieldGroupName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGroupName(v)
 		return nil
 	case endpoint.FieldType:
 		v, ok := value.(string)
@@ -3239,9 +3152,6 @@ func (m *EndpointMutation) ResetField(name string) error {
 		return nil
 	case endpoint.FieldName:
 		m.ResetName()
-		return nil
-	case endpoint.FieldGroupName:
-		m.ResetGroupName()
 		return nil
 	case endpoint.FieldType:
 		m.ResetType()

@@ -24,7 +24,6 @@ config:
   endpoints: []
   #  - key: example
   #    name: Example
-  #    group: web
   #    url: https://example.com
   #    interval: 30s
   #    conditions: ["[STATUS] == 200"]

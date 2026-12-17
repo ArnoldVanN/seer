@@ -1,3 +1,5 @@
+import { create } from "@bufbuild/protobuf"
+import { type Link, LinkSchema } from "@seer/protos/common"
 import { z } from "zod"
 
 export const REQUIRED = "Required"
@@ -28,3 +30,27 @@ export function lines(s: string): string[] {
     .map((l) => l.trim())
     .filter(Boolean)
 }
+
+// Checks a field with the same parser the form-to-proto conversion uses, so
+// the client and the server agree on what's valid.
+export const parses = (parse: (s: string) => unknown) => (s: string) => {
+  try {
+    parse(s)
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Links, one per line: the name, then the URL after the last space.
+export function parseLinks(s: string, label = "Links") {
+  return lines(s).map((l, i) => {
+    const at = l.search(/\s+\S+$/)
+    if (at < 0) throw new FieldError(`${label}, line ${i + 1}: give a name, then the URL`)
+    return create(LinkSchema, { name: l.slice(0, at).trim(), url: l.slice(at).trim() })
+  })
+}
+
+export const linksToText = (links: Link[]) => links.map((l) => `${l.name} ${l.url}`).join("\n")
+
+export const linksField = z.string().refine(parses(parseLinks), "Each line needs a name, then the URL")

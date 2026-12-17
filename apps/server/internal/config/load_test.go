@@ -33,13 +33,13 @@ server: { corsOrigins: ["https://a"] }
 ui: { description: Ours, footerLinks: [{ name: Imprint, url: "https://i" }] }
 server: { corsOrigins: ["https://b"] }
 endpoints:
-  - { key: web, group: web, url: "https://web", conditions: ["[STATUS] == 200"] }
+  - { key: web, url: "https://web", conditions: ["[STATUS] == 200"] }
 `,
 		"20-db.yaml": `
 endpoints:
-  - { key: db, group: db, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
+  - { key: db, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
 dashboards:
-  - { key: all, groups: [web, db] }
+  - { key: all, sections: [{ endpoints: [web, db] }] }
 `,
 		"empty.yaml":       "# nothing yet\n",
 		"notes.txt":        "not: config",
@@ -156,7 +156,7 @@ func TestMergeKeepsAnchorsApart(t *testing.T) {
 ui: &ui { title: Shared }
 sites:
   - { key: one, ui: *ui, dashboards: [d] }
-dashboards: [{ key: d, endpoints: [a] }]
+dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
 endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]
 `)},
 		File{Name: "b.yaml", Data: []byte(`ui: { description: Top only }`)},

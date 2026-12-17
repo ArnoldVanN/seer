@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 )
 
 // DashboardCreate is the builder for creating a Dashboard entity.
@@ -45,15 +46,23 @@ func (_c *DashboardCreate) SetPosition(v int) *DashboardCreate {
 	return _c
 }
 
-// SetGroups sets the "groups" field.
-func (_c *DashboardCreate) SetGroups(v []string) *DashboardCreate {
-	_c.mutation.SetGroups(v)
+// SetSections sets the "sections" field.
+func (_c *DashboardCreate) SetSections(v []schema.Section) *DashboardCreate {
+	_c.mutation.SetSections(v)
 	return _c
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (_c *DashboardCreate) SetEndpointKeys(v []string) *DashboardCreate {
-	_c.mutation.SetEndpointKeys(v)
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (_c *DashboardCreate) SetTopLevelEndpoints(v bool) *DashboardCreate {
+	_c.mutation.SetTopLevelEndpoints(v)
+	return _c
+}
+
+// SetNillableTopLevelEndpoints sets the "top_level_endpoints" field if the given value is not nil.
+func (_c *DashboardCreate) SetNillableTopLevelEndpoints(v *bool) *DashboardCreate {
+	if v != nil {
+		_c.SetTopLevelEndpoints(*v)
+	}
 	return _c
 }
 
@@ -182,6 +191,10 @@ func (_c *DashboardCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *DashboardCreate) defaults() {
+	if _, ok := _c.mutation.TopLevelEndpoints(); !ok {
+		v := dashboard.DefaultTopLevelEndpoints
+		_c.mutation.SetTopLevelEndpoints(v)
+	}
 	if _, ok := _c.mutation.Site(); !ok {
 		v := dashboard.DefaultSite
 		_c.mutation.SetSite(v)
@@ -231,6 +244,9 @@ func (_c *DashboardCreate) check() error {
 	}
 	if _, ok := _c.mutation.Position(); !ok {
 		return &ValidationError{Name: "position", err: errors.New(`ent: missing required field "Dashboard.position"`)}
+	}
+	if _, ok := _c.mutation.TopLevelEndpoints(); !ok {
+		return &ValidationError{Name: "top_level_endpoints", err: errors.New(`ent: missing required field "Dashboard.top_level_endpoints"`)}
 	}
 	if _, ok := _c.mutation.Site(); !ok {
 		return &ValidationError{Name: "site", err: errors.New(`ent: missing required field "Dashboard.site"`)}
@@ -298,13 +314,13 @@ func (_c *DashboardCreate) createSpec() (*Dashboard, *sqlgraph.CreateSpec) {
 		_spec.SetField(dashboard.FieldPosition, field.TypeInt, value)
 		_node.Position = value
 	}
-	if value, ok := _c.mutation.Groups(); ok {
-		_spec.SetField(dashboard.FieldGroups, field.TypeJSON, value)
-		_node.Groups = value
+	if value, ok := _c.mutation.Sections(); ok {
+		_spec.SetField(dashboard.FieldSections, field.TypeJSON, value)
+		_node.Sections = value
 	}
-	if value, ok := _c.mutation.EndpointKeys(); ok {
-		_spec.SetField(dashboard.FieldEndpointKeys, field.TypeJSON, value)
-		_node.EndpointKeys = value
+	if value, ok := _c.mutation.TopLevelEndpoints(); ok {
+		_spec.SetField(dashboard.FieldTopLevelEndpoints, field.TypeBool, value)
+		_node.TopLevelEndpoints = value
 	}
 	if value, ok := _c.mutation.AllowedGroups(); ok {
 		_spec.SetField(dashboard.FieldAllowedGroups, field.TypeJSON, value)
@@ -440,39 +456,33 @@ func (u *DashboardUpsert) AddPosition(v int) *DashboardUpsert {
 	return u
 }
 
-// SetGroups sets the "groups" field.
-func (u *DashboardUpsert) SetGroups(v []string) *DashboardUpsert {
-	u.Set(dashboard.FieldGroups, v)
+// SetSections sets the "sections" field.
+func (u *DashboardUpsert) SetSections(v []schema.Section) *DashboardUpsert {
+	u.Set(dashboard.FieldSections, v)
 	return u
 }
 
-// UpdateGroups sets the "groups" field to the value that was provided on create.
-func (u *DashboardUpsert) UpdateGroups() *DashboardUpsert {
-	u.SetExcluded(dashboard.FieldGroups)
+// UpdateSections sets the "sections" field to the value that was provided on create.
+func (u *DashboardUpsert) UpdateSections() *DashboardUpsert {
+	u.SetExcluded(dashboard.FieldSections)
 	return u
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (u *DashboardUpsert) ClearGroups() *DashboardUpsert {
-	u.SetNull(dashboard.FieldGroups)
+// ClearSections clears the value of the "sections" field.
+func (u *DashboardUpsert) ClearSections() *DashboardUpsert {
+	u.SetNull(dashboard.FieldSections)
 	return u
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (u *DashboardUpsert) SetEndpointKeys(v []string) *DashboardUpsert {
-	u.Set(dashboard.FieldEndpointKeys, v)
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (u *DashboardUpsert) SetTopLevelEndpoints(v bool) *DashboardUpsert {
+	u.Set(dashboard.FieldTopLevelEndpoints, v)
 	return u
 }
 
-// UpdateEndpointKeys sets the "endpoint_keys" field to the value that was provided on create.
-func (u *DashboardUpsert) UpdateEndpointKeys() *DashboardUpsert {
-	u.SetExcluded(dashboard.FieldEndpointKeys)
-	return u
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (u *DashboardUpsert) ClearEndpointKeys() *DashboardUpsert {
-	u.SetNull(dashboard.FieldEndpointKeys)
+// UpdateTopLevelEndpoints sets the "top_level_endpoints" field to the value that was provided on create.
+func (u *DashboardUpsert) UpdateTopLevelEndpoints() *DashboardUpsert {
+	u.SetExcluded(dashboard.FieldTopLevelEndpoints)
 	return u
 }
 
@@ -669,45 +679,38 @@ func (u *DashboardUpsertOne) UpdatePosition() *DashboardUpsertOne {
 	})
 }
 
-// SetGroups sets the "groups" field.
-func (u *DashboardUpsertOne) SetGroups(v []string) *DashboardUpsertOne {
+// SetSections sets the "sections" field.
+func (u *DashboardUpsertOne) SetSections(v []schema.Section) *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
-		s.SetGroups(v)
+		s.SetSections(v)
 	})
 }
 
-// UpdateGroups sets the "groups" field to the value that was provided on create.
-func (u *DashboardUpsertOne) UpdateGroups() *DashboardUpsertOne {
+// UpdateSections sets the "sections" field to the value that was provided on create.
+func (u *DashboardUpsertOne) UpdateSections() *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
-		s.UpdateGroups()
+		s.UpdateSections()
 	})
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (u *DashboardUpsertOne) ClearGroups() *DashboardUpsertOne {
+// ClearSections clears the value of the "sections" field.
+func (u *DashboardUpsertOne) ClearSections() *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
-		s.ClearGroups()
+		s.ClearSections()
 	})
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (u *DashboardUpsertOne) SetEndpointKeys(v []string) *DashboardUpsertOne {
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (u *DashboardUpsertOne) SetTopLevelEndpoints(v bool) *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
-		s.SetEndpointKeys(v)
+		s.SetTopLevelEndpoints(v)
 	})
 }
 
-// UpdateEndpointKeys sets the "endpoint_keys" field to the value that was provided on create.
-func (u *DashboardUpsertOne) UpdateEndpointKeys() *DashboardUpsertOne {
+// UpdateTopLevelEndpoints sets the "top_level_endpoints" field to the value that was provided on create.
+func (u *DashboardUpsertOne) UpdateTopLevelEndpoints() *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
-		s.UpdateEndpointKeys()
-	})
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (u *DashboardUpsertOne) ClearEndpointKeys() *DashboardUpsertOne {
-	return u.Update(func(s *DashboardUpsert) {
-		s.ClearEndpointKeys()
+		s.UpdateTopLevelEndpoints()
 	})
 }
 
@@ -1083,45 +1086,38 @@ func (u *DashboardUpsertBulk) UpdatePosition() *DashboardUpsertBulk {
 	})
 }
 
-// SetGroups sets the "groups" field.
-func (u *DashboardUpsertBulk) SetGroups(v []string) *DashboardUpsertBulk {
+// SetSections sets the "sections" field.
+func (u *DashboardUpsertBulk) SetSections(v []schema.Section) *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
-		s.SetGroups(v)
+		s.SetSections(v)
 	})
 }
 
-// UpdateGroups sets the "groups" field to the value that was provided on create.
-func (u *DashboardUpsertBulk) UpdateGroups() *DashboardUpsertBulk {
+// UpdateSections sets the "sections" field to the value that was provided on create.
+func (u *DashboardUpsertBulk) UpdateSections() *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
-		s.UpdateGroups()
+		s.UpdateSections()
 	})
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (u *DashboardUpsertBulk) ClearGroups() *DashboardUpsertBulk {
+// ClearSections clears the value of the "sections" field.
+func (u *DashboardUpsertBulk) ClearSections() *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
-		s.ClearGroups()
+		s.ClearSections()
 	})
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (u *DashboardUpsertBulk) SetEndpointKeys(v []string) *DashboardUpsertBulk {
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (u *DashboardUpsertBulk) SetTopLevelEndpoints(v bool) *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
-		s.SetEndpointKeys(v)
+		s.SetTopLevelEndpoints(v)
 	})
 }
 
-// UpdateEndpointKeys sets the "endpoint_keys" field to the value that was provided on create.
-func (u *DashboardUpsertBulk) UpdateEndpointKeys() *DashboardUpsertBulk {
+// UpdateTopLevelEndpoints sets the "top_level_endpoints" field to the value that was provided on create.
+func (u *DashboardUpsertBulk) UpdateTopLevelEndpoints() *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
-		s.UpdateEndpointKeys()
-	})
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (u *DashboardUpsertBulk) ClearEndpointKeys() *DashboardUpsertBulk {
-	return u.Update(func(s *DashboardUpsert) {
-		s.ClearEndpointKeys()
+		s.UpdateTopLevelEndpoints()
 	})
 }
 

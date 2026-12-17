@@ -21,7 +21,7 @@ type MaintenanceWindow struct {
 	Key string `json:"key,omitempty"`
 	// JSON-encoded config.Maintenance
 	Spec []byte `json:"spec,omitempty"`
-	// Key of the site that defines it, empty at the top level. Its groups match only endpoints of the same site.
+	// Key of the site that defines it, empty at the top level.
 	Site string `json:"site,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
 	Source maintenancewindow.Source `json:"source,omitempty"`

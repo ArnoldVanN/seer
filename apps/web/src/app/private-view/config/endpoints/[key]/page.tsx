@@ -6,11 +6,12 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, requireEditor } from "@/lib/editor"
+import { configBase, endpointHref, freshFormKey, requireEditor } from "@/lib/editor"
 import { endpointToFields } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
+import { siteKeys } from "../../sites/options"
 
 export default function Page(props: PageProps<"/private-view/config/endpoints/[key]">) {
   return (
@@ -26,12 +27,13 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
   const viewer = await requireEditor(endpointHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { targets }] = await Promise.all([
+  const [got, { targets }, { sites }] = await Promise.all([
     api.getEndpoint({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listAlertTargets({}),
+    api.listSites({}),
   ])
   if (!got.endpoint) notFound()
   const fromConfig = got.source !== Source.API
@@ -50,11 +52,12 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
           <AlertDescription>This endpoint is defined in the config file. Edit it there.</AlertDescription>
         </Alert>
       )}
-      <EndpointForm
+      <EndpointForm key={freshFormKey()}
         initial={endpointToFields(got.endpoint)}
         existing
         readOnly={fromConfig}
         targets={targets.map((t) => t.key)}
+        sites={siteKeys(sites)}
         cancelHref={base}
       />
       {!fromConfig && !got.deleted && <DeleteEndpoint endpointKey={key} />}

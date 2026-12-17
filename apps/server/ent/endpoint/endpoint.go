@@ -19,8 +19,6 @@ const (
 	FieldKey = "key"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldGroupName holds the string denoting the group_name field in the database.
-	FieldGroupName = "group_name"
 	// FieldType holds the string denoting the type field in the database.
 	FieldType = "type"
 	// FieldIntervalSeconds holds the string denoting the interval_seconds field in the database.
@@ -84,7 +82,6 @@ var Columns = []string{
 	FieldID,
 	FieldKey,
 	FieldName,
-	FieldGroupName,
 	FieldType,
 	FieldIntervalSeconds,
 	FieldEnabled,
@@ -109,8 +106,6 @@ func ValidColumn(column string) bool {
 var (
 	// KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	KeyValidator func(string) error
-	// DefaultGroupName holds the default value on creation for the "group_name" field.
-	DefaultGroupName string
 	// IntervalSecondsValidator is a validator for the "interval_seconds" field. It is called by the builders before save.
 	IntervalSecondsValidator func(int) error
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
@@ -167,11 +162,6 @@ func ByKey(opts ...sql.OrderTermOption) OrderOption {
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
-}
-
-// ByGroupName orders the results by the group_name field.
-func ByGroupName(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldGroupName, opts...).ToFunc()
 }
 
 // ByType orders the results by the type field.

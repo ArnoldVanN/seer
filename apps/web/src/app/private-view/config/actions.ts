@@ -3,7 +3,7 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
-import { configBase, currentEditor, editorError, NO_EDIT_ACCESS } from "@/lib/editor"
+import { configBase, currentEditor, editorError, invalidateAfterEdit, NO_EDIT_ACCESS } from "@/lib/editor"
 import { type EndpointFields, endpointSchema, FieldError, fieldsToEndpoint } from "@/lib/endpoint-form"
 
 export type SaveState = {
@@ -26,6 +26,7 @@ export async function saveEndpoint(fields: EndpointFields, opts: { create: boole
     }
     return { error: err instanceof FieldError ? err.message : editorError(err) }
   }
+  invalidateAfterEdit()
   redirect(`${configBase()}?saved=${encodeURIComponent(parsed.data.key)}`)
 }
 
@@ -43,5 +44,6 @@ export async function deleteEndpoint(_: DeleteState, form: FormData): Promise<De
   } catch (err) {
     return { error: editorError(err) }
   }
+  invalidateAfterEdit()
   redirect(`${configBase()}?${purge ? "deleted" : "disabled"}=${encodeURIComponent(key)}`)
 }

@@ -27,12 +27,11 @@ stateless, so you can run as many as you want:
 
 ```yaml title="seer.yaml"
 dashboards:
-  - { key: status, title: Status, visibility: public, groups: [web, api] }
-  - { key: ops, title: Operations, visibility: private, allowedGroups: [sre], groups: [web, api, infra] }
+  - { key: status, title: Status, visibility: public, sections: [{ title: API, endpoints: [api] }] }
+  - { key: ops, title: Operations, visibility: private, allowedGroups: [sre], sections: [{ endpoints: [api] }] }
 
 endpoints:
   - key: api
-    group: api
     url: https://api.example.com/health
     interval: 30s
     conditions:

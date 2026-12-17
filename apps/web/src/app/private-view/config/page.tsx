@@ -55,7 +55,6 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
             key: e.key,
             href: endpointHref(base, e.key),
             name: e.name,
-            group: e.group,
             site: e.site,
             type: e.type,
             editable: e.source === Source.API,

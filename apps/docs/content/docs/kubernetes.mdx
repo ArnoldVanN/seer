@@ -37,10 +37,9 @@ config:
   ui:
     title: Acme status
   dashboards:
-    - { key: status, title: Status, visibility: public, groups: [web] }
+    - { key: status, title: Status, visibility: public, sections: [{ endpoints: [website] }] }
   endpoints:
     - key: website
-      group: web
       url: https://acme.com
       conditions: ["[STATUS] == 200"]
 ```

@@ -8,7 +8,7 @@ maintenance:
   - key: db-upgrade
     title: Database upgrade
     description: Writes may fail for a few minutes.
-    groups: [api]
+    endpoints: [api, worker]
     start: 2026-12-10T22:00:00Z
     duration: 2h
   - key: nightly-backup
@@ -38,8 +38,7 @@ maintenance, so you can see when it came back.
 | `key` | Stable id. |
 | `title` | Shown on dashboards. Defaults to "Scheduled maintenance". |
 | `description` | Shown under the title. |
-| `groups` | Endpoint groups covered. Like a dashboard's, groups only match endpoints defined next to the window: at the top level, or in the same [site](/docs/configuration/sites). |
-| `endpoints` | Endpoint keys covered, from anywhere. A window needs `groups`, `endpoints` or both. |
+| `endpoints` | Required. Endpoint keys covered, from anywhere. |
 | `start` | One-off: a date and time with an offset, e.g. `2026-12-10T22:00:00Z`. Weekly: a time of day, `HH:MM`. |
 | `end` | One-off only, instead of `duration`. |
 | `duration` | Required for weekly windows, up to `168h`. A one-off window without `end` or `duration` stays open until it's removed. |

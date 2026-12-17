@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/admin.proto.
  */
 export const file_seer_admin_v1_admin: GenFile = /*@__PURE__*/
-  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxItYBCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDQoFZ3JvdXAYByABKAkSDAoEdHlwZRgIIAEoCRIuCgp2aXNpYmlsaXR5GAkgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIQCgh1bmxpc3RlZBgKIAEoCCKaAQoEU2l0ZRILCgNrZXkYASABKAkSDQoFaG9zdHMYAiADKAkSEgoKZGFzaGJvYXJkcxgDIAMoCRIWCg5hbGxfZGFzaGJvYXJkcxgEIAEoCBIPCgdwcml2YXRlGAUgASgIEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEiEKAnVpGAcgASgLMhUuc2Vlci5hZG1pbi52MS5TaXRlVUki/gEKBlNpdGVVSRINCgV0aXRsZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIQCghsb2dvX3VybBgDIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAQgASgJEhAKCGhvbWVfdXJsGAUgASgJEhMKC2Zhdmljb25fdXJsGAYgASgJEhIKCmN1c3RvbV9jc3MYByABKAkSDgoGZm9vdGVyGAggASgJEioKDGZvb3Rlcl9saW5rcxgJIAMoCzIULnNlZXIuY29tbW9uLnYxLkxpbmsSHAoPaGlkZV9wb3dlcmVkX2J5GAogASgISACIAQFCEgoQX2hpZGVfcG93ZXJlZF9ieSKUAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIuCgp2aXNpYmlsaXR5GAQgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIOCgZncm91cHMYBSADKAkSFQoNZW5kcG9pbnRfa2V5cxgGIAMoCRIWCg5hbGxvd2VkX2dyb3VwcxgHIAMoCRIzCg1kZWZhdWx0X3JhbmdlGAggASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlEhIKCmN1c3RvbV9jc3MYCSABKAkSDAoEc2l0ZRgKIAEoCRIQCgh1bmxpc3RlZBgLIAEoCCKmBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSDQoFZ3JvdXAYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSIwoFbGlua3MYBSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBiABKAkSCwoDdXJsGAcgASgJEisKCGludGVydmFsGAggASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCSABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCiABKAgSDgoGbWV0aG9kGAsgASgJEjUKB2hlYWRlcnMYDCADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GA0gASgJEhAKCGluc2VjdXJlGA4gASgIEiQKA2RucxgPIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YECABKAkSKAoFZ3JhY2UYESABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgSIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgTIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgUIAEoBRIkCgZhbGVydHMYFSADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFiABKAkSDgoGcGF1c2VkGBcgASgIEiwKBmNsaWVudBgYIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIqQBCgVBbGVydBIMCgR0eXBlGAEgASgJEhkKEWZhaWx1cmVfdGhyZXNob2xkGAIgASgFEhkKEXN1Y2Nlc3NfdGhyZXNob2xkGAMgASgFEh0KEHNlbmRfb25fcmVzb2x2ZWQYBCABKAhIAIgBARITCgtkZXNjcmlwdGlvbhgFIAEoCRIOCgZ0YXJnZXQYBiABKAlCEwoRX3NlbmRfb25fcmVzb2x2ZWQi2gEKC0FsZXJ0VGFyZ2V0EgsKA2tleRgBIAEoCRIvCgd3ZWJob29rGAIgASgLMhwuc2Vlci5hZG1pbi52MS5XZWJob29rVGFyZ2V0SAASKgoFc2xhY2sYAyABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIsCgdkaXNjb3JkGAQgASgLMhkuc2Vlci5hZG1pbi52MS5DaGF0VGFyZ2V0SAASKwoFZW1haWwYBSABKAsyGi5zZWVyLmFkbWluLnYxLkVtYWlsVGFyZ2V0SABCBgoEa2luZCKYAQoNV2ViaG9va1RhcmdldBILCgN1cmwYASABKAkSDgoGbWV0aG9kGAIgASgJEjoKB2hlYWRlcnMYAyADKAsyKS5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXQuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiEKCkNoYXRUYXJnZXQSEwoLd2ViaG9va191cmwYASABKAkiGQoLRW1haWxUYXJnZXQSCgoCdG8YASADKAkiMwoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSI0Cg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSIgChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkiFAoSRGVsZXRlU2l0ZVJlc3BvbnNlIhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iVwoTUHV0RGFzaGJvYXJkUmVxdWVzdBIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBITCgtjcmVhdGVfb25seRgCIAEoCCJDChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZCIlChZEZWxldGVEYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSIZChdEZWxldGVEYXNoYm9hcmRSZXNwb25zZSIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiQQoWTGlzdERhc2hib2FyZHNSZXNwb25zZRInCgpkYXNoYm9hcmRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIiIKE0dldERhc2hib2FyZFJlcXVlc3QSCwoDa2V5GAEgASgJImoKFEdldERhc2hib2FyZFJlc3BvbnNlEisKCWRhc2hib2FyZBgBIAEoCzIYLnNlZXIuYWRtaW4udjEuRGFzaGJvYXJkEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlIlQKElB1dEVuZHBvaW50UmVxdWVzdBIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSEwoLY3JlYXRlX29ubHkYAiABKAgiQAoTUHV0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQiMwoVRGVsZXRlRW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCRINCgVwdXJnZRgCIAEoCCIYChZEZWxldGVFbmRwb2ludFJlc3BvbnNlIhYKFExpc3RFbmRwb2ludHNSZXF1ZXN0Ij8KFUxpc3RFbmRwb2ludHNSZXNwb25zZRImCgllbmRwb2ludHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iIQoSR2V0RW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ4ChNHZXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIPCgdkZWxldGVkGAMgASgIIkMKFVB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBIqCgZ0YXJnZXQYASABKAsyGi5zZWVyLmFkbWluLnYxLkFsZXJ0VGFyZ2V0IkQKFlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USKgoGdGFyZ2V0GAEgASgLMhouc2Vlci5hZG1pbi52MS5BbGVydFRhcmdldCInChhEZWxldGVBbGVydFRhcmdldFJlcXVlc3QSCwoDa2V5GAEgASgJIhsKGURlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2UiGQoXTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QiQAoYTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEiQKB3RhcmdldHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0i4wEKEU1haW50ZW5hbmNlV2luZG93EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRzaXRlGAQgASgJEg4KBmdyb3VwcxgFIAMoCRIVCg1lbmRwb2ludF9rZXlzGAYgAygJEisKBG9uY2UYByABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgIIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJPChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdyJQChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3ciLQoeRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCSIhCh9EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlIh8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtKkMKBlNvdXJjZRIWChJTT1VSQ0VfVU5TUEVDSUZJRUQQABIRCg1TT1VSQ0VfQ09ORklHEAESDgoKU09VUkNFX0FQSRACMuMMCgxBZG1pblNlcnZpY2USSAoHUHV0U2l0ZRIdLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLlB1dFNpdGVSZXNwb25zZRJRCgpEZWxldGVTaXRlEiAuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVxdWVzdBohLnNlZXIuYWRtaW4udjEuRGVsZXRlU2l0ZVJlc3BvbnNlEk4KCUxpc3RTaXRlcxIfLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVzcG9uc2USVwoMUHV0RGFzaGJvYXJkEiIuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXF1ZXN0GiMuc2Vlci5hZG1pbi52MS5QdXREYXNoYm9hcmRSZXNwb25zZRJgCg9EZWxldGVEYXNoYm9hcmQSJS5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlcXVlc3QaJi5zZWVyLmFkbWluLnYxLkRlbGV0ZURhc2hib2FyZFJlc3BvbnNlEl0KDkxpc3REYXNoYm9hcmRzEiQuc2Vlci5hZG1pbi52MS5MaXN0RGFzaGJvYXJkc1JlcXVlc3QaJS5zZWVyLmFkbWluLnYxLkxpc3REYXNoYm9hcmRzUmVzcG9uc2USVwoMR2V0RGFzaGJvYXJkEiIuc2Vlci5hZG1pbi52MS5HZXREYXNoYm9hcmRSZXF1ZXN0GiMuc2Vlci5hZG1pbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZRJUCgtQdXRFbmRwb2ludBIhLnNlZXIuYWRtaW4udjEuUHV0RW5kcG9pbnRSZXF1ZXN0GiIuc2Vlci5hZG1pbi52MS5QdXRFbmRwb2ludFJlc3BvbnNlEl0KDkRlbGV0ZUVuZHBvaW50EiQuc2Vlci5hZG1pbi52MS5EZWxldGVFbmRwb2ludFJlcXVlc3QaJS5zZWVyLmFkbWluLnYxLkRlbGV0ZUVuZHBvaW50UmVzcG9uc2USWgoNTGlzdEVuZHBvaW50cxIjLnNlZXIuYWRtaW4udjEuTGlzdEVuZHBvaW50c1JlcXVlc3QaJC5zZWVyLmFkbWluLnYxLkxpc3RFbmRwb2ludHNSZXNwb25zZRJUCgtHZXRFbmRwb2ludBIhLnNlZXIuYWRtaW4udjEuR2V0RW5kcG9pbnRSZXF1ZXN0GiIuc2Vlci5hZG1pbi52MS5HZXRFbmRwb2ludFJlc3BvbnNlEl0KDlB1dEFsZXJ0VGFyZ2V0EiQuc2Vlci5hZG1pbi52MS5QdXRBbGVydFRhcmdldFJlcXVlc3QaJS5zZWVyLmFkbWluLnYxLlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USZgoRRGVsZXRlQWxlcnRUYXJnZXQSJy5zZWVyLmFkbWluLnYxLkRlbGV0ZUFsZXJ0VGFyZ2V0UmVxdWVzdBooLnNlZXIuYWRtaW4udjEuRGVsZXRlQWxlcnRUYXJnZXRSZXNwb25zZRJjChBMaXN0QWxlcnRUYXJnZXRzEiYuc2Vlci5hZG1pbi52MS5MaXN0QWxlcnRUYXJnZXRzUmVxdWVzdBonLnNlZXIuYWRtaW4udjEuTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEm8KFFB1dE1haW50ZW5hbmNlV2luZG93Eiouc2Vlci5hZG1pbi52MS5QdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaKy5zZWVyLmFkbWluLnYxLlB1dE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USeAoXRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3cSLS5zZWVyLmFkbWluLnYxLkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVxdWVzdBouLnNlZXIuYWRtaW4udjEuRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXNwb25zZRJ1ChZMaXN0TWFpbnRlbmFuY2VXaW5kb3dzEiwuc2Vlci5hZG1pbi52MS5MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVxdWVzdBotLnNlZXIuYWRtaW4udjEuTGlzdE1haW50ZW5hbmNlV2luZG93c1Jlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
+  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxIvkBCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDAoEdHlwZRgHIAEoCRIuCgp2aXNpYmlsaXR5GAggASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIQCgh1bmxpc3RlZBgJIAEoCBINCgVob3N0cxgKIAMoCRIPCgdwcml2YXRlGAsgASgIEhAKCGltcGxpY2l0GAwgASgIIpoBCgRTaXRlEgsKA2tleRgBIAEoCRINCgVob3N0cxgCIAMoCRISCgpkYXNoYm9hcmRzGAMgAygJEhYKDmFsbF9kYXNoYm9hcmRzGAQgASgIEg8KB3ByaXZhdGUYBSABKAgSFgoOYWxsb3dlZF9ncm91cHMYBiADKAkSIQoCdWkYByABKAsyFS5zZWVyLmFkbWluLnYxLlNpdGVVSSL+AQoGU2l0ZVVJEg0KBXRpdGxlGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCGxvZ29fdXJsGAMgASgJEhUKDWxvZ29fZGFya191cmwYBCABKAkSEAoIaG9tZV91cmwYBSABKAkSEwoLZmF2aWNvbl91cmwYBiABKAkSEgoKY3VzdG9tX2NzcxgHIAEoCRIOCgZmb290ZXIYCCABKAkSKgoMZm9vdGVyX2xpbmtzGAkgAygLMhQuc2Vlci5jb21tb24udjEuTGluaxIcCg9oaWRlX3Bvd2VyZWRfYnkYCiABKAhIAIgBAUISChBfaGlkZV9wb3dlcmVkX2J5IjgKEERhc2hib2FyZFNlY3Rpb24SDQoFdGl0bGUYASABKAkSFQoNZW5kcG9pbnRfa2V5cxgCIAMoCSKgAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIuCgp2aXNpYmlsaXR5GAQgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIxCghzZWN0aW9ucxgFIAMoCzIfLnNlZXIuYWRtaW4udjEuRGFzaGJvYXJkU2VjdGlvbhIWCg5hbGxvd2VkX2dyb3VwcxgGIAMoCRIzCg1kZWZhdWx0X3JhbmdlGAcgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlEhIKCmN1c3RvbV9jc3MYCCABKAkSDAoEc2l0ZRgJIAEoCRIQCgh1bmxpc3RlZBgKIAEoCCKXBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSIwoFbGlua3MYBCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBSABKAkSCwoDdXJsGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCSABKAgSDgoGbWV0aG9kGAogASgJEjUKB2hlYWRlcnMYCyADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GAwgASgJEhAKCGluc2VjdXJlGA0gASgIEiQKA2RucxgOIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YDyABKAkSKAoFZ3JhY2UYECABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgRIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgSIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgTIAEoBRIkCgZhbGVydHMYFCADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFSABKAkSDgoGcGF1c2VkGBYgASgIEiwKBmNsaWVudBgXIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIqQBCgVBbGVydBIMCgR0eXBlGAEgASgJEhkKEWZhaWx1cmVfdGhyZXNob2xkGAIgASgFEhkKEXN1Y2Nlc3NfdGhyZXNob2xkGAMgASgFEh0KEHNlbmRfb25fcmVzb2x2ZWQYBCABKAhIAIgBARITCgtkZXNjcmlwdGlvbhgFIAEoCRIOCgZ0YXJnZXQYBiABKAlCEwoRX3NlbmRfb25fcmVzb2x2ZWQi2gEKC0FsZXJ0VGFyZ2V0EgsKA2tleRgBIAEoCRIvCgd3ZWJob29rGAIgASgLMhwuc2Vlci5hZG1pbi52MS5XZWJob29rVGFyZ2V0SAASKgoFc2xhY2sYAyABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIsCgdkaXNjb3JkGAQgASgLMhkuc2Vlci5hZG1pbi52MS5DaGF0VGFyZ2V0SAASKwoFZW1haWwYBSABKAsyGi5zZWVyLmFkbWluLnYxLkVtYWlsVGFyZ2V0SABCBgoEa2luZCKYAQoNV2ViaG9va1RhcmdldBILCgN1cmwYASABKAkSDgoGbWV0aG9kGAIgASgJEjoKB2hlYWRlcnMYAyADKAsyKS5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXQuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiEKCkNoYXRUYXJnZXQSEwoLd2ViaG9va191cmwYASABKAkiGQoLRW1haWxUYXJnZXQSCgoCdG8YASADKAkiSAoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZRITCgtjcmVhdGVfb25seRgCIAEoCCI0Cg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSIgChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkiFAoSRGVsZXRlU2l0ZVJlc3BvbnNlIhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iHQoOR2V0U2l0ZVJlcXVlc3QSCwoDa2V5GAEgASgJIlsKD0dldFNpdGVSZXNwb25zZRIhCgRzaXRlGAEgASgLMhMuc2Vlci5hZG1pbi52MS5TaXRlEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlIlcKE1B1dERhc2hib2FyZFJlcXVlc3QSKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSEwoLY3JlYXRlX29ubHkYAiABKAgiQwoUUHV0RGFzaGJvYXJkUmVzcG9uc2USKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQiJQoWRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBILCgNrZXkYASABKAkiGQoXRGVsZXRlRGFzaGJvYXJkUmVzcG9uc2UiFwoVTGlzdERhc2hib2FyZHNSZXF1ZXN0IkEKFkxpc3REYXNoYm9hcmRzUmVzcG9uc2USJwoKZGFzaGJvYXJkcxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIiChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ8ChRHZXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIQCghpbXBsaWNpdBgDIAEoCCJUChJQdXRFbmRwb2ludFJlcXVlc3QSKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50EhMKC2NyZWF0ZV9vbmx5GAIgASgIIkAKE1B1dEVuZHBvaW50UmVzcG9uc2USKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50IjMKFURlbGV0ZUVuZHBvaW50UmVxdWVzdBILCgNrZXkYASABKAkSDQoFcHVyZ2UYAiABKAgiGAoWRGVsZXRlRW5kcG9pbnRSZXNwb25zZSIWChRMaXN0RW5kcG9pbnRzUmVxdWVzdCI/ChVMaXN0RW5kcG9pbnRzUmVzcG9uc2USJgoJZW5kcG9pbnRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIiEKEkdldEVuZHBvaW50UmVxdWVzdBILCgNrZXkYASABKAkieAoTR2V0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDwoHZGVsZXRlZBgDIAEoCCJDChVQdXRBbGVydFRhcmdldFJlcXVlc3QSKgoGdGFyZ2V0GAEgASgLMhouc2Vlci5hZG1pbi52MS5BbGVydFRhcmdldCJEChZQdXRBbGVydFRhcmdldFJlc3BvbnNlEioKBnRhcmdldBgBIAEoCzIaLnNlZXIuYWRtaW4udjEuQWxlcnRUYXJnZXQiJwoYRGVsZXRlQWxlcnRUYXJnZXRSZXF1ZXN0EgsKA2tleRgBIAEoCSIbChlEZWxldGVBbGVydFRhcmdldFJlc3BvbnNlIhkKF0xpc3RBbGVydFRhcmdldHNSZXF1ZXN0IkAKGExpc3RBbGVydFRhcmdldHNSZXNwb25zZRIkCgd0YXJnZXRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtItMBChFNYWludGVuYW5jZVdpbmRvdxILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEc2l0ZRgEIAEoCRIVCg1lbmRwb2ludF9rZXlzGAUgAygJEisKBG9uY2UYBiABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgHIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJPChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdyJQChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3ciLQoeRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCSIhCh9EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlIh8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtKkMKBlNvdXJjZRIWChJTT1VSQ0VfVU5TUEVDSUZJRUQQABIRCg1TT1VSQ0VfQ09ORklHEAESDgoKU09VUkNFX0FQSRACMq0NCgxBZG1pblNlcnZpY2USSAoHUHV0U2l0ZRIdLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLlB1dFNpdGVSZXNwb25zZRJRCgpEZWxldGVTaXRlEiAuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVxdWVzdBohLnNlZXIuYWRtaW4udjEuRGVsZXRlU2l0ZVJlc3BvbnNlEk4KCUxpc3RTaXRlcxIfLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVzcG9uc2USSAoHR2V0U2l0ZRIdLnNlZXIuYWRtaW4udjEuR2V0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLkdldFNpdGVSZXNwb25zZRJXCgxQdXREYXNoYm9hcmQSIi5zZWVyLmFkbWluLnYxLlB1dERhc2hib2FyZFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLlB1dERhc2hib2FyZFJlc3BvbnNlEmAKD0RlbGV0ZURhc2hib2FyZBIlLnNlZXIuYWRtaW4udjEuRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBomLnNlZXIuYWRtaW4udjEuRGVsZXRlRGFzaGJvYXJkUmVzcG9uc2USXQoOTGlzdERhc2hib2FyZHMSJC5zZWVyLmFkbWluLnYxLkxpc3REYXNoYm9hcmRzUmVxdWVzdBolLnNlZXIuYWRtaW4udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZRJXCgxHZXREYXNoYm9hcmQSIi5zZWVyLmFkbWluLnYxLkdldERhc2hib2FyZFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLkdldERhc2hib2FyZFJlc3BvbnNlElQKC1B1dEVuZHBvaW50EiEuc2Vlci5hZG1pbi52MS5QdXRFbmRwb2ludFJlcXVlc3QaIi5zZWVyLmFkbWluLnYxLlB1dEVuZHBvaW50UmVzcG9uc2USXQoORGVsZXRlRW5kcG9pbnQSJC5zZWVyLmFkbWluLnYxLkRlbGV0ZUVuZHBvaW50UmVxdWVzdBolLnNlZXIuYWRtaW4udjEuRGVsZXRlRW5kcG9pbnRSZXNwb25zZRJaCg1MaXN0RW5kcG9pbnRzEiMuc2Vlci5hZG1pbi52MS5MaXN0RW5kcG9pbnRzUmVxdWVzdBokLnNlZXIuYWRtaW4udjEuTGlzdEVuZHBvaW50c1Jlc3BvbnNlElQKC0dldEVuZHBvaW50EiEuc2Vlci5hZG1pbi52MS5HZXRFbmRwb2ludFJlcXVlc3QaIi5zZWVyLmFkbWluLnYxLkdldEVuZHBvaW50UmVzcG9uc2USXQoOUHV0QWxlcnRUYXJnZXQSJC5zZWVyLmFkbWluLnYxLlB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBolLnNlZXIuYWRtaW4udjEuUHV0QWxlcnRUYXJnZXRSZXNwb25zZRJmChFEZWxldGVBbGVydFRhcmdldBInLnNlZXIuYWRtaW4udjEuRGVsZXRlQWxlcnRUYXJnZXRSZXF1ZXN0Giguc2Vlci5hZG1pbi52MS5EZWxldGVBbGVydFRhcmdldFJlc3BvbnNlEmMKEExpc3RBbGVydFRhcmdldHMSJi5zZWVyLmFkbWluLnYxLkxpc3RBbGVydFRhcmdldHNSZXF1ZXN0Gicuc2Vlci5hZG1pbi52MS5MaXN0QWxlcnRUYXJnZXRzUmVzcG9uc2USbwoUUHV0TWFpbnRlbmFuY2VXaW5kb3cSKi5zZWVyLmFkbWluLnYxLlB1dE1haW50ZW5hbmNlV2luZG93UmVxdWVzdBorLnNlZXIuYWRtaW4udjEuUHV0TWFpbnRlbmFuY2VXaW5kb3dSZXNwb25zZRJ4ChdEZWxldGVNYWludGVuYW5jZVdpbmRvdxItLnNlZXIuYWRtaW4udjEuRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0Gi4uc2Vlci5hZG1pbi52MS5EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEnUKFkxpc3RNYWludGVuYW5jZVdpbmRvd3MSLC5zZWVyLmFkbWluLnYxLkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0Gi0uc2Vlci5hZG1pbi52MS5MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVzcG9uc2ViBnByb3RvMw", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
 
 /**
  * What a List returns per row: enough to find rows to delete, or to list
@@ -63,32 +63,47 @@ export type Item = Message<"seer.admin.v1.Item"> & {
   name: string;
 
   /**
-   * Endpoints only.
-   *
-   * @generated from field: string group = 7;
-   */
-  group: string;
-
-  /**
    * Endpoints only: http, tcp, push, …
    *
-   * @generated from field: string type = 8;
+   * @generated from field: string type = 7;
    */
   type: string;
 
   /**
    * Dashboards only.
    *
-   * @generated from field: seer.common.v1.Visibility visibility = 9;
+   * @generated from field: seer.common.v1.Visibility visibility = 8;
    */
   visibility: Visibility;
 
   /**
    * Dashboards only.
    *
-   * @generated from field: bool unlisted = 10;
+   * @generated from field: bool unlisted = 9;
    */
   unlisted: boolean;
+
+  /**
+   * Sites only.
+   *
+   * @generated from field: repeated string hosts = 10;
+   */
+  hosts: string[];
+
+  /**
+   * Sites only.
+   *
+   * @generated from field: bool private = 11;
+   */
+  private: boolean;
+
+  /**
+   * Sites only: the site config sync creates for a config without sites. It
+   * answers every hostname and holds the top-level endpoints and dashboards.
+   *
+   * @generated from field: bool implicit = 12;
+   */
+  implicit: boolean;
 };
 
 /**
@@ -138,32 +153,47 @@ export type ItemJson = {
   name?: string;
 
   /**
-   * Endpoints only.
-   *
-   * @generated from field: string group = 7;
-   */
-  group?: string;
-
-  /**
    * Endpoints only: http, tcp, push, …
    *
-   * @generated from field: string type = 8;
+   * @generated from field: string type = 7;
    */
   type?: string;
 
   /**
    * Dashboards only.
    *
-   * @generated from field: seer.common.v1.Visibility visibility = 9;
+   * @generated from field: seer.common.v1.Visibility visibility = 8;
    */
   visibility?: VisibilityJson;
 
   /**
    * Dashboards only.
    *
-   * @generated from field: bool unlisted = 10;
+   * @generated from field: bool unlisted = 9;
    */
   unlisted?: boolean;
+
+  /**
+   * Sites only.
+   *
+   * @generated from field: repeated string hosts = 10;
+   */
+  hosts?: string[];
+
+  /**
+   * Sites only.
+   *
+   * @generated from field: bool private = 11;
+   */
+  private?: boolean;
+
+  /**
+   * Sites only: the site config sync creates for a config without sites. It
+   * answers every hostname and holds the top-level endpoints and dashboards.
+   *
+   * @generated from field: bool implicit = 12;
+   */
+  implicit?: boolean;
 };
 
 /**
@@ -424,6 +454,55 @@ export const SiteUISchema: GenMessage<SiteUI, {jsonType: SiteUIJson}> = /*@__PUR
   messageDesc(file_seer_admin_v1_admin, 2);
 
 /**
+ * A titled part of a dashboard.
+ *
+ * @generated from message seer.admin.v1.DashboardSection
+ */
+export type DashboardSection = Message<"seer.admin.v1.DashboardSection"> & {
+  /**
+   * Optional. Shown above the section's endpoints.
+   *
+   * @generated from field: string title = 1;
+   */
+  title: string;
+
+  /**
+   * Endpoint keys, in order. At least one is required.
+   *
+   * @generated from field: repeated string endpoint_keys = 2;
+   */
+  endpointKeys: string[];
+};
+
+/**
+ * A titled part of a dashboard.
+ *
+ * @generated from message seer.admin.v1.DashboardSection
+ */
+export type DashboardSectionJson = {
+  /**
+   * Optional. Shown above the section's endpoints.
+   *
+   * @generated from field: string title = 1;
+   */
+  title?: string;
+
+  /**
+   * Endpoint keys, in order. At least one is required.
+   *
+   * @generated from field: repeated string endpoint_keys = 2;
+   */
+  endpointKeys?: string[];
+};
+
+/**
+ * Describes the message seer.admin.v1.DashboardSection.
+ * Use `create(DashboardSectionSchema)` to create a new message.
+ */
+export const DashboardSectionSchema: GenMessage<DashboardSection, {jsonType: DashboardSectionJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 3);
+
+/**
  * @generated from message seer.admin.v1.Dashboard
  */
 export type Dashboard = Message<"seer.admin.v1.Dashboard"> & {
@@ -452,44 +531,38 @@ export type Dashboard = Message<"seer.admin.v1.Dashboard"> & {
   visibility: Visibility;
 
   /**
-   * Endpoint groups shown, in order. A group matches only endpoints with
-   * the same site as the dashboard.
+   * The dashboard's parts, in order. An endpoint can be on one section of a
+   * dashboard, and on any number of dashboards.
    *
-   * @generated from field: repeated string groups = 5;
+   * @generated from field: repeated seer.admin.v1.DashboardSection sections = 5;
    */
-  groups: string[];
-
-  /**
-   * Endpoints shown by key, from any site.
-   *
-   * @generated from field: repeated string endpoint_keys = 6;
-   */
-  endpointKeys: string[];
+  sections: DashboardSection[];
 
   /**
    * Private dashboards only: groups allowed to view it. Empty means any
    * signed-in user.
    *
-   * @generated from field: repeated string allowed_groups = 7;
+   * @generated from field: repeated string allowed_groups = 6;
    */
   allowedGroups: string[];
 
   /**
    * Defaults to 90 days.
    *
-   * @generated from field: seer.common.v1.HistoryRange default_range = 8;
+   * @generated from field: seer.common.v1.HistoryRange default_range = 7;
    */
   defaultRange: HistoryRange;
 
   /**
-   * @generated from field: string custom_css = 9;
+   * @generated from field: string custom_css = 8;
    */
   customCss: string;
 
   /**
-   * Site the dashboard belongs to, for group matching. Empty is the top level.
+   * Site the dashboard belongs to. That site shows it, after the dashboards
+   * it lists. Empty is the top level.
    *
-   * @generated from field: string site = 10;
+   * @generated from field: string site = 9;
    */
   site: string;
 
@@ -498,7 +571,7 @@ export type Dashboard = Message<"seer.admin.v1.Dashboard"> & {
    * page. Its page and its endpoints' badges still work. It must still be on
    * the site.
    *
-   * @generated from field: bool unlisted = 11;
+   * @generated from field: bool unlisted = 10;
    */
   unlisted: boolean;
 };
@@ -532,44 +605,38 @@ export type DashboardJson = {
   visibility?: VisibilityJson;
 
   /**
-   * Endpoint groups shown, in order. A group matches only endpoints with
-   * the same site as the dashboard.
+   * The dashboard's parts, in order. An endpoint can be on one section of a
+   * dashboard, and on any number of dashboards.
    *
-   * @generated from field: repeated string groups = 5;
+   * @generated from field: repeated seer.admin.v1.DashboardSection sections = 5;
    */
-  groups?: string[];
-
-  /**
-   * Endpoints shown by key, from any site.
-   *
-   * @generated from field: repeated string endpoint_keys = 6;
-   */
-  endpointKeys?: string[];
+  sections?: DashboardSectionJson[];
 
   /**
    * Private dashboards only: groups allowed to view it. Empty means any
    * signed-in user.
    *
-   * @generated from field: repeated string allowed_groups = 7;
+   * @generated from field: repeated string allowed_groups = 6;
    */
   allowedGroups?: string[];
 
   /**
    * Defaults to 90 days.
    *
-   * @generated from field: seer.common.v1.HistoryRange default_range = 8;
+   * @generated from field: seer.common.v1.HistoryRange default_range = 7;
    */
   defaultRange?: HistoryRangeJson;
 
   /**
-   * @generated from field: string custom_css = 9;
+   * @generated from field: string custom_css = 8;
    */
   customCss?: string;
 
   /**
-   * Site the dashboard belongs to, for group matching. Empty is the top level.
+   * Site the dashboard belongs to. That site shows it, after the dashboards
+   * it lists. Empty is the top level.
    *
-   * @generated from field: string site = 10;
+   * @generated from field: string site = 9;
    */
   site?: string;
 
@@ -578,7 +645,7 @@ export type DashboardJson = {
    * page. Its page and its endpoints' badges still work. It must still be on
    * the site.
    *
-   * @generated from field: bool unlisted = 11;
+   * @generated from field: bool unlisted = 10;
    */
   unlisted?: boolean;
 };
@@ -588,7 +655,7 @@ export type DashboardJson = {
  * Use `create(DashboardSchema)` to create a new message.
  */
 export const DashboardSchema: GenMessage<Dashboard, {jsonType: DashboardJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 3);
+  messageDesc(file_seer_admin_v1_admin, 4);
 
 /**
  * @generated from message seer.admin.v1.Endpoint
@@ -607,17 +674,12 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
   name: string;
 
   /**
-   * @generated from field: string group = 3;
-   */
-  group: string;
-
-  /**
-   * @generated from field: string description = 4;
+   * @generated from field: string description = 3;
    */
   description: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link links = 5;
+   * @generated from field: repeated seer.common.v1.Link links = 4;
    */
   links: Link[];
 
@@ -625,12 +687,12 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
    * http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
    * Inferred from url when empty, or push when there's no url.
    *
-   * @generated from field: string type = 6;
+   * @generated from field: string type = 5;
    */
   type: string;
 
   /**
-   * @generated from field: string url = 7;
+   * @generated from field: string url = 6;
    */
   url: string;
 
@@ -638,46 +700,46 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
    * How often it's checked, or for push endpoints how often a ping is
    * expected. Defaults to 60s.
    *
-   * @generated from field: google.protobuf.Duration interval = 8;
+   * @generated from field: google.protobuf.Duration interval = 7;
    */
   interval?: Duration | undefined;
 
   /**
    * Defaults to 10s.
    *
-   * @generated from field: google.protobuf.Duration timeout = 9;
+   * @generated from field: google.protobuf.Duration timeout = 8;
    */
   timeout?: Duration | undefined;
 
   /**
    * Stops checks while keeping the endpoint and its history.
    *
-   * @generated from field: bool disabled = 10;
+   * @generated from field: bool disabled = 9;
    */
   disabled: boolean;
 
   /**
-   * @generated from field: string method = 11;
+   * @generated from field: string method = 10;
    */
   method: string;
 
   /**
-   * @generated from field: map<string, string> headers = 12;
+   * @generated from field: map<string, string> headers = 11;
    */
   headers: { [key: string]: string };
 
   /**
-   * @generated from field: string body = 13;
+   * @generated from field: string body = 12;
    */
   body: string;
 
   /**
-   * @generated from field: bool insecure = 14;
+   * @generated from field: bool insecure = 13;
    */
   insecure: boolean;
 
   /**
-   * @generated from field: seer.admin.v1.DNSQuery dns = 15;
+   * @generated from field: seer.admin.v1.DNSQuery dns = 14;
    */
   dns?: DNSQuery | undefined;
 
@@ -685,7 +747,7 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
    * Push endpoints only. Empty keeps the stored token, or generates one for
    * a new endpoint; the response carries it.
    *
-   * @generated from field: string token = 16;
+   * @generated from field: string token = 15;
    */
   token: string;
 
@@ -693,38 +755,39 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
    * Push endpoints only: how late a ping may be. Defaults to half the
    * interval, at most 5m.
    *
-   * @generated from field: google.protobuf.Duration grace = 17;
+   * @generated from field: google.protobuf.Duration grace = 16;
    */
   grace?: Duration | undefined;
 
   /**
    * Not for push endpoints, which need none.
    *
-   * @generated from field: repeated string conditions = 18;
+   * @generated from field: repeated string conditions = 17;
    */
   conditions: string[];
 
   /**
-   * @generated from field: int32 failure_threshold = 19;
+   * @generated from field: int32 failure_threshold = 18;
    */
   failureThreshold: number;
 
   /**
-   * @generated from field: int32 success_threshold = 20;
+   * @generated from field: int32 success_threshold = 19;
    */
   successThreshold: number;
 
   /**
    * Types must have a provider under alerting in the config file.
    *
-   * @generated from field: repeated seer.admin.v1.Alert alerts = 21;
+   * @generated from field: repeated seer.admin.v1.Alert alerts = 20;
    */
   alerts: Alert[];
 
   /**
-   * Site the endpoint belongs to, for group matching. Empty is the top level.
+   * Site the endpoint belongs to, shown in its alert titles and metrics.
+   * Empty is the top level.
    *
-   * @generated from field: string site = 22;
+   * @generated from field: string site = 21;
    */
   site: string;
 
@@ -733,14 +796,14 @@ export type Endpoint = Message<"seer.admin.v1.Endpoint"> & {
    * paused. A push endpoint gets a full interval plus grace after unpausing
    * before a missed ping counts.
    *
-   * @generated from field: bool paused = 23;
+   * @generated from field: bool paused = 22;
    */
   paused: boolean;
 
   /**
    * How the check connects. Each option applies only to some types.
    *
-   * @generated from field: seer.admin.v1.ClientOptions client = 24;
+   * @generated from field: seer.admin.v1.ClientOptions client = 23;
    */
   client?: ClientOptions | undefined;
 };
@@ -762,17 +825,12 @@ export type EndpointJson = {
   name?: string;
 
   /**
-   * @generated from field: string group = 3;
-   */
-  group?: string;
-
-  /**
-   * @generated from field: string description = 4;
+   * @generated from field: string description = 3;
    */
   description?: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link links = 5;
+   * @generated from field: repeated seer.common.v1.Link links = 4;
    */
   links?: LinkJson[];
 
@@ -780,12 +838,12 @@ export type EndpointJson = {
    * http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
    * Inferred from url when empty, or push when there's no url.
    *
-   * @generated from field: string type = 6;
+   * @generated from field: string type = 5;
    */
   type?: string;
 
   /**
-   * @generated from field: string url = 7;
+   * @generated from field: string url = 6;
    */
   url?: string;
 
@@ -793,46 +851,46 @@ export type EndpointJson = {
    * How often it's checked, or for push endpoints how often a ping is
    * expected. Defaults to 60s.
    *
-   * @generated from field: google.protobuf.Duration interval = 8;
+   * @generated from field: google.protobuf.Duration interval = 7;
    */
   interval?: DurationJson;
 
   /**
    * Defaults to 10s.
    *
-   * @generated from field: google.protobuf.Duration timeout = 9;
+   * @generated from field: google.protobuf.Duration timeout = 8;
    */
   timeout?: DurationJson;
 
   /**
    * Stops checks while keeping the endpoint and its history.
    *
-   * @generated from field: bool disabled = 10;
+   * @generated from field: bool disabled = 9;
    */
   disabled?: boolean;
 
   /**
-   * @generated from field: string method = 11;
+   * @generated from field: string method = 10;
    */
   method?: string;
 
   /**
-   * @generated from field: map<string, string> headers = 12;
+   * @generated from field: map<string, string> headers = 11;
    */
   headers?: { [key: string]: string };
 
   /**
-   * @generated from field: string body = 13;
+   * @generated from field: string body = 12;
    */
   body?: string;
 
   /**
-   * @generated from field: bool insecure = 14;
+   * @generated from field: bool insecure = 13;
    */
   insecure?: boolean;
 
   /**
-   * @generated from field: seer.admin.v1.DNSQuery dns = 15;
+   * @generated from field: seer.admin.v1.DNSQuery dns = 14;
    */
   dns?: DNSQueryJson;
 
@@ -840,7 +898,7 @@ export type EndpointJson = {
    * Push endpoints only. Empty keeps the stored token, or generates one for
    * a new endpoint; the response carries it.
    *
-   * @generated from field: string token = 16;
+   * @generated from field: string token = 15;
    */
   token?: string;
 
@@ -848,38 +906,39 @@ export type EndpointJson = {
    * Push endpoints only: how late a ping may be. Defaults to half the
    * interval, at most 5m.
    *
-   * @generated from field: google.protobuf.Duration grace = 17;
+   * @generated from field: google.protobuf.Duration grace = 16;
    */
   grace?: DurationJson;
 
   /**
    * Not for push endpoints, which need none.
    *
-   * @generated from field: repeated string conditions = 18;
+   * @generated from field: repeated string conditions = 17;
    */
   conditions?: string[];
 
   /**
-   * @generated from field: int32 failure_threshold = 19;
+   * @generated from field: int32 failure_threshold = 18;
    */
   failureThreshold?: number;
 
   /**
-   * @generated from field: int32 success_threshold = 20;
+   * @generated from field: int32 success_threshold = 19;
    */
   successThreshold?: number;
 
   /**
    * Types must have a provider under alerting in the config file.
    *
-   * @generated from field: repeated seer.admin.v1.Alert alerts = 21;
+   * @generated from field: repeated seer.admin.v1.Alert alerts = 20;
    */
   alerts?: AlertJson[];
 
   /**
-   * Site the endpoint belongs to, for group matching. Empty is the top level.
+   * Site the endpoint belongs to, shown in its alert titles and metrics.
+   * Empty is the top level.
    *
-   * @generated from field: string site = 22;
+   * @generated from field: string site = 21;
    */
   site?: string;
 
@@ -888,14 +947,14 @@ export type EndpointJson = {
    * paused. A push endpoint gets a full interval plus grace after unpausing
    * before a missed ping counts.
    *
-   * @generated from field: bool paused = 23;
+   * @generated from field: bool paused = 22;
    */
   paused?: boolean;
 
   /**
    * How the check connects. Each option applies only to some types.
    *
-   * @generated from field: seer.admin.v1.ClientOptions client = 24;
+   * @generated from field: seer.admin.v1.ClientOptions client = 23;
    */
   client?: ClientOptionsJson;
 };
@@ -905,7 +964,7 @@ export type EndpointJson = {
  * Use `create(EndpointSchema)` to create a new message.
  */
 export const EndpointSchema: GenMessage<Endpoint, {jsonType: EndpointJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 4);
+  messageDesc(file_seer_admin_v1_admin, 5);
 
 /**
  * @generated from message seer.admin.v1.ClientOptions
@@ -976,7 +1035,7 @@ export type ClientOptionsJson = {
  * Use `create(ClientOptionsSchema)` to create a new message.
  */
 export const ClientOptionsSchema: GenMessage<ClientOptions, {jsonType: ClientOptionsJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 5);
+  messageDesc(file_seer_admin_v1_admin, 6);
 
 /**
  * @generated from message seer.admin.v1.ClientSSH
@@ -1009,7 +1068,7 @@ export type ClientSSHJson = {
  * Use `create(ClientSSHSchema)` to create a new message.
  */
 export const ClientSSHSchema: GenMessage<ClientSSH, {jsonType: ClientSSHJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 6);
+  messageDesc(file_seer_admin_v1_admin, 7);
 
 /**
  * @generated from message seer.admin.v1.ClientTLS
@@ -1064,7 +1123,7 @@ export type ClientTLSJson = {
  * Use `create(ClientTLSSchema)` to create a new message.
  */
 export const ClientTLSSchema: GenMessage<ClientTLS, {jsonType: ClientTLSJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 7);
+  messageDesc(file_seer_admin_v1_admin, 8);
 
 /**
  * @generated from message seer.admin.v1.DNSQuery
@@ -1101,7 +1160,7 @@ export type DNSQueryJson = {
  * Use `create(DNSQuerySchema)` to create a new message.
  */
 export const DNSQuerySchema: GenMessage<DNSQuery, {jsonType: DNSQueryJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 8);
+  messageDesc(file_seer_admin_v1_admin, 9);
 
 /**
  * @generated from message seer.admin.v1.Alert
@@ -1194,7 +1253,7 @@ export type AlertJson = {
  * Use `create(AlertSchema)` to create a new message.
  */
 export const AlertSchema: GenMessage<Alert, {jsonType: AlertJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 9);
+  messageDesc(file_seer_admin_v1_admin, 10);
 
 /**
  * A named place to send alerts, so each site can have its own.
@@ -1274,7 +1333,7 @@ export type AlertTargetJson = {
  * Use `create(AlertTargetSchema)` to create a new message.
  */
 export const AlertTargetSchema: GenMessage<AlertTarget, {jsonType: AlertTargetJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 10);
+  messageDesc(file_seer_admin_v1_admin, 11);
 
 /**
  * Receives each alert as JSON.
@@ -1329,7 +1388,7 @@ export type WebhookTargetJson = {
  * Use `create(WebhookTargetSchema)` to create a new message.
  */
 export const WebhookTargetSchema: GenMessage<WebhookTarget, {jsonType: WebhookTargetJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 11);
+  messageDesc(file_seer_admin_v1_admin, 12);
 
 /**
  * A Slack or Discord incoming webhook.
@@ -1360,7 +1419,7 @@ export type ChatTargetJson = {
  * Use `create(ChatTargetSchema)` to create a new message.
  */
 export const ChatTargetSchema: GenMessage<ChatTarget, {jsonType: ChatTargetJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 12);
+  messageDesc(file_seer_admin_v1_admin, 13);
 
 /**
  * Sent through the server under alerting.email in the config file.
@@ -1391,7 +1450,7 @@ export type EmailTargetJson = {
  * Use `create(EmailTargetSchema)` to create a new message.
  */
 export const EmailTargetSchema: GenMessage<EmailTarget, {jsonType: EmailTargetJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 13);
+  messageDesc(file_seer_admin_v1_admin, 14);
 
 /**
  * @generated from message seer.admin.v1.PutSiteRequest
@@ -1401,6 +1460,14 @@ export type PutSiteRequest = Message<"seer.admin.v1.PutSiteRequest"> & {
    * @generated from field: seer.admin.v1.Site site = 1;
    */
   site?: Site | undefined;
+
+  /**
+   * Fails with ALREADY_EXISTS instead of replacing a site with the same key,
+   * from the config file or the API.
+   *
+   * @generated from field: bool create_only = 2;
+   */
+  createOnly: boolean;
 };
 
 /**
@@ -1411,6 +1478,14 @@ export type PutSiteRequestJson = {
    * @generated from field: seer.admin.v1.Site site = 1;
    */
   site?: SiteJson;
+
+  /**
+   * Fails with ALREADY_EXISTS instead of replacing a site with the same key,
+   * from the config file or the API.
+   *
+   * @generated from field: bool create_only = 2;
+   */
+  createOnly?: boolean;
 };
 
 /**
@@ -1418,7 +1493,7 @@ export type PutSiteRequestJson = {
  * Use `create(PutSiteRequestSchema)` to create a new message.
  */
 export const PutSiteRequestSchema: GenMessage<PutSiteRequest, {jsonType: PutSiteRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 14);
+  messageDesc(file_seer_admin_v1_admin, 15);
 
 /**
  * @generated from message seer.admin.v1.PutSiteResponse
@@ -1445,7 +1520,7 @@ export type PutSiteResponseJson = {
  * Use `create(PutSiteResponseSchema)` to create a new message.
  */
 export const PutSiteResponseSchema: GenMessage<PutSiteResponse, {jsonType: PutSiteResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 15);
+  messageDesc(file_seer_admin_v1_admin, 16);
 
 /**
  * @generated from message seer.admin.v1.DeleteSiteRequest
@@ -1472,7 +1547,7 @@ export type DeleteSiteRequestJson = {
  * Use `create(DeleteSiteRequestSchema)` to create a new message.
  */
 export const DeleteSiteRequestSchema: GenMessage<DeleteSiteRequest, {jsonType: DeleteSiteRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 16);
+  messageDesc(file_seer_admin_v1_admin, 17);
 
 /**
  * @generated from message seer.admin.v1.DeleteSiteResponse
@@ -1491,7 +1566,7 @@ export type DeleteSiteResponseJson = {
  * Use `create(DeleteSiteResponseSchema)` to create a new message.
  */
 export const DeleteSiteResponseSchema: GenMessage<DeleteSiteResponse, {jsonType: DeleteSiteResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 17);
+  messageDesc(file_seer_admin_v1_admin, 18);
 
 /**
  * @generated from message seer.admin.v1.ListSitesRequest
@@ -1510,7 +1585,7 @@ export type ListSitesRequestJson = {
  * Use `create(ListSitesRequestSchema)` to create a new message.
  */
 export const ListSitesRequestSchema: GenMessage<ListSitesRequest, {jsonType: ListSitesRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 18);
+  messageDesc(file_seer_admin_v1_admin, 19);
 
 /**
  * @generated from message seer.admin.v1.ListSitesResponse
@@ -1537,7 +1612,75 @@ export type ListSitesResponseJson = {
  * Use `create(ListSitesResponseSchema)` to create a new message.
  */
 export const ListSitesResponseSchema: GenMessage<ListSitesResponse, {jsonType: ListSitesResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 19);
+  messageDesc(file_seer_admin_v1_admin, 20);
+
+/**
+ * @generated from message seer.admin.v1.GetSiteRequest
+ */
+export type GetSiteRequest = Message<"seer.admin.v1.GetSiteRequest"> & {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key: string;
+};
+
+/**
+ * @generated from message seer.admin.v1.GetSiteRequest
+ */
+export type GetSiteRequestJson = {
+  /**
+   * @generated from field: string key = 1;
+   */
+  key?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.GetSiteRequest.
+ * Use `create(GetSiteRequestSchema)` to create a new message.
+ */
+export const GetSiteRequestSchema: GenMessage<GetSiteRequest, {jsonType: GetSiteRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 21);
+
+/**
+ * @generated from message seer.admin.v1.GetSiteResponse
+ */
+export type GetSiteResponse = Message<"seer.admin.v1.GetSiteResponse"> & {
+  /**
+   * As stored: the site's own ui overrides, without the top level merged in.
+   *
+   * @generated from field: seer.admin.v1.Site site = 1;
+   */
+  site?: Site | undefined;
+
+  /**
+   * @generated from field: seer.admin.v1.Source source = 2;
+   */
+  source: Source;
+};
+
+/**
+ * @generated from message seer.admin.v1.GetSiteResponse
+ */
+export type GetSiteResponseJson = {
+  /**
+   * As stored: the site's own ui overrides, without the top level merged in.
+   *
+   * @generated from field: seer.admin.v1.Site site = 1;
+   */
+  site?: SiteJson;
+
+  /**
+   * @generated from field: seer.admin.v1.Source source = 2;
+   */
+  source?: SourceJson;
+};
+
+/**
+ * Describes the message seer.admin.v1.GetSiteResponse.
+ * Use `create(GetSiteResponseSchema)` to create a new message.
+ */
+export const GetSiteResponseSchema: GenMessage<GetSiteResponse, {jsonType: GetSiteResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 22);
 
 /**
  * @generated from message seer.admin.v1.PutDashboardRequest
@@ -1580,7 +1723,7 @@ export type PutDashboardRequestJson = {
  * Use `create(PutDashboardRequestSchema)` to create a new message.
  */
 export const PutDashboardRequestSchema: GenMessage<PutDashboardRequest, {jsonType: PutDashboardRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 20);
+  messageDesc(file_seer_admin_v1_admin, 23);
 
 /**
  * @generated from message seer.admin.v1.PutDashboardResponse
@@ -1607,7 +1750,7 @@ export type PutDashboardResponseJson = {
  * Use `create(PutDashboardResponseSchema)` to create a new message.
  */
 export const PutDashboardResponseSchema: GenMessage<PutDashboardResponse, {jsonType: PutDashboardResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 21);
+  messageDesc(file_seer_admin_v1_admin, 24);
 
 /**
  * @generated from message seer.admin.v1.DeleteDashboardRequest
@@ -1634,7 +1777,7 @@ export type DeleteDashboardRequestJson = {
  * Use `create(DeleteDashboardRequestSchema)` to create a new message.
  */
 export const DeleteDashboardRequestSchema: GenMessage<DeleteDashboardRequest, {jsonType: DeleteDashboardRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 22);
+  messageDesc(file_seer_admin_v1_admin, 25);
 
 /**
  * @generated from message seer.admin.v1.DeleteDashboardResponse
@@ -1653,7 +1796,7 @@ export type DeleteDashboardResponseJson = {
  * Use `create(DeleteDashboardResponseSchema)` to create a new message.
  */
 export const DeleteDashboardResponseSchema: GenMessage<DeleteDashboardResponse, {jsonType: DeleteDashboardResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 23);
+  messageDesc(file_seer_admin_v1_admin, 26);
 
 /**
  * @generated from message seer.admin.v1.ListDashboardsRequest
@@ -1672,7 +1815,7 @@ export type ListDashboardsRequestJson = {
  * Use `create(ListDashboardsRequestSchema)` to create a new message.
  */
 export const ListDashboardsRequestSchema: GenMessage<ListDashboardsRequest, {jsonType: ListDashboardsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 24);
+  messageDesc(file_seer_admin_v1_admin, 27);
 
 /**
  * @generated from message seer.admin.v1.ListDashboardsResponse
@@ -1699,7 +1842,7 @@ export type ListDashboardsResponseJson = {
  * Use `create(ListDashboardsResponseSchema)` to create a new message.
  */
 export const ListDashboardsResponseSchema: GenMessage<ListDashboardsResponse, {jsonType: ListDashboardsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 25);
+  messageDesc(file_seer_admin_v1_admin, 28);
 
 /**
  * @generated from message seer.admin.v1.GetDashboardRequest
@@ -1726,7 +1869,7 @@ export type GetDashboardRequestJson = {
  * Use `create(GetDashboardRequestSchema)` to create a new message.
  */
 export const GetDashboardRequestSchema: GenMessage<GetDashboardRequest, {jsonType: GetDashboardRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 26);
+  messageDesc(file_seer_admin_v1_admin, 29);
 
 /**
  * @generated from message seer.admin.v1.GetDashboardResponse
@@ -1743,6 +1886,14 @@ export type GetDashboardResponse = Message<"seer.admin.v1.GetDashboardResponse">
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source: Source;
+
+  /**
+   * The dashboard config sync creates for a config without dashboards. It
+   * has no sections and shows every enabled top-level endpoint instead.
+   *
+   * @generated from field: bool implicit = 3;
+   */
+  implicit: boolean;
 };
 
 /**
@@ -1760,6 +1911,14 @@ export type GetDashboardResponseJson = {
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source?: SourceJson;
+
+  /**
+   * The dashboard config sync creates for a config without dashboards. It
+   * has no sections and shows every enabled top-level endpoint instead.
+   *
+   * @generated from field: bool implicit = 3;
+   */
+  implicit?: boolean;
 };
 
 /**
@@ -1767,7 +1926,7 @@ export type GetDashboardResponseJson = {
  * Use `create(GetDashboardResponseSchema)` to create a new message.
  */
 export const GetDashboardResponseSchema: GenMessage<GetDashboardResponse, {jsonType: GetDashboardResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 27);
+  messageDesc(file_seer_admin_v1_admin, 30);
 
 /**
  * @generated from message seer.admin.v1.PutEndpointRequest
@@ -1810,7 +1969,7 @@ export type PutEndpointRequestJson = {
  * Use `create(PutEndpointRequestSchema)` to create a new message.
  */
 export const PutEndpointRequestSchema: GenMessage<PutEndpointRequest, {jsonType: PutEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 28);
+  messageDesc(file_seer_admin_v1_admin, 31);
 
 /**
  * @generated from message seer.admin.v1.PutEndpointResponse
@@ -1841,7 +2000,7 @@ export type PutEndpointResponseJson = {
  * Use `create(PutEndpointResponseSchema)` to create a new message.
  */
 export const PutEndpointResponseSchema: GenMessage<PutEndpointResponse, {jsonType: PutEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 29);
+  messageDesc(file_seer_admin_v1_admin, 32);
 
 /**
  * @generated from message seer.admin.v1.DeleteEndpointRequest
@@ -1884,7 +2043,7 @@ export type DeleteEndpointRequestJson = {
  * Use `create(DeleteEndpointRequestSchema)` to create a new message.
  */
 export const DeleteEndpointRequestSchema: GenMessage<DeleteEndpointRequest, {jsonType: DeleteEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 30);
+  messageDesc(file_seer_admin_v1_admin, 33);
 
 /**
  * @generated from message seer.admin.v1.DeleteEndpointResponse
@@ -1903,7 +2062,7 @@ export type DeleteEndpointResponseJson = {
  * Use `create(DeleteEndpointResponseSchema)` to create a new message.
  */
 export const DeleteEndpointResponseSchema: GenMessage<DeleteEndpointResponse, {jsonType: DeleteEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 31);
+  messageDesc(file_seer_admin_v1_admin, 34);
 
 /**
  * @generated from message seer.admin.v1.ListEndpointsRequest
@@ -1922,7 +2081,7 @@ export type ListEndpointsRequestJson = {
  * Use `create(ListEndpointsRequestSchema)` to create a new message.
  */
 export const ListEndpointsRequestSchema: GenMessage<ListEndpointsRequest, {jsonType: ListEndpointsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 32);
+  messageDesc(file_seer_admin_v1_admin, 35);
 
 /**
  * @generated from message seer.admin.v1.ListEndpointsResponse
@@ -1949,7 +2108,7 @@ export type ListEndpointsResponseJson = {
  * Use `create(ListEndpointsResponseSchema)` to create a new message.
  */
 export const ListEndpointsResponseSchema: GenMessage<ListEndpointsResponse, {jsonType: ListEndpointsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 33);
+  messageDesc(file_seer_admin_v1_admin, 36);
 
 /**
  * @generated from message seer.admin.v1.GetEndpointRequest
@@ -1976,7 +2135,7 @@ export type GetEndpointRequestJson = {
  * Use `create(GetEndpointRequestSchema)` to create a new message.
  */
 export const GetEndpointRequestSchema: GenMessage<GetEndpointRequest, {jsonType: GetEndpointRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 34);
+  messageDesc(file_seer_admin_v1_admin, 37);
 
 /**
  * @generated from message seer.admin.v1.GetEndpointResponse
@@ -2033,7 +2192,7 @@ export type GetEndpointResponseJson = {
  * Use `create(GetEndpointResponseSchema)` to create a new message.
  */
 export const GetEndpointResponseSchema: GenMessage<GetEndpointResponse, {jsonType: GetEndpointResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 35);
+  messageDesc(file_seer_admin_v1_admin, 38);
 
 /**
  * @generated from message seer.admin.v1.PutAlertTargetRequest
@@ -2060,7 +2219,7 @@ export type PutAlertTargetRequestJson = {
  * Use `create(PutAlertTargetRequestSchema)` to create a new message.
  */
 export const PutAlertTargetRequestSchema: GenMessage<PutAlertTargetRequest, {jsonType: PutAlertTargetRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 36);
+  messageDesc(file_seer_admin_v1_admin, 39);
 
 /**
  * @generated from message seer.admin.v1.PutAlertTargetResponse
@@ -2087,7 +2246,7 @@ export type PutAlertTargetResponseJson = {
  * Use `create(PutAlertTargetResponseSchema)` to create a new message.
  */
 export const PutAlertTargetResponseSchema: GenMessage<PutAlertTargetResponse, {jsonType: PutAlertTargetResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 37);
+  messageDesc(file_seer_admin_v1_admin, 40);
 
 /**
  * @generated from message seer.admin.v1.DeleteAlertTargetRequest
@@ -2114,7 +2273,7 @@ export type DeleteAlertTargetRequestJson = {
  * Use `create(DeleteAlertTargetRequestSchema)` to create a new message.
  */
 export const DeleteAlertTargetRequestSchema: GenMessage<DeleteAlertTargetRequest, {jsonType: DeleteAlertTargetRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 38);
+  messageDesc(file_seer_admin_v1_admin, 41);
 
 /**
  * @generated from message seer.admin.v1.DeleteAlertTargetResponse
@@ -2133,7 +2292,7 @@ export type DeleteAlertTargetResponseJson = {
  * Use `create(DeleteAlertTargetResponseSchema)` to create a new message.
  */
 export const DeleteAlertTargetResponseSchema: GenMessage<DeleteAlertTargetResponse, {jsonType: DeleteAlertTargetResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 39);
+  messageDesc(file_seer_admin_v1_admin, 42);
 
 /**
  * @generated from message seer.admin.v1.ListAlertTargetsRequest
@@ -2152,7 +2311,7 @@ export type ListAlertTargetsRequestJson = {
  * Use `create(ListAlertTargetsRequestSchema)` to create a new message.
  */
 export const ListAlertTargetsRequestSchema: GenMessage<ListAlertTargetsRequest, {jsonType: ListAlertTargetsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 40);
+  messageDesc(file_seer_admin_v1_admin, 43);
 
 /**
  * @generated from message seer.admin.v1.ListAlertTargetsResponse
@@ -2179,7 +2338,7 @@ export type ListAlertTargetsResponseJson = {
  * Use `create(ListAlertTargetsResponseSchema)` to create a new message.
  */
 export const ListAlertTargetsResponseSchema: GenMessage<ListAlertTargetsResponse, {jsonType: ListAlertTargetsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 41);
+  messageDesc(file_seer_admin_v1_admin, 44);
 
 /**
  * Planned maintenance for some endpoints. Their checks keep running, but
@@ -2208,24 +2367,16 @@ export type MaintenanceWindow = Message<"seer.admin.v1.MaintenanceWindow"> & {
   description: string;
 
   /**
-   * Site the window belongs to, for group matching. Empty is the top level.
+   * Site the window belongs to. Empty is the top level.
    *
    * @generated from field: string site = 4;
    */
   site: string;
 
   /**
-   * Groups covered. A group matches only endpoints with the same site as
-   * the window.
+   * Endpoints covered, by key. At least one is required.
    *
-   * @generated from field: repeated string groups = 5;
-   */
-  groups: string[];
-
-  /**
-   * Endpoints covered by key, from any site.
-   *
-   * @generated from field: repeated string endpoint_keys = 6;
+   * @generated from field: repeated string endpoint_keys = 5;
    */
   endpointKeys: string[];
 
@@ -2234,13 +2385,13 @@ export type MaintenanceWindow = Message<"seer.admin.v1.MaintenanceWindow"> & {
    */
   schedule: {
     /**
-     * @generated from field: seer.admin.v1.OnceSchedule once = 7;
+     * @generated from field: seer.admin.v1.OnceSchedule once = 6;
      */
     value: OnceSchedule;
     case: "once";
   } | {
     /**
-     * @generated from field: seer.admin.v1.WeeklySchedule weekly = 8;
+     * @generated from field: seer.admin.v1.WeeklySchedule weekly = 7;
      */
     value: WeeklySchedule;
     case: "weekly";
@@ -2274,34 +2425,26 @@ export type MaintenanceWindowJson = {
   description?: string;
 
   /**
-   * Site the window belongs to, for group matching. Empty is the top level.
+   * Site the window belongs to. Empty is the top level.
    *
    * @generated from field: string site = 4;
    */
   site?: string;
 
   /**
-   * Groups covered. A group matches only endpoints with the same site as
-   * the window.
+   * Endpoints covered, by key. At least one is required.
    *
-   * @generated from field: repeated string groups = 5;
-   */
-  groups?: string[];
-
-  /**
-   * Endpoints covered by key, from any site.
-   *
-   * @generated from field: repeated string endpoint_keys = 6;
+   * @generated from field: repeated string endpoint_keys = 5;
    */
   endpointKeys?: string[];
 
   /**
-   * @generated from field: seer.admin.v1.OnceSchedule once = 7;
+   * @generated from field: seer.admin.v1.OnceSchedule once = 6;
    */
   once?: OnceScheduleJson;
 
   /**
-   * @generated from field: seer.admin.v1.WeeklySchedule weekly = 8;
+   * @generated from field: seer.admin.v1.WeeklySchedule weekly = 7;
    */
   weekly?: WeeklyScheduleJson;
 };
@@ -2311,7 +2454,7 @@ export type MaintenanceWindowJson = {
  * Use `create(MaintenanceWindowSchema)` to create a new message.
  */
 export const MaintenanceWindowSchema: GenMessage<MaintenanceWindow, {jsonType: MaintenanceWindowJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 42);
+  messageDesc(file_seer_admin_v1_admin, 45);
 
 /**
  * @generated from message seer.admin.v1.OnceSchedule
@@ -2354,7 +2497,7 @@ export type OnceScheduleJson = {
  * Use `create(OnceScheduleSchema)` to create a new message.
  */
 export const OnceScheduleSchema: GenMessage<OnceSchedule, {jsonType: OnceScheduleJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 43);
+  messageDesc(file_seer_admin_v1_admin, 46);
 
 /**
  * @generated from message seer.admin.v1.WeeklySchedule
@@ -2427,7 +2570,7 @@ export type WeeklyScheduleJson = {
  * Use `create(WeeklyScheduleSchema)` to create a new message.
  */
 export const WeeklyScheduleSchema: GenMessage<WeeklySchedule, {jsonType: WeeklyScheduleJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 44);
+  messageDesc(file_seer_admin_v1_admin, 47);
 
 /**
  * @generated from message seer.admin.v1.PutMaintenanceWindowRequest
@@ -2454,7 +2597,7 @@ export type PutMaintenanceWindowRequestJson = {
  * Use `create(PutMaintenanceWindowRequestSchema)` to create a new message.
  */
 export const PutMaintenanceWindowRequestSchema: GenMessage<PutMaintenanceWindowRequest, {jsonType: PutMaintenanceWindowRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 45);
+  messageDesc(file_seer_admin_v1_admin, 48);
 
 /**
  * @generated from message seer.admin.v1.PutMaintenanceWindowResponse
@@ -2481,7 +2624,7 @@ export type PutMaintenanceWindowResponseJson = {
  * Use `create(PutMaintenanceWindowResponseSchema)` to create a new message.
  */
 export const PutMaintenanceWindowResponseSchema: GenMessage<PutMaintenanceWindowResponse, {jsonType: PutMaintenanceWindowResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 46);
+  messageDesc(file_seer_admin_v1_admin, 49);
 
 /**
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowRequest
@@ -2508,7 +2651,7 @@ export type DeleteMaintenanceWindowRequestJson = {
  * Use `create(DeleteMaintenanceWindowRequestSchema)` to create a new message.
  */
 export const DeleteMaintenanceWindowRequestSchema: GenMessage<DeleteMaintenanceWindowRequest, {jsonType: DeleteMaintenanceWindowRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 47);
+  messageDesc(file_seer_admin_v1_admin, 50);
 
 /**
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowResponse
@@ -2527,7 +2670,7 @@ export type DeleteMaintenanceWindowResponseJson = {
  * Use `create(DeleteMaintenanceWindowResponseSchema)` to create a new message.
  */
 export const DeleteMaintenanceWindowResponseSchema: GenMessage<DeleteMaintenanceWindowResponse, {jsonType: DeleteMaintenanceWindowResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 48);
+  messageDesc(file_seer_admin_v1_admin, 51);
 
 /**
  * @generated from message seer.admin.v1.ListMaintenanceWindowsRequest
@@ -2546,7 +2689,7 @@ export type ListMaintenanceWindowsRequestJson = {
  * Use `create(ListMaintenanceWindowsRequestSchema)` to create a new message.
  */
 export const ListMaintenanceWindowsRequestSchema: GenMessage<ListMaintenanceWindowsRequest, {jsonType: ListMaintenanceWindowsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 49);
+  messageDesc(file_seer_admin_v1_admin, 52);
 
 /**
  * @generated from message seer.admin.v1.ListMaintenanceWindowsResponse
@@ -2573,7 +2716,7 @@ export type ListMaintenanceWindowsResponseJson = {
  * Use `create(ListMaintenanceWindowsResponseSchema)` to create a new message.
  */
 export const ListMaintenanceWindowsResponseSchema: GenMessage<ListMaintenanceWindowsResponse, {jsonType: ListMaintenanceWindowsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_admin, 50);
+  messageDesc(file_seer_admin_v1_admin, 53);
 
 /**
  * @generated from enum seer.admin.v1.Source
@@ -2650,6 +2793,16 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof ListSitesRequestSchema;
     output: typeof ListSitesResponseSchema;
+  },
+  /**
+   * The full definition, for config rows too. NOT_FOUND for an unknown key.
+   *
+   * @generated from rpc seer.admin.v1.AdminService.GetSite
+   */
+  getSite: {
+    methodKind: "unary";
+    input: typeof GetSiteRequestSchema;
+    output: typeof GetSiteResponseSchema;
   },
   /**
    * @generated from rpc seer.admin.v1.AdminService.PutDashboard

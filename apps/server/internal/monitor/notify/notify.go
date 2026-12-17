@@ -36,14 +36,15 @@ type Event struct {
 	AlertType string `json:"alertType"`
 	// Set when the alert names an alert target instead of a provider.
 	// AlertType is then filled in from the target when it's sent.
-	Target       string    `json:"target,omitempty"`
-	EndpointKey  string    `json:"endpointKey"`
-	EndpointName string    `json:"endpointName"`
-	Group        string    `json:"group,omitempty"`
-	Description  string    `json:"description,omitempty"`
-	Error        string    `json:"error,omitempty"`
-	At           time.Time `json:"at"`
-	URL          string    `json:"url,omitempty"`
+	Target       string `json:"target,omitempty"`
+	EndpointKey  string `json:"endpointKey"`
+	EndpointName string `json:"endpointName"`
+	// Key of the site the endpoint belongs to, empty at the top level.
+	Site        string    `json:"site,omitempty"`
+	Description string    `json:"description,omitempty"`
+	Error       string    `json:"error,omitempty"`
+	At          time.Time `json:"at"`
+	URL         string    `json:"url,omitempty"`
 	// Triggered only: the conditions that failed, with the values they saw,
 	// and how many checks in a row have failed.
 	FailedConditions []string `json:"failedConditions,omitempty"`
@@ -52,12 +53,12 @@ type Event struct {
 	DownSince *time.Time `json:"downSince,omitempty"`
 }
 
-// Title is the one-line summary providers lead with. The group tells apart
+// Title is the one-line summary providers lead with. The site tells apart
 // endpoints with the same name on different sites.
 func (ev Event) Title() string {
 	name := ev.EndpointName
-	if ev.Group != "" {
-		name = ev.Group + " / " + name
+	if ev.Site != "" {
+		name = ev.Site + " / " + name
 	}
 	if ev.Kind == Resolved {
 		return name + " is back up"
