@@ -14,7 +14,10 @@ export type SaveState = {
 
 // Puts the dashboard. A new dashboard never replaces an existing dashboard
 // with the same key.
-export async function saveDashboard(fields: DashboardFields, opts: { create: boolean }): Promise<SaveState> {
+// An inline save, from a create dialog in another form, neither revalidates
+// nor redirects: revalidating re-renders the page and remounts that form,
+// discarding its unsaved changes.
+export async function saveDashboard(fields: DashboardFields, opts: { create: boolean; inline?: boolean }): Promise<SaveState> {
   const parsed = dashboardSchema.safeParse(fields)
   if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n") }
   const viewer = await currentEditor()
@@ -38,6 +41,7 @@ export async function saveDashboard(fields: DashboardFields, opts: { create: boo
     }
     return { error: editorError(err) }
   }
+  if (opts.inline) return {}
   invalidateAfterEdit()
   redirect(`${dashboardsHref(configBase())}?saved=${encodeURIComponent(parsed.data.key)}`)
 }

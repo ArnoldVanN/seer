@@ -9,6 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { type DashboardFields, dashboardSchema, RANGE_OPTIONS, VISIBILITY_OPTIONS } from "@/lib/dashboard-form"
 import { keyFromName } from "@/lib/form-fields"
+import { NewEndpointDialog } from "../NewEndpointDialog"
+import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveDashboard } from "./actions"
 
 const { TextField, SelectField, CheckField, KeyListField, SiteField } = formFields<DashboardFields>()
@@ -38,7 +40,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
   const [error, setError] = useState<string>()
   // A new dashboard's key follows its title until the key is edited by hand.
   const [keyFollowsTitle, setKeyFollowsTitle] = useState(!existing)
-  const [key, visibility] = useWatch({ control: form.control, name: ["key", "visibility"] })
+  const [key, site, visibility] = useWatch({ control: form.control, name: ["key", "site", "visibility"] })
 
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
@@ -78,6 +80,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
               label="Site"
               sites={sites}
               hint="The site shows it, after the dashboards the site lists."
+              create={(p) => <NewSiteDialog {...p} />}
             />
             <SelectField name="defaultRange" label="Default history range" options={RANGE_OPTIONS} />
             <SelectField name="visibility" label="Visibility" options={VISIBILITY_OPTIONS} />
@@ -104,7 +107,7 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
                 includes endpoints made here.
               </p>
             ) : (
-              <SectionsField endpoints={endpoints} />
+              <SectionsField endpoints={endpoints} site={site} />
             )}
           </Section>
 
@@ -135,11 +138,16 @@ export function DashboardForm({ initial, existing = false, readOnly = false, imp
 }
 
 // The dashboard's sections, in order. Each one picks its endpoints from those
-// no other section has, since an endpoint is on a dashboard once.
-function SectionsField({ endpoints }: { endpoints: KeyOption[] }) {
+// no other section has, since an endpoint is on a dashboard once. Endpoints
+// created from a picker are on the dashboard's site.
+function SectionsField({ endpoints: given, site }: { endpoints: KeyOption[]; site: string }) {
   const { control } = useFormContext<DashboardFields>()
   const { fields, append, remove, move } = useFieldArray({ control, name: "sections" })
   const sections = useWatch({ control, name: "sections" })
+  // Endpoints created from a picker, which the page's endpoints omit until
+  // it loads again.
+  const [created, setCreated] = useState<KeyOption[]>([])
+  const endpoints = [...given, ...created.filter((c) => !given.some((o) => o.key === c.key))]
   return (
     <div className="grid gap-3 sm:col-span-2">
       {fields.map((f, i) => {
@@ -178,6 +186,16 @@ function SectionsField({ endpoints }: { endpoints: KeyOption[] }) {
               noun="endpoint"
               options={endpoints.filter((o) => !elsewhere.has(o.key))}
               hint="Shown in this order. They may be on any site."
+              create={(p) => (
+                <NewEndpointDialog
+                  {...p}
+                  site={site}
+                  onCreated={(o) => {
+                    setCreated((c) => [...c, o])
+                    p.onCreated(o)
+                  }}
+                />
+              )}
             />
           </div>
         )

@@ -3,7 +3,7 @@
 // Building blocks for the config editor's forms: shadcn fields wired to
 // react-hook-form, inside the form's FormProvider.
 
-import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, XIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, PlusIcon, XIcon } from "lucide-react"
 import { createContext, useContext, useId, useState } from "react"
 import { Controller, useFormContext, type FieldPath, type FieldValues } from "react-hook-form"
 import { Badge } from "@/components/ui/badge"
@@ -66,10 +66,29 @@ type SelectFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: stri
 
 type CheckFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; hint?: string }
 
-type SiteFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; hint?: string; sites: string[] }
+type SiteFieldProps<T extends FieldValues> = {
+  name: FieldPath<T>
+  label: string
+  hint?: string
+  sites: string[]
+  create?: (p: CreateDialogProps) => React.ReactNode
+}
 
 // A key the list field can add, such as a dashboard or an endpoint.
 export type KeyOption = { key: string; label: string; detail?: string; badge?: string }
+
+// The dialog a picker opens to create the item to pick.
+export type CreateDialogProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  // The picker's search text, to prefill the new item's name.
+  name: string
+  onCreated: (o: KeyOption) => void
+}
+
+// The value of the pickers' create item. Keys start with a letter or digit,
+// so no option has it.
+const CREATE = "_create"
 
 type KeyListFieldProps<T extends FieldValues> = {
   name: FieldPath<T>
@@ -79,6 +98,7 @@ type KeyListFieldProps<T extends FieldValues> = {
   // Singular, for the empty and missing messages: "dashboard".
   noun: string
   placeholder?: string
+  create?: (p: CreateDialogProps) => React.ReactNode
 }
 
 // The field components, typed to one form's fields so names are checked.
@@ -211,11 +231,13 @@ export function CheckRow({
 // An ordered list of keys picked from options. The combobox below the list
 // offers the options not picked yet, filtered by key, name or detail. Picked
 // keys without an option, such as a dashboard deleted since, are flagged as
-// missing.
-function KeyListField({ name, label, hint, options, noun, placeholder = "Search by key or name" }: KeyListFieldProps<FieldValues>) {
-  const { control } = useFormContext()
+// missing. With create, the combobox ends with an item that opens the create
+// dialog, and the created item is added to the list.
+function KeyListField({ name, label, hint, options, noun, placeholder = "Search by key or name", create }: KeyListFieldProps<FieldValues>) {
+  const { control, getValues, setValue } = useFormContext()
   const id = useId()
   const [query, setQuery] = useState("")
+  const [creating, setCreating] = useState(false)
   const byKey = new Map(options.map((o) => [o.key, o]))
   return (
     <Controller
@@ -265,36 +287,60 @@ function KeyListField({ name, label, hint, options, noun, placeholder = "Search 
               </ol>
             )}
             <Combobox<KeyOption>
-              items={options.filter((o) => !keys.includes(o.key))}
+              items={[...options.filter((o) => !keys.includes(o.key)), ...(create ? [{ key: CREATE, label: "" }] : [])]}
               // Always empty: picking an option adds it to the list above.
               value={null}
               onValueChange={(o) => {
                 if (!o) return
+                if (o.key === CREATE) return setCreating(true)
                 set([...keys, o.key])
                 setQuery("")
               }}
               inputValue={query}
               onInputValueChange={setQuery}
-              itemToStringLabel={(o) => o.label || o.key}
-              filter={(o, q) => [o.key, o.label, o.detail].some((t) => t?.toLowerCase().includes(q.trim().toLowerCase()))}
+              // The create item keeps the search text, which prefills its name.
+              itemToStringLabel={(o) => (o.key === CREATE ? query : o.label || o.key)}
+              filter={(o, q) =>
+                o.key === CREATE || [o.key, o.label, o.detail].some((t) => t?.toLowerCase().includes(q.trim().toLowerCase()))
+              }
               autoHighlight
             >
               <ComboboxInput id={id} placeholder={placeholder} aria-invalid={fieldState.invalid} className="w-full" />
               <ComboboxContent>
                 <ComboboxEmpty>No {noun} matches.</ComboboxEmpty>
                 <ComboboxList>
-                  {(o: KeyOption) => (
-                    <ComboboxItem key={o.key} value={o}>
-                      <span className="min-w-0 truncate">
-                        <OptionText option={o} fallback={o.key} />
-                      </span>
-                    </ComboboxItem>
-                  )}
+                  {(o: KeyOption) =>
+                    o.key === CREATE ? (
+                      <ComboboxItem key={o.key} value={o} className="seer-create-item">
+                        <PlusIcon />
+                        <span className="min-w-0 truncate">
+                          Create {noun}
+                          {query.trim() && <span className="text-muted-foreground"> {query.trim()}</span>}
+                        </span>
+                      </ComboboxItem>
+                    ) : (
+                      <ComboboxItem key={o.key} value={o}>
+                        <span className="min-w-0 truncate">
+                          <OptionText option={o} fallback={o.key} />
+                        </span>
+                      </ComboboxItem>
+                    )
+                  }
                 </ComboboxList>
               </ComboboxContent>
             </Combobox>
             {hint && <FieldDescription>{hint}</FieldDescription>}
             <FieldError errors={[fieldState.error]} />
+            {create?.({
+              open: creating,
+              onOpenChange: setCreating,
+              name: query.trim(),
+              onCreated: (o) => {
+                setValue(name, [...(getValues(name) ?? []), o.key], { shouldDirty: true, shouldValidate: fieldState.isTouched })
+                setQuery("")
+                setCreating(false)
+              },
+            })}
           </Field>
         )
       }}
@@ -323,18 +369,25 @@ const TOP_LEVEL = "_top"
 
 // A site key picked from the existing sites, or none for the top level. A
 // key that no site has, such as a site deleted since, stays selected and is
-// flagged. Without any sites there's nothing to pick, so the field is hidden
-// and the value stays on the top level.
-function SiteField({ name, label, hint, sites }: SiteFieldProps<FieldValues>) {
+// flagged. Without any sites or create there's nothing to pick, so the field
+// is hidden and the value stays on the top level. With create, the select
+// ends with an item that opens the create dialog, and the created site is
+// selected.
+function SiteField({ name, label, hint, sites: given, create }: SiteFieldProps<FieldValues>) {
   const { control } = useFormContext()
   const id = useId()
+  const [creating, setCreating] = useState(false)
+  // Sites created in the dialog, which the page's sites omit until it loads
+  // again.
+  const [created, setCreated] = useState<string[]>([])
+  const sites = [...given, ...created.filter((k) => !given.includes(k))]
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => {
         const value: string = field.value ?? ""
-        if (!value && sites.length === 0) return <></>
+        if (!value && sites.length === 0 && !create) return <></>
         const keys = value && !sites.includes(value) ? [...sites, value] : sites
         const labelFor = (k: string) => (sites.includes(k) ? k : `${k} (no such site)`)
         return (
@@ -343,7 +396,10 @@ function SiteField({ name, label, hint, sites }: SiteFieldProps<FieldValues>) {
               {label}
               <span className="font-normal text-muted-foreground">(optional)</span>
             </FieldLabel>
-            <Select value={value || TOP_LEVEL} onValueChange={(v) => field.onChange(v === TOP_LEVEL ? "" : v)}>
+            <Select
+              value={value || TOP_LEVEL}
+              onValueChange={(v) => (v === CREATE ? setCreating(true) : field.onChange(v === TOP_LEVEL ? "" : v))}
+            >
               <SelectTrigger id={id} className="w-full" aria-invalid={fieldState.invalid}>
                 <SelectValue>{value ? labelFor(value) : "None"}</SelectValue>
               </SelectTrigger>
@@ -359,10 +415,26 @@ function SiteField({ name, label, hint, sites }: SiteFieldProps<FieldValues>) {
                     {labelFor(k)}
                   </SelectItem>
                 ))}
+                {create && (
+                  <SelectItem value={CREATE} className="seer-create-item">
+                    <PlusIcon />
+                    Create site
+                  </SelectItem>
+                )}
               </SelectContent>
             </Select>
             {hint && <FieldDescription>{hint}</FieldDescription>}
             <FieldError errors={[fieldState.error]} />
+            {create?.({
+              open: creating,
+              onOpenChange: setCreating,
+              name: "",
+              onCreated: (o) => {
+                setCreated((c) => [...c, o.key])
+                field.onChange(o.key)
+                setCreating(false)
+              },
+            })}
           </Field>
         )
       }}

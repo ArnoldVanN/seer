@@ -7,6 +7,7 @@ import { formFields, type KeyOption, ReadOnly, Section } from "@/components/conf
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { POWERED_BY_OPTIONS, type SiteFields, siteSchemaFor } from "@/lib/site-form"
+import { NewDashboardDialog } from "../dashboards/NewDashboardDialog"
 import { saveSite } from "./actions"
 
 const { TextField, SelectField, CheckField, KeyListField } = formFields<SiteFields>()
@@ -24,7 +25,7 @@ type Props = {
   cancelHref: string
 }
 
-export function SiteForm({ initial, existing = false, readOnly = false, dashboards, takenHosts, cancelHref }: Props) {
+export function SiteForm({ initial, existing = false, readOnly = false, dashboards: given, takenHosts, cancelHref }: Props) {
   const schema = useMemo(() => siteSchemaFor(takenHosts), [takenHosts])
   const form = useForm<SiteFields>({
     resolver: zodResolver(schema),
@@ -34,6 +35,10 @@ export function SiteForm({ initial, existing = false, readOnly = false, dashboar
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()
   const [key, allDashboards, isPrivate] = useWatch({ control: form.control, name: ["key", "allDashboards", "private"] })
+  // Dashboards created from the picker, which the page's dashboards omit
+  // until it loads again.
+  const [created, setCreated] = useState<KeyOption[]>([])
+  const dashboards = [...given, ...created.filter((c) => !given.some((o) => o.key === c.key))]
 
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
@@ -96,11 +101,19 @@ export function SiteForm({ initial, existing = false, readOnly = false, dashboar
                 label="Dashboards"
                 noun="dashboard"
                 options={dashboards}
-                hint={
-                  dashboards.length
-                    ? "Dashboards that belong to this site are always shown. List them to set the tab order, or add dashboards from elsewhere."
-                    : "There are no dashboards yet. Create one first."
-                }
+                hint="Dashboards that belong to this site are always shown. List them to set the tab order, or add dashboards from elsewhere."
+                create={(p) => (
+                  // A new site's key can still change, so its new dashboards
+                  // stay on the top level.
+                  <NewDashboardDialog
+                    {...p}
+                    site={existing ? key : ""}
+                    onCreated={(o) => {
+                      setCreated((c) => [...c, o])
+                      p.onCreated(o)
+                    }}
+                  />
+                )}
               />
             )}
           </Section>
