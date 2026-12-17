@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"testing"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
@@ -46,6 +47,17 @@ sites:
 		SetSource(dashboard.SourceAPI).ExecX(ctx)
 	d.Ent.Site.Create().SetKey("studio").SetPosition(1000).SetHosts([]string{"status.game.test"}).
 		SetDashboards([]string{"studio"}).SetUI([]byte(`{"title":"Game"}`)).SetSource(site.SourceAPI).ExecX(ctx)
+	// API dashboards the sites' lists omit: one naming a config site, one
+	// naming the API site, and one at the top level.
+	d.Ent.Dashboard.Create().SetKey("studio-extra").SetTitle("Studio extra").
+		SetVisibility(dashboard.VisibilityPublic).SetPosition(0).SetSite("studio").
+		SetSource(dashboard.SourceAPI).ExecX(ctx)
+	d.Ent.Dashboard.Create().SetKey("extra").SetTitle("Extra").
+		SetVisibility(dashboard.VisibilityPublic).SetPosition(0).SetSite("second").
+		SetSource(dashboard.SourceAPI).ExecX(ctx)
+	d.Ent.Dashboard.Create().SetKey("loose").SetTitle("Loose").
+		SetVisibility(dashboard.VisibilityPublic).SetPosition(0).
+		SetSource(dashboard.SourceAPI).ExecX(ctx)
 
 	st := New(d, cfg.UI)
 	get := func(host string) *Site {
@@ -61,6 +73,9 @@ sites:
 	if s.Key != "second" || s.UI.Title != "Second" || s.UI.HomeURL != "https://base" {
 		t.Errorf("second = %+v, want its own title over the base ui", s)
 	}
+	if !slices.Equal(s.Dashboards, []string{"two", "extra"}) {
+		t.Errorf("second lists %v, want its own list, then the dashboard naming it", s.Dashboards)
+	}
 	if s.UI.CustomCSS != ".base{}\n.site{}" {
 		t.Errorf("second css = %q, want base then own", s.UI.CustomCSS)
 	}
@@ -70,10 +85,16 @@ sites:
 	if s := get("elsewhere"); s.Key != "first" || !*s.UI.HidePoweredBy {
 		t.Errorf("unknown host got %+v, want the first site", s)
 	}
+	if s := get("elsewhere"); !slices.Equal(s.Dashboards, []string{"one"}) {
+		t.Errorf("first lists %v, want only its own list: top-level dashboards need listing on a config site", s.Dashboards)
+	}
 	if s := get("status.game.test"); s.Key != "studio" || s.UI.Title != "Game" || s.UI.HomeURL != "https://base" {
 		t.Errorf("API site = %+v, want studio with the base ui merged in", s)
 	}
-	if s := get("admin.test"); len(s.Dashboards) != 3 {
+	if s := get("status.game.test"); !slices.Equal(s.Dashboards, []string{"studio"}) {
+		t.Errorf("API site lists %v, want exactly its own list", s.Dashboards)
+	}
+	if s := get("admin.test"); len(s.Dashboards) != 6 {
 		t.Errorf(`"*" site lists %v, want every dashboard including the API's`, s.Dashboards)
 	}
 
@@ -96,7 +117,7 @@ sites:
 	}
 
 	// Without sites in the config, the implicit default site lists the
-	// config's dashboards only, not every studio's.
+	// config's dashboards and the top-level API ones, not every studio's.
 	plain, err := config.Parse([]byte(`
 endpoints:
   - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
@@ -109,8 +130,8 @@ dashboards: [{ key: one, groups: [web] }]
 		t.Fatal(err)
 	}
 	st.Invalidate()
-	if s := get("elsewhere"); s.Key != "default" || len(s.Dashboards) != 1 || s.Dashboards[0] != "one" {
-		t.Errorf("implicit default = %+v, want only the config's dashboard", s)
+	if s := get("elsewhere"); s.Key != "default" || !slices.Equal(s.Dashboards, []string{"one", "loose"}) {
+		t.Errorf("implicit default lists %v, want the config's dashboard, then the top-level API one", s.Dashboards)
 	}
 	if s := get("status.game.test"); s.Key != "studio" {
 		t.Errorf("API site gone after config sync: got %s", s.Key)

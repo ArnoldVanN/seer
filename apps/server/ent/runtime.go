@@ -220,8 +220,12 @@ func init() {
 	siteDescAllDashboards := siteFields[4].Descriptor()
 	// site.DefaultAllDashboards holds the default value on creation for the all_dashboards field.
 	site.DefaultAllDashboards = siteDescAllDashboards.Default.(bool)
+	// siteDescTopLevelDashboards is the schema descriptor for top_level_dashboards field.
+	siteDescTopLevelDashboards := siteFields[5].Descriptor()
+	// site.DefaultTopLevelDashboards holds the default value on creation for the top_level_dashboards field.
+	site.DefaultTopLevelDashboards = siteDescTopLevelDashboards.Default.(bool)
 	// siteDescPrivate is the schema descriptor for private field.
-	siteDescPrivate := siteFields[5].Descriptor()
+	siteDescPrivate := siteFields[6].Descriptor()
 	// site.DefaultPrivate holds the default value on creation for the private field.
 	site.DefaultPrivate = siteDescPrivate.Default.(bool)
 	userFields := schema.User{}.Fields()

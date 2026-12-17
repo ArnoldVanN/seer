@@ -59,6 +59,20 @@ func (_c *SiteCreate) SetNillableAllDashboards(v *bool) *SiteCreate {
 	return _c
 }
 
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (_c *SiteCreate) SetTopLevelDashboards(v bool) *SiteCreate {
+	_c.mutation.SetTopLevelDashboards(v)
+	return _c
+}
+
+// SetNillableTopLevelDashboards sets the "top_level_dashboards" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableTopLevelDashboards(v *bool) *SiteCreate {
+	if v != nil {
+		_c.SetTopLevelDashboards(*v)
+	}
+	return _c
+}
+
 // SetPrivate sets the "private" field.
 func (_c *SiteCreate) SetPrivate(v bool) *SiteCreate {
 	_c.mutation.SetPrivate(v)
@@ -138,6 +152,10 @@ func (_c *SiteCreate) defaults() {
 		v := site.DefaultAllDashboards
 		_c.mutation.SetAllDashboards(v)
 	}
+	if _, ok := _c.mutation.TopLevelDashboards(); !ok {
+		v := site.DefaultTopLevelDashboards
+		_c.mutation.SetTopLevelDashboards(v)
+	}
 	if _, ok := _c.mutation.Private(); !ok {
 		v := site.DefaultPrivate
 		_c.mutation.SetPrivate(v)
@@ -163,6 +181,9 @@ func (_c *SiteCreate) check() error {
 	}
 	if _, ok := _c.mutation.AllDashboards(); !ok {
 		return &ValidationError{Name: "all_dashboards", err: errors.New(`ent: missing required field "Site.all_dashboards"`)}
+	}
+	if _, ok := _c.mutation.TopLevelDashboards(); !ok {
+		return &ValidationError{Name: "top_level_dashboards", err: errors.New(`ent: missing required field "Site.top_level_dashboards"`)}
 	}
 	if _, ok := _c.mutation.Private(); !ok {
 		return &ValidationError{Name: "private", err: errors.New(`ent: missing required field "Site.private"`)}
@@ -224,6 +245,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AllDashboards(); ok {
 		_spec.SetField(site.FieldAllDashboards, field.TypeBool, value)
 		_node.AllDashboards = value
+	}
+	if value, ok := _c.mutation.TopLevelDashboards(); ok {
+		_spec.SetField(site.FieldTopLevelDashboards, field.TypeBool, value)
+		_node.TopLevelDashboards = value
 	}
 	if value, ok := _c.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)
@@ -368,6 +393,18 @@ func (u *SiteUpsert) SetAllDashboards(v bool) *SiteUpsert {
 // UpdateAllDashboards sets the "all_dashboards" field to the value that was provided on create.
 func (u *SiteUpsert) UpdateAllDashboards() *SiteUpsert {
 	u.SetExcluded(site.FieldAllDashboards)
+	return u
+}
+
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (u *SiteUpsert) SetTopLevelDashboards(v bool) *SiteUpsert {
+	u.Set(site.FieldTopLevelDashboards, v)
+	return u
+}
+
+// UpdateTopLevelDashboards sets the "top_level_dashboards" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateTopLevelDashboards() *SiteUpsert {
+	u.SetExcluded(site.FieldTopLevelDashboards)
 	return u
 }
 
@@ -553,6 +590,20 @@ func (u *SiteUpsertOne) SetAllDashboards(v bool) *SiteUpsertOne {
 func (u *SiteUpsertOne) UpdateAllDashboards() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateAllDashboards()
+	})
+}
+
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (u *SiteUpsertOne) SetTopLevelDashboards(v bool) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetTopLevelDashboards(v)
+	})
+}
+
+// UpdateTopLevelDashboards sets the "top_level_dashboards" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateTopLevelDashboards() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateTopLevelDashboards()
 	})
 }
 
@@ -911,6 +962,20 @@ func (u *SiteUpsertBulk) SetAllDashboards(v bool) *SiteUpsertBulk {
 func (u *SiteUpsertBulk) UpdateAllDashboards() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateAllDashboards()
+	})
+}
+
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (u *SiteUpsertBulk) SetTopLevelDashboards(v bool) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetTopLevelDashboards(v)
+	})
+}
+
+// UpdateTopLevelDashboards sets the "top_level_dashboards" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateTopLevelDashboards() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateTopLevelDashboards()
 	})
 }
 

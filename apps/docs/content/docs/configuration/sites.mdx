@@ -54,7 +54,15 @@ The request's hostname picks the site. The first site also answers on any
 hostname no site lists, such as `localhost` or an in-cluster service name.
 
 Without `sites`, everything is on a single site that answers on any hostname
-and uses the top-level `ui`.
+and uses the top-level `ui`. It also lists the top-level dashboards made in the
+[config editor](/docs/admin-api#config-editor) or through the admin API, after
+the config file's.
+
+Every site lists the dashboards named in its `dashboards`, in that order,
+wherever they're defined. `["*"]` lists every dashboard. A site from the
+config file also lists the dashboards made in the editor or through the admin
+API whose `site` is that site, after its own. Its list can only change in the
+config file.
 
 ## Groups are per site
 

@@ -114,6 +114,20 @@ func (_u *SiteUpdate) SetNillableAllDashboards(v *bool) *SiteUpdate {
 	return _u
 }
 
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (_u *SiteUpdate) SetTopLevelDashboards(v bool) *SiteUpdate {
+	_u.mutation.SetTopLevelDashboards(v)
+	return _u
+}
+
+// SetNillableTopLevelDashboards sets the "top_level_dashboards" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableTopLevelDashboards(v *bool) *SiteUpdate {
+	if v != nil {
+		_u.SetTopLevelDashboards(*v)
+	}
+	return _u
+}
+
 // SetPrivate sets the "private" field.
 func (_u *SiteUpdate) SetPrivate(v bool) *SiteUpdate {
 	_u.mutation.SetPrivate(v)
@@ -265,6 +279,9 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AllDashboards(); ok {
 		_spec.SetField(site.FieldAllDashboards, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.TopLevelDashboards(); ok {
+		_spec.SetField(site.FieldTopLevelDashboards, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)
 	}
@@ -388,6 +405,20 @@ func (_u *SiteUpdateOne) SetAllDashboards(v bool) *SiteUpdateOne {
 func (_u *SiteUpdateOne) SetNillableAllDashboards(v *bool) *SiteUpdateOne {
 	if v != nil {
 		_u.SetAllDashboards(*v)
+	}
+	return _u
+}
+
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (_u *SiteUpdateOne) SetTopLevelDashboards(v bool) *SiteUpdateOne {
+	_u.mutation.SetTopLevelDashboards(v)
+	return _u
+}
+
+// SetNillableTopLevelDashboards sets the "top_level_dashboards" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableTopLevelDashboards(v *bool) *SiteUpdateOne {
+	if v != nil {
+		_u.SetTopLevelDashboards(*v)
 	}
 	return _u
 }
@@ -572,6 +603,9 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if value, ok := _u.mutation.AllDashboards(); ok {
 		_spec.SetField(site.FieldAllDashboards, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.TopLevelDashboards(); ok {
+		_spec.SetField(site.FieldTopLevelDashboards, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)

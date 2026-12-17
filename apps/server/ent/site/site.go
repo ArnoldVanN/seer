@@ -23,6 +23,8 @@ const (
 	FieldDashboards = "dashboards"
 	// FieldAllDashboards holds the string denoting the all_dashboards field in the database.
 	FieldAllDashboards = "all_dashboards"
+	// FieldTopLevelDashboards holds the string denoting the top_level_dashboards field in the database.
+	FieldTopLevelDashboards = "top_level_dashboards"
 	// FieldPrivate holds the string denoting the private field in the database.
 	FieldPrivate = "private"
 	// FieldAllowedGroups holds the string denoting the allowed_groups field in the database.
@@ -43,6 +45,7 @@ var Columns = []string{
 	FieldHosts,
 	FieldDashboards,
 	FieldAllDashboards,
+	FieldTopLevelDashboards,
 	FieldPrivate,
 	FieldAllowedGroups,
 	FieldUI,
@@ -64,6 +67,8 @@ var (
 	KeyValidator func(string) error
 	// DefaultAllDashboards holds the default value on creation for the "all_dashboards" field.
 	DefaultAllDashboards bool
+	// DefaultTopLevelDashboards holds the default value on creation for the "top_level_dashboards" field.
+	DefaultTopLevelDashboards bool
 	// DefaultPrivate holds the default value on creation for the "private" field.
 	DefaultPrivate bool
 )
@@ -115,6 +120,11 @@ func ByPosition(opts ...sql.OrderTermOption) OrderOption {
 // ByAllDashboards orders the results by the all_dashboards field.
 func ByAllDashboards(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAllDashboards, opts...).ToFunc()
+}
+
+// ByTopLevelDashboards orders the results by the top_level_dashboards field.
+func ByTopLevelDashboards(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopLevelDashboards, opts...).ToFunc()
 }
 
 // ByPrivate orders the results by the private field.

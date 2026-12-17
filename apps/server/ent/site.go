@@ -27,6 +27,8 @@ type Site struct {
 	Dashboards []string `json:"dashboards,omitempty"`
 	// Lists every dashboard, as dashboards: ["*"] does in the config.
 	AllDashboards bool `json:"all_dashboards,omitempty"`
+	// Also lists every top-level dashboard, after the listed ones. Config sync sets it on the implicit site of a config without sites.
+	TopLevelDashboards bool `json:"top_level_dashboards,omitempty"`
 	// Private holds the value of the "private" field.
 	Private bool `json:"private,omitempty"`
 	// AllowedGroups holds the value of the "allowed_groups" field.
@@ -45,7 +47,7 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case site.FieldHosts, site.FieldDashboards, site.FieldAllowedGroups, site.FieldUI:
 			values[i] = new([]byte)
-		case site.FieldAllDashboards, site.FieldPrivate:
+		case site.FieldAllDashboards, site.FieldTopLevelDashboards, site.FieldPrivate:
 			values[i] = new(sql.NullBool)
 		case site.FieldID, site.FieldPosition:
 			values[i] = new(sql.NullInt64)
@@ -105,6 +107,12 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field all_dashboards", values[i])
 			} else if value.Valid {
 				_m.AllDashboards = value.Bool
+			}
+		case site.FieldTopLevelDashboards:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field top_level_dashboards", values[i])
+			} else if value.Valid {
+				_m.TopLevelDashboards = value.Bool
 			}
 		case site.FieldPrivate:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -182,6 +190,9 @@ func (_m *Site) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("all_dashboards=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AllDashboards))
+	builder.WriteString(", ")
+	builder.WriteString("top_level_dashboards=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TopLevelDashboards))
 	builder.WriteString(", ")
 	builder.WriteString("private=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Private))

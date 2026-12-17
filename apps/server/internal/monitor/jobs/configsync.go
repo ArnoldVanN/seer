@@ -208,6 +208,7 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetHosts(st.Hosts).
 			SetDashboards(dashboards).
 			SetAllDashboards(st.AllDashboards).
+			SetTopLevelDashboards(st.TopLevelDashboards).
 			SetPrivate(st.Private).
 			SetAllowedGroups(st.AllowedGroups).
 			SetUI(ui).

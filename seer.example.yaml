@@ -50,6 +50,12 @@ dashboards:
     allowedGroups: [sre, admin]
     groups: [website, api, demo, infra]
     defaultRange: 24h
+  - key: infra
+    title: Infrastructure
+    description: DNS and the database, for the on-call team.
+    visibility: private
+    groups: [infra]
+    defaultRange: 24h
 
 endpoints:
   - key: example-site
