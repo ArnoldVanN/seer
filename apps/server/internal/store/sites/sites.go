@@ -162,15 +162,21 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load sites: %w", err)
 	}
-	var all []string
-	needAll := len(rows) == 0 || slices.ContainsFunc(rows, func(r *ent.Site) bool { return r.AllDashboards })
-	if needAll {
-		all, err = s.db.Ent.Dashboard.Query().
-			Order(ent.Asc(dashboard.FieldPosition), ent.Asc(dashboard.FieldKey)).
-			Select(dashboard.FieldKey).Strings(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("load dashboard keys: %w", err)
-		}
+	var dashboards []struct {
+		Key  string `json:"key"`
+		Site string `json:"site"`
+	}
+	err = s.db.Ent.Dashboard.Query().
+		Order(ent.Asc(dashboard.FieldPosition), ent.Asc(dashboard.FieldKey)).
+		Select(dashboard.FieldKey, dashboard.FieldSite).Scan(ctx, &dashboards)
+	if err != nil {
+		return nil, fmt.Errorf("load dashboard keys: %w", err)
+	}
+	all := make([]string, len(dashboards))
+	bySite := map[string][]string{}
+	for i, d := range dashboards {
+		all[i] = d.Key
+		bySite[d.Site] = append(bySite[d.Site], d.Key)
 	}
 
 	snap := &snapshot{byKey: map[string]*Site{}, byHost: map[string]*Site{}}
@@ -196,6 +202,20 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 		}
 		if r.AllDashboards {
 			st.Dashboards = all
+		} else if r.Source == site.SourceConfig {
+			// Only the config file changes a config site's list, so dashboards
+			// made through the admin API or the web app's editor that name the
+			// site are listed after it. An API site lists exactly its own.
+			extra := bySite[r.Key]
+			if r.TopLevelDashboards {
+				extra = append(slices.Clone(extra), bySite[""]...)
+			}
+			st.Dashboards = slices.Clone(st.Dashboards)
+			for _, k := range extra {
+				if !slices.Contains(st.Dashboards, k) {
+					st.Dashboards = append(st.Dashboards, k)
+				}
+			}
 		}
 		snap.sites = append(snap.sites, st)
 		snap.byKey[st.Key] = st

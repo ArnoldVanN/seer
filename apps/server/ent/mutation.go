@@ -8680,6 +8680,7 @@ type SiteMutation struct {
 	dashboards           *[]string
 	appenddashboards     []string
 	all_dashboards       *bool
+	top_level_dashboards *bool
 	private              *bool
 	allowed_groups       *[]string
 	appendallowed_groups []string
@@ -9047,6 +9048,42 @@ func (m *SiteMutation) ResetAllDashboards() {
 	m.all_dashboards = nil
 }
 
+// SetTopLevelDashboards sets the "top_level_dashboards" field.
+func (m *SiteMutation) SetTopLevelDashboards(b bool) {
+	m.top_level_dashboards = &b
+}
+
+// TopLevelDashboards returns the value of the "top_level_dashboards" field in the mutation.
+func (m *SiteMutation) TopLevelDashboards() (r bool, exists bool) {
+	v := m.top_level_dashboards
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTopLevelDashboards returns the old "top_level_dashboards" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldTopLevelDashboards(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTopLevelDashboards is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTopLevelDashboards requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopLevelDashboards: %w", err)
+	}
+	return oldValue.TopLevelDashboards, nil
+}
+
+// ResetTopLevelDashboards resets all changes to the "top_level_dashboards" field.
+func (m *SiteMutation) ResetTopLevelDashboards() {
+	m.top_level_dashboards = nil
+}
+
 // SetPrivate sets the "private" field.
 func (m *SiteMutation) SetPrivate(b bool) {
 	m.private = &b
@@ -9254,7 +9291,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.key != nil {
 		fields = append(fields, site.FieldKey)
 	}
@@ -9269,6 +9306,9 @@ func (m *SiteMutation) Fields() []string {
 	}
 	if m.all_dashboards != nil {
 		fields = append(fields, site.FieldAllDashboards)
+	}
+	if m.top_level_dashboards != nil {
+		fields = append(fields, site.FieldTopLevelDashboards)
 	}
 	if m.private != nil {
 		fields = append(fields, site.FieldPrivate)
@@ -9300,6 +9340,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.Dashboards()
 	case site.FieldAllDashboards:
 		return m.AllDashboards()
+	case site.FieldTopLevelDashboards:
+		return m.TopLevelDashboards()
 	case site.FieldPrivate:
 		return m.Private()
 	case site.FieldAllowedGroups:
@@ -9327,6 +9369,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldDashboards(ctx)
 	case site.FieldAllDashboards:
 		return m.OldAllDashboards(ctx)
+	case site.FieldTopLevelDashboards:
+		return m.OldTopLevelDashboards(ctx)
 	case site.FieldPrivate:
 		return m.OldPrivate(ctx)
 	case site.FieldAllowedGroups:
@@ -9378,6 +9422,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAllDashboards(v)
+		return nil
+	case site.FieldTopLevelDashboards:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopLevelDashboards(v)
 		return nil
 	case site.FieldPrivate:
 		v, ok := value.(bool)
@@ -9506,6 +9557,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldAllDashboards:
 		m.ResetAllDashboards()
+		return nil
+	case site.FieldTopLevelDashboards:
+		m.ResetTopLevelDashboards()
 		return nil
 	case site.FieldPrivate:
 		m.ResetPrivate()

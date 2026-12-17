@@ -206,8 +206,8 @@ sites: [{ key: a, dashboards: [one] }, { key: admin, hosts: [x], dashboards: ["*
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(implicit.Sites) != 1 || len(implicit.Sites[0].Dashboards) != 1 {
-		t.Errorf("want one implicit site with every dashboard, got %+v", implicit.Sites)
+	if len(implicit.Sites) != 1 || len(implicit.Sites[0].Dashboards) != 1 || !implicit.Sites[0].TopLevelDashboards {
+		t.Errorf("want one implicit site with every dashboard, listing top-level API ones too, got %+v", implicit.Sites)
 	}
 
 	for name, cfg := range map[string]string{

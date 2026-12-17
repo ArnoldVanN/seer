@@ -67,6 +67,11 @@ func AllDashboards(v bool) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldAllDashboards, v))
 }
 
+// TopLevelDashboards applies equality check predicate on the "top_level_dashboards" field. It's identical to TopLevelDashboardsEQ.
+func TopLevelDashboards(v bool) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldTopLevelDashboards, v))
+}
+
 // Private applies equality check predicate on the "private" field. It's identical to PrivateEQ.
 func Private(v bool) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldPrivate, v))
@@ -210,6 +215,16 @@ func AllDashboardsEQ(v bool) predicate.Site {
 // AllDashboardsNEQ applies the NEQ predicate on the "all_dashboards" field.
 func AllDashboardsNEQ(v bool) predicate.Site {
 	return predicate.Site(sql.FieldNEQ(FieldAllDashboards, v))
+}
+
+// TopLevelDashboardsEQ applies the EQ predicate on the "top_level_dashboards" field.
+func TopLevelDashboardsEQ(v bool) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldTopLevelDashboards, v))
+}
+
+// TopLevelDashboardsNEQ applies the NEQ predicate on the "top_level_dashboards" field.
+func TopLevelDashboardsNEQ(v bool) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldTopLevelDashboards, v))
 }
 
 // PrivateEQ applies the EQ predicate on the "private" field.

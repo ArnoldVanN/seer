@@ -37,6 +37,9 @@ type Site struct {
 	// Set by dashboards: ["*"]. Config sync stores the site that way, so it
 	// also lists dashboards created through the API.
 	AllDashboards bool `yaml:"-"`
+	// Set on the implicit site of a config without sites. It also lists
+	// top-level dashboards created through the API, after the config's.
+	TopLevelDashboards bool `yaml:"-"`
 	// The site's own UI overrides, before the top-level ui is merged in, with
 	// customCssFile read into CustomCSS. Config sync stores these and the
 	// merge happens when a site is read from the DB.
@@ -144,7 +147,7 @@ func (c *Config) applySiteDefaults() {
 		all[i] = d.Key
 	}
 	if len(c.Sites) == 0 {
-		c.Sites = []Site{{Key: "default", Dashboards: all}}
+		c.Sites = []Site{{Key: "default", Dashboards: all, TopLevelDashboards: true}}
 	}
 	for i := range c.Sites {
 		s := &c.Sites[i]

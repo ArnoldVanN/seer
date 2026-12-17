@@ -279,6 +279,7 @@ var (
 		{Name: "hosts", Type: field.TypeJSON, Nullable: true},
 		{Name: "dashboards", Type: field.TypeJSON, Nullable: true},
 		{Name: "all_dashboards", Type: field.TypeBool, Default: false},
+		{Name: "top_level_dashboards", Type: field.TypeBool, Default: false},
 		{Name: "private", Type: field.TypeBool, Default: false},
 		{Name: "allowed_groups", Type: field.TypeJSON, Nullable: true},
 		{Name: "ui", Type: field.TypeBytes},

@@ -759,13 +759,14 @@ func (c *Config) definitionHash() (string, error) {
 		Hosts         []string
 		Dashboards    []string
 		AllDashboards bool
+		TopLevel      bool
 		Private       bool
 		AllowedGroups []string
 		UI            UI
 	}
 	ss := make([]site, len(c.Sites))
 	for i, x := range c.Sites {
-		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.Private, x.AllowedGroups, x.OwnUI}
+		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI}
 	}
 	b, err := yaml.Marshal(struct {
 		S []site
