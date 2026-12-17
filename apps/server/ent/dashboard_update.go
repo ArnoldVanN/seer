@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 )
 
 // DashboardUpdate is the builder for updating Dashboard entities.
@@ -92,39 +93,35 @@ func (_u *DashboardUpdate) AddPosition(v int) *DashboardUpdate {
 	return _u
 }
 
-// SetGroups sets the "groups" field.
-func (_u *DashboardUpdate) SetGroups(v []string) *DashboardUpdate {
-	_u.mutation.SetGroups(v)
+// SetSections sets the "sections" field.
+func (_u *DashboardUpdate) SetSections(v []schema.Section) *DashboardUpdate {
+	_u.mutation.SetSections(v)
 	return _u
 }
 
-// AppendGroups appends value to the "groups" field.
-func (_u *DashboardUpdate) AppendGroups(v []string) *DashboardUpdate {
-	_u.mutation.AppendGroups(v)
+// AppendSections appends value to the "sections" field.
+func (_u *DashboardUpdate) AppendSections(v []schema.Section) *DashboardUpdate {
+	_u.mutation.AppendSections(v)
 	return _u
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (_u *DashboardUpdate) ClearGroups() *DashboardUpdate {
-	_u.mutation.ClearGroups()
+// ClearSections clears the value of the "sections" field.
+func (_u *DashboardUpdate) ClearSections() *DashboardUpdate {
+	_u.mutation.ClearSections()
 	return _u
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (_u *DashboardUpdate) SetEndpointKeys(v []string) *DashboardUpdate {
-	_u.mutation.SetEndpointKeys(v)
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (_u *DashboardUpdate) SetTopLevelEndpoints(v bool) *DashboardUpdate {
+	_u.mutation.SetTopLevelEndpoints(v)
 	return _u
 }
 
-// AppendEndpointKeys appends value to the "endpoint_keys" field.
-func (_u *DashboardUpdate) AppendEndpointKeys(v []string) *DashboardUpdate {
-	_u.mutation.AppendEndpointKeys(v)
-	return _u
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (_u *DashboardUpdate) ClearEndpointKeys() *DashboardUpdate {
-	_u.mutation.ClearEndpointKeys()
+// SetNillableTopLevelEndpoints sets the "top_level_endpoints" field if the given value is not nil.
+func (_u *DashboardUpdate) SetNillableTopLevelEndpoints(v *bool) *DashboardUpdate {
+	if v != nil {
+		_u.SetTopLevelEndpoints(*v)
+	}
 	return _u
 }
 
@@ -315,27 +312,19 @@ func (_u *DashboardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedPosition(); ok {
 		_spec.AddField(dashboard.FieldPosition, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.Groups(); ok {
-		_spec.SetField(dashboard.FieldGroups, field.TypeJSON, value)
+	if value, ok := _u.mutation.Sections(); ok {
+		_spec.SetField(dashboard.FieldSections, field.TypeJSON, value)
 	}
-	if value, ok := _u.mutation.AppendedGroups(); ok {
+	if value, ok := _u.mutation.AppendedSections(); ok {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, dashboard.FieldGroups, value)
+			sqljson.Append(u, dashboard.FieldSections, value)
 		})
 	}
-	if _u.mutation.GroupsCleared() {
-		_spec.ClearField(dashboard.FieldGroups, field.TypeJSON)
+	if _u.mutation.SectionsCleared() {
+		_spec.ClearField(dashboard.FieldSections, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.EndpointKeys(); ok {
-		_spec.SetField(dashboard.FieldEndpointKeys, field.TypeJSON, value)
-	}
-	if value, ok := _u.mutation.AppendedEndpointKeys(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, dashboard.FieldEndpointKeys, value)
-		})
-	}
-	if _u.mutation.EndpointKeysCleared() {
-		_spec.ClearField(dashboard.FieldEndpointKeys, field.TypeJSON)
+	if value, ok := _u.mutation.TopLevelEndpoints(); ok {
+		_spec.SetField(dashboard.FieldTopLevelEndpoints, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.AllowedGroups(); ok {
 		_spec.SetField(dashboard.FieldAllowedGroups, field.TypeJSON, value)
@@ -451,39 +440,35 @@ func (_u *DashboardUpdateOne) AddPosition(v int) *DashboardUpdateOne {
 	return _u
 }
 
-// SetGroups sets the "groups" field.
-func (_u *DashboardUpdateOne) SetGroups(v []string) *DashboardUpdateOne {
-	_u.mutation.SetGroups(v)
+// SetSections sets the "sections" field.
+func (_u *DashboardUpdateOne) SetSections(v []schema.Section) *DashboardUpdateOne {
+	_u.mutation.SetSections(v)
 	return _u
 }
 
-// AppendGroups appends value to the "groups" field.
-func (_u *DashboardUpdateOne) AppendGroups(v []string) *DashboardUpdateOne {
-	_u.mutation.AppendGroups(v)
+// AppendSections appends value to the "sections" field.
+func (_u *DashboardUpdateOne) AppendSections(v []schema.Section) *DashboardUpdateOne {
+	_u.mutation.AppendSections(v)
 	return _u
 }
 
-// ClearGroups clears the value of the "groups" field.
-func (_u *DashboardUpdateOne) ClearGroups() *DashboardUpdateOne {
-	_u.mutation.ClearGroups()
+// ClearSections clears the value of the "sections" field.
+func (_u *DashboardUpdateOne) ClearSections() *DashboardUpdateOne {
+	_u.mutation.ClearSections()
 	return _u
 }
 
-// SetEndpointKeys sets the "endpoint_keys" field.
-func (_u *DashboardUpdateOne) SetEndpointKeys(v []string) *DashboardUpdateOne {
-	_u.mutation.SetEndpointKeys(v)
+// SetTopLevelEndpoints sets the "top_level_endpoints" field.
+func (_u *DashboardUpdateOne) SetTopLevelEndpoints(v bool) *DashboardUpdateOne {
+	_u.mutation.SetTopLevelEndpoints(v)
 	return _u
 }
 
-// AppendEndpointKeys appends value to the "endpoint_keys" field.
-func (_u *DashboardUpdateOne) AppendEndpointKeys(v []string) *DashboardUpdateOne {
-	_u.mutation.AppendEndpointKeys(v)
-	return _u
-}
-
-// ClearEndpointKeys clears the value of the "endpoint_keys" field.
-func (_u *DashboardUpdateOne) ClearEndpointKeys() *DashboardUpdateOne {
-	_u.mutation.ClearEndpointKeys()
+// SetNillableTopLevelEndpoints sets the "top_level_endpoints" field if the given value is not nil.
+func (_u *DashboardUpdateOne) SetNillableTopLevelEndpoints(v *bool) *DashboardUpdateOne {
+	if v != nil {
+		_u.SetTopLevelEndpoints(*v)
+	}
 	return _u
 }
 
@@ -704,27 +689,19 @@ func (_u *DashboardUpdateOne) sqlSave(ctx context.Context) (_node *Dashboard, er
 	if value, ok := _u.mutation.AddedPosition(); ok {
 		_spec.AddField(dashboard.FieldPosition, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.Groups(); ok {
-		_spec.SetField(dashboard.FieldGroups, field.TypeJSON, value)
+	if value, ok := _u.mutation.Sections(); ok {
+		_spec.SetField(dashboard.FieldSections, field.TypeJSON, value)
 	}
-	if value, ok := _u.mutation.AppendedGroups(); ok {
+	if value, ok := _u.mutation.AppendedSections(); ok {
 		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, dashboard.FieldGroups, value)
+			sqljson.Append(u, dashboard.FieldSections, value)
 		})
 	}
-	if _u.mutation.GroupsCleared() {
-		_spec.ClearField(dashboard.FieldGroups, field.TypeJSON)
+	if _u.mutation.SectionsCleared() {
+		_spec.ClearField(dashboard.FieldSections, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.EndpointKeys(); ok {
-		_spec.SetField(dashboard.FieldEndpointKeys, field.TypeJSON, value)
-	}
-	if value, ok := _u.mutation.AppendedEndpointKeys(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, dashboard.FieldEndpointKeys, value)
-		})
-	}
-	if _u.mutation.EndpointKeysCleared() {
-		_spec.ClearField(dashboard.FieldEndpointKeys, field.TypeJSON)
+	if value, ok := _u.mutation.TopLevelEndpoints(); ok {
+		_spec.SetField(dashboard.FieldTopLevelEndpoints, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.AllowedGroups(); ok {
 		_spec.SetField(dashboard.FieldAllowedGroups, field.TypeJSON, value)

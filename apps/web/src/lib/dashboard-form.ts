@@ -8,15 +8,19 @@ import { keyField, lines, siteField } from "./form-fields"
 import { RANGES, type Range } from "./types"
 
 // The config editor's dashboard form, as plain strings and booleans like the
-// endpoint form. List fields are one entry per line.
+// endpoint form. Text list fields are one entry per line.
 export const dashboardSchema = z.object({
   key: keyField,
   title: z.string(),
   description: z.string(),
   site: siteField,
   visibility: z.enum(["public", "private"]),
-  groups: z.string(),
-  endpointKeys: z.string(),
+  sections: z.array(
+    z.object({
+      title: z.string(),
+      endpoints: z.array(z.string()).min(1, "Add an endpoint, or remove the section"),
+    }),
+  ),
   allowedGroups: z.string(),
   defaultRange: z.enum(RANGES),
   customCss: z.string(),
@@ -46,10 +50,9 @@ export const emptyDashboard: DashboardFields = {
   description: "",
   site: "",
   visibility: "public",
-  groups: "",
-  endpointKeys: "",
+  sections: [{ title: "", endpoints: [] }],
   allowedGroups: "",
-  defaultRange: "90d",
+  defaultRange: "7d",
   customCss: "",
   unlisted: false,
 }
@@ -61,8 +64,7 @@ export function dashboardToFields(d: Dashboard): DashboardFields {
     description: d.description,
     site: d.site,
     visibility: d.visibility === Visibility.PRIVATE ? "private" : "public",
-    groups: d.groups.join("\n"),
-    endpointKeys: d.endpointKeys.join("\n"),
+    sections: d.sections.map((s) => ({ title: s.title, endpoints: s.endpointKeys })),
     allowedGroups: d.allowedGroups.join("\n"),
     defaultRange: fromRange(d.defaultRange),
     customCss: d.customCss,
@@ -78,8 +80,7 @@ export function fieldsToDashboard(f: DashboardFields): Dashboard {
     description: f.description.trim(),
     site: f.site.trim(),
     visibility: isPrivate ? Visibility.PRIVATE : Visibility.PUBLIC,
-    groups: lines(f.groups),
-    endpointKeys: lines(f.endpointKeys),
+    sections: f.sections.map((s) => ({ title: s.title.trim(), endpointKeys: s.endpoints })),
     allowedGroups: isPrivate ? lines(f.allowedGroups) : [],
     defaultRange: toRange(f.defaultRange),
     customCss: f.customCss.trim(),

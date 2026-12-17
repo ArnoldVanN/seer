@@ -83,7 +83,6 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 		err = tx.Endpoint.Create().
 			SetKey(e.Key).
 			SetName(e.Name).
-			SetGroupName(e.Group).
 			SetType(e.Type).
 			SetIntervalSeconds(max(1, int(e.Interval.D().Seconds()))).
 			SetEnabled(e.IsEnabled()).
@@ -123,8 +122,8 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetTitle(dsh.Title).
 			SetVisibility(dashboard.Visibility(dsh.Visibility)).
 			SetPosition(i).
-			SetGroups(dsh.Groups).
-			SetEndpointKeys(dsh.Endpoints).
+			SetSections(db.ToSchemaSections(dsh.Sections)).
+			SetTopLevelEndpoints(dsh.TopLevelEndpoints).
 			SetAllowedGroups(dsh.AllowedGroups).
 			SetSite(dsh.Site).
 			SetDescription(dsh.Description).

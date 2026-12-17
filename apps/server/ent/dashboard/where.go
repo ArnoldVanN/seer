@@ -67,6 +67,11 @@ func Position(v int) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldEQ(FieldPosition, v))
 }
 
+// TopLevelEndpoints applies equality check predicate on the "top_level_endpoints" field. It's identical to TopLevelEndpointsEQ.
+func TopLevelEndpoints(v bool) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldEQ(FieldTopLevelEndpoints, v))
+}
+
 // Site applies equality check predicate on the "site" field. It's identical to SiteEQ.
 func Site(v string) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldEQ(FieldSite, v))
@@ -282,24 +287,24 @@ func PositionLTE(v int) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldLTE(FieldPosition, v))
 }
 
-// GroupsIsNil applies the IsNil predicate on the "groups" field.
-func GroupsIsNil() predicate.Dashboard {
-	return predicate.Dashboard(sql.FieldIsNull(FieldGroups))
+// SectionsIsNil applies the IsNil predicate on the "sections" field.
+func SectionsIsNil() predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldIsNull(FieldSections))
 }
 
-// GroupsNotNil applies the NotNil predicate on the "groups" field.
-func GroupsNotNil() predicate.Dashboard {
-	return predicate.Dashboard(sql.FieldNotNull(FieldGroups))
+// SectionsNotNil applies the NotNil predicate on the "sections" field.
+func SectionsNotNil() predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldNotNull(FieldSections))
 }
 
-// EndpointKeysIsNil applies the IsNil predicate on the "endpoint_keys" field.
-func EndpointKeysIsNil() predicate.Dashboard {
-	return predicate.Dashboard(sql.FieldIsNull(FieldEndpointKeys))
+// TopLevelEndpointsEQ applies the EQ predicate on the "top_level_endpoints" field.
+func TopLevelEndpointsEQ(v bool) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldEQ(FieldTopLevelEndpoints, v))
 }
 
-// EndpointKeysNotNil applies the NotNil predicate on the "endpoint_keys" field.
-func EndpointKeysNotNil() predicate.Dashboard {
-	return predicate.Dashboard(sql.FieldNotNull(FieldEndpointKeys))
+// TopLevelEndpointsNEQ applies the NEQ predicate on the "top_level_endpoints" field.
+func TopLevelEndpointsNEQ(v bool) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldNEQ(FieldTopLevelEndpoints, v))
 }
 
 // AllowedGroupsIsNil applies the IsNil predicate on the "allowed_groups" field.

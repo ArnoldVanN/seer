@@ -22,8 +22,6 @@ type Endpoint struct {
 	Key string `json:"key,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
-	// GroupName holds the value of the "group_name" field.
-	GroupName string `json:"group_name,omitempty"`
 	// Type holds the value of the "type" field.
 	Type string `json:"type,omitempty"`
 	// IntervalSeconds holds the value of the "interval_seconds" field.
@@ -112,7 +110,7 @@ func (*Endpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case endpoint.FieldID, endpoint.FieldIntervalSeconds:
 			values[i] = new(sql.NullInt64)
-		case endpoint.FieldKey, endpoint.FieldName, endpoint.FieldGroupName, endpoint.FieldType, endpoint.FieldSite, endpoint.FieldSource:
+		case endpoint.FieldKey, endpoint.FieldName, endpoint.FieldType, endpoint.FieldSite, endpoint.FieldSource:
 			values[i] = new(sql.NullString)
 		case endpoint.FieldResumedAt, endpoint.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -148,12 +146,6 @@ func (_m *Endpoint) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
-			}
-		case endpoint.FieldGroupName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field group_name", values[i])
-			} else if value.Valid {
-				_m.GroupName = value.String
 			}
 		case endpoint.FieldType:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -271,9 +263,6 @@ func (_m *Endpoint) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
-	builder.WriteString(", ")
-	builder.WriteString("group_name=")
-	builder.WriteString(_m.GroupName)
 	builder.WriteString(", ")
 	builder.WriteString("type=")
 	builder.WriteString(_m.Type)

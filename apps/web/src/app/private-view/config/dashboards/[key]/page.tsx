@@ -7,11 +7,12 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
 import { dashboardToFields } from "@/lib/dashboard-form"
-import { configBase, dashboardHref, dashboardsHref, requireEditor } from "@/lib/editor"
+import { configBase, dashboardHref, dashboardsHref, freshFormKey, requireEditor } from "@/lib/editor"
 import { NotEditor } from "../../NotEditor"
 import { DashboardForm } from "../DashboardForm"
 import { DeleteDashboard } from "../DeleteDashboard"
-import { groupsBySite } from "../groups"
+import { endpointOptions } from "../endpoint-options"
+import { siteKeys } from "../../sites/options"
 
 export default function Page(props: PageProps<"/private-view/config/dashboards/[key]">) {
   return (
@@ -27,12 +28,13 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
   const viewer = await requireEditor(dashboardHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { endpoints }] = await Promise.all([
+  const [got, { endpoints }, { sites }] = await Promise.all([
     api.getDashboard({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listEndpoints({}),
+    api.listSites({}),
   ])
   if (!got.dashboard) notFound()
   const fromConfig = got.source !== Source.API
@@ -45,11 +47,13 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
           <AlertDescription>This dashboard is defined in the config file. Edit it there.</AlertDescription>
         </Alert>
       )}
-      <DashboardForm
+      <DashboardForm key={freshFormKey()}
         initial={dashboardToFields(got.dashboard)}
         existing
         readOnly={fromConfig}
-        groupsBySite={groupsBySite(endpoints)}
+        implicit={got.implicit}
+        endpoints={endpointOptions(endpoints)}
+        sites={siteKeys(sites)}
         cancelHref={dashboardsHref(base)}
       />
       {!fromConfig && <DeleteDashboard dashboardKey={key} />}

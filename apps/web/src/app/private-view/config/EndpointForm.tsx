@@ -18,7 +18,7 @@ import {
 } from "@/lib/endpoint-form"
 import { saveEndpoint } from "./actions"
 
-const { TextField, SelectField, CheckField } = formFields<EndpointFields>()
+const { TextField, SelectField, CheckField, SiteField } = formFields<EndpointFields>()
 
 const REQUEST_TYPES = new Set([AUTO_TYPE, "http", "websocket"])
 const TLS_TYPES = new Set([AUTO_TYPE, "http", "tls", "starttls", "websocket", "grpc"])
@@ -32,10 +32,12 @@ type Props = {
   readOnly?: boolean
   // Keys of the alert targets an alert can be sent to.
   targets: string[]
+  // Keys of every site.
+  sites: string[]
   cancelHref: string
 }
 
-export function EndpointForm({ initial, existing = false, readOnly = false, targets, cancelHref }: Props) {
+export function EndpointForm({ initial, existing = false, readOnly = false, targets, sites, cancelHref }: Props) {
   const form = useForm<EndpointFields>({
     resolver: zodResolver(endpointSchema),
     defaultValues: initial,
@@ -79,8 +81,7 @@ export function EndpointForm({ initial, existing = false, readOnly = false, targ
               readOnly={existing}
               onValueChange={(key) => setKeyFollowsName(key === "")}
             />
-            <TextField name="group" label="Group" optional hint="Dashboards list endpoints by group." />
-            <TextField name="site" label="Site" optional hint="Key of the site it belongs to. Leave empty if you don't use sites." />
+            <SiteField name="site" label="Site" sites={sites} hint="Its alert titles and metrics name the site." />
             <TextField name="description" label="Description" optional wide />
             <TextField
               name="links"

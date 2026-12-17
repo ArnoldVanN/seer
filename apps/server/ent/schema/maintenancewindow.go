@@ -19,7 +19,7 @@ func (MaintenanceWindow) Fields() []ent.Field {
 		field.String("key").Unique().NotEmpty(),
 		field.Bytes("spec").Comment("JSON-encoded config.Maintenance"),
 		field.String("site").Default("").
-			Comment("Key of the site that defines it, empty at the top level. Its groups match only endpoints of the same site."),
+			Comment("Key of the site that defines it, empty at the top level."),
 		field.Enum("source").Values("config", "api").Default("config").
 			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),

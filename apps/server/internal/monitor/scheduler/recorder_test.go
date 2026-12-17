@@ -92,7 +92,7 @@ func TestRecordDuringMaintenance(t *testing.T) {
 	ctx := context.Background()
 
 	spec := config.Endpoint{
-		Key: "api", Name: "api", Group: "core", Type: "push", Token: "0123456789abcdef",
+		Key: "api", Name: "api", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Minute), Timeout: config.Duration(time.Second),
 		FailureThreshold: 2, SuccessThreshold: 1,
 		Alerts: []config.Alert{{Type: "test", FailureThreshold: 2, SuccessThreshold: 1}},
@@ -122,7 +122,7 @@ func TestRecordDuringMaintenance(t *testing.T) {
 		t.Fatalf("got %d notifications after going down, want 1", n)
 	}
 
-	w, _ := json.Marshal(config.Maintenance{Groups: []string{"core"}, Start: time.Now().Add(-time.Minute).UTC().Format(time.RFC3339)})
+	w, _ := json.Marshal(config.Maintenance{Endpoints: []string{"api"}, Start: time.Now().Add(-time.Minute).UTC().Format(time.RFC3339)})
 	d.Ent.MaintenanceWindow.Create().SetKey("deploy").SetSpec(w).SetSource("api").ExecX(ctx)
 
 	record(true)
@@ -160,7 +160,7 @@ func TestMaintenanceKeepsStatus(t *testing.T) {
 	ctx := context.Background()
 
 	spec := config.Endpoint{
-		Key: "api", Name: "api", Group: "core", Type: "push", Token: "0123456789abcdef",
+		Key: "api", Name: "api", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Minute), Timeout: config.Duration(time.Second),
 		FailureThreshold: 1, SuccessThreshold: 2,
 		Alerts: []config.Alert{{Type: "test", FailureThreshold: 1, SuccessThreshold: 1}},
@@ -191,7 +191,7 @@ func TestMaintenanceKeepsStatus(t *testing.T) {
 	}
 	notifications := func() int { return d.Ent.Notification.Query().CountX(ctx) }
 	openWindow := func() {
-		w, _ := json.Marshal(config.Maintenance{Groups: []string{"core"}, Start: time.Now().Add(-time.Minute).UTC().Format(time.RFC3339)})
+		w, _ := json.Marshal(config.Maintenance{Endpoints: []string{"api"}, Start: time.Now().Add(-time.Minute).UTC().Format(time.RFC3339)})
 		d.Ent.MaintenanceWindow.Create().SetKey("w").SetSpec(w).SetSource("api").ExecX(ctx)
 	}
 	closeWindow := func() { d.Ent.MaintenanceWindow.Delete().ExecX(ctx) }

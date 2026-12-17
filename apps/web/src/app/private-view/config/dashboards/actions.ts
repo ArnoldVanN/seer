@@ -2,14 +2,14 @@
 
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
+import type { FieldPath } from "react-hook-form"
 import { adminClient } from "@/lib/api"
 import { type DashboardFields, dashboardSchema, fieldsToDashboard } from "@/lib/dashboard-form"
-import { configBase, currentEditor, dashboardsHref, editorError, NO_EDIT_ACCESS } from "@/lib/editor"
-import { lines } from "@/lib/form-fields"
+import { configBase, currentEditor, dashboardsHref, editorError, invalidateAfterEdit, NO_EDIT_ACCESS } from "@/lib/editor"
 
 export type SaveState = {
   error?: string
-  fieldErrors?: Partial<Record<keyof DashboardFields, string>>
+  fieldErrors?: Partial<Record<FieldPath<DashboardFields>, string>>
 }
 
 // Puts the dashboard. A new dashboard never replaces an existing dashboard
@@ -21,12 +21,16 @@ export async function saveDashboard(fields: DashboardFields, opts: { create: boo
   if (!viewer) return { error: NO_EDIT_ACCESS }
   const api = adminClient(viewer)
   try {
-    // Endpoint keys are typed by hand, so a typo would leave an empty slot
-    // on the dashboard.
+    // An endpoint purged since the form loaded would leave a dead entry.
+    // Disabled endpoints count, as in the config file.
     const { endpoints } = await api.listEndpoints({})
     const known = new Set(endpoints.map((e) => e.key))
-    const unknown = lines(parsed.data.endpointKeys).filter((k) => !known.has(k))
-    if (unknown.length) return { fieldErrors: { endpointKeys: `No endpoint with key ${unknown.join(", ")}` } }
+    const fieldErrors: SaveState["fieldErrors"] = {}
+    parsed.data.sections.forEach((s, i) => {
+      const unknown = s.endpoints.filter((k) => !known.has(k))
+      if (unknown.length) fieldErrors[`sections.${i}.endpoints`] = `No endpoint with key ${unknown.join(", ")}`
+    })
+    if (Object.keys(fieldErrors).length) return { fieldErrors }
     await api.putDashboard({ dashboard: fieldsToDashboard(parsed.data), createOnly: opts.create })
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
@@ -34,6 +38,7 @@ export async function saveDashboard(fields: DashboardFields, opts: { create: boo
     }
     return { error: editorError(err) }
   }
+  invalidateAfterEdit()
   redirect(`${dashboardsHref(configBase())}?saved=${encodeURIComponent(parsed.data.key)}`)
 }
 
@@ -48,5 +53,6 @@ export async function deleteDashboard(_: DeleteState, form: FormData): Promise<D
   } catch (err) {
     return { error: editorError(err) }
   }
+  invalidateAfterEdit()
   redirect(`${dashboardsHref(configBase())}?deleted=${encodeURIComponent(key)}`)
 }

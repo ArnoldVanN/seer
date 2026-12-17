@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 )
 
 // Dashboard is the model entity for the Dashboard schema.
@@ -25,13 +26,13 @@ type Dashboard struct {
 	Visibility dashboard.Visibility `json:"visibility,omitempty"`
 	// Position holds the value of the "position" field.
 	Position int `json:"position,omitempty"`
-	// Groups holds the value of the "groups" field.
-	Groups []string `json:"groups,omitempty"`
-	// EndpointKeys holds the value of the "endpoint_keys" field.
-	EndpointKeys []string `json:"endpoint_keys,omitempty"`
+	// Sections holds the value of the "sections" field.
+	Sections []schema.Section `json:"sections,omitempty"`
+	// Shows every enabled top-level endpoint in one untitled section, instead of sections. Config sync sets it on the implicit dashboard of a config without dashboards.
+	TopLevelEndpoints bool `json:"top_level_endpoints,omitempty"`
 	// Private dashboards only: auth groups allowed to view it. Empty means any signed-in user.
 	AllowedGroups []string `json:"allowed_groups,omitempty"`
-	// Key of the site that defines it, empty at the top level. Its groups match only endpoints of the same site.
+	// Key of the site it belongs to, empty at the top level. That site shows it, after the dashboards it lists.
 	Site string `json:"site,omitempty"`
 	// Description holds the value of the "description" field.
 	Description string `json:"description,omitempty"`
@@ -51,9 +52,9 @@ func (*Dashboard) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case dashboard.FieldGroups, dashboard.FieldEndpointKeys, dashboard.FieldAllowedGroups:
+		case dashboard.FieldSections, dashboard.FieldAllowedGroups:
 			values[i] = new([]byte)
-		case dashboard.FieldUnlisted:
+		case dashboard.FieldTopLevelEndpoints, dashboard.FieldUnlisted:
 			values[i] = new(sql.NullBool)
 		case dashboard.FieldID, dashboard.FieldPosition:
 			values[i] = new(sql.NullInt64)
@@ -104,21 +105,19 @@ func (_m *Dashboard) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Position = int(value.Int64)
 			}
-		case dashboard.FieldGroups:
+		case dashboard.FieldSections:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field groups", values[i])
+				return fmt.Errorf("unexpected type %T for field sections", values[i])
 			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Groups); err != nil {
-					return fmt.Errorf("unmarshal field groups: %w", err)
+				if err := json.Unmarshal(*value, &_m.Sections); err != nil {
+					return fmt.Errorf("unmarshal field sections: %w", err)
 				}
 			}
-		case dashboard.FieldEndpointKeys:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field endpoint_keys", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.EndpointKeys); err != nil {
-					return fmt.Errorf("unmarshal field endpoint_keys: %w", err)
-				}
+		case dashboard.FieldTopLevelEndpoints:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field top_level_endpoints", values[i])
+			} else if value.Valid {
+				_m.TopLevelEndpoints = value.Bool
 			}
 		case dashboard.FieldAllowedGroups:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -212,11 +211,11 @@ func (_m *Dashboard) String() string {
 	builder.WriteString("position=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Position))
 	builder.WriteString(", ")
-	builder.WriteString("groups=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Groups))
+	builder.WriteString("sections=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Sections))
 	builder.WriteString(", ")
-	builder.WriteString("endpoint_keys=")
-	builder.WriteString(fmt.Sprintf("%v", _m.EndpointKeys))
+	builder.WriteString("top_level_endpoints=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TopLevelEndpoints))
 	builder.WriteString(", ")
 	builder.WriteString("allowed_groups=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AllowedGroups))

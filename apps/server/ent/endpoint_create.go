@@ -38,20 +38,6 @@ func (_c *EndpointCreate) SetName(v string) *EndpointCreate {
 	return _c
 }
 
-// SetGroupName sets the "group_name" field.
-func (_c *EndpointCreate) SetGroupName(v string) *EndpointCreate {
-	_c.mutation.SetGroupName(v)
-	return _c
-}
-
-// SetNillableGroupName sets the "group_name" field if the given value is not nil.
-func (_c *EndpointCreate) SetNillableGroupName(v *string) *EndpointCreate {
-	if v != nil {
-		_c.SetGroupName(*v)
-	}
-	return _c
-}
-
 // SetType sets the "type" field.
 func (_c *EndpointCreate) SetType(v string) *EndpointCreate {
 	_c.mutation.SetType(v)
@@ -253,10 +239,6 @@ func (_c *EndpointCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *EndpointCreate) defaults() {
-	if _, ok := _c.mutation.GroupName(); !ok {
-		v := endpoint.DefaultGroupName
-		_c.mutation.SetGroupName(v)
-	}
 	if _, ok := _c.mutation.Enabled(); !ok {
 		v := endpoint.DefaultEnabled
 		_c.mutation.SetEnabled(v)
@@ -291,9 +273,6 @@ func (_c *EndpointCreate) check() error {
 	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Endpoint.name"`)}
-	}
-	if _, ok := _c.mutation.GroupName(); !ok {
-		return &ValidationError{Name: "group_name", err: errors.New(`ent: missing required field "Endpoint.group_name"`)}
 	}
 	if _, ok := _c.mutation.GetType(); !ok {
 		return &ValidationError{Name: "type", err: errors.New(`ent: missing required field "Endpoint.type"`)}
@@ -363,10 +342,6 @@ func (_c *EndpointCreate) createSpec() (*Endpoint, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(endpoint.FieldName, field.TypeString, value)
 		_node.Name = value
-	}
-	if value, ok := _c.mutation.GroupName(); ok {
-		_spec.SetField(endpoint.FieldGroupName, field.TypeString, value)
-		_node.GroupName = value
 	}
 	if value, ok := _c.mutation.GetType(); ok {
 		_spec.SetField(endpoint.FieldType, field.TypeString, value)
@@ -541,18 +516,6 @@ func (u *EndpointUpsert) SetName(v string) *EndpointUpsert {
 // UpdateName sets the "name" field to the value that was provided on create.
 func (u *EndpointUpsert) UpdateName() *EndpointUpsert {
 	u.SetExcluded(endpoint.FieldName)
-	return u
-}
-
-// SetGroupName sets the "group_name" field.
-func (u *EndpointUpsert) SetGroupName(v string) *EndpointUpsert {
-	u.Set(endpoint.FieldGroupName, v)
-	return u
-}
-
-// UpdateGroupName sets the "group_name" field to the value that was provided on create.
-func (u *EndpointUpsert) UpdateGroupName() *EndpointUpsert {
-	u.SetExcluded(endpoint.FieldGroupName)
 	return u
 }
 
@@ -741,20 +704,6 @@ func (u *EndpointUpsertOne) SetName(v string) *EndpointUpsertOne {
 func (u *EndpointUpsertOne) UpdateName() *EndpointUpsertOne {
 	return u.Update(func(s *EndpointUpsert) {
 		s.UpdateName()
-	})
-}
-
-// SetGroupName sets the "group_name" field.
-func (u *EndpointUpsertOne) SetGroupName(v string) *EndpointUpsertOne {
-	return u.Update(func(s *EndpointUpsert) {
-		s.SetGroupName(v)
-	})
-}
-
-// UpdateGroupName sets the "group_name" field to the value that was provided on create.
-func (u *EndpointUpsertOne) UpdateGroupName() *EndpointUpsertOne {
-	return u.Update(func(s *EndpointUpsert) {
-		s.UpdateGroupName()
 	})
 }
 
@@ -1127,20 +1076,6 @@ func (u *EndpointUpsertBulk) SetName(v string) *EndpointUpsertBulk {
 func (u *EndpointUpsertBulk) UpdateName() *EndpointUpsertBulk {
 	return u.Update(func(s *EndpointUpsert) {
 		s.UpdateName()
-	})
-}
-
-// SetGroupName sets the "group_name" field.
-func (u *EndpointUpsertBulk) SetGroupName(v string) *EndpointUpsertBulk {
-	return u.Update(func(s *EndpointUpsert) {
-		s.SetGroupName(v)
-	})
-}
-
-// UpdateGroupName sets the "group_name" field to the value that was provided on create.
-func (u *EndpointUpsertBulk) UpdateGroupName() *EndpointUpsertBulk {
-	return u.Update(func(s *EndpointUpsert) {
-		s.UpdateGroupName()
 	})
 }
 

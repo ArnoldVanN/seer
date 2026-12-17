@@ -61,20 +61,6 @@ func (_u *EndpointUpdate) SetNillableName(v *string) *EndpointUpdate {
 	return _u
 }
 
-// SetGroupName sets the "group_name" field.
-func (_u *EndpointUpdate) SetGroupName(v string) *EndpointUpdate {
-	_u.mutation.SetGroupName(v)
-	return _u
-}
-
-// SetNillableGroupName sets the "group_name" field if the given value is not nil.
-func (_u *EndpointUpdate) SetNillableGroupName(v *string) *EndpointUpdate {
-	if v != nil {
-		_u.SetGroupName(*v)
-	}
-	return _u
-}
-
 // SetType sets the "type" field.
 func (_u *EndpointUpdate) SetType(v string) *EndpointUpdate {
 	_u.mutation.SetType(v)
@@ -416,9 +402,6 @@ func (_u *EndpointUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(endpoint.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.GroupName(); ok {
-		_spec.SetField(endpoint.FieldGroupName, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.GetType(); ok {
 		_spec.SetField(endpoint.FieldType, field.TypeString, value)
 	}
@@ -662,20 +645,6 @@ func (_u *EndpointUpdateOne) SetName(v string) *EndpointUpdateOne {
 func (_u *EndpointUpdateOne) SetNillableName(v *string) *EndpointUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
-	}
-	return _u
-}
-
-// SetGroupName sets the "group_name" field.
-func (_u *EndpointUpdateOne) SetGroupName(v string) *EndpointUpdateOne {
-	_u.mutation.SetGroupName(v)
-	return _u
-}
-
-// SetNillableGroupName sets the "group_name" field if the given value is not nil.
-func (_u *EndpointUpdateOne) SetNillableGroupName(v *string) *EndpointUpdateOne {
-	if v != nil {
-		_u.SetGroupName(*v)
 	}
 	return _u
 }
@@ -1050,9 +1019,6 @@ func (_u *EndpointUpdateOne) sqlSave(ctx context.Context) (_node *Endpoint, err 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(endpoint.FieldName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.GroupName(); ok {
-		_spec.SetField(endpoint.FieldGroupName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.GetType(); ok {
 		_spec.SetField(endpoint.FieldType, field.TypeString, value)

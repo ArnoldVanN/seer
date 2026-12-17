@@ -14,11 +14,6 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 )
 
-// Target is what a window's selectors match on.
-type Target struct {
-	Key, Group, Site string
-}
-
 type window struct {
 	def   config.Maintenance
 	sched config.Schedule
@@ -54,13 +49,14 @@ func Load(ctx context.Context, c *ent.Client) (*Set, error) {
 	return s, nil
 }
 
-// Active reports whether a window covering t is in progress at at.
-func (s *Set) Active(t Target, at time.Time) bool {
+// Active reports whether a window covering the endpoint key is in progress
+// at at.
+func (s *Set) Active(key string, at time.Time) bool {
 	if s == nil {
 		return false
 	}
 	for _, w := range s.windows {
-		if w.def.Covers(t.Key, t.Group, t.Site) && w.sched.Active(at) {
+		if w.def.Covers(key) && w.sched.Active(at) {
 			return true
 		}
 	}
@@ -73,13 +69,13 @@ type Occurrence struct {
 	Start                   time.Time
 	// Zero while open-ended.
 	End time.Time
-	// Keys of the given targets it covers.
+	// The given endpoint keys it covers.
 	Endpoints []string
 }
 
-// Upcoming returns each window covering any of targets that is in progress
-// at now or starts within ahead, soonest first.
-func (s *Set) Upcoming(targets []Target, now time.Time, ahead time.Duration) []Occurrence {
+// Upcoming returns each window covering any of the endpoint keys that is in
+// progress at now or starts within ahead, soonest first.
+func (s *Set) Upcoming(keys []string, now time.Time, ahead time.Duration) []Occurrence {
 	if s == nil {
 		return nil
 	}
@@ -89,18 +85,18 @@ func (s *Set) Upcoming(targets []Target, now time.Time, ahead time.Duration) []O
 		if !ok || start.After(now.Add(ahead)) {
 			continue
 		}
-		var keys []string
-		for _, t := range targets {
-			if w.def.Covers(t.Key, t.Group, t.Site) {
-				keys = append(keys, t.Key)
+		var covered []string
+		for _, k := range keys {
+			if w.def.Covers(k) {
+				covered = append(covered, k)
 			}
 		}
-		if len(keys) == 0 {
+		if len(covered) == 0 {
 			continue
 		}
 		out = append(out, Occurrence{
 			Key: w.def.Key, Title: w.def.Title, Description: w.def.Description,
-			Start: start, End: end, Endpoints: keys,
+			Start: start, End: end, Endpoints: covered,
 		})
 	}
 	slices.SortFunc(out, func(a, b Occurrence) int { return a.Start.Compare(b.Start) })

@@ -65,11 +65,6 @@ func Name(v string) predicate.Endpoint {
 	return predicate.Endpoint(sql.FieldEQ(FieldName, v))
 }
 
-// GroupName applies equality check predicate on the "group_name" field. It's identical to GroupNameEQ.
-func GroupName(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldEQ(FieldGroupName, v))
-}
-
 // Type applies equality check predicate on the "type" field. It's identical to TypeEQ.
 func Type(v string) predicate.Endpoint {
 	return predicate.Endpoint(sql.FieldEQ(FieldType, v))
@@ -238,71 +233,6 @@ func NameEqualFold(v string) predicate.Endpoint {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.Endpoint {
 	return predicate.Endpoint(sql.FieldContainsFold(FieldName, v))
-}
-
-// GroupNameEQ applies the EQ predicate on the "group_name" field.
-func GroupNameEQ(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldEQ(FieldGroupName, v))
-}
-
-// GroupNameNEQ applies the NEQ predicate on the "group_name" field.
-func GroupNameNEQ(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldNEQ(FieldGroupName, v))
-}
-
-// GroupNameIn applies the In predicate on the "group_name" field.
-func GroupNameIn(vs ...string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldIn(FieldGroupName, vs...))
-}
-
-// GroupNameNotIn applies the NotIn predicate on the "group_name" field.
-func GroupNameNotIn(vs ...string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldNotIn(FieldGroupName, vs...))
-}
-
-// GroupNameGT applies the GT predicate on the "group_name" field.
-func GroupNameGT(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldGT(FieldGroupName, v))
-}
-
-// GroupNameGTE applies the GTE predicate on the "group_name" field.
-func GroupNameGTE(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldGTE(FieldGroupName, v))
-}
-
-// GroupNameLT applies the LT predicate on the "group_name" field.
-func GroupNameLT(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldLT(FieldGroupName, v))
-}
-
-// GroupNameLTE applies the LTE predicate on the "group_name" field.
-func GroupNameLTE(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldLTE(FieldGroupName, v))
-}
-
-// GroupNameContains applies the Contains predicate on the "group_name" field.
-func GroupNameContains(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldContains(FieldGroupName, v))
-}
-
-// GroupNameHasPrefix applies the HasPrefix predicate on the "group_name" field.
-func GroupNameHasPrefix(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldHasPrefix(FieldGroupName, v))
-}
-
-// GroupNameHasSuffix applies the HasSuffix predicate on the "group_name" field.
-func GroupNameHasSuffix(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldHasSuffix(FieldGroupName, v))
-}
-
-// GroupNameEqualFold applies the EqualFold predicate on the "group_name" field.
-func GroupNameEqualFold(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldEqualFold(FieldGroupName, v))
-}
-
-// GroupNameContainsFold applies the ContainsFold predicate on the "group_name" field.
-func GroupNameContainsFold(v string) predicate.Endpoint {
-	return predicate.Endpoint(sql.FieldContainsFold(FieldGroupName, v))
 }
 
 // TypeEQ applies the EQ predicate on the "type" field.

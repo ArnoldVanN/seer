@@ -3,12 +3,15 @@
 // Building blocks for the config editor's forms: shadcn fields wired to
 // react-hook-form, inside the form's FormProvider.
 
-import { ChevronDownIcon } from "lucide-react"
-import { createContext, useContext, useId } from "react"
+import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, XIcon } from "lucide-react"
+import { createContext, useContext, useId, useState } from "react"
 import { Controller, useFormContext, type FieldPath, type FieldValues } from "react-hook-form"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -63,12 +66,29 @@ type SelectFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: stri
 
 type CheckFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; hint?: string }
 
+type SiteFieldProps<T extends FieldValues> = { name: FieldPath<T>; label: string; hint?: string; sites: string[] }
+
+// A key the list field can add, such as a dashboard or an endpoint.
+export type KeyOption = { key: string; label: string; detail?: string; badge?: string }
+
+type KeyListFieldProps<T extends FieldValues> = {
+  name: FieldPath<T>
+  label: string
+  hint?: string
+  options: KeyOption[]
+  // Singular, for the empty and missing messages: "dashboard".
+  noun: string
+  placeholder?: string
+}
+
 // The field components, typed to one form's fields so names are checked.
 export function formFields<T extends FieldValues>() {
-  return { TextField, SelectField, CheckField } as {
+  return { TextField, SelectField, CheckField, KeyListField, SiteField } as {
     TextField: (p: TextFieldProps<T>) => React.ReactNode
     SelectField: (p: SelectFieldProps<T>) => React.ReactNode
     CheckField: (p: CheckFieldProps<T>) => React.ReactNode
+    KeyListField: (p: KeyListFieldProps<T>) => React.ReactNode
+    SiteField: (p: SiteFieldProps<T>) => React.ReactNode
   }
 }
 
@@ -185,5 +205,167 @@ export function CheckRow({
         {hint && <FieldDescription>{hint}</FieldDescription>}
       </FieldContent>
     </Field>
+  )
+}
+
+// An ordered list of keys picked from options. The combobox below the list
+// offers the options not picked yet, filtered by key, name or detail. Picked
+// keys without an option, such as a dashboard deleted since, are flagged as
+// missing.
+function KeyListField({ name, label, hint, options, noun, placeholder = "Search by key or name" }: KeyListFieldProps<FieldValues>) {
+  const { control } = useFormContext()
+  const id = useId()
+  const [query, setQuery] = useState("")
+  const byKey = new Map(options.map((o) => [o.key, o]))
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const keys: string[] = field.value ?? []
+        const set = (next: string[]) => field.onChange(next)
+        const move = (i: number, by: number) => {
+          const next = [...keys]
+          next.splice(i + by, 0, ...next.splice(i, 1))
+          set(next)
+        }
+        return (
+          <Field data-invalid={fieldState.invalid} className="sm:col-span-2">
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            {keys.length > 0 && (
+              <ol className="seer-key-list grid divide-y rounded-md border">
+                {keys.map((k, i) => {
+                  const o = byKey.get(k)
+                  return (
+                    <li key={k} className="flex items-center gap-2 px-3 py-1.5 text-sm">
+                      <span className="w-5 text-xs text-muted-foreground tabular-nums">{i + 1}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        <OptionText option={o} fallback={k} />
+                      </span>
+                      {!o && <Badge variant="destructive">No such {noun}</Badge>}
+                      <Button type="button" variant="ghost" size="icon-xs" aria-label={`Move ${k} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                        <ArrowUpIcon />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`Move ${k} down`}
+                        disabled={i === keys.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        <ArrowDownIcon />
+                      </Button>
+                      <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove ${k}`} onClick={() => set(keys.filter((x) => x !== k))}>
+                        <XIcon />
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+            <Combobox<KeyOption>
+              items={options.filter((o) => !keys.includes(o.key))}
+              // Always empty: picking an option adds it to the list above.
+              value={null}
+              onValueChange={(o) => {
+                if (!o) return
+                set([...keys, o.key])
+                setQuery("")
+              }}
+              inputValue={query}
+              onInputValueChange={setQuery}
+              itemToStringLabel={(o) => o.label || o.key}
+              filter={(o, q) => [o.key, o.label, o.detail].some((t) => t?.toLowerCase().includes(q.trim().toLowerCase()))}
+              autoHighlight
+            >
+              <ComboboxInput id={id} placeholder={placeholder} aria-invalid={fieldState.invalid} className="w-full" />
+              <ComboboxContent>
+                <ComboboxEmpty>No {noun} matches.</ComboboxEmpty>
+                <ComboboxList>
+                  {(o: KeyOption) => (
+                    <ComboboxItem key={o.key} value={o}>
+                      <span className="min-w-0 truncate">
+                        <OptionText option={o} fallback={o.key} />
+                      </span>
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+            {hint && <FieldDescription>{hint}</FieldDescription>}
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )
+      }}
+    />
+  )
+}
+
+function OptionText({ option, fallback }: { option?: KeyOption; fallback: string }) {
+  return (
+    <>
+      {option?.label || fallback}
+      {option?.label && option.label !== option.key && <span className="ml-2 font-mono text-xs text-muted-foreground">{option.key}</span>}
+      {option?.detail && <span className="ml-1 text-xs text-muted-foreground">· {option.detail}</span>}
+      {option?.badge && (
+        <Badge variant="outline" className="ml-2 text-muted-foreground">
+          {option.badge}
+        </Badge>
+      )}
+    </>
+  )
+}
+
+// The select's value for the top level, whose site key is "". A select item
+// can't have an empty value, and site keys can't start with _.
+const TOP_LEVEL = "_top"
+
+// A site key picked from the existing sites, or none for the top level. A
+// key that no site has, such as a site deleted since, stays selected and is
+// flagged. Without any sites there's nothing to pick, so the field is hidden
+// and the value stays on the top level.
+function SiteField({ name, label, hint, sites }: SiteFieldProps<FieldValues>) {
+  const { control } = useFormContext()
+  const id = useId()
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const value: string = field.value ?? ""
+        if (!value && sites.length === 0) return <></>
+        const keys = value && !sites.includes(value) ? [...sites, value] : sites
+        const labelFor = (k: string) => (sites.includes(k) ? k : `${k} (no such site)`)
+        return (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={id}>
+              {label}
+              <span className="font-normal text-muted-foreground">(optional)</span>
+            </FieldLabel>
+            <Select value={value || TOP_LEVEL} onValueChange={(v) => field.onChange(v === TOP_LEVEL ? "" : v)}>
+              <SelectTrigger id={id} className="w-full" aria-invalid={fieldState.invalid}>
+                <SelectValue>{value ? labelFor(value) : "None"}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={TOP_LEVEL}>
+                  <div className="grid">
+                    <span>None</span>
+                    <span className="text-xs text-muted-foreground">On the top level, not on any site.</span>
+                  </div>
+                </SelectItem>
+                {keys.map((k) => (
+                  <SelectItem key={k} value={k}>
+                    {labelFor(k)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {hint && <FieldDescription>{hint}</FieldDescription>}
+            <FieldError errors={[fieldState.error]} />
+          </Field>
+        )
+      }}
+    />
   )
 }

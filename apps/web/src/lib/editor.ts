@@ -1,5 +1,6 @@
 import "server-only"
 import { Code, ConnectError } from "@connectrpc/connect"
+import { revalidatePath } from "next/cache"
 import { privateBase } from "./routing"
 import { canEditConfig } from "./roles"
 import { requireViewerWith, type Viewer, viewerWith } from "./session"
@@ -21,14 +22,35 @@ export const dashboardHref = (base: string, key: string) => `${dashboardsHref(ba
 
 export const newDashboardHref = (base: string) => `${dashboardsHref(base)}/${NEW}`
 
+export const sitesHref = (base: string) => `${base}/sites`
+
+export const siteHref = (base: string, key: string) => `${sitesHref(base)}/${encodeURIComponent(key)}`
+
+export const newSiteHref = (base: string) => `${sitesHref(base)}/${NEW}`
+
 // The editor's sections, in the order the header menu and the config tabs
 // list them.
 export const CONFIG_SECTIONS = [
   { id: "endpoints", label: "Endpoints", href: (base: string) => base },
   { id: "dashboards", label: "Dashboards", href: dashboardsHref },
+  { id: "sites", label: "Sites", href: sitesHref },
 ] as const
 
 export type ConfigSection = (typeof CONFIG_SECTIONS)[number]["id"]
+
+// Called by the editor's actions before redirecting after a save or delete.
+// Links in the editor's tables prefetch the edit pages, and without this the
+// client reuses a page prefetched before the save, showing the old values.
+// It also drops this replica's cached public data, so its status pages show
+// the change sooner.
+export const invalidateAfterEdit = () => revalidatePath("/", "layout")
+
+// A key for an editor form, new on every server render. Next keeps
+// recently visited routes mounted in a hidden <Activity> and restores them
+// with their state, so without it a form shows what it held on the last
+// visit instead of what this render loaded: the old values after a save, or
+// the last created item on a create page.
+export const freshFormKey = () => crypto.randomUUID()
 
 export const NO_EDIT_ACCESS = "Your account can't edit config. Ask an admin for the editor role."
 

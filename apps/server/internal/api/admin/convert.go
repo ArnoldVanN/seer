@@ -12,7 +12,6 @@ func endpointFromProto(in *adminv1.Endpoint) config.Endpoint {
 	e := config.Endpoint{
 		Key:              in.Key,
 		Name:             in.Name,
-		Group:            in.Group,
 		Description:      in.Description,
 		Links:            linksFromProto(in.Links),
 		Type:             in.Type,
@@ -64,7 +63,6 @@ func endpointToProto(e config.Endpoint) *adminv1.Endpoint {
 	out := &adminv1.Endpoint{
 		Key:              e.Key,
 		Name:             e.Name,
-		Group:            e.Group,
 		Description:      e.Description,
 		Links:            linksToProto(e.Links),
 		Type:             e.Type,

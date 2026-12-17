@@ -34,8 +34,8 @@ async function Dashboards({ searchParams }: PageProps<"/private-view/config/dash
           <h1 className="text-2xl font-semibold">Dashboards</h1>
           <p className="text-sm text-muted-foreground">
             Dashboards you add here are stored in the database, next to the config file&apos;s. Those from the config
-            file can only be edited there. If you use sites, a dashboard is only shown on sites that list it or list
-            every dashboard.
+            file can only be edited there. If you use sites, a dashboard is shown on the site it belongs to and on
+            every site that lists it.
           </p>
         </div>
         <Button asChild className="seer-button">

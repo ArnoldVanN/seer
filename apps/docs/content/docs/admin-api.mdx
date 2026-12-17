@@ -38,11 +38,11 @@ the API's row stays and config sync logs a warning.
 
 | Call | |
 |---|---|
-| `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. `PutEndpoint` with `create_only` fails with `ALREADY_EXISTS` instead of replacing. |
+| `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. With `create_only`, a taken key fails with `ALREADY_EXISTS` instead of replacing the row. |
 | `DeleteSite`, `DeleteDashboard` | Remove. A missing key is not an error. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
-| `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. Endpoints also include their name, group and type. |
-| `GetEndpoint` | One endpoint's full definition, from the config file or the API. Config file push endpoints omit their token. |
+| `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards their title and visibility, and endpoints their name and type. |
+| `GetSite`, `GetDashboard`, `GetEndpoint` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. |
 | `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
 | `PutMaintenanceWindow`, `DeleteMaintenanceWindow`, `ListMaintenanceWindows` | Planned or ad hoc maintenance. See below. |
 
@@ -53,10 +53,10 @@ replica within 5 seconds.
 
 ## Config editor
 
-The web app has an editor for endpoints at `/internal/config`, for people
-rather than services. It uses the admin API with the signed-in user's
-session, so what it creates is owned by the API like anything else here.
-Endpoints from the config file are shown read-only.
+The web app has an editor for endpoints, dashboards and sites at
+`/internal/config`, for people rather than services. It uses the admin API
+with the signed-in user's session, so what it creates is owned by the API like
+anything else here. Rows from the config file are shown read-only.
 
 It's enabled whenever `server.internalJwtSecret` is set, for users with the
 editor or admin [role](/docs/authentication#roles-and-users). The admin
@@ -95,12 +95,25 @@ resp, err := admin.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointReque
 	Endpoint: &adminv1.Endpoint{
 		Key:      "acme-42-eu",
 		Name:     "EU servers",
-		Group:    "Servers",
 		Site:     "acme-42",
 		Interval: durationpb.New(time.Minute),
 	},
 }))
 token := resp.Msg.Endpoint.Token
+```
+
+A dashboard shows the endpoint once one of its sections lists it:
+
+```go
+admin.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{
+	Dashboard: &adminv1.Dashboard{
+		Key:  "acme-42",
+		Site: "acme-42",
+		Sections: []*adminv1.DashboardSection{
+			{Title: "Servers", EndpointKeys: []string{"acme-42-eu", "acme-42-us"}},
+		},
+	},
+}))
 ```
 
 ## Alert targets
@@ -139,9 +152,9 @@ or delete it when the incident is over:
 ```go
 admin.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{
 	Window: &adminv1.MaintenanceWindow{
-		Key:    "acme-platform-outage",
-		Title:  "Platform maintenance",
-		Groups: []string{"servers"},
+		Key:          "acme-platform-outage",
+		Title:        "Platform maintenance",
+		EndpointKeys: []string{"acme-42-eu", "acme-42-us"},
 		Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{
 			Start: timestamppb.Now(),
 		}},

@@ -21,10 +21,10 @@ const (
 	FieldVisibility = "visibility"
 	// FieldPosition holds the string denoting the position field in the database.
 	FieldPosition = "position"
-	// FieldGroups holds the string denoting the groups field in the database.
-	FieldGroups = "groups"
-	// FieldEndpointKeys holds the string denoting the endpoint_keys field in the database.
-	FieldEndpointKeys = "endpoint_keys"
+	// FieldSections holds the string denoting the sections field in the database.
+	FieldSections = "sections"
+	// FieldTopLevelEndpoints holds the string denoting the top_level_endpoints field in the database.
+	FieldTopLevelEndpoints = "top_level_endpoints"
 	// FieldAllowedGroups holds the string denoting the allowed_groups field in the database.
 	FieldAllowedGroups = "allowed_groups"
 	// FieldSite holds the string denoting the site field in the database.
@@ -50,8 +50,8 @@ var Columns = []string{
 	FieldTitle,
 	FieldVisibility,
 	FieldPosition,
-	FieldGroups,
-	FieldEndpointKeys,
+	FieldSections,
+	FieldTopLevelEndpoints,
 	FieldAllowedGroups,
 	FieldSite,
 	FieldDescription,
@@ -74,6 +74,8 @@ func ValidColumn(column string) bool {
 var (
 	// KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	KeyValidator func(string) error
+	// DefaultTopLevelEndpoints holds the default value on creation for the "top_level_endpoints" field.
+	DefaultTopLevelEndpoints bool
 	// DefaultSite holds the default value on creation for the "site" field.
 	DefaultSite string
 	// DefaultDescription holds the default value on creation for the "description" field.
@@ -161,6 +163,11 @@ func ByVisibility(opts ...sql.OrderTermOption) OrderOption {
 // ByPosition orders the results by the position field.
 func ByPosition(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPosition, opts...).ToFunc()
+}
+
+// ByTopLevelEndpoints orders the results by the top_level_endpoints field.
+func ByTopLevelEndpoints(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopLevelEndpoints, opts...).ToFunc()
 }
 
 // BySite orders the results by the site field.

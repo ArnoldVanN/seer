@@ -42,25 +42,33 @@ dashboards:
     title: Public status
     description: Everything customers depend on, checked every minute or faster.
     visibility: public
-    groups: [website, api, demo]
+    # Each section lists endpoints by key, in order. The title is optional.
+    sections:
+      - { title: Website, endpoints: [example-site] }
+      - { title: API, endpoints: [httpbin-json] }
+      - { title: Demo, endpoints: [demo-api] }
   - key: ops
     title: Operations
     visibility: private
     # Empty allowedGroups means any signed-in user.
     allowedGroups: [sre, admin]
-    groups: [website, api, demo, infra]
+    sections:
+      - { title: Website, endpoints: [example-site] }
+      - { title: API, endpoints: [httpbin-json] }
+      - { title: Demo, endpoints: [demo-api] }
+      - { title: Infrastructure, endpoints: [cloudflare-dns, postgres] }
     defaultRange: 24h
   - key: infra
     title: Infrastructure
     description: DNS and the database, for the on-call team.
     visibility: private
-    groups: [infra]
+    sections:
+      - { endpoints: [cloudflare-dns, postgres] }
     defaultRange: 24h
 
 endpoints:
   - key: example-site
     name: example.com
-    group: website
     description: The marketing site.
     links:
       - { name: Open site, url: https://example.com }
@@ -73,7 +81,6 @@ endpoints:
 
   - key: httpbin-json
     name: httpbin JSON
-    group: api
     url: https://httpbin.org/json
     interval: 1m
     conditions:
@@ -86,7 +93,6 @@ endpoints:
 
   - key: cloudflare-dns
     name: Cloudflare DNS
-    group: infra
     url: dns://1.1.1.1
     dns: { name: example.com, type: A }
     interval: 1m
@@ -95,7 +101,6 @@ endpoints:
 
   - key: postgres
     name: Postgres
-    group: infra
     url: tcp://localhost:5433
     interval: 15s
     conditions:
@@ -105,7 +110,6 @@ endpoints:
   # scripts/dev-db-up.sh seeds a year of fake history for it.
   - key: demo-api
     name: Demo API
-    group: demo
     url: http://localhost:19090/healthz
     interval: 1m
     conditions:
@@ -116,7 +120,7 @@ maintenance:
   - key: demo-nightly
     title: Nightly demo restart
     description: The demo API restarts every night. Checks during the window don't count towards uptime.
-    groups: [demo]
+    endpoints: [demo-api]
     every: [daily]
     start: "03:00"
     duration: 15m

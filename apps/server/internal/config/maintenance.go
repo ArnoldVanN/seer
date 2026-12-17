@@ -15,12 +15,10 @@ import (
 // neither to stay open until it's removed) or weekly (every lists weekdays,
 // start is a time of day and duration is required).
 type Maintenance struct {
-	Key         string `yaml:"key" json:"key"`
-	Title       string `yaml:"title" json:"title,omitempty"`
-	Description string `yaml:"description" json:"description,omitempty"`
-	// Groups match endpoints defined next to the window, like a dashboard's.
-	Groups    []string `yaml:"groups" json:"groups,omitempty"`
-	Endpoints []string `yaml:"endpoints" json:"endpoints,omitempty"`
+	Key         string   `yaml:"key" json:"key"`
+	Title       string   `yaml:"title" json:"title,omitempty"`
+	Description string   `yaml:"description" json:"description,omitempty"`
+	Endpoints   []string `yaml:"endpoints" json:"endpoints,omitempty"`
 
 	// RFC 3339 for a one-off window, HH:MM for a weekly one.
 	Start    string   `yaml:"start" json:"start"`
@@ -162,10 +160,9 @@ func (s Schedule) Active(t time.Time) bool {
 	return ok && !start.After(t)
 }
 
-// Covers reports whether the window applies to the endpoint key in group,
-// defined in site.
-func (m Maintenance) Covers(key, group, site string) bool {
-	return slices.Contains(m.Endpoints, key) || (m.Site == site && slices.Contains(m.Groups, group))
+// Covers reports whether the window applies to the endpoint key.
+func (m Maintenance) Covers(key string) bool {
+	return slices.Contains(m.Endpoints, key)
 }
 
 // Validate checks a window on its own. What it references is checked by the
@@ -175,8 +172,8 @@ func (m Maintenance) Validate(where string) []error {
 	if !ValidKey(m.Key) {
 		errs = append(errs, fmt.Errorf("%s: key must match %s", where, keyPattern))
 	}
-	if len(m.Groups) == 0 && len(m.Endpoints) == 0 {
-		errs = append(errs, fmt.Errorf("%s: groups or endpoints is required", where))
+	if len(m.Endpoints) == 0 {
+		errs = append(errs, fmt.Errorf("%s: endpoints is required", where))
 	}
 	if _, err := m.Schedule(); err != nil {
 		errs = append(errs, fmt.Errorf("%s: %w", where, err))

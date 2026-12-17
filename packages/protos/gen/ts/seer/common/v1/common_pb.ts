@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/common/v1/common.proto.
  */
 export const file_seer_common_v1_common: GenFile = /*@__PURE__*/
-  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkiqgIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBWdyb3VwGAMgASgJEiYKBnN0YXR1cxgEIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgGIAEoAxIOCgZ1cHRpbWUYByABKAESLgoHaGlzdG9yeRgIIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCSABKAkSIwoFbGlua3MYCiADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkoKDUVuZHBvaW50R3JvdXASDAoEbmFtZRgBIAEoCRIrCgllbmRwb2ludHMYAiADKAsyGC5zZWVyLmNvbW1vbi52MS5FbmRwb2ludCJeChBEYXNoYm9hcmRTdW1tYXJ5EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eSKcAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRIuCgp2aXNpYmlsaXR5GAMgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRItCgZncm91cHMYBCADKAsyHS5zZWVyLmNvbW1vbi52MS5FbmRwb2ludEdyb3VwEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIrABChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2UiKwoSV2F0Y2hTdGF0dXNSZXF1ZXN0EhUKDWRhc2hib2FyZF9rZXkYASABKAkioAEKDkVuZHBvaW50VXBkYXRlEgsKA2tleRgBIAEoCRImCgZzdGF0dXMYAiABKA4yFi5zZWVyLmNvbW1vbi52MS5TdGF0dXMSLgoKY2hlY2tlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcmVzcG9uc2VfdGltZV9tcxgEIAEoAxIPCgdzdWNjZXNzGAUgASgIIjMKCUhlYXJ0YmVhdBImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigQEKC1N0YXR1c0V2ZW50EjkKD2VuZHBvaW50X3VwZGF0ZRgBIAEoCzIeLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50VXBkYXRlSAASLgoJaGVhcnRiZWF0GAIgASgLMhkuc2Vlci5jb21tb24udjEuSGVhcnRiZWF0SABCBwoFZXZlbnQiqQIKClNpdGVDb25maWcSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSEwoLZmF2aWNvbl91cmwYBCABKAkSEgoKY3VzdG9tX2NzcxgGIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAcgASgJEhAKCGhvbWVfdXJsGAggASgJEgsKA2tleRgJIAEoCRIPCgdwcml2YXRlGAogASgIEhMKC2hhc19wcml2YXRlGAsgASgIEg4KBmZvb3RlchgMIAEoCRIqCgxmb290ZXJfbGlua3MYDSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhcKD2hpZGVfcG93ZXJlZF9ieRgOIAEoCEoECAUQBlIFbGlua3MiFgoUR2V0U2l0ZUNvbmZpZ1JlcXVlc3QiQQoVR2V0U2l0ZUNvbmZpZ1Jlc3BvbnNlEigKBHNpdGUYASABKAsyGi5zZWVyLmNvbW1vbi52MS5TaXRlQ29uZmlnKn8KBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglTVEFUVVNfVVAQARIPCgtTVEFUVVNfRE9XThACEhIKDlNUQVRVU19VTktOT1dOEAMSEQoNU1RBVFVTX1BBVVNFRBAEEhYKElNUQVRVU19NQUlOVEVOQU5DRRAFKkwKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEg0KCVJPTEVfTk9ORRABEg8KC1JPTEVfRURJVE9SEAISDgoKUk9MRV9BRE1JThADKlcKClZpc2liaWxpdHkSGgoWVklTSUJJTElUWV9VTlNQRUNJRklFRBAAEhUKEVZJU0lCSUxJVFlfUFVCTElDEAESFgoSVklTSUJJTElUWV9QUklWQVRFEAIqngEKDEhpc3RvcnlSYW5nZRIdChlISVNUT1JZX1JBTkdFX1VOU1BFQ0lGSUVEEAASFQoRSElTVE9SWV9SQU5HRV8yNEgQARIUChBISVNUT1JZX1JBTkdFXzdEEAISFQoRSElTVE9SWV9SQU5HRV8zMEQQAxIVChFISVNUT1JZX1JBTkdFXzkwRBAEEhQKEEhJU1RPUllfUkFOR0VfMVkQBWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkimwIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEiYKBnN0YXR1cxgDIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgFIAEoAxIOCgZ1cHRpbWUYBiABKAESLgoHaGlzdG9yeRgHIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCCABKAkSIwoFbGlua3MYCSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkUKB1NlY3Rpb24SDQoFdGl0bGUYASABKAkSKwoJZW5kcG9pbnRzGAIgAygLMhguc2Vlci5jb21tb24udjEuRW5kcG9pbnQiXgoQRGFzaGJvYXJkU3VtbWFyeRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkimAIKCURhc2hib2FyZBILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkSKQoIc2VjdGlvbnMYBCADKAsyFy5zZWVyLmNvbW1vbi52MS5TZWN0aW9uEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIrABChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2UiKwoSV2F0Y2hTdGF0dXNSZXF1ZXN0EhUKDWRhc2hib2FyZF9rZXkYASABKAkioAEKDkVuZHBvaW50VXBkYXRlEgsKA2tleRgBIAEoCRImCgZzdGF0dXMYAiABKA4yFi5zZWVyLmNvbW1vbi52MS5TdGF0dXMSLgoKY2hlY2tlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcmVzcG9uc2VfdGltZV9tcxgEIAEoAxIPCgdzdWNjZXNzGAUgASgIIjMKCUhlYXJ0YmVhdBImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigQEKC1N0YXR1c0V2ZW50EjkKD2VuZHBvaW50X3VwZGF0ZRgBIAEoCzIeLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50VXBkYXRlSAASLgoJaGVhcnRiZWF0GAIgASgLMhkuc2Vlci5jb21tb24udjEuSGVhcnRiZWF0SABCBwoFZXZlbnQinAIKClNpdGVDb25maWcSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSEwoLZmF2aWNvbl91cmwYBCABKAkSEgoKY3VzdG9tX2NzcxgFIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAYgASgJEhAKCGhvbWVfdXJsGAcgASgJEgsKA2tleRgIIAEoCRIPCgdwcml2YXRlGAkgASgIEhMKC2hhc19wcml2YXRlGAogASgIEg4KBmZvb3RlchgLIAEoCRIqCgxmb290ZXJfbGlua3MYDCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhcKD2hpZGVfcG93ZXJlZF9ieRgNIAEoCCIWChRHZXRTaXRlQ29uZmlnUmVxdWVzdCJBChVHZXRTaXRlQ29uZmlnUmVzcG9uc2USKAoEc2l0ZRgBIAEoCzIaLnNlZXIuY29tbW9uLnYxLlNpdGVDb25maWcqfwoGU3RhdHVzEhYKElNUQVRVU19VTlNQRUNJRklFRBAAEg0KCVNUQVRVU19VUBABEg8KC1NUQVRVU19ET1dOEAISEgoOU1RBVFVTX1VOS05PV04QAxIRCg1TVEFUVVNfUEFVU0VEEAQSFgoSU1RBVFVTX01BSU5URU5BTkNFEAUqTAoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASDQoJUk9MRV9OT05FEAESDwoLUk9MRV9FRElUT1IQAhIOCgpST0xFX0FETUlOEAMqVwoKVmlzaWJpbGl0eRIaChZWSVNJQklMSVRZX1VOU1BFQ0lGSUVEEAASFQoRVklTSUJJTElUWV9QVUJMSUMQARIWChJWSVNJQklMSVRZX1BSSVZBVEUQAiqeAQoMSGlzdG9yeVJhbmdlEh0KGUhJU1RPUllfUkFOR0VfVU5TUEVDSUZJRUQQABIVChFISVNUT1JZX1JBTkdFXzI0SBABEhQKEEhJU1RPUllfUkFOR0VfN0QQAhIVChFISVNUT1JZX1JBTkdFXzMwRBADEhUKEUhJU1RPUllfUkFOR0VfOTBEEAQSFAoQSElTVE9SWV9SQU5HRV8xWRAFYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message seer.common.v1.HistoryBucket
@@ -163,44 +163,39 @@ export type Endpoint = Message<"seer.common.v1.Endpoint"> & {
   name: string;
 
   /**
-   * @generated from field: string group = 3;
-   */
-  group: string;
-
-  /**
-   * @generated from field: seer.common.v1.Status status = 4;
+   * @generated from field: seer.common.v1.Status status = 3;
    */
   status: Status;
 
   /**
-   * @generated from field: google.protobuf.Timestamp last_checked_at = 5;
+   * @generated from field: google.protobuf.Timestamp last_checked_at = 4;
    */
   lastCheckedAt?: Timestamp | undefined;
 
   /**
-   * @generated from field: int64 last_response_time_ms = 6;
+   * @generated from field: int64 last_response_time_ms = 5;
    */
   lastResponseTimeMs: bigint;
 
   /**
    * Uptime over the requested history range, 0..1.
    *
-   * @generated from field: double uptime = 7;
+   * @generated from field: double uptime = 6;
    */
   uptime: number;
 
   /**
-   * @generated from field: repeated seer.common.v1.HistoryBucket history = 8;
+   * @generated from field: repeated seer.common.v1.HistoryBucket history = 7;
    */
   history: HistoryBucket[];
 
   /**
-   * @generated from field: string description = 9;
+   * @generated from field: string description = 8;
    */
   description: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link links = 10;
+   * @generated from field: repeated seer.common.v1.Link links = 9;
    */
   links: Link[];
 };
@@ -220,44 +215,39 @@ export type EndpointJson = {
   name?: string;
 
   /**
-   * @generated from field: string group = 3;
-   */
-  group?: string;
-
-  /**
-   * @generated from field: seer.common.v1.Status status = 4;
+   * @generated from field: seer.common.v1.Status status = 3;
    */
   status?: StatusJson;
 
   /**
-   * @generated from field: google.protobuf.Timestamp last_checked_at = 5;
+   * @generated from field: google.protobuf.Timestamp last_checked_at = 4;
    */
   lastCheckedAt?: TimestampJson;
 
   /**
-   * @generated from field: int64 last_response_time_ms = 6;
+   * @generated from field: int64 last_response_time_ms = 5;
    */
   lastResponseTimeMs?: string;
 
   /**
    * Uptime over the requested history range, 0..1.
    *
-   * @generated from field: double uptime = 7;
+   * @generated from field: double uptime = 6;
    */
   uptime?: number | "NaN" | "Infinity" | "-Infinity";
 
   /**
-   * @generated from field: repeated seer.common.v1.HistoryBucket history = 8;
+   * @generated from field: repeated seer.common.v1.HistoryBucket history = 7;
    */
   history?: HistoryBucketJson[];
 
   /**
-   * @generated from field: string description = 9;
+   * @generated from field: string description = 8;
    */
   description?: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link links = 10;
+   * @generated from field: repeated seer.common.v1.Link links = 9;
    */
   links?: LinkJson[];
 };
@@ -270,13 +260,17 @@ export const EndpointSchema: GenMessage<Endpoint, {jsonType: EndpointJson}> = /*
   messageDesc(file_seer_common_v1_common, 2);
 
 /**
- * @generated from message seer.common.v1.EndpointGroup
+ * A titled part of a dashboard.
+ *
+ * @generated from message seer.common.v1.Section
  */
-export type EndpointGroup = Message<"seer.common.v1.EndpointGroup"> & {
+export type Section = Message<"seer.common.v1.Section"> & {
   /**
-   * @generated from field: string name = 1;
+   * Empty for an untitled section.
+   *
+   * @generated from field: string title = 1;
    */
-  name: string;
+  title: string;
 
   /**
    * @generated from field: repeated seer.common.v1.Endpoint endpoints = 2;
@@ -285,13 +279,17 @@ export type EndpointGroup = Message<"seer.common.v1.EndpointGroup"> & {
 };
 
 /**
- * @generated from message seer.common.v1.EndpointGroup
+ * A titled part of a dashboard.
+ *
+ * @generated from message seer.common.v1.Section
  */
-export type EndpointGroupJson = {
+export type SectionJson = {
   /**
-   * @generated from field: string name = 1;
+   * Empty for an untitled section.
+   *
+   * @generated from field: string title = 1;
    */
-  name?: string;
+  title?: string;
 
   /**
    * @generated from field: repeated seer.common.v1.Endpoint endpoints = 2;
@@ -300,10 +298,10 @@ export type EndpointGroupJson = {
 };
 
 /**
- * Describes the message seer.common.v1.EndpointGroup.
- * Use `create(EndpointGroupSchema)` to create a new message.
+ * Describes the message seer.common.v1.Section.
+ * Use `create(SectionSchema)` to create a new message.
  */
-export const EndpointGroupSchema: GenMessage<EndpointGroup, {jsonType: EndpointGroupJson}> = /*@__PURE__*/
+export const SectionSchema: GenMessage<Section, {jsonType: SectionJson}> = /*@__PURE__*/
   messageDesc(file_seer_common_v1_common, 3);
 
 /**
@@ -373,9 +371,9 @@ export type Dashboard = Message<"seer.common.v1.Dashboard"> & {
   visibility: Visibility;
 
   /**
-   * @generated from field: repeated seer.common.v1.EndpointGroup groups = 4;
+   * @generated from field: repeated seer.common.v1.Section sections = 4;
    */
-  groups: EndpointGroup[];
+  sections: Section[];
 
   /**
    * CSS for this dashboard's page, after the site's.
@@ -426,9 +424,9 @@ export type DashboardJson = {
   visibility?: VisibilityJson;
 
   /**
-   * @generated from field: repeated seer.common.v1.EndpointGroup groups = 4;
+   * @generated from field: repeated seer.common.v1.Section sections = 4;
    */
-  groups?: EndpointGroupJson[];
+  sections?: SectionJson[];
 
   /**
    * CSS for this dashboard's page, after the site's.
@@ -1026,35 +1024,35 @@ export type SiteConfig = Message<"seer.common.v1.SiteConfig"> & {
   /**
    * User CSS, loaded after the built-in styles.
    *
-   * @generated from field: string custom_css = 6;
+   * @generated from field: string custom_css = 5;
    */
   customCss: string;
 
   /**
    * Logo for dark mode. Empty uses logo_url.
    *
-   * @generated from field: string logo_dark_url = 7;
+   * @generated from field: string logo_dark_url = 6;
    */
   logoDarkUrl: string;
 
   /**
    * Where the logo links to, e.g. the main site. Empty links to the status page.
    *
-   * @generated from field: string home_url = 8;
+   * @generated from field: string home_url = 7;
    */
   homeUrl: string;
 
   /**
    * The site this config is for. See Config.sites.
    *
-   * @generated from field: string key = 9;
+   * @generated from field: string key = 8;
    */
   key: string;
 
   /**
    * Everything on the site needs sign-in, public dashboards included.
    *
-   * @generated from field: bool private = 10;
+   * @generated from field: bool private = 9;
    */
   private: boolean;
 
@@ -1062,24 +1060,24 @@ export type SiteConfig = Message<"seer.common.v1.SiteConfig"> & {
    * The site lists at least one private dashboard, so its private path
    * prefix serves at least one page.
    *
-   * @generated from field: bool has_private = 11;
+   * @generated from field: bool has_private = 10;
    */
   hasPrivate: boolean;
 
   /**
    * Footer text and links, shown above the "Powered by Seer" credit.
    *
-   * @generated from field: string footer = 12;
+   * @generated from field: string footer = 11;
    */
   footer: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link footer_links = 13;
+   * @generated from field: repeated seer.common.v1.Link footer_links = 12;
    */
   footerLinks: Link[];
 
   /**
-   * @generated from field: bool hide_powered_by = 14;
+   * @generated from field: bool hide_powered_by = 13;
    */
   hidePoweredBy: boolean;
 };
@@ -1113,35 +1111,35 @@ export type SiteConfigJson = {
   /**
    * User CSS, loaded after the built-in styles.
    *
-   * @generated from field: string custom_css = 6;
+   * @generated from field: string custom_css = 5;
    */
   customCss?: string;
 
   /**
    * Logo for dark mode. Empty uses logo_url.
    *
-   * @generated from field: string logo_dark_url = 7;
+   * @generated from field: string logo_dark_url = 6;
    */
   logoDarkUrl?: string;
 
   /**
    * Where the logo links to, e.g. the main site. Empty links to the status page.
    *
-   * @generated from field: string home_url = 8;
+   * @generated from field: string home_url = 7;
    */
   homeUrl?: string;
 
   /**
    * The site this config is for. See Config.sites.
    *
-   * @generated from field: string key = 9;
+   * @generated from field: string key = 8;
    */
   key?: string;
 
   /**
    * Everything on the site needs sign-in, public dashboards included.
    *
-   * @generated from field: bool private = 10;
+   * @generated from field: bool private = 9;
    */
   private?: boolean;
 
@@ -1149,24 +1147,24 @@ export type SiteConfigJson = {
    * The site lists at least one private dashboard, so its private path
    * prefix serves at least one page.
    *
-   * @generated from field: bool has_private = 11;
+   * @generated from field: bool has_private = 10;
    */
   hasPrivate?: boolean;
 
   /**
    * Footer text and links, shown above the "Powered by Seer" credit.
    *
-   * @generated from field: string footer = 12;
+   * @generated from field: string footer = 11;
    */
   footer?: string;
 
   /**
-   * @generated from field: repeated seer.common.v1.Link footer_links = 13;
+   * @generated from field: repeated seer.common.v1.Link footer_links = 12;
    */
   footerLinks?: LinkJson[];
 
   /**
-   * @generated from field: bool hide_powered_by = 14;
+   * @generated from field: bool hide_powered_by = 13;
    */
   hidePoweredBy?: boolean;
 };

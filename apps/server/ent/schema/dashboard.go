@@ -15,12 +15,13 @@ func (Dashboard) Fields() []ent.Field {
 		field.String("title"),
 		field.Enum("visibility").Values("public", "private"),
 		field.Int("position"),
-		field.Strings("groups").Optional(),
-		field.Strings("endpoint_keys").Optional(),
+		field.JSON("sections", []Section{}).Optional(),
+		field.Bool("top_level_endpoints").Default(false).
+			Comment("Shows every enabled top-level endpoint in one untitled section, instead of sections. Config sync sets it on the implicit dashboard of a config without dashboards."),
 		field.Strings("allowed_groups").Optional().
 			Comment("Private dashboards only: auth groups allowed to view it. Empty means any signed-in user."),
 		field.String("site").Default("").
-			Comment("Key of the site that defines it, empty at the top level. Its groups match only endpoints of the same site."),
+			Comment("Key of the site it belongs to, empty at the top level. That site shows it, after the dashboards it lists."),
 		field.String("description").Default(""),
 		field.String("default_range").Default("").
 			Comment("History range shown when the URL doesn't pick one: 24h, 7d, 30d, 90d or 1y."),
@@ -30,4 +31,12 @@ func (Dashboard) Fields() []ent.Field {
 		field.Enum("source").Values("config", "api").Default("config").
 			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
 	}
+}
+
+// Section is a titled part of a dashboard: its endpoints' keys, in order.
+// It mirrors config.Section, which the generated code can't import because
+// ent declares its own config.
+type Section struct {
+	Title     string   `json:"title,omitempty"`
+	Endpoints []string `json:"endpoints"`
 }

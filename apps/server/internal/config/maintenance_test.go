@@ -126,15 +126,15 @@ func TestScheduleErrors(t *testing.T) {
 func TestMaintenanceConfig(t *testing.T) {
 	cfg, err := Parse([]byte(`
 endpoints:
-  - { key: api, group: core, url: https://example.com, conditions: ["[STATUS] == 200"] }
+  - { key: api, url: https://example.com, conditions: ["[STATUS] == 200"] }
 sites:
   - key: main
     dashboards:
-      - { key: status, groups: [web] }
+      - { key: status, sections: [{ endpoints: [web] }] }
     endpoints:
-      - { key: web, group: web, url: https://example.com, conditions: ["[STATUS] == 200"] }
+      - { key: web, url: https://example.com, conditions: ["[STATUS] == 200"] }
     maintenance:
-      - { key: deploy, groups: [web], endpoints: [api], start: "2026-12-10T22:00:00Z", duration: 1h }
+      - { key: deploy, endpoints: [web, api], start: "2026-12-10T22:00:00Z", duration: 1h }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -143,19 +143,19 @@ sites:
 		t.Fatalf("maintenance = %+v, want one window on site main", cfg.Maintenance)
 	}
 	m := cfg.Maintenance[0]
-	if !m.Covers("web", "web", "main") || !m.Covers("api", "core", "") || m.Covers("web", "web", "") {
-		t.Error("Covers should match the site's group and listed keys only")
+	if !m.Covers("web") || !m.Covers("api") || m.Covers("other") {
+		t.Error("Covers should match the listed keys only")
 	}
 
 	_, err = Parse([]byte(`
 endpoints:
-  - { key: api, group: core, url: https://example.com, conditions: ["[STATUS] == 200"] }
+  - { key: api, url: https://example.com, conditions: ["[STATUS] == 200"] }
 maintenance:
-  - { key: deploy, groups: [nope], start: "2026-12-10T22:00:00Z" }
+  - { key: deploy, endpoints: [api], start: "2026-12-10T22:00:00Z" }
   - { key: deploy, endpoints: [missing], start: "2026-12-10T22:00:00Z" }
   - { key: empty, start: "2026-12-10T22:00:00Z" }
 `))
-	for _, want := range []string{`group "nope"`, "duplicate key", `unknown endpoint "missing"`, "groups or endpoints is required"} {
+	for _, want := range []string{"duplicate key", `unknown endpoint "missing"`, "endpoints is required"} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("err = %v, want it to mention %s", err, want)
 		}

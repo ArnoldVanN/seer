@@ -22,6 +22,8 @@ service AdminService {
   rpc PutSite(PutSiteRequest) returns (PutSiteResponse);
   rpc DeleteSite(DeleteSiteRequest) returns (DeleteSiteResponse);
   rpc ListSites(ListSitesRequest) returns (ListSitesResponse);
+  // The full definition, for config rows too. NOT_FOUND for an unknown key.
+  rpc GetSite(GetSiteRequest) returns (GetSiteResponse);
 
   rpc PutDashboard(PutDashboardRequest) returns (PutDashboardResponse);
   rpc DeleteDashboard(DeleteDashboardRequest) returns (DeleteDashboardResponse);
@@ -67,14 +69,19 @@ message Item {
   bool paused = 5;
   // An endpoint's name or a dashboard's title.
   string name = 6;
-  // Endpoints only.
-  string group = 7;
   // Endpoints only: http, tcp, push, …
-  string type = 8;
+  string type = 7;
   // Dashboards only.
-  seer.common.v1.Visibility visibility = 9;
+  seer.common.v1.Visibility visibility = 8;
   // Dashboards only.
-  bool unlisted = 10;
+  bool unlisted = 9;
+  // Sites only.
+  repeated string hosts = 10;
+  // Sites only.
+  bool private = 11;
+  // Sites only: the site config sync creates for a config without sites. It
+  // answers every hostname and holds the top-level endpoints and dashboards.
+  bool implicit = 12;
 }
 
 message Site {
@@ -112,6 +119,14 @@ message SiteUI {
   optional bool hide_powered_by = 10;
 }
 
+// A titled part of a dashboard.
+message DashboardSection {
+  // Optional. Shown above the section's endpoints.
+  string title = 1;
+  // Endpoint keys, in order. At least one is required.
+  repeated string endpoint_keys = 2;
+}
+
 message Dashboard {
   string key = 1;
   // Defaults to the key.
@@ -119,72 +134,71 @@ message Dashboard {
   string description = 3;
   // Defaults to public.
   seer.common.v1.Visibility visibility = 4;
-  // Endpoint groups shown, in order. A group matches only endpoints with
-  // the same site as the dashboard.
-  repeated string groups = 5;
-  // Endpoints shown by key, from any site.
-  repeated string endpoint_keys = 6;
+  // The dashboard's parts, in order. An endpoint can be on one section of a
+  // dashboard, and on any number of dashboards.
+  repeated DashboardSection sections = 5;
   // Private dashboards only: groups allowed to view it. Empty means any
   // signed-in user.
-  repeated string allowed_groups = 7;
+  repeated string allowed_groups = 6;
   // Defaults to 90 days.
-  seer.common.v1.HistoryRange default_range = 8;
-  string custom_css = 9;
-  // Site the dashboard belongs to, for group matching. Empty is the top level.
-  string site = 10;
+  seer.common.v1.HistoryRange default_range = 7;
+  string custom_css = 8;
+  // Site the dashboard belongs to. That site shows it, after the dashboards
+  // it lists. Empty is the top level.
+  string site = 9;
   // Left out of the dashboard list, so it gets no tab and is never the home
   // page. Its page and its endpoints' badges still work. It must still be on
   // the site.
-  bool unlisted = 11;
+  bool unlisted = 10;
 }
 
 message Endpoint {
   string key = 1;
   // Defaults to the key.
   string name = 2;
-  string group = 3;
-  string description = 4;
-  repeated seer.common.v1.Link links = 5;
+  string description = 3;
+  repeated seer.common.v1.Link links = 4;
   // http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
   // Inferred from url when empty, or push when there's no url.
-  string type = 6;
-  string url = 7;
+  string type = 5;
+  string url = 6;
   // How often it's checked, or for push endpoints how often a ping is
   // expected. Defaults to 60s.
-  google.protobuf.Duration interval = 8;
+  google.protobuf.Duration interval = 7;
   // Defaults to 10s.
-  google.protobuf.Duration timeout = 9;
+  google.protobuf.Duration timeout = 8;
   // Stops checks while keeping the endpoint and its history.
-  bool disabled = 10;
+  bool disabled = 9;
 
-  string method = 11;
-  map<string, string> headers = 12;
-  string body = 13;
-  bool insecure = 14;
-  DNSQuery dns = 15;
+  string method = 10;
+  map<string, string> headers = 11;
+  string body = 12;
+  bool insecure = 13;
+  DNSQuery dns = 14;
 
   // Push endpoints only. Empty keeps the stored token, or generates one for
   // a new endpoint; the response carries it.
-  string token = 16;
+  string token = 15;
   // Push endpoints only: how late a ping may be. Defaults to half the
   // interval, at most 5m.
-  google.protobuf.Duration grace = 17;
+  google.protobuf.Duration grace = 16;
 
   // Not for push endpoints, which need none.
-  repeated string conditions = 18;
-  int32 failure_threshold = 19;
-  int32 success_threshold = 20;
+  repeated string conditions = 17;
+  int32 failure_threshold = 18;
+  int32 success_threshold = 19;
   // Types must have a provider under alerting in the config file.
-  repeated Alert alerts = 21;
+  repeated Alert alerts = 20;
 
-  // Site the endpoint belongs to, for group matching. Empty is the top level.
-  string site = 22;
+  // Site the endpoint belongs to, shown in its alert titles and metrics.
+  // Empty is the top level.
+  string site = 21;
   // Stops checks but keeps the endpoint on dashboards and badges, shown as
   // paused. A push endpoint gets a full interval plus grace after unpausing
   // before a missed ping counts.
-  bool paused = 23;
+  bool paused = 22;
   // How the check connects. Each option applies only to some types.
-  ClientOptions client = 24;
+  ClientOptions client = 23;
 }
 
 message ClientOptions {
@@ -262,6 +276,9 @@ message EmailTarget {
 
 message PutSiteRequest {
   Site site = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a site with the same key,
+  // from the config file or the API.
+  bool create_only = 2;
 }
 
 message PutSiteResponse {
@@ -278,6 +295,15 @@ message ListSitesRequest {}
 
 message ListSitesResponse {
   repeated Item sites = 1;
+}
+
+message GetSiteRequest {
+  string key = 1;
+}
+message GetSiteResponse {
+  // As stored: the site's own ui overrides, without the top level merged in.
+  Site site = 1;
+  Source source = 2;
 }
 
 message PutDashboardRequest {
@@ -310,6 +336,9 @@ message GetDashboardResponse {
   // As stored, defaults filled in.
   Dashboard dashboard = 1;
   Source source = 2;
+  // The dashboard config sync creates for a config without dashboards. It
+  // has no sections and shows every enabled top-level endpoint instead.
+  bool implicit = 3;
 }
 
 message PutEndpointRequest {
@@ -381,16 +410,13 @@ message MaintenanceWindow {
   // Shown on dashboards that include a covered endpoint.
   string title = 2;
   string description = 3;
-  // Site the window belongs to, for group matching. Empty is the top level.
+  // Site the window belongs to. Empty is the top level.
   string site = 4;
-  // Groups covered. A group matches only endpoints with the same site as
-  // the window.
-  repeated string groups = 5;
-  // Endpoints covered by key, from any site.
-  repeated string endpoint_keys = 6;
+  // Endpoints covered, by key. At least one is required.
+  repeated string endpoint_keys = 5;
   oneof schedule {
-    OnceSchedule once = 7;
-    WeeklySchedule weekly = 8;
+    OnceSchedule once = 6;
+    WeeklySchedule weekly = 7;
   }
 }
 

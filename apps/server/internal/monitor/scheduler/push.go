@@ -51,7 +51,7 @@ func (w *Worker) watchPush(ctx context.Context, endpointID int, spec *config.End
 				break
 			}
 			if stored {
-				checksTotal.WithLabelValues(spec.Key, spec.Group, "false").Inc()
+				checksTotal.WithLabelValues(spec.Key, spec.Site, "false").Inc()
 			}
 			continue // read the new latest result for the next deadline
 		}
@@ -107,6 +107,6 @@ func observe(spec *config.Endpoint, success bool, rt time.Duration) {
 	if success {
 		up = 1
 	}
-	endpointUp.WithLabelValues(spec.Key, spec.Group).Set(up)
-	endpointResponse.WithLabelValues(spec.Key, spec.Group).Set(rt.Seconds())
+	endpointUp.WithLabelValues(spec.Key, spec.Site).Set(up)
+	endpointResponse.WithLabelValues(spec.Key, spec.Site).Set(rt.Seconds())
 }

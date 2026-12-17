@@ -47,7 +47,7 @@ type runner struct {
 	cancel context.CancelFunc
 	done   chan struct{}
 	hash   [32]byte
-	group  string
+	site   string
 }
 
 func NewWorker(d *db.DB, rec *Recorder) *Worker {
@@ -134,8 +134,12 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 		r.cancel()
 		<-r.done
 		delete(w.running, key)
+		// A restarted endpoint reports under its new site, so the series
+		// labeled with the old one would otherwise stay exported.
+		if !ok || e.Site != r.site {
+			forgetMetrics(key, r.site)
+		}
 		if !ok {
-			forgetMetrics(key, r.group)
 			log.Debug().Str("endpoint", key).Msg("released endpoint")
 		}
 	}
@@ -148,8 +152,9 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 			log.Error().Err(err).Str("endpoint", key).Msg("bad endpoint spec")
 			continue
 		}
+		spec.Site = e.Site
 		rctx, cancel := context.WithCancel(ctx)
-		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e), group: spec.Group}
+		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e), site: spec.Site}
 		w.running[key] = r
 		go func() {
 			defer close(r.done)
@@ -165,6 +170,8 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 func runHash(e *ent.Endpoint) [32]byte {
 	h := sha256.New()
 	h.Write(e.Spec)
+	// The site isn't in the spec, and it labels the endpoint's metrics.
+	h.Write([]byte("\x00" + e.Site))
 	if e.ResumedAt != nil {
 		h.Write([]byte(e.ResumedAt.UTC().Format(time.RFC3339Nano)))
 	}
@@ -232,5 +239,5 @@ func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoin
 		return
 	}
 	observe(spec, out.Success, out.ResponseTime)
-	checksTotal.WithLabelValues(spec.Key, spec.Group, strconv.FormatBool(out.Success)).Inc()
+	checksTotal.WithLabelValues(spec.Key, spec.Site, strconv.FormatBool(out.Success)).Inc()
 }

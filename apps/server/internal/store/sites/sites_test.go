@@ -21,8 +21,8 @@ func TestStore(t *testing.T) {
 	cfg, err := config.Parse([]byte(`
 ui: { title: Base, homeUrl: https://base, customCss: ".base{}", hidePoweredBy: true }
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
-dashboards: [{ key: one, groups: [web] }, { key: two, groups: [web] }]
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }, { key: two, sections: [{ endpoints: [a] }] }]
 sites:
   - { key: first, dashboards: [one] }
   - { key: second, hosts: [Status.Example.com], ui: { title: Second, customCss: ".site{}", hidePoweredBy: false }, dashboards: [two] }
@@ -91,8 +91,8 @@ sites:
 	if s := get("status.game.test"); s.Key != "studio" || s.UI.Title != "Game" || s.UI.HomeURL != "https://base" {
 		t.Errorf("API site = %+v, want studio with the base ui merged in", s)
 	}
-	if s := get("status.game.test"); !slices.Equal(s.Dashboards, []string{"studio"}) {
-		t.Errorf("API site lists %v, want exactly its own list", s.Dashboards)
+	if s := get("status.game.test"); !slices.Equal(s.Dashboards, []string{"studio", "studio-extra"}) {
+		t.Errorf("API site lists %v, want its own list, then the dashboard naming it", s.Dashboards)
 	}
 	if s := get("admin.test"); len(s.Dashboards) != 6 {
 		t.Errorf(`"*" site lists %v, want every dashboard including the API's`, s.Dashboards)
@@ -120,8 +120,8 @@ sites:
 	// config's dashboards and the top-level API ones, not every studio's.
 	plain, err := config.Parse([]byte(`
 endpoints:
-  - { key: a, group: web, url: "https://a", conditions: ["[STATUS] == 200"] }
-dashboards: [{ key: one, groups: [web] }]
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
 `))
 	if err != nil {
 		t.Fatal(err)

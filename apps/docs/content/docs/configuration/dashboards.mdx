@@ -1,6 +1,6 @@
 ---
 title: Dashboards
-description: Group endpoints into public and private status pages.
+description: Arrange endpoints into public and private status pages.
 ---
 
 ```yaml
@@ -8,12 +8,17 @@ dashboards:
   - key: status
     title: Status
     visibility: public
-    groups: [web, api]
+    sections:
+      - { title: Web, endpoints: [site, cdn] }
+      - { title: API, endpoints: [api] }
   - key: ops
     title: Operations
     visibility: private
     allowedGroups: [sre]
-    groups: [web, api, infra]
+    sections:
+      - { title: Web, endpoints: [site, cdn] }
+      - { title: API, endpoints: [api] }
+      - { endpoints: [db, queue] }
 ```
 
 | Key | |
@@ -22,14 +27,27 @@ dashboards:
 | `title` | |
 | `description` | Shown under the title. |
 | `visibility` | `public` or `private`. |
-| `groups` | Endpoint groups shown, in order. With [sites](/docs/configuration/sites), groups only match endpoints defined next to the dashboard. |
-| `endpoints` | Extra endpoint keys to include. |
+| `sections` | The dashboard's parts, in order. Each has an optional `title` and the `endpoints` it shows, by key, in order. |
 | `defaultRange` | History range shown when the URL doesn't pick one: `24h`, `7d`, `30d`, `90d` (default) or `1y`. |
 | `customCss` / `customCssFile` | CSS for this dashboard's page, after the site's. It stays loaded after navigating to another page, so scope rules with `[data-dashboard="<key>"]`. |
 | `allowedGroups` | Private only: auth groups that may view it. Empty means any signed-in user (see [Authentication](/docs/authentication)). |
 | `unlisted` | Leaves it out of the dashboard tabs, so it's never the home page. Its page still works at `/d/<key>`, and its endpoints keep their badges and endpoint pages. The dashboard must still be on the site. |
 
-With no dashboards configured, one public dashboard shows every endpoint.
+With no dashboards configured, one public dashboard shows every endpoint that
+isn't on a [site](/docs/configuration/sites), by name. That includes endpoints
+made later in the [config editor](/docs/admin-api#config-editor) or through
+the admin API.
+
+## Sections
+
+A section lists endpoints by key, from anywhere in the config, including other
+[sites](/docs/configuration/sites). An endpoint can be on any number of
+dashboards, but on only one section of each. Visitors can collapse a titled
+section, and the dashboard remembers it for them. A section without a title
+has no header and can't be collapsed.
+
+Disabled endpoints stay in their sections and are skipped while disabled. A
+section whose endpoints are all disabled isn't shown.
 
 <Callout>
   An endpoint is visible publicly only if it's on a public dashboard; there's

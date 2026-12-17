@@ -65,7 +65,7 @@ func (r *Recorder) Record(ctx context.Context, endpointID int, spec *config.Endp
 		return false, nil
 	}
 
-	inMaintenance := r.windows(ctx).Active(maintenance.Target{Key: spec.Key, Group: spec.Group, Site: ep.Site}, out.CheckedAt)
+	inMaintenance := r.windows(ctx).Active(spec.Key, out.CheckedAt)
 
 	_, err = r.DB.Ent.Result.Create().
 		SetEndpointID(endpointID).

@@ -23,7 +23,7 @@ files:
     [data-dashboard="aquila"] { --seer-accent: #0d9488; }
 config:
   dashboards:
-    - { key: aquila, groups: [aquila], customCssFile: /config/aquila.css }
+    - { key: aquila, sections: [{ endpoints: [aquila-web] }], customCssFile: /config/aquila.css }
 ```
 
 With Flux, keep the CSS as a real file in your repo: generate a ConfigMap from
@@ -54,8 +54,8 @@ readable.
 `seer-brand`, `seer-logo`, `seer-title`, `seer-main`,
 `seer-footer`, `seer-footer-text`, `seer-footer-links`, `seer-powered-by`, `seer-switcher`, `seer-tabs`, `seer-tab`,
 `seer-view-switch`, `seer-view`, `seer-toolbar`, `seer-ranges`,
-`seer-range`, `seer-overall`, `seer-overall-link`, `seer-live`, `seer-dashboard`, `seer-group`,
-`seer-dashboard-description`, `seer-group-title`, `seer-endpoints`, `seer-endpoint`, `seer-endpoint-name`,
+`seer-range`, `seer-overall`, `seer-overall-link`, `seer-live`, `seer-dashboard`, `seer-section`,
+`seer-dashboard-description`, `seer-section-title`, `seer-endpoints`, `seer-endpoint`, `seer-endpoint-name`,
 `seer-endpoint-description`, `seer-endpoint-links`,
 `seer-endpoint-meta`, `seer-uptime`, `seer-status-dot`, `seer-history`,
 `seer-history-bar`, `seer-history-tooltip`, `seer-filters`, `seer-search`,
@@ -73,11 +73,12 @@ specificity; add a class or attribute to the selector if one doesn't.
 | `data-status` | endpoint rows, status dots | `up`, `down`, `unknown`, `paused`, `maintenance` |
 | `data-level` | history bars | `ok`, `partial`, `down`, `maintenance`, `none` |
 | `data-state` | `.seer-overall` | `operational`, `degraded`, `outage`, `paused`, `maintenance` |
-| `data-dashboard`, `data-group`, `data-endpoint` | containers | the config key |
+| `data-dashboard`, `data-endpoint` | containers | the config key |
+| `data-section` | `.seer-section` | the section's title, empty when untitled |
 | `data-visibility` | tabs | `public`, `private` |
 | `data-view` | `.seer-view` | `public`, `private` |
 | `data-live` | `.seer-live` | `true`, `false` |
-| `data-collapsed` | `.seer-group` | `true`, `false` |
+| `data-collapsed` | `.seer-section` | `true`, `false` |
 | `data-highlighted` | `.seer-endpoint`, for 2.5s after its name is clicked in a maintenance notice | present or absent. The default style is the `seer-highlight` animation, so override `animation` to change it. |
 | `data-scheme` | `.seer-logo`, when a light and dark logo are both shown | `light`, `dark` |
 
@@ -99,8 +100,8 @@ specificity; add a class or attribute to the selector if one doesn't.
   --seer-border: #27272a;
 }
 
-/* Hide one group's response times */
-[data-group="internal"] .seer-endpoint-meta { display: none; }
+/* Hide one section's response times */
+[data-section="Internal"] .seer-endpoint-meta { display: none; }
 
 /* Taller history bars */
 .seer-history.seer-history { height: 40px; }

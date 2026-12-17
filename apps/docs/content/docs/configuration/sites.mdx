@@ -12,13 +12,17 @@ ui:
   logo: https://cdn.example.com/logo.svg   # shared default
 
 sites:
-  - key: home
+  - key: example
     hosts: [status.example.com]
     ui: { title: Example status }
     endpoints:
-      - { key: portfolio, group: Sites, url: https://example.com, conditions: ["[STATUS] == 200"] }
+      - { key: example-web, url: https://example.com, conditions: ["[STATUS] == 200"] }
+      - { key: example-api, url: https://api.example.com/health, conditions: ["[STATUS] == 200"] }
     dashboards:
-      - { key: home, groups: [Sites] }
+      - key: example
+        sections:
+          - { title: Website, endpoints: [example-web] }
+          - { title: API, endpoints: [example-api] }
       - infra                      # defined at the top level, shared
   - key: acme
     hosts: [status.acme.com]
@@ -27,16 +31,16 @@ sites:
       homeUrl: https://acme.com
       customCss: ":root { --seer-accent: #0d9488; }"
     endpoints:
-      - { key: acme-web, group: Sites, url: https://acme.com, conditions: ["[STATUS] == 200"] }
+      - { key: acme-web, url: https://acme.com, conditions: ["[STATUS] == 200"] }
     dashboards:
-      - { key: acme, groups: [Sites] }
+      - { key: acme, sections: [{ title: Website, endpoints: [acme-web] }] }
       - infra
 
 # Shared by several sites.
 endpoints:
-  - { key: db, group: infra, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
+  - { key: db, url: "tcp://db:5432", conditions: ["[CONNECTED] == true"] }
 dashboards:
-  - { key: infra, groups: [infra] }
+  - { key: infra, sections: [{ endpoints: [db] }] }
 ```
 
 | Key | |
@@ -44,8 +48,8 @@ dashboards:
 | `key` | Stable id. |
 | `hosts` | Hostnames this site answers on. Required for every site but the first. |
 | `ui` | Overrides the top-level [`ui`](/docs/configuration#ui) field by field. `customCss` and `customCssFile` are added after the top-level CSS instead of replacing it. |
-| `endpoints` | [Endpoints](/docs/configuration/endpoints) that belong to this site. |
-| `maintenance` | [Maintenance windows](/docs/configuration/maintenance) that belong to this site. Their groups match among the site's endpoints. |
+| `endpoints` | [Endpoints](/docs/configuration/endpoints) that belong to this site. Their alert titles, webhook payloads and metrics name the site. |
+| `maintenance` | [Maintenance windows](/docs/configuration/maintenance) that belong to this site. |
 | `dashboards` | In tab order: [dashboard](/docs/configuration/dashboards) definitions that belong to this site, keys of dashboards defined elsewhere, or `["*"]` for every dashboard. Public ones are on the site's root, private ones under `/internal`. |
 | `private` | Require sign-in for the whole site, public dashboards included. |
 | `allowedGroups` | Private sites only: groups that may use the site. Empty means any signed-in user. |
@@ -58,24 +62,20 @@ and uses the top-level `ui`. It also lists the top-level dashboards made in the
 [config editor](/docs/admin-api#config-editor) or through the admin API, after
 the config file's.
 
-Every site lists the dashboards named in its `dashboards`, in that order,
-wherever they're defined. `["*"]` lists every dashboard. A site from the
-config file also lists the dashboards made in the editor or through the admin
-API whose `site` is that site, after its own. Its list can only change in the
-config file.
+Every site shows the dashboards that belong to it, plus any others named in
+its `dashboards`. A dashboard belongs to a site when it's defined under that
+site in the config file, or when its `site` is that site in the
+[config editor](/docs/admin-api#config-editor) or the admin API. The site's
+list sets the tab order, and dashboards that belong to the site but aren't in
+the list come after it. `["*"]` shows every dashboard. To keep a dashboard off
+the tabs, mark it `unlisted`.
 
-## Groups are per site
+## Sharing endpoints and dashboards
 
-A dashboard's `groups` only match endpoints defined next to it: a site's
-dashboards match that site's endpoints, and top-level dashboards match
-top-level endpoints. Both sites above have a "Sites" group, and neither shows
-the other's. To show an endpoint from elsewhere, list it by key in the
-dashboard's `endpoints`.
-
-A dashboard shows the same endpoints wherever it's listed, so sharing a whole
-dashboard (like `infra` above) is the other way to share. A group that
-matches nothing next to its dashboard is a config error, which catches a
-dashboard pointing at another site's group by mistake.
+A dashboard's [sections](/docs/configuration/dashboards#sections) list
+endpoints by key, so a dashboard can show endpoints from any site or the top
+level. A dashboard shows the same endpoints wherever it's listed, so sharing a
+whole dashboard (like `infra` above) is the other way to share.
 
 Keys must be unique across the whole file, since they identify endpoints and
 dashboards in the database and in URLs.

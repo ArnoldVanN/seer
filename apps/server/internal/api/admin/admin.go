@@ -112,7 +112,7 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 				}
 			}
 		}
-		err = s.DB.Ent.Site.Create().
+		create := s.DB.Ent.Site.Create().
 			SetKey(st.Key).
 			SetPosition(apiPosition).
 			SetHosts(st.Hosts).
@@ -121,10 +121,11 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 			SetPrivate(st.Private).
 			SetAllowedGroups(st.AllowedGroups).
 			SetUI(ui).
-			SetSource(site.SourceAPI).
-			OnConflict(sql.ConflictColumns(site.FieldKey), sql.ResolveWithNewValues(), onlyAPI(site.FieldSource)).
-			Exec(ctx)
-		return guarded(err, "site", st.Key)
+			SetSource(site.SourceAPI)
+		if req.Msg.CreateOnly {
+			return created(create.Exec(ctx), "a site", st.Key)
+		}
+		return guarded(create.OnConflict(sql.ConflictColumns(site.FieldKey), sql.ResolveWithNewValues(), onlyAPI(site.FieldSource)).Exec(ctx), "site", st.Key)
 	})
 	if err != nil {
 		return nil, err
@@ -149,11 +150,11 @@ func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 	}
 	seen := map[string]bool{}
 	for _, h := range in.Hosts {
-		h = config.NormalizeHost(h)
-		if h == "" {
-			errs = append(errs, errors.New("hosts: empty host"))
+		if !config.ValidHost(h) {
+			errs = append(errs, fmt.Errorf("hosts: %q is not a hostname", h))
 			continue
 		}
+		h = config.NormalizeHost(h)
 		if !seen[h] {
 			seen[h] = true
 			st.Hosts = append(st.Hosts, h)
@@ -236,9 +237,36 @@ func (s *Service) ListSites(ctx context.Context, _ *connect.Request[adminv1.List
 	}
 	resp := &adminv1.ListSitesResponse{}
 	for _, r := range rows {
-		resp.Sites = append(resp.Sites, &adminv1.Item{Key: r.Key, Source: source(string(r.Source))})
+		resp.Sites = append(resp.Sites, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Hosts: r.Hosts, Private: r.Private, Implicit: r.TopLevelDashboards})
 	}
 	return connect.NewResponse(resp), nil
+}
+
+func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetSiteRequest]) (*connect.Response[adminv1.GetSiteResponse], error) {
+	r, err := s.DB.Ent.Site.Query().Where(site.Key(req.Msg.Key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no site %q", req.Msg.Key))
+	}
+	if err != nil {
+		return nil, err
+	}
+	var own config.UI
+	if len(r.UI) > 0 {
+		if err := json.Unmarshal(r.UI, &own); err != nil {
+			return nil, fmt.Errorf("site %q: ui: %w", r.Key, err)
+		}
+	}
+	return connect.NewResponse(&adminv1.GetSiteResponse{
+		Source: source(string(r.Source)),
+		Site: siteToProto(config.Site{
+			Key:           r.Key,
+			Hosts:         r.Hosts,
+			Dashboards:    r.Dashboards,
+			AllDashboards: r.AllDashboards,
+			Private:       r.Private,
+			AllowedGroups: r.AllowedGroups,
+		}, own),
+	}), nil
 }
 
 // checkNotConfig runs after a delete matched no API row: a row that still
@@ -266,8 +294,7 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		Title:         in.Title,
 		Description:   in.Description,
 		Visibility:    visibilityFromProto(in.Visibility),
-		Groups:        in.Groups,
-		Endpoints:     in.EndpointKeys,
+		Sections:      sectionsFromProto(in.Sections),
 		AllowedGroups: in.AllowedGroups,
 		DefaultRange:  rangeFromProto(in.DefaultRange),
 		CustomCSS:     strings.TrimSpace(in.CustomCss),
@@ -279,9 +306,11 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 	if d.Site != "" && !config.ValidKey(d.Site) {
 		errs = append(errs, fmt.Errorf("site: invalid key %q", d.Site))
 	}
-	for _, k := range d.Endpoints {
-		if !config.ValidKey(k) {
-			errs = append(errs, fmt.Errorf("endpoint_keys: invalid key %q", k))
+	for i, sec := range d.Sections {
+		for _, k := range sec.Endpoints {
+			if !config.ValidKey(k) {
+				errs = append(errs, fmt.Errorf("sections[%d].endpoint_keys: invalid key %q", i, k))
+			}
 		}
 	}
 	if len(errs) > 0 {
@@ -292,8 +321,7 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		SetTitle(d.Title).
 		SetVisibility(dashboard.Visibility(d.Visibility)).
 		SetPosition(apiPosition).
-		SetGroups(d.Groups).
-		SetEndpointKeys(d.Endpoints).
+		SetSections(db.ToSchemaSections(d.Sections)).
 		SetAllowedGroups(d.AllowedGroups).
 		SetSite(d.Site).
 		SetDescription(d.Description).
@@ -323,14 +351,29 @@ func dashboardToProto(d config.Dashboard) *adminv1.Dashboard {
 		Title:         d.Title,
 		Description:   d.Description,
 		Visibility:    visibilityToProto(d.Visibility),
-		Groups:        d.Groups,
-		EndpointKeys:  d.Endpoints,
+		Sections:      sectionsToProto(d.Sections),
 		AllowedGroups: d.AllowedGroups,
 		DefaultRange:  rangeToProto(d.DefaultRange),
 		CustomCss:     d.CustomCSS,
 		Unlisted:      d.Unlisted,
 		Site:          d.Site,
 	}
+}
+
+func sectionsFromProto(in []*adminv1.DashboardSection) []config.Section {
+	out := make([]config.Section, len(in))
+	for i, sec := range in {
+		out[i] = config.Section{Title: strings.TrimSpace(sec.Title), Endpoints: sec.EndpointKeys}
+	}
+	return out
+}
+
+func sectionsToProto(in []config.Section) []*adminv1.DashboardSection {
+	out := make([]*adminv1.DashboardSection, len(in))
+	for i, sec := range in {
+		out[i] = &adminv1.DashboardSection{Title: sec.Title, EndpointKeys: sec.Endpoints}
+	}
+	return out
 }
 
 func (s *Service) DeleteDashboard(ctx context.Context, req *connect.Request[adminv1.DeleteDashboardRequest]) (*connect.Response[adminv1.DeleteDashboardResponse], error) {
@@ -378,14 +421,14 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1
 		return nil, err
 	}
 	return connect.NewResponse(&adminv1.GetDashboardResponse{
-		Source: source(string(r.Source)),
+		Source:   source(string(r.Source)),
+		Implicit: r.TopLevelEndpoints,
 		Dashboard: dashboardToProto(config.Dashboard{
 			Key:           r.Key,
 			Title:         r.Title,
 			Description:   r.Description,
 			Visibility:    string(r.Visibility),
-			Groups:        r.Groups,
-			Endpoints:     r.EndpointKeys,
+			Sections:      db.ToConfigSections(r.Sections),
 			AllowedGroups: r.AllowedGroups,
 			DefaultRange:  r.DefaultRange,
 			CustomCSS:     r.CustomCSS,
@@ -443,7 +486,6 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	create := s.DB.Ent.Endpoint.Create().
 		SetKey(e.Key).
 		SetName(e.Name).
-		SetGroupName(e.Group).
 		SetType(e.Type).
 		SetIntervalSeconds(max(1, int(e.Interval.D().Seconds()))).
 		SetEnabled(e.IsEnabled()).
@@ -520,7 +562,6 @@ func (s *Service) ListEndpoints(ctx context.Context, _ *connect.Request[adminv1.
 			Enabled: r.Enabled,
 			Paused:  r.Paused,
 			Name:    r.Name,
-			Group:   r.GroupName,
 			Type:    r.Type,
 		})
 	}

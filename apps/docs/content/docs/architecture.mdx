@@ -86,5 +86,6 @@ For more, there are two routes (the first is planned, the second works today):
   and compression for long raw retention.
 - **Prometheus / VictoriaMetrics / Mimir:** each worker exports
   `seer_endpoint_up`, `seer_endpoint_response_seconds` and `seer_checks_total`
-  for the endpoints it owns. Scrape every worker pod (the chart's
+  for the endpoints it owns, labeled with the endpoint's `key` and `site`
+  (empty at the top level). Scrape every worker pod (the chart's
   ServiceMonitor does) and build Grafana dashboards on your own TSDB.

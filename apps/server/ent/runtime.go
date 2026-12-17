@@ -48,6 +48,10 @@ func init() {
 	dashboardDescKey := dashboardFields[0].Descriptor()
 	// dashboard.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	dashboard.KeyValidator = dashboardDescKey.Validators[0].(func(string) error)
+	// dashboardDescTopLevelEndpoints is the schema descriptor for top_level_endpoints field.
+	dashboardDescTopLevelEndpoints := dashboardFields[5].Descriptor()
+	// dashboard.DefaultTopLevelEndpoints holds the default value on creation for the top_level_endpoints field.
+	dashboard.DefaultTopLevelEndpoints = dashboardDescTopLevelEndpoints.Default.(bool)
 	// dashboardDescSite is the schema descriptor for site field.
 	dashboardDescSite := dashboardFields[7].Descriptor()
 	// dashboard.DefaultSite holds the default value on creation for the site field.
@@ -74,28 +78,24 @@ func init() {
 	endpointDescKey := endpointFields[0].Descriptor()
 	// endpoint.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	endpoint.KeyValidator = endpointDescKey.Validators[0].(func(string) error)
-	// endpointDescGroupName is the schema descriptor for group_name field.
-	endpointDescGroupName := endpointFields[2].Descriptor()
-	// endpoint.DefaultGroupName holds the default value on creation for the group_name field.
-	endpoint.DefaultGroupName = endpointDescGroupName.Default.(string)
 	// endpointDescIntervalSeconds is the schema descriptor for interval_seconds field.
-	endpointDescIntervalSeconds := endpointFields[4].Descriptor()
+	endpointDescIntervalSeconds := endpointFields[3].Descriptor()
 	// endpoint.IntervalSecondsValidator is a validator for the "interval_seconds" field. It is called by the builders before save.
 	endpoint.IntervalSecondsValidator = endpointDescIntervalSeconds.Validators[0].(func(int) error)
 	// endpointDescEnabled is the schema descriptor for enabled field.
-	endpointDescEnabled := endpointFields[5].Descriptor()
+	endpointDescEnabled := endpointFields[4].Descriptor()
 	// endpoint.DefaultEnabled holds the default value on creation for the enabled field.
 	endpoint.DefaultEnabled = endpointDescEnabled.Default.(bool)
 	// endpointDescPaused is the schema descriptor for paused field.
-	endpointDescPaused := endpointFields[6].Descriptor()
+	endpointDescPaused := endpointFields[5].Descriptor()
 	// endpoint.DefaultPaused holds the default value on creation for the paused field.
 	endpoint.DefaultPaused = endpointDescPaused.Default.(bool)
 	// endpointDescSite is the schema descriptor for site field.
-	endpointDescSite := endpointFields[9].Descriptor()
+	endpointDescSite := endpointFields[8].Descriptor()
 	// endpoint.DefaultSite holds the default value on creation for the site field.
 	endpoint.DefaultSite = endpointDescSite.Default.(string)
 	// endpointDescUpdatedAt is the schema descriptor for updated_at field.
-	endpointDescUpdatedAt := endpointFields[11].Descriptor()
+	endpointDescUpdatedAt := endpointFields[10].Descriptor()
 	// endpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	endpoint.DefaultUpdatedAt = endpointDescUpdatedAt.Default.(func() time.Time)
 	// endpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
