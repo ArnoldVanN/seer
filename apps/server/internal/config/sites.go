@@ -31,6 +31,8 @@ type Site struct {
 	Endpoints []Endpoint `yaml:"endpoints"`
 	// Maintenance windows owned by this site.
 	Maintenance []Maintenance `yaml:"maintenance"`
+	// Alert targets only this site's endpoints may use.
+	AlertTargets []AlertTarget `yaml:"alertTargets"`
 
 	// Resolved dashboard keys, in order.
 	Dashboards []string `yaml:"-"`
@@ -79,7 +81,8 @@ func (s *SiteDashboard) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
-// flattenSites moves site-owned endpoints, dashboards and maintenance windows into the top-level
+// flattenSites moves site-owned endpoints, dashboards, maintenance windows
+// and alert targets into the top-level
 // lists, marked with their site, so the rest of seer sees one list of each.
 // It runs before defaults and validation.
 func (c *Config) flattenSites() {
@@ -95,6 +98,11 @@ func (c *Config) flattenSites() {
 			c.Maintenance = append(c.Maintenance, m)
 		}
 		s.Maintenance = nil
+		for _, t := range s.AlertTargets {
+			t.Site = s.Key
+			c.AlertTargets = append(c.AlertTargets, t)
+		}
+		s.AlertTargets = nil
 		s.Dashboards = nil
 		for _, entry := range s.DashboardEntries {
 			if entry.Def == nil {
@@ -118,8 +126,9 @@ func where(kind string, i int, key, site string) string {
 	return fmt.Sprintf("%s[%d] (%s)", kind, i, key)
 }
 
-func (d *Dashboard) where(i int) string { return where("dashboards", i, d.Key, d.Site) }
-func (e *Endpoint) where(i int) string  { return where("endpoints", i, e.Key, e.Site) }
+func (d *Dashboard) where(i int) string   { return where("dashboards", i, d.Key, d.Site) }
+func (e *Endpoint) where(i int) string    { return where("endpoints", i, e.Key, e.Site) }
+func (t *AlertTarget) where(i int) string { return where("alertTargets", i, t.Key, t.Site) }
 
 func (c *Config) SiteByKey(key string) *Site {
 	for i := range c.Sites {

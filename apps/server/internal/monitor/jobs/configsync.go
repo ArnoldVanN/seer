@@ -13,6 +13,7 @@ import (
 	"github.com/rs/zerolog/log"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
@@ -21,8 +22,9 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
-// SyncConfig writes cfg's sites, endpoints, dashboards and maintenance windows to the DB, which is what
-// workers and the API read, so all replicas agree even mid-rollout.
+// SyncConfig writes cfg's sites, endpoints, dashboards, maintenance windows
+// and alert targets to the DB, which is what workers and the API read, so all
+// replicas agree even mid-rollout.
 //
 // generation orders configs (the Helm chart passes the release revision).
 // A config with a higher generation wins; an equal generation with a different
@@ -153,6 +155,9 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 	if err := applyMaintenance(ctx, tx, cfg); err != nil {
 		return err
 	}
+	if err := applyTargets(ctx, tx, cfg); err != nil {
+		return err
+	}
 	return applySites(ctx, tx, cfg)
 }
 
@@ -185,6 +190,39 @@ func applyMaintenance(ctx context.Context, tx *ent.Tx, cfg *config.Config) error
 	}
 	_, err := tx.MaintenanceWindow.Delete().
 		Where(maintenancewindow.SourceEQ(maintenancewindow.SourceConfig), maintenancewindow.KeyNotIn(mkeys...)).
+		Exec(ctx)
+	return err
+}
+
+func applyTargets(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
+	keys := make([]string, 0, len(cfg.AlertTargets))
+	for _, t := range cfg.AlertTargets {
+		keys = append(keys, t.Key)
+		spec, err := json.Marshal(t)
+		if err != nil {
+			return err
+		}
+		err = tx.AlertTarget.Create().
+			SetKey(t.Key).
+			SetSpec(spec).
+			SetSite(t.Site).
+			SetSource(alerttarget.SourceConfig).
+			OnConflict(
+				sql.ConflictColumns(alerttarget.FieldKey),
+				sql.ResolveWithNewValues(),
+				sql.UpdateWhere(sql.EQ(alerttarget.FieldSource, alerttarget.SourceConfig.String())),
+			).
+			Exec(ctx)
+		if errors.Is(err, stdsql.ErrNoRows) {
+			log.Warn().Str("target", t.Key).Msg("alert target key is owned by the API, skipping the config's version")
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("upsert alert target %s: %w", t.Key, err)
+		}
+	}
+	_, err := tx.AlertTarget.Delete().
+		Where(alerttarget.SourceEQ(alerttarget.SourceConfig), alerttarget.KeyNotIn(keys...)).
 		Exec(ctx)
 	return err
 }

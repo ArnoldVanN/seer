@@ -48,12 +48,11 @@ func endpointFromProto(in *adminv1.Endpoint) config.Endpoint {
 	}
 	for _, a := range in.Alerts {
 		e.Alerts = append(e.Alerts, config.Alert{
-			Type:             a.Type,
+			Target:           a.Target,
 			FailureThreshold: int(a.FailureThreshold),
 			SuccessThreshold: int(a.SuccessThreshold),
 			SendOnResolved:   a.SendOnResolved,
 			Description:      a.Description,
-			Target:           a.Target,
 		})
 	}
 	return e
@@ -98,12 +97,11 @@ func endpointToProto(e config.Endpoint) *adminv1.Endpoint {
 	}
 	for _, a := range e.Alerts {
 		out.Alerts = append(out.Alerts, &adminv1.Alert{
-			Type:             a.Type,
+			Target:           a.Target,
 			FailureThreshold: int32(a.FailureThreshold),
 			SuccessThreshold: int32(a.SuccessThreshold),
 			SendOnResolved:   a.SendOnResolved,
 			Description:      a.Description,
-			Target:           a.Target,
 		})
 	}
 	return out

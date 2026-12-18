@@ -143,7 +143,7 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 }
 
 func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config) *notify.Dispatcher {
-	disp := notify.New(d, cfg.Alerting)
+	disp := notify.New(d, cfg.SMTP)
 	w := scheduler.NewWorker(d, &scheduler.Recorder{DB: d, Notify: disp})
 	g.Go(func() error { return w.Run(ctx) })
 	g.Go(func() error { disp.Run(ctx); return nil })

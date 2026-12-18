@@ -22,8 +22,8 @@ type Notification struct {
 	ID int64 `json:"id,omitempty"`
 	// EndpointID holds the value of the "endpoint_id" field.
 	EndpointID int `json:"endpoint_id,omitempty"`
-	// AlertType holds the value of the "alert_type" field.
-	AlertType string `json:"alert_type,omitempty"`
+	// Key of the alert target to send to.
+	Target string `json:"target,omitempty"`
 	// Event holds the value of the "event" field.
 	Event jsontext.Value `json:"event,omitempty"`
 	// Attempts holds the value of the "attempts" field.
@@ -69,7 +69,7 @@ func (*Notification) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case notification.FieldID, notification.FieldEndpointID, notification.FieldAttempts:
 			values[i] = new(sql.NullInt64)
-		case notification.FieldAlertType, notification.FieldLastError:
+		case notification.FieldTarget, notification.FieldLastError:
 			values[i] = new(sql.NullString)
 		case notification.FieldNextAttemptAt, notification.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -100,11 +100,11 @@ func (_m *Notification) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.EndpointID = int(value.Int64)
 			}
-		case notification.FieldAlertType:
+		case notification.FieldTarget:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field alert_type", values[i])
+				return fmt.Errorf("unexpected type %T for field target", values[i])
 			} else if value.Valid {
-				_m.AlertType = value.String
+				_m.Target = value.String
 			}
 		case notification.FieldEvent:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -182,8 +182,8 @@ func (_m *Notification) String() string {
 	builder.WriteString("endpoint_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EndpointID))
 	builder.WriteString(", ")
-	builder.WriteString("alert_type=")
-	builder.WriteString(_m.AlertType)
+	builder.WriteString("target=")
+	builder.WriteString(_m.Target)
 	builder.WriteString(", ")
 	builder.WriteString("event=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Event))

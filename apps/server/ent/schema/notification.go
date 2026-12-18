@@ -21,7 +21,7 @@ func (Notification) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id"),
 		field.Int("endpoint_id"),
-		field.String("alert_type"),
+		field.String("target").Comment("Key of the alert target to send to."),
 		field.JSON("event", json.RawMessage{}),
 		field.Int("attempts").Default(0),
 		field.Time("next_attempt_at").Default(time.Now),
@@ -38,7 +38,7 @@ func (Notification) Edges() []ent.Edge {
 
 func (Notification) Indexes() []ent.Index {
 	return []ent.Index{
-		// Events for one endpoint and provider are sent in id order.
-		index.Fields("endpoint_id", "alert_type", "id"),
+		// Events for one endpoint and target are sent in id order.
+		index.Fields("endpoint_id", "target", "id"),
 	}
 }

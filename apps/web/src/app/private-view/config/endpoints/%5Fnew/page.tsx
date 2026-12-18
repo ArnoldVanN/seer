@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, newEndpointHref, requireEditor } from "@/lib/editor"
-import { emptyEndpoint } from "@/lib/endpoint-form"
+import { emptyEndpoint, targetOptions } from "@/lib/endpoint-form"
 import { templateOption } from "@/lib/template-form"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
@@ -31,7 +31,7 @@ async function NewEndpoint() {
       <h1 className="text-2xl font-semibold">New endpoint</h1>
       <EndpointForm key={freshFormKey()}
         initial={emptyEndpoint}
-        targets={targets.map((t) => t.key)}
+        targets={targetOptions(targets)}
         sites={siteKeys(sites)}
         templates={templates.map(templateOption)}
         cancelHref={base}

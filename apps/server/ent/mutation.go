@@ -63,6 +63,8 @@ type AlertTargetMutation struct {
 	id            *int
 	key           *string
 	spec          *[]byte
+	site          *string
+	source        *alerttarget.Source
 	updated_at    *time.Time
 	clearedFields map[string]struct{}
 	done          bool
@@ -240,6 +242,78 @@ func (m *AlertTargetMutation) ResetSpec() {
 	m.spec = nil
 }
 
+// SetSite sets the "site" field.
+func (m *AlertTargetMutation) SetSite(s string) {
+	m.site = &s
+}
+
+// Site returns the value of the "site" field in the mutation.
+func (m *AlertTargetMutation) Site() (r string, exists bool) {
+	v := m.site
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSite returns the old "site" field's value of the AlertTarget entity.
+// If the AlertTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AlertTargetMutation) OldSite(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSite is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSite requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSite: %w", err)
+	}
+	return oldValue.Site, nil
+}
+
+// ResetSite resets all changes to the "site" field.
+func (m *AlertTargetMutation) ResetSite() {
+	m.site = nil
+}
+
+// SetSource sets the "source" field.
+func (m *AlertTargetMutation) SetSource(a alerttarget.Source) {
+	m.source = &a
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *AlertTargetMutation) Source() (r alerttarget.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the AlertTarget entity.
+// If the AlertTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AlertTargetMutation) OldSource(ctx context.Context) (v alerttarget.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *AlertTargetMutation) ResetSource() {
+	m.source = nil
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (m *AlertTargetMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
@@ -310,12 +384,18 @@ func (m *AlertTargetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AlertTargetMutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 5)
 	if m.key != nil {
 		fields = append(fields, alerttarget.FieldKey)
 	}
 	if m.spec != nil {
 		fields = append(fields, alerttarget.FieldSpec)
+	}
+	if m.site != nil {
+		fields = append(fields, alerttarget.FieldSite)
+	}
+	if m.source != nil {
+		fields = append(fields, alerttarget.FieldSource)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, alerttarget.FieldUpdatedAt)
@@ -332,6 +412,10 @@ func (m *AlertTargetMutation) Field(name string) (ent.Value, bool) {
 		return m.Key()
 	case alerttarget.FieldSpec:
 		return m.Spec()
+	case alerttarget.FieldSite:
+		return m.Site()
+	case alerttarget.FieldSource:
+		return m.Source()
 	case alerttarget.FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
@@ -347,6 +431,10 @@ func (m *AlertTargetMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldKey(ctx)
 	case alerttarget.FieldSpec:
 		return m.OldSpec(ctx)
+	case alerttarget.FieldSite:
+		return m.OldSite(ctx)
+	case alerttarget.FieldSource:
+		return m.OldSource(ctx)
 	case alerttarget.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}
@@ -371,6 +459,20 @@ func (m *AlertTargetMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSpec(v)
+		return nil
+	case alerttarget.FieldSite:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSite(v)
+		return nil
+	case alerttarget.FieldSource:
+		v, ok := value.(alerttarget.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
 		return nil
 	case alerttarget.FieldUpdatedAt:
 		v, ok := value.(time.Time)
@@ -433,6 +535,12 @@ func (m *AlertTargetMutation) ResetField(name string) error {
 		return nil
 	case alerttarget.FieldSpec:
 		m.ResetSpec()
+		return nil
+	case alerttarget.FieldSite:
+		m.ResetSite()
+		return nil
+	case alerttarget.FieldSource:
+		m.ResetSource()
 		return nil
 	case alerttarget.FieldUpdatedAt:
 		m.ResetUpdatedAt()
@@ -5543,7 +5651,7 @@ type NotificationMutation struct {
 	op              Op
 	typ             string
 	id              *int64
-	alert_type      *string
+	target          *string
 	event           *jsontext.Value
 	appendevent     jsontext.Value
 	attempts        *int
@@ -5699,40 +5807,40 @@ func (m *NotificationMutation) ResetEndpointID() {
 	m.endpoint = nil
 }
 
-// SetAlertType sets the "alert_type" field.
-func (m *NotificationMutation) SetAlertType(s string) {
-	m.alert_type = &s
+// SetTarget sets the "target" field.
+func (m *NotificationMutation) SetTarget(s string) {
+	m.target = &s
 }
 
-// AlertType returns the value of the "alert_type" field in the mutation.
-func (m *NotificationMutation) AlertType() (r string, exists bool) {
-	v := m.alert_type
+// Target returns the value of the "target" field in the mutation.
+func (m *NotificationMutation) Target() (r string, exists bool) {
+	v := m.target
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldAlertType returns the old "alert_type" field's value of the Notification entity.
+// OldTarget returns the old "target" field's value of the Notification entity.
 // If the Notification object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *NotificationMutation) OldAlertType(ctx context.Context) (v string, err error) {
+func (m *NotificationMutation) OldTarget(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAlertType is only allowed on UpdateOne operations")
+		return v, errors.New("OldTarget is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAlertType requires an ID field in the mutation")
+		return v, errors.New("OldTarget requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAlertType: %w", err)
+		return v, fmt.Errorf("querying old value for OldTarget: %w", err)
 	}
-	return oldValue.AlertType, nil
+	return oldValue.Target, nil
 }
 
-// ResetAlertType resets all changes to the "alert_type" field.
-func (m *NotificationMutation) ResetAlertType() {
-	m.alert_type = nil
+// ResetTarget resets all changes to the "target" field.
+func (m *NotificationMutation) ResetTarget() {
+	m.target = nil
 }
 
 // SetEvent sets the "event" field.
@@ -6015,8 +6123,8 @@ func (m *NotificationMutation) Fields() []string {
 	if m.endpoint != nil {
 		fields = append(fields, notification.FieldEndpointID)
 	}
-	if m.alert_type != nil {
-		fields = append(fields, notification.FieldAlertType)
+	if m.target != nil {
+		fields = append(fields, notification.FieldTarget)
 	}
 	if m.event != nil {
 		fields = append(fields, notification.FieldEvent)
@@ -6043,8 +6151,8 @@ func (m *NotificationMutation) Field(name string) (ent.Value, bool) {
 	switch name {
 	case notification.FieldEndpointID:
 		return m.EndpointID()
-	case notification.FieldAlertType:
-		return m.AlertType()
+	case notification.FieldTarget:
+		return m.Target()
 	case notification.FieldEvent:
 		return m.Event()
 	case notification.FieldAttempts:
@@ -6066,8 +6174,8 @@ func (m *NotificationMutation) OldField(ctx context.Context, name string) (ent.V
 	switch name {
 	case notification.FieldEndpointID:
 		return m.OldEndpointID(ctx)
-	case notification.FieldAlertType:
-		return m.OldAlertType(ctx)
+	case notification.FieldTarget:
+		return m.OldTarget(ctx)
 	case notification.FieldEvent:
 		return m.OldEvent(ctx)
 	case notification.FieldAttempts:
@@ -6094,12 +6202,12 @@ func (m *NotificationMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEndpointID(v)
 		return nil
-	case notification.FieldAlertType:
+	case notification.FieldTarget:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetAlertType(v)
+		m.SetTarget(v)
 		return nil
 	case notification.FieldEvent:
 		v, ok := value.(jsontext.Value)
@@ -6203,8 +6311,8 @@ func (m *NotificationMutation) ResetField(name string) error {
 	case notification.FieldEndpointID:
 		m.ResetEndpointID()
 		return nil
-	case notification.FieldAlertType:
-		m.ResetAlertType()
+	case notification.FieldTarget:
+		m.ResetTarget()
 		return nil
 	case notification.FieldEvent:
 		m.ResetEvent()

@@ -3,12 +3,13 @@ import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
 import { configBase, newTargetHref, requireEditor, targetHref, targetsHref, unlessDeleted } from "@/lib/editor"
 import { describeTarget, TARGET_TYPES } from "@/lib/target-form"
 import { ConfigNav } from "../ConfigNav"
 import { NotEditor } from "../NotEditor"
+import { TargetTable } from "./TargetTable"
 
 export default function Page(props: PageProps<"/private-view/config/targets">) {
   return (
@@ -25,8 +26,8 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
   const api = adminClient(viewer)
   const { targets: items } = await api.listAlertTargets({})
   // Fetched one by one for where each sends to. There are only ever a few.
-  const targets = (await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ key: t.key }))))).flatMap(
-    (r) => (r?.target ? [{ target: r.target, urlHost: r.urlHost }] : []),
+  const targets = (await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ key: t.key }))))).flatMap((r) =>
+    r?.target ? [{ ...r, target: r.target }] : [],
   )
   const notice = noticeFor(await searchParams)
 
@@ -37,8 +38,9 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
         <div>
           <h1 className="text-2xl font-semibold">Alert targets</h1>
           <p className="text-sm text-muted-foreground">
-            Named places to send alerts besides the providers under alerting in the config file, so each site can have
-            its own. An endpoint&apos;s alert picks a target in its Send to field.
+            Named places to send alerts. An endpoint&apos;s alert picks one in its Send to field. A target without a site
+            is available to every endpoint, and a site&apos;s target only to that site&apos;s endpoints. Targets from the
+            config file can only be edited there.
           </p>
         </div>
         <Button asChild className="seer-button">
@@ -51,30 +53,18 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
         </Alert>
       )}
       {targets.length === 0 ? (
-        <EmptyState>No alert targets. Alerts go to the providers under alerting in the config file.</EmptyState>
+        <EmptyState>No alert targets. Endpoints can&apos;t send alerts until one is created.</EmptyState>
       ) : (
-        <Table className="seer-config-table">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Target</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Sends to</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {targets.map(({ target: t, urlHost }) => (
-              <TableRow key={t.key}>
-                <TableCell>
-                  <Link href={targetHref(base, t.key)} className="font-medium hover:underline">
-                    {t.key}
-                  </Link>
-                </TableCell>
-                <TableCell>{TARGET_TYPES.find((o) => o.value === t.kind.case)?.label ?? t.kind.case}</TableCell>
-                <TableCell className="text-xs whitespace-normal">{describeTarget(t, urlHost)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <TargetTable
+          rows={targets.map(({ target: t, urlHost, source }) => ({
+            key: t.key,
+            href: targetHref(base, t.key),
+            type: TARGET_TYPES.find((o) => o.value === t.kind.case)?.label ?? t.kind.case ?? "",
+            sendsTo: describeTarget(t, urlHost),
+            site: t.site,
+            editable: source === Source.API,
+          }))}
+        />
       )}
     </div>
   )

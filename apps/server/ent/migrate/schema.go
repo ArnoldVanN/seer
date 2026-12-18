@@ -13,6 +13,8 @@ var (
 		{Name: "id", Type: field.TypeInt, Increment: true},
 		{Name: "key", Type: field.TypeString, Unique: true},
 		{Name: "spec", Type: field.TypeBytes},
+		{Name: "site", Type: field.TypeString, Default: ""},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
 	// AlertTargetsTable holds the schema information for the "alert_targets" table.
@@ -141,7 +143,7 @@ var (
 	// NotificationsColumns holds the columns for the "notifications" table.
 	NotificationsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "alert_type", Type: field.TypeString},
+		{Name: "target", Type: field.TypeString},
 		{Name: "event", Type: field.TypeJSON},
 		{Name: "attempts", Type: field.TypeInt, Default: 0},
 		{Name: "next_attempt_at", Type: field.TypeTime},
@@ -164,7 +166,7 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "notification_endpoint_id_alert_type_id",
+				Name:    "notification_endpoint_id_target_id",
 				Unique:  false,
 				Columns: []*schema.Column{NotificationsColumns[7], NotificationsColumns[1], NotificationsColumns[0]},
 			},

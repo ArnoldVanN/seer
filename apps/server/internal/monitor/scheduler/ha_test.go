@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
@@ -42,9 +43,20 @@ func (r *recordingNotifier) snapshot() map[string][]notify.Kind {
 	return out
 }
 
-func startWorker(t *testing.T, d *db.DB, n *recordingNotifier) (*Worker, context.CancelFunc, chan struct{}) {
-	disp := notify.New(d, config.Alerting{})
+// testDispatcher sends to the alert target "test" through n.
+func testDispatcher(t *testing.T, d *db.DB, n notify.Notifier) *notify.Dispatcher {
+	err := d.Ent.AlertTarget.Create().SetKey("test").SetSpec([]byte(`{"type":"test"}`)).
+		OnConflictColumns(alerttarget.FieldKey).Ignore().Exec(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	disp := notify.New(d, nil)
 	disp.Register("test", n)
+	return disp
+}
+
+func startWorker(t *testing.T, d *db.DB, n *recordingNotifier) (*Worker, context.CancelFunc, chan struct{}) {
+	disp := testDispatcher(t, d, n)
 	w := NewWorker(d, &Recorder{DB: d, Notify: disp})
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
@@ -86,7 +98,7 @@ func TestHA(t *testing.T) {
 		}
 		if i == 0 {
 			e.Key, e.URL = "flap", srv.URL+"/flap"
-			e.Alerts = []config.Alert{{Type: "test", FailureThreshold: 1, SuccessThreshold: 1}}
+			e.Alerts = []config.Alert{{Target: "test", FailureThreshold: 1, SuccessThreshold: 1}}
 		}
 		cfg.Endpoints = append(cfg.Endpoints, e)
 	}
@@ -224,7 +236,7 @@ func TestPushHA(t *testing.T) {
 		Key: "cron", Name: "cron", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Second), Grace: config.Duration(500 * time.Millisecond),
 		Timeout: config.Duration(time.Second), FailureThreshold: 1, SuccessThreshold: 1,
-		Alerts: []config.Alert{{Type: "test", FailureThreshold: 1, SuccessThreshold: 1}},
+		Alerts: []config.Alert{{Target: "test", FailureThreshold: 1, SuccessThreshold: 1}},
 	}
 	cfg := &config.Config{
 		Endpoints:  []config.Endpoint{spec},
@@ -251,8 +263,7 @@ func TestPushHA(t *testing.T) {
 	var wg sync.WaitGroup
 	wctx, cancel := context.WithCancel(ctx)
 	for range 2 {
-		disp := notify.New(d, config.Alerting{})
-		disp.Register("test", rec)
+		disp := testDispatcher(t, d, rec)
 		pinger.Notify = disp // as in `seer all`; API-only replicas wait for the poll
 		w := NewWorker(d, &Recorder{DB: d, Notify: disp})
 		wg.Add(2)

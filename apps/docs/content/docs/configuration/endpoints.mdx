@@ -209,13 +209,13 @@ so in Kubernetes mount them on all of them from a Secret, with the chart's
 
 ```yaml
 alerts:
-  - type: slack
+  - target: ops-slack
     failureThreshold: 3   # consecutive failures before it triggers
     successThreshold: 2   # consecutive successes before it resolves
     sendOnResolved: true
     description: Paging the API team
 ```
 
-`type` is `webhook`, `slack`, `discord` or `email`, and needs that provider
-set up under [`alerting`](/docs/configuration/alerting). Alerts fire exactly
-once per trigger or resolve across all replicas.
+`target` is the key of an [alert target](/docs/configuration/alerting): a
+global one, or one of the endpoint's site. Alerts fire exactly once per
+trigger or resolve across all replicas.

@@ -41,7 +41,7 @@ the API's row stays and config sync logs a warning.
 | `PutSite`, `PutDashboard`, `PutEndpoint`, `PutAlertTarget`, `PutMaintenanceWindow`, `PutCheckTemplate` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. With `create_only`, a taken key fails with `ALREADY_EXISTS` instead of replacing the row. |
 | `DeleteSite`, `DeleteDashboard`, `DeleteAlertTarget`, `DeleteMaintenanceWindow`, `DeleteCheckTemplate` | Remove. A missing key is not an error. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
-| `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type. |
+| `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type and site. |
 | `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. |
 | `ListCheckTemplates`, `GetCheckTemplate` | Check templates in full. The list is sorted by name. |
 
@@ -120,18 +120,20 @@ admin.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{
 
 ## Alert targets
 
-In the config file, an alert's `type` picks one of the providers under
-`alerting`, shared by every endpoint. An alert target is a named destination
-of its own, so each site can send its alerts somewhere else: a webhook, a
-Slack or Discord incoming webhook, or email addresses. Email targets send
-through the server under `alerting.email`, which must be configured.
+An alert target is a named place to send alerts: a webhook, a Slack or
+Discord incoming webhook, or email addresses. Email targets send through the
+server under [`smtp`](/docs/configuration/alerting#email) in the config file,
+which must be configured. A target with a `site` is only for that site's
+endpoints, and one without is global, as in the
+[config file](/docs/configuration/alerting#global-and-site-targets).
 
-Create the target, then name it in an endpoint's alert instead of a type:
+Create the target, then name it in an endpoint's alert:
 
 ```go
 admin.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{
 	Target: &adminv1.AlertTarget{
 		Key:  "acme-42-slack",
+		Site: "acme-42",
 		Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: slackURL}},
 	},
 }))
@@ -139,9 +141,11 @@ admin.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{
 Alerts: []*adminv1.Alert{{Target: "acme-42-slack", FailureThreshold: 2}},
 ```
 
-A target must exist when an endpoint naming it is put. Alerts are sent to the
-target as it is when they go out, so changing it applies to alerts already
-queued, and alerts for a deleted target are dropped.
+A target must exist when an endpoint naming it is put, and be global or
+belong to the endpoint's site. Changing a target's site fails with
+`FAILED_PRECONDITION` while an endpoint of another site sends to it. Alerts
+are sent to the target as it is when they go out, so changing it applies to
+alerts already queued, and alerts for a deleted target are dropped.
 
 ## Maintenance windows
 

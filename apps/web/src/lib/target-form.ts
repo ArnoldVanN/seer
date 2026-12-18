@@ -9,13 +9,13 @@ import {
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { parseHeaders } from "./endpoint-form"
-import { keyField, lines, REQUIRED } from "./form-fields"
+import { keyField, lines, REQUIRED, siteField } from "./form-fields"
 
 export const TARGET_TYPES: Option[] = [
   { value: "webhook", label: "Webhook", description: "Receives each alert as JSON" },
   { value: "slack", label: "Slack", description: "A Slack incoming webhook" },
   { value: "discord", label: "Discord", description: "A Discord incoming webhook" },
-  { value: "email", label: "Email", description: "Sent through the server under alerting.email" },
+  { value: "email", label: "Email", description: "Sent through the server under smtp in the config file" },
 ]
 
 const HTTP_URL = /^https?:\/\/[^\s/]+\S*$/i
@@ -30,6 +30,7 @@ const TOKEN = /^[!#$%&'*+\-.^_`|~0-9a-z]+$/i
 export const targetSchema = z
   .object({
     key: keyField,
+    site: siteField,
     type: z.enum(["webhook", "slack", "discord", "email"]),
     url: z.string(),
     method: z.string(),
@@ -66,11 +67,11 @@ export const targetSchema = z
 
 export type TargetFields = z.infer<typeof targetSchema>
 
-export const emptyTarget: TargetFields = { key: "", type: "webhook", url: "", method: "", headers: "", to: "", storedType: "" }
+export const emptyTarget: TargetFields = { key: "", site: "", type: "webhook", url: "", method: "", headers: "", to: "", storedType: "" }
 
 // The URL and header values are empty, as the API returns them.
 export function targetToFields(t: AlertTarget): TargetFields {
-  const f = { ...emptyTarget, key: t.key, storedType: t.kind.case ?? "" }
+  const f = { ...emptyTarget, key: t.key, site: t.site, storedType: t.kind.case ?? "" }
   switch (t.kind.case) {
     case "webhook":
       return {
@@ -91,7 +92,7 @@ export function targetToFields(t: AlertTarget): TargetFields {
 }
 
 export function fieldsToTarget(f: TargetFields): AlertTarget {
-  const t = create(AlertTargetSchema, { key: f.key.trim() })
+  const t = create(AlertTargetSchema, { key: f.key.trim(), site: f.site.trim() })
   const url = f.url.trim()
   switch (f.type) {
     case "webhook":

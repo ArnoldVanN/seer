@@ -3,6 +3,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, newTemplateHref, requireEditor, templatesHref } from "@/lib/editor"
 import { emptyTemplate } from "@/lib/template-form"
+import { targetOptions } from "@/lib/endpoint-form"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
 
@@ -26,7 +27,7 @@ async function NewTemplate() {
         key={freshFormKey()}
         initial={emptyTemplate}
         template
-        targets={targets.map((t) => t.key)}
+        targets={targetOptions(targets)}
         sites={[]}
         cancelHref={templatesHref(base)}
       />

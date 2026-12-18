@@ -69,8 +69,8 @@ func (s *Service) PutCheckTemplate(ctx context.Context, req *connect.Request[adm
 			}
 			check.DNS = &q
 		}
-		errs = append(errs, check.Validate("template", s.Alerting)...)
-		missing, err := s.missingTargets(ctx, e)
+		errs = append(errs, check.Validate("template")...)
+		missing, err := s.checkTargets(ctx, e)
 		if err != nil {
 			return nil, err
 		}

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
@@ -81,6 +82,51 @@ endpoints:
 		if !d.Ent.Dashboard.Query().Where(dashboard.Key(k)).ExistX(ctx) {
 			t.Errorf("API dashboard %s deleted by config sync", k)
 		}
+	}
+}
+
+func TestSyncConfigAlertTargets(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	d.Ent.AlertTarget.Create().SetKey("shared").SetSpec([]byte(`{"type":"slack","url":"https://api.test"}`)).
+		SetSource(alerttarget.SourceAPI).ExecX(ctx)
+
+	sync := func(gen int64, yaml string) {
+		t.Helper()
+		cfg, err := config.Parse([]byte(yaml))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := SyncConfig(ctx, d, cfg, gen, "test"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sync(1, `
+alertTargets:
+  - { key: ops, type: discord, url: https://discord.test/ops }
+  - { key: shared, type: discord, url: https://discord.test/shared }
+sites:
+  - key: acme
+    dashboards: ["*"]
+    alertTargets: [{ key: acme-hook, type: webhook, url: https://acme.test/hook }]
+`)
+	ops := d.Ent.AlertTarget.Query().Where(alerttarget.Key("ops")).OnlyX(ctx)
+	if ops.Source != alerttarget.SourceConfig || ops.Site != "" {
+		t.Errorf("ops: source %s, site %q, want config, global", ops.Source, ops.Site)
+	}
+	if hook := d.Ent.AlertTarget.Query().Where(alerttarget.Key("acme-hook")).OnlyX(ctx); hook.Site != "acme" {
+		t.Errorf("acme-hook: site %q, want acme", hook.Site)
+	}
+	if shared := d.Ent.AlertTarget.Query().Where(alerttarget.Key("shared")).OnlyX(ctx); shared.Source != alerttarget.SourceAPI || string(shared.Spec) != `{"type":"slack","url":"https://api.test"}` {
+		t.Errorf("shared target taken over by config: source %s, spec %s", shared.Source, shared.Spec)
+	}
+
+	sync(2, `
+alertTargets: [{ key: ops, type: discord, url: https://discord.test/ops }]
+`)
+	keys := d.Ent.AlertTarget.Query().Order(ent.Asc(alerttarget.FieldKey)).Select(alerttarget.FieldKey).StringsX(ctx)
+	if len(keys) != 2 || keys[0] != "ops" || keys[1] != "shared" {
+		t.Errorf("targets after removing acme-hook = %v, want [ops shared]", keys)
 	}
 }
 

@@ -17,6 +17,7 @@ import {
   type EndpointFields,
   endpointSchema,
   keyFromName,
+  type TargetOption,
   templateSchema,
 } from "@/lib/endpoint-form"
 import { applyTemplate, type TemplateOption, urlExample } from "@/lib/template-form"
@@ -38,8 +39,8 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
-  // Keys of the alert targets an alert can be sent to.
-  targets: string[]
+  // Every alert target. The alerts offer those the endpoint's site may use.
+  targets: TargetOption[]
   // Keys of every site.
   sites: string[]
   // Edits a check template instead: the settings without the fields each
@@ -305,21 +306,23 @@ function hasClientOptions(f: EndpointFields) {
   return Boolean(f.proxy || f.dnsResolver || f.tlsCertFile || f.tlsKeyFile || f.tlsCaFile || f.sshHostKeys)
 }
 
-const newAlert: AlertFields = { to: "webhook", ...ALERT_DEFAULTS, sendOnResolved: true, description: "" }
-
-function Alerts({ targets }: { targets: string[] }) {
+function Alerts({ targets }: { targets: TargetOption[] }) {
   const { control } = useFormContext<EndpointFields>()
   const { fields, append, remove } = useFieldArray({ control, name: "alerts" })
+  const site = useWatch({ control, name: "site" })
   const readOnly = useContext(ReadOnly)
-  const options = alertOptions(targets)
+  const options = alertOptions(targets, site)
+  const newAlert: AlertFields = { target: options[0]?.value ?? "", ...ALERT_DEFAULTS, sendOnResolved: true, description: "" }
   return (
     <Section title="Alerts" defaultOpen={fields.length > 0}>
       <p className="text-sm text-muted-foreground sm:col-span-2">
-        Providers are configured under alerting in the config file. Alert targets are managed on the config editor&apos;s Alert targets page.
+        {options.length
+          ? "Alerts are sent to alert targets: the global ones, and the endpoint's site's own. They're managed on the config editor's Alert targets page and in the config file."
+          : "No alert target is available to this endpoint. Create a global target, or one for its site, on the config editor's Alert targets page."}
       </p>
       {fields.map((f, i) => (
         <div key={f.id} className="grid gap-4 rounded-lg border p-4 sm:col-span-2 sm:grid-cols-2">
-          <SelectField name={`alerts.${i}.to`} label="Send to" options={options} />
+          <SelectField name={`alerts.${i}.target`} label="Send to" options={options} />
           <TextField name={`alerts.${i}.description`} label="Description" optional />
           <TextField name={`alerts.${i}.failureThreshold`} label="Failure threshold" inputMode="numeric" hint="Failed checks in a row before it alerts." />
           <TextField name={`alerts.${i}.successThreshold`} label="Success threshold" inputMode="numeric" hint="Passing checks in a row before it resolves." />
@@ -332,7 +335,7 @@ function Alerts({ targets }: { targets: string[] }) {
         </div>
       ))}
       <div className="sm:col-span-2">
-        <Button type="button" variant="outline" size="sm" disabled={readOnly} onClick={() => append(newAlert)}>
+        <Button type="button" variant="outline" size="sm" disabled={readOnly || !options.length} onClick={() => append(newAlert)}>
           Add alert
         </Button>
       </div>

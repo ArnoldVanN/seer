@@ -130,35 +130,66 @@ endpoints:
 	}
 }
 
-func TestAlerting(t *testing.T) {
+func TestAlertTargets(t *testing.T) {
 	c, err := Parse([]byte(`
-alerting:
-  webhook: { url: https://hooks.test }
-  email: { host: smtp.test, from: "Seer <seer@acme.test>", to: [ops@acme.test] }
+smtp: { host: smtp.test, from: "Seer <seer@acme.test>" }
+alertTargets:
+  - { key: hook, type: webhook, url: https://hooks.test }
+  - { key: ops, type: email, to: [ops@acme.test] }
 endpoints:
-  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ type: webhook }, { type: email }] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ target: hook }, { target: ops }] }
+sites:
+  - key: acme
+    dashboards: ["*"]
+    alertTargets: [{ key: acme-chat, type: discord, url: https://discord.test/x }]
+    endpoints:
+      - { key: b, url: "https://b", conditions: ["[STATUS] == 200"], alerts: [{ target: hook }, { target: acme-chat }] }
 `))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Alerting.Webhook.Method != "POST" || c.Alerting.Email.Port != 587 {
-		t.Errorf("defaults not applied: %+v %+v", c.Alerting.Webhook, c.Alerting.Email)
+	if c.SMTP.Port != 587 {
+		t.Errorf("smtp port default not applied: %+v", c.SMTP)
+	}
+	if len(c.AlertTargets) != 3 || c.AlertTargets[2].Site != "acme" {
+		t.Errorf("site targets not flattened: %+v", c.AlertTargets)
 	}
 
 	_, err = Parse([]byte(`
-alerting:
-  slack: {}
-  email: { host: smtp.test, from: "not an address", to: [ops@acme.test] }
+smtp: { host: smtp.test, from: "not an address" }
+alertTargets:
+  - { key: chat, type: slack }
+  - { key: page, type: pagerduty }
+  - { key: chat, type: discord, url: https://discord.test/x }
+sites:
+  - key: acme
+    dashboards: ["*"]
+    alertTargets: [{ key: acme-chat, type: discord, url: https://discord.test/x }]
 endpoints:
-  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ type: pagerduty }, { type: discord }] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ target: nope }, { target: acme-chat }, {}] }
 `))
 	if err == nil {
 		t.Fatal("expected validation errors")
 	}
-	for _, want := range []string{"alert type must be one of", `alert type "discord" has no provider`, "alerting.slack: webhookUrl is required", `alerting.email: "not an address"`} {
+	for _, want := range []string{
+		"(chat): url must be an http(s) URL",
+		"(page): type must be one of",
+		"(chat): duplicate key",
+		`smtp: from "not an address"`,
+		`unknown alert target "nope"`,
+		`alert target "acme-chat" belongs to site acme`,
+		"alert target is required",
+	} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q missing %q", err, want)
 		}
+	}
+
+	_, err = Parse([]byte(`
+alertTargets: [{ key: ops, type: email, to: [ops@acme.test] }]
+`))
+	if err == nil || !strings.Contains(err.Error(), "email targets need smtp") {
+		t.Errorf("email target without smtp: %v", err)
 	}
 }
 

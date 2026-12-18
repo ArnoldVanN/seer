@@ -34,6 +34,34 @@ func (_c *AlertTargetCreate) SetSpec(v []byte) *AlertTargetCreate {
 	return _c
 }
 
+// SetSite sets the "site" field.
+func (_c *AlertTargetCreate) SetSite(v string) *AlertTargetCreate {
+	_c.mutation.SetSite(v)
+	return _c
+}
+
+// SetNillableSite sets the "site" field if the given value is not nil.
+func (_c *AlertTargetCreate) SetNillableSite(v *string) *AlertTargetCreate {
+	if v != nil {
+		_c.SetSite(*v)
+	}
+	return _c
+}
+
+// SetSource sets the "source" field.
+func (_c *AlertTargetCreate) SetSource(v alerttarget.Source) *AlertTargetCreate {
+	_c.mutation.SetSource(v)
+	return _c
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_c *AlertTargetCreate) SetNillableSource(v *alerttarget.Source) *AlertTargetCreate {
+	if v != nil {
+		_c.SetSource(*v)
+	}
+	return _c
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AlertTargetCreate) SetUpdatedAt(v time.Time) *AlertTargetCreate {
 	_c.mutation.SetUpdatedAt(v)
@@ -83,6 +111,14 @@ func (_c *AlertTargetCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *AlertTargetCreate) defaults() {
+	if _, ok := _c.mutation.Site(); !ok {
+		v := alerttarget.DefaultSite
+		_c.mutation.SetSite(v)
+	}
+	if _, ok := _c.mutation.Source(); !ok {
+		v := alerttarget.DefaultSource
+		_c.mutation.SetSource(v)
+	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := alerttarget.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
@@ -101,6 +137,17 @@ func (_c *AlertTargetCreate) check() error {
 	}
 	if _, ok := _c.mutation.Spec(); !ok {
 		return &ValidationError{Name: "spec", err: errors.New(`ent: missing required field "AlertTarget.spec"`)}
+	}
+	if _, ok := _c.mutation.Site(); !ok {
+		return &ValidationError{Name: "site", err: errors.New(`ent: missing required field "AlertTarget.site"`)}
+	}
+	if _, ok := _c.mutation.Source(); !ok {
+		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "AlertTarget.source"`)}
+	}
+	if v, ok := _c.mutation.Source(); ok {
+		if err := alerttarget.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.source": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AlertTarget.updated_at"`)}
@@ -139,6 +186,14 @@ func (_c *AlertTargetCreate) createSpec() (*AlertTarget, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Spec(); ok {
 		_spec.SetField(alerttarget.FieldSpec, field.TypeBytes, value)
 		_node.Spec = value
+	}
+	if value, ok := _c.mutation.Site(); ok {
+		_spec.SetField(alerttarget.FieldSite, field.TypeString, value)
+		_node.Site = value
+	}
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
+		_node.Source = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)
@@ -220,6 +275,30 @@ func (u *AlertTargetUpsert) UpdateSpec() *AlertTargetUpsert {
 	return u
 }
 
+// SetSite sets the "site" field.
+func (u *AlertTargetUpsert) SetSite(v string) *AlertTargetUpsert {
+	u.Set(alerttarget.FieldSite, v)
+	return u
+}
+
+// UpdateSite sets the "site" field to the value that was provided on create.
+func (u *AlertTargetUpsert) UpdateSite() *AlertTargetUpsert {
+	u.SetExcluded(alerttarget.FieldSite)
+	return u
+}
+
+// SetSource sets the "source" field.
+func (u *AlertTargetUpsert) SetSource(v alerttarget.Source) *AlertTargetUpsert {
+	u.Set(alerttarget.FieldSource, v)
+	return u
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *AlertTargetUpsert) UpdateSource() *AlertTargetUpsert {
+	u.SetExcluded(alerttarget.FieldSource)
+	return u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (u *AlertTargetUpsert) SetUpdatedAt(v time.Time) *AlertTargetUpsert {
 	u.Set(alerttarget.FieldUpdatedAt, v)
@@ -297,6 +376,34 @@ func (u *AlertTargetUpsertOne) SetSpec(v []byte) *AlertTargetUpsertOne {
 func (u *AlertTargetUpsertOne) UpdateSpec() *AlertTargetUpsertOne {
 	return u.Update(func(s *AlertTargetUpsert) {
 		s.UpdateSpec()
+	})
+}
+
+// SetSite sets the "site" field.
+func (u *AlertTargetUpsertOne) SetSite(v string) *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetSite(v)
+	})
+}
+
+// UpdateSite sets the "site" field to the value that was provided on create.
+func (u *AlertTargetUpsertOne) UpdateSite() *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateSite()
+	})
+}
+
+// SetSource sets the "source" field.
+func (u *AlertTargetUpsertOne) SetSource(v alerttarget.Source) *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetSource(v)
+	})
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *AlertTargetUpsertOne) UpdateSource() *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateSource()
 	})
 }
 
@@ -543,6 +650,34 @@ func (u *AlertTargetUpsertBulk) SetSpec(v []byte) *AlertTargetUpsertBulk {
 func (u *AlertTargetUpsertBulk) UpdateSpec() *AlertTargetUpsertBulk {
 	return u.Update(func(s *AlertTargetUpsert) {
 		s.UpdateSpec()
+	})
+}
+
+// SetSite sets the "site" field.
+func (u *AlertTargetUpsertBulk) SetSite(v string) *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetSite(v)
+	})
+}
+
+// UpdateSite sets the "site" field to the value that was provided on create.
+func (u *AlertTargetUpsertBulk) UpdateSite() *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateSite()
+	})
+}
+
+// SetSource sets the "source" field.
+func (u *AlertTargetUpsertBulk) SetSource(v alerttarget.Source) *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetSource(v)
+	})
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *AlertTargetUpsertBulk) UpdateSource() *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateSource()
 	})
 }
 
