@@ -1,5 +1,23 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ArnoldVanN/seer/compare/v0.1.10...v0.2.0) - 2026-12-18
+
+### ⚠ Breaking Changes
+
+- config editor for sites, dashboard sections replace endpoint groups ([#52](https://github.com/ArnoldVanN/seer/pull/52)) ([58ff602](https://github.com/ArnoldVanN/seer/commit/58ff602dae33bbd3c87ce33280b86b93b7832c22))
+  > group on endpoints, groups and endpoints on dashboards, and groups on maintenance windows are no longer accepted. Proto field numbers changed, so the web app and server must be deployed together.
+
+### Features
+
+- config editor for maintenance windows and alert targets ([#55](https://github.com/ArnoldVanN/seer/pull/55)) ([c588689](https://github.com/ArnoldVanN/seer/commit/c5886893470f54281c059d6f66eaca4c8455aeef))
+- check templates for new endpoints ([#54](https://github.com/ArnoldVanN/seer/pull/54)) ([ab68a43](https://github.com/ArnoldVanN/seer/commit/ab68a43d8281a6caa82004a74d0f4020fed08937))
+- **web:** create items from the config editor's pickers ([#53](https://github.com/ArnoldVanN/seer/pull/53)) ([3fa9af2](https://github.com/ArnoldVanN/seer/commit/3fa9af2d27b39491111f13b93491f9b608429657))
+- **web:** navbar with config and account menus, public/private view switch ([#49](https://github.com/ArnoldVanN/seer/pull/49)) ([713ed9d](https://github.com/ArnoldVanN/seer/commit/713ed9d2df535959ab5ebd6050feb7783060b5d7))
+
+### Bug Fixes
+
+- **server:** list editor-made dashboards on their sites ([#51](https://github.com/ArnoldVanN/seer/pull/51)) ([ae369fd](https://github.com/ArnoldVanN/seer/commit/ae369fd3b35003c975db8bb41a97c2bfe3bdc6d9))
+
 ## [v0.1.10](https://github.com/ArnoldVanN/seer/compare/v0.1.9...v0.1.10) - 2026-12-16
 
 ### Features
