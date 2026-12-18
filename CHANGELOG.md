@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ArnoldVanN/seer/compare/v0.2.0...v0.3.0) - 2026-12-18
+
+### ⚠ Breaking Changes
+
+- alert targets replace alerting providers ([#56](https://github.com/ArnoldVanN/seer/pull/56)) ([808f87a](https://github.com/ArnoldVanN/seer/commit/808f87a570422b52f028ac58218071b7aecf50e9))
+  > alerting is replaced by alertTargets and smtp, and an alert's type is replaced by target. The admin proto renumbers the Alert and AlertTarget fields. Webhook payloads no longer include alertType.
+
 ## [v0.2.0](https://github.com/ArnoldVanN/seer/compare/v0.1.10...v0.2.0) - 2026-12-18
 
 ### ⚠ Breaking Changes
