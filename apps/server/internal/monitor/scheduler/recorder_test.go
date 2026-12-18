@@ -29,7 +29,7 @@ func TestRecordAcrossPause(t *testing.T) {
 		Key: "cron", Name: "cron", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Minute), Timeout: config.Duration(time.Second),
 		FailureThreshold: 2, SuccessThreshold: 1,
-		Alerts: []config.Alert{{Type: "test", FailureThreshold: 2, SuccessThreshold: 1}},
+		Alerts: []config.Alert{{Target: "test", FailureThreshold: 2, SuccessThreshold: 1}},
 	}
 	gen := int64(0)
 	sync := func(paused bool) {
@@ -95,7 +95,7 @@ func TestRecordDuringMaintenance(t *testing.T) {
 		Key: "api", Name: "api", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Minute), Timeout: config.Duration(time.Second),
 		FailureThreshold: 2, SuccessThreshold: 1,
-		Alerts: []config.Alert{{Type: "test", FailureThreshold: 2, SuccessThreshold: 1}},
+		Alerts: []config.Alert{{Target: "test", FailureThreshold: 2, SuccessThreshold: 1}},
 	}
 	if err := jobs.SyncConfig(ctx, d, &config.Config{Endpoints: []config.Endpoint{spec}, Hash: "1"}, 1, "test"); err != nil {
 		t.Fatal(err)
@@ -163,7 +163,7 @@ func TestMaintenanceKeepsStatus(t *testing.T) {
 		Key: "api", Name: "api", Type: "push", Token: "0123456789abcdef",
 		Interval: config.Duration(time.Minute), Timeout: config.Duration(time.Second),
 		FailureThreshold: 1, SuccessThreshold: 2,
-		Alerts: []config.Alert{{Type: "test", FailureThreshold: 1, SuccessThreshold: 1}},
+		Alerts: []config.Alert{{Target: "test", FailureThreshold: 1, SuccessThreshold: 1}},
 	}
 	gen := int64(0)
 	sync := func(paused bool) {

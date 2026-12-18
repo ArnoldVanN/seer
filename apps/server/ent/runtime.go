@@ -31,8 +31,12 @@ func init() {
 	alerttargetDescKey := alerttargetFields[0].Descriptor()
 	// alerttarget.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	alerttarget.KeyValidator = alerttargetDescKey.Validators[0].(func(string) error)
+	// alerttargetDescSite is the schema descriptor for site field.
+	alerttargetDescSite := alerttargetFields[2].Descriptor()
+	// alerttarget.DefaultSite holds the default value on creation for the site field.
+	alerttarget.DefaultSite = alerttargetDescSite.Default.(string)
 	// alerttargetDescUpdatedAt is the schema descriptor for updated_at field.
-	alerttargetDescUpdatedAt := alerttargetFields[2].Descriptor()
+	alerttargetDescUpdatedAt := alerttargetFields[4].Descriptor()
 	// alerttarget.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	alerttarget.DefaultUpdatedAt = alerttargetDescUpdatedAt.Default.(func() time.Time)
 	// alerttarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

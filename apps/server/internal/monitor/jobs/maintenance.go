@@ -114,14 +114,14 @@ func Retention(ctx context.Context, d *db.DB, r config.Retention, liveTimeout ti
 			return fmt.Errorf("rollups %s: %w", res, err)
 		}
 	}
-	// Events no replica has a provider for. Sendable ones are retried for
-	// under an hour, so a day only catches those.
+	// Sends give up within an hour, so events still queued after a day were
+	// never claimed, such as while no worker was running.
 	res, err := d.SQL.ExecContext(ctx, `DELETE FROM notifications WHERE created_at < $1`, now.Add(-24*time.Hour))
 	if err != nil {
 		return fmt.Errorf("notifications: %w", err)
 	}
 	if n, _ := res.RowsAffected(); n > 0 {
-		log.Warn().Int64("rows", n).Msg("dropped notifications no replica could send")
+		log.Warn().Int64("rows", n).Msg("dropped notifications queued for over a day")
 	}
 	// Expired sessions, revoked or not: they can't be used anymore.
 	if _, err := d.SQL.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at < $1`, now); err != nil {

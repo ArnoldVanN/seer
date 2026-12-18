@@ -30,9 +30,11 @@ ui:
   customCss: |
     :root { --seer-accent: #7c3aed; --seer-accent-foreground: #fff; }
 
-# alerting:
-#   slack:
-#     webhookUrl: ${SLACK_WEBHOOK_URL}
+# Where alerts are sent: https://seer.arnovannieuwenhuyzen.com/docs/configuration/alerting
+# alertTargets:
+#   - key: ops-slack
+#     type: slack
+#     url: ${SLACK_WEBHOOK_URL}
 
 # Several status pages from one deployment, each on its own hostname:
 # https://seer.arnovannieuwenhuyzen.com/docs/configuration/sites
@@ -87,7 +89,7 @@ endpoints:
       - "[STATUS] == 200"
       - "[BODY].slideshow.author == Yours Truly"
     # alerts:
-    #   - type: slack
+    #   - target: ops-slack
     #     failureThreshold: 3
     #     successThreshold: 2
 

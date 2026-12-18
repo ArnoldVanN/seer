@@ -17,7 +17,7 @@ endpoints:
     grace: 30m           # how late it may be
     token: ${BACKUP_PUSH_TOKEN}
     alerts:
-      - { type: slack, failureThreshold: 1 }
+      - { target: ops-slack, failureThreshold: 1 }
 ```
 
 | Key | Default | |

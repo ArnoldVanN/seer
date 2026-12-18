@@ -50,7 +50,7 @@ type fact struct {
 	code bool
 }
 
-// facts are the details providers show as labelled fields.
+// facts are the details notifications show as labelled fields.
 func facts(ev Event) []fact {
 	var fs []fact
 	if len(ev.FailedConditions) > 0 {
@@ -94,10 +94,13 @@ func linkURL(ev Event) string {
 }
 
 // webhook sends the event itself as JSON.
-type webhook struct{ cfg config.Webhook }
+type webhook struct {
+	method, url string
+	headers     map[string]string
+}
 
 func (w *webhook) Notify(ctx context.Context, ev Event) error {
-	return postJSON(ctx, w.cfg.Method, w.cfg.URL, w.cfg.Headers, ev)
+	return postJSON(ctx, w.method, w.url, w.headers, ev)
 }
 
 type slack struct{ url string }
@@ -183,10 +186,13 @@ func postJSON(ctx context.Context, method, url string, headers map[string]string
 	return nil
 }
 
-type email struct{ cfg config.Email }
+type email struct {
+	smtp config.SMTP
+	to   []string
+}
 
 func (m *email) Notify(ctx context.Context, ev Event) error {
-	c := m.cfg
+	c := m.smtp
 	from, err := mail.ParseAddress(c.From)
 	if err != nil {
 		return fmt.Errorf("from: %w", err)
@@ -235,7 +241,7 @@ func (m *email) Notify(ctx context.Context, ev Event) error {
 	if err := cl.Mail(from.Address); err != nil {
 		return err
 	}
-	for _, to := range c.To {
+	for _, to := range m.to {
 		a, err := mail.ParseAddress(to)
 		if err != nil {
 			return fmt.Errorf("to: %w", err)
@@ -248,7 +254,7 @@ func (m *email) Notify(ctx context.Context, ev Event) error {
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write(message(c, ev)); err != nil {
+	if _, err := w.Write(message(c.From, m.to, ev)); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
@@ -263,11 +269,11 @@ func isLocalhost(host string) bool {
 	return host == "localhost" || host == "127.0.0.1" || host == "::1"
 }
 
-func message(c config.Email, ev Event) []byte {
+func message(from string, to []string, ev Event) []byte {
 	var b bytes.Buffer
 	header := func(k, v string) { fmt.Fprintf(&b, "%s: %s\r\n", k, v) }
-	header("From", c.From)
-	header("To", strings.Join(c.To, ", "))
+	header("From", from)
+	header("To", strings.Join(to, ", "))
 	header("Subject", mime.QEncoding.Encode("utf-8", ev.Title()))
 	header("Date", ev.At.Format(time.RFC1123Z))
 	header("MIME-Version", "1.0")

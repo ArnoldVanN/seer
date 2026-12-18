@@ -60,9 +60,9 @@ func EndpointID(v int) predicate.Notification {
 	return predicate.Notification(sql.FieldEQ(FieldEndpointID, v))
 }
 
-// AlertType applies equality check predicate on the "alert_type" field. It's identical to AlertTypeEQ.
-func AlertType(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldEQ(FieldAlertType, v))
+// Target applies equality check predicate on the "target" field. It's identical to TargetEQ.
+func Target(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldEQ(FieldTarget, v))
 }
 
 // Attempts applies equality check predicate on the "attempts" field. It's identical to AttemptsEQ.
@@ -105,69 +105,69 @@ func EndpointIDNotIn(vs ...int) predicate.Notification {
 	return predicate.Notification(sql.FieldNotIn(FieldEndpointID, vs...))
 }
 
-// AlertTypeEQ applies the EQ predicate on the "alert_type" field.
-func AlertTypeEQ(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldEQ(FieldAlertType, v))
+// TargetEQ applies the EQ predicate on the "target" field.
+func TargetEQ(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldEQ(FieldTarget, v))
 }
 
-// AlertTypeNEQ applies the NEQ predicate on the "alert_type" field.
-func AlertTypeNEQ(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldNEQ(FieldAlertType, v))
+// TargetNEQ applies the NEQ predicate on the "target" field.
+func TargetNEQ(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldNEQ(FieldTarget, v))
 }
 
-// AlertTypeIn applies the In predicate on the "alert_type" field.
-func AlertTypeIn(vs ...string) predicate.Notification {
-	return predicate.Notification(sql.FieldIn(FieldAlertType, vs...))
+// TargetIn applies the In predicate on the "target" field.
+func TargetIn(vs ...string) predicate.Notification {
+	return predicate.Notification(sql.FieldIn(FieldTarget, vs...))
 }
 
-// AlertTypeNotIn applies the NotIn predicate on the "alert_type" field.
-func AlertTypeNotIn(vs ...string) predicate.Notification {
-	return predicate.Notification(sql.FieldNotIn(FieldAlertType, vs...))
+// TargetNotIn applies the NotIn predicate on the "target" field.
+func TargetNotIn(vs ...string) predicate.Notification {
+	return predicate.Notification(sql.FieldNotIn(FieldTarget, vs...))
 }
 
-// AlertTypeGT applies the GT predicate on the "alert_type" field.
-func AlertTypeGT(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldGT(FieldAlertType, v))
+// TargetGT applies the GT predicate on the "target" field.
+func TargetGT(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldGT(FieldTarget, v))
 }
 
-// AlertTypeGTE applies the GTE predicate on the "alert_type" field.
-func AlertTypeGTE(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldGTE(FieldAlertType, v))
+// TargetGTE applies the GTE predicate on the "target" field.
+func TargetGTE(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldGTE(FieldTarget, v))
 }
 
-// AlertTypeLT applies the LT predicate on the "alert_type" field.
-func AlertTypeLT(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldLT(FieldAlertType, v))
+// TargetLT applies the LT predicate on the "target" field.
+func TargetLT(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldLT(FieldTarget, v))
 }
 
-// AlertTypeLTE applies the LTE predicate on the "alert_type" field.
-func AlertTypeLTE(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldLTE(FieldAlertType, v))
+// TargetLTE applies the LTE predicate on the "target" field.
+func TargetLTE(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldLTE(FieldTarget, v))
 }
 
-// AlertTypeContains applies the Contains predicate on the "alert_type" field.
-func AlertTypeContains(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldContains(FieldAlertType, v))
+// TargetContains applies the Contains predicate on the "target" field.
+func TargetContains(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldContains(FieldTarget, v))
 }
 
-// AlertTypeHasPrefix applies the HasPrefix predicate on the "alert_type" field.
-func AlertTypeHasPrefix(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldHasPrefix(FieldAlertType, v))
+// TargetHasPrefix applies the HasPrefix predicate on the "target" field.
+func TargetHasPrefix(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldHasPrefix(FieldTarget, v))
 }
 
-// AlertTypeHasSuffix applies the HasSuffix predicate on the "alert_type" field.
-func AlertTypeHasSuffix(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldHasSuffix(FieldAlertType, v))
+// TargetHasSuffix applies the HasSuffix predicate on the "target" field.
+func TargetHasSuffix(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldHasSuffix(FieldTarget, v))
 }
 
-// AlertTypeEqualFold applies the EqualFold predicate on the "alert_type" field.
-func AlertTypeEqualFold(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldEqualFold(FieldAlertType, v))
+// TargetEqualFold applies the EqualFold predicate on the "target" field.
+func TargetEqualFold(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldEqualFold(FieldTarget, v))
 }
 
-// AlertTypeContainsFold applies the ContainsFold predicate on the "alert_type" field.
-func AlertTypeContainsFold(v string) predicate.Notification {
-	return predicate.Notification(sql.FieldContainsFold(FieldAlertType, v))
+// TargetContainsFold applies the ContainsFold predicate on the "target" field.
+func TargetContainsFold(v string) predicate.Notification {
+	return predicate.Notification(sql.FieldContainsFold(FieldTarget, v))
 }
 
 // AttemptsEQ applies the EQ predicate on the "attempts" field.

@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
 import { configBase, endpointHref, freshFormKey, requireEditor } from "@/lib/editor"
-import { endpointToFields } from "@/lib/endpoint-form"
+import { endpointToFields, targetOptions } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
@@ -56,7 +56,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
         initial={endpointToFields(got.endpoint)}
         existing
         readOnly={fromConfig}
-        targets={targets.map((t) => t.key)}
+        targets={targetOptions(targets)}
         sites={siteKeys(sites)}
         cancelHref={base}
       />

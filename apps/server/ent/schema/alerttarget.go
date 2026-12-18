@@ -7,8 +7,8 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// AlertTarget is a named place to send alerts, created through the admin
-// API. Endpoint alerts name it as their target.
+// AlertTarget is a named place to send alerts, from the config file or the
+// admin API. Endpoint alerts name it as their target.
 type AlertTarget struct {
 	ent.Schema
 }
@@ -17,6 +17,10 @@ func (AlertTarget) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("key").Unique().NotEmpty(),
 		field.Bytes("spec").Comment("JSON-encoded config.AlertTarget"),
+		field.String("site").Default("").
+			Comment("Key of the site whose endpoints may use it, empty for every endpoint."),
+		field.Enum("source").Values("config", "api").Default("config").
+			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
 }

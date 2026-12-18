@@ -8,6 +8,7 @@ import {
   DNSQuerySchema,
   type Endpoint,
   EndpointSchema,
+  type Item,
 } from "@seer/protos/admin"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
@@ -21,9 +22,7 @@ const count = z.string().trim().refine(parses((s) => parseCount("", s)), "A whol
 const requiredCount = z.string().trim().min(1, REQUIRED).pipe(count)
 
 const alertSchema = z.object({
-  // A provider type (webhook, slack, …), or TARGET_PREFIX and an alert
-  // target's key.
-  to: z.string().min(1, REQUIRED),
+  target: z.string().min(1, REQUIRED),
   failureThreshold: requiredCount,
   successThreshold: requiredCount,
   sendOnResolved: z.boolean(),
@@ -106,22 +105,22 @@ export const ENDPOINT_TYPES: Option[] = [
   { value: "push", label: "Push", description: "Your job pings Seer, Seer runs no check" },
 ]
 
-// Where an alert can go, besides alert targets.
-const ALERT_TYPES: Option[] = [
-  { value: "webhook", label: "Webhook", description: "alerting.webhook in the config file" },
-  { value: "slack", label: "Slack", description: "alerting.slack in the config file" },
-  { value: "discord", label: "Discord", description: "alerting.discord in the config file" },
-  { value: "email", label: "Email", description: "alerting.email in the config file" },
-]
+// An alert target an endpoint's alert can name.
+export type TargetOption = { key: string; site: string; type: string }
 
-const TARGET_PREFIX = "target:"
-
-export function alertOptions(targets: string[]): Option[] {
-  return [
-    ...ALERT_TYPES,
-    ...targets.map((t) => ({ value: TARGET_PREFIX + t, label: t, description: "Alert target" })),
-  ]
+// The targets an endpoint of the site, empty at the top level, may send to:
+// global ones and the site's own.
+export function targetOptions(items: Item[]): TargetOption[] {
+  return items.map((t) => ({ key: t.key, site: t.site, type: t.type }))
 }
+
+export function alertOptions(targets: TargetOption[], site: string): Option[] {
+  return targets
+    .filter((t) => !t.site || t.site === site)
+    .map((t) => ({ value: t.key, label: t.key, description: `${TYPE_LABELS[t.type] ?? t.type}, ${t.site ? `site ${t.site} only` : "every site"}` }))
+}
+
+const TYPE_LABELS: Record<string, string> = { webhook: "Webhook", slack: "Slack", discord: "Discord", email: "Email" }
 
 // Server-side defaults, prefilled so the form shows them.
 export const ALERT_DEFAULTS = { failureThreshold: "3", successThreshold: "2" }
@@ -191,7 +190,7 @@ export function endpointToFields(e: Endpoint): EndpointFields {
     tlsCaFile: e.client?.tls?.caFile ?? "",
     sshHostKeys: e.client?.ssh?.hostKeys.join("\n") ?? "",
     alerts: e.alerts.map((a) => ({
-      to: a.target ? TARGET_PREFIX + a.target : a.type,
+      target: a.target,
       failureThreshold: countText(a.failureThreshold),
       successThreshold: countText(a.successThreshold),
       sendOnResolved: a.sendOnResolved ?? true,
@@ -241,18 +240,16 @@ export function fieldsToEndpoint(f: EndpointFields): Endpoint {
       push || !(client.proxy || client.dnsResolver || client.tls || client.ssh)
         ? undefined
         : create(ClientOptionsSchema, client),
-    alerts: f.alerts.map((a, i) => {
-      const target = a.to.startsWith(TARGET_PREFIX) ? a.to.slice(TARGET_PREFIX.length) : ""
-      return create(AlertSchema, {
-        type: target ? "" : a.to,
-        target,
+    alerts: f.alerts.map((a, i) =>
+      create(AlertSchema, {
+        target: a.target,
         failureThreshold: parseCount(`Alert ${i + 1} failure threshold`, a.failureThreshold),
         successThreshold: parseCount(`Alert ${i + 1} success threshold`, a.successThreshold),
         // Unset means send, so only a "no" is sent.
         sendOnResolved: a.sendOnResolved ? undefined : false,
         description: a.description.trim(),
-      })
-    }),
+      }),
+    ),
   })
 }
 

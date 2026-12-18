@@ -120,6 +120,8 @@ type AdminServiceClient interface {
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
 	// The full definition, for config rows too. NOT_FOUND for an unknown key.
 	GetEndpoint(context.Context, *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error)
+	// Fails with FAILED_PRECONDITION when the new site would leave an
+	// endpoint of another site sending to the target.
 	PutAlertTarget(context.Context, *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error)
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)
@@ -463,6 +465,8 @@ type AdminServiceHandler interface {
 	ListEndpoints(context.Context, *connect.Request[v1.ListEndpointsRequest]) (*connect.Response[v1.ListEndpointsResponse], error)
 	// The full definition, for config rows too. NOT_FOUND for an unknown key.
 	GetEndpoint(context.Context, *connect.Request[v1.GetEndpointRequest]) (*connect.Response[v1.GetEndpointResponse], error)
+	// Fails with FAILED_PRECONDITION when the new site would leave an
+	// endpoint of another site sending to the target.
 	PutAlertTarget(context.Context, *connect.Request[v1.PutAlertTargetRequest]) (*connect.Response[v1.PutAlertTargetResponse], error)
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)

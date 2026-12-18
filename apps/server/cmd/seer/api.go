@@ -82,7 +82,7 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
 	root.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: siteStore},
+		&admin.Service{DB: d, SMTP: cfg.SMTP, Sites: siteStore},
 		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor)),
 	))
 	root.Handle(adminv1connect.NewUserServiceHandler(

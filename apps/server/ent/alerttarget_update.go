@@ -49,6 +49,34 @@ func (_u *AlertTargetUpdate) SetSpec(v []byte) *AlertTargetUpdate {
 	return _u
 }
 
+// SetSite sets the "site" field.
+func (_u *AlertTargetUpdate) SetSite(v string) *AlertTargetUpdate {
+	_u.mutation.SetSite(v)
+	return _u
+}
+
+// SetNillableSite sets the "site" field if the given value is not nil.
+func (_u *AlertTargetUpdate) SetNillableSite(v *string) *AlertTargetUpdate {
+	if v != nil {
+		_u.SetSite(*v)
+	}
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *AlertTargetUpdate) SetSource(v alerttarget.Source) *AlertTargetUpdate {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *AlertTargetUpdate) SetNillableSource(v *alerttarget.Source) *AlertTargetUpdate {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AlertTargetUpdate) SetUpdatedAt(v time.Time) *AlertTargetUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -103,6 +131,11 @@ func (_u *AlertTargetUpdate) check() error {
 			return &ValidationError{Name: "key", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.key": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Source(); ok {
+		if err := alerttarget.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.source": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -129,6 +162,12 @@ func (_u *AlertTargetUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.Spec(); ok {
 		_spec.SetField(alerttarget.FieldSpec, field.TypeBytes, value)
+	}
+	if value, ok := _u.mutation.Site(); ok {
+		_spec.SetField(alerttarget.FieldSite, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)
@@ -172,6 +211,34 @@ func (_u *AlertTargetUpdateOne) SetNillableKey(v *string) *AlertTargetUpdateOne 
 // SetSpec sets the "spec" field.
 func (_u *AlertTargetUpdateOne) SetSpec(v []byte) *AlertTargetUpdateOne {
 	_u.mutation.SetSpec(v)
+	return _u
+}
+
+// SetSite sets the "site" field.
+func (_u *AlertTargetUpdateOne) SetSite(v string) *AlertTargetUpdateOne {
+	_u.mutation.SetSite(v)
+	return _u
+}
+
+// SetNillableSite sets the "site" field if the given value is not nil.
+func (_u *AlertTargetUpdateOne) SetNillableSite(v *string) *AlertTargetUpdateOne {
+	if v != nil {
+		_u.SetSite(*v)
+	}
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *AlertTargetUpdateOne) SetSource(v alerttarget.Source) *AlertTargetUpdateOne {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *AlertTargetUpdateOne) SetNillableSource(v *alerttarget.Source) *AlertTargetUpdateOne {
+	if v != nil {
+		_u.SetSource(*v)
+	}
 	return _u
 }
 
@@ -242,6 +309,11 @@ func (_u *AlertTargetUpdateOne) check() error {
 			return &ValidationError{Name: "key", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.key": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Source(); ok {
+		if err := alerttarget.SourceValidator(v); err != nil {
+			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.source": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -285,6 +357,12 @@ func (_u *AlertTargetUpdateOne) sqlSave(ctx context.Context) (_node *AlertTarget
 	}
 	if value, ok := _u.mutation.Spec(); ok {
 		_spec.SetField(alerttarget.FieldSpec, field.TypeBytes, value)
+	}
+	if value, ok := _u.mutation.Site(); ok {
+		_spec.SetField(alerttarget.FieldSite, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)

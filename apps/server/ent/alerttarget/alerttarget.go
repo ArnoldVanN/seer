@@ -3,6 +3,7 @@
 package alerttarget
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -17,6 +18,10 @@ const (
 	FieldKey = "key"
 	// FieldSpec holds the string denoting the spec field in the database.
 	FieldSpec = "spec"
+	// FieldSite holds the string denoting the site field in the database.
+	FieldSite = "site"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
 	// Table holds the table name of the alerttarget in the database.
@@ -28,6 +33,8 @@ var Columns = []string{
 	FieldID,
 	FieldKey,
 	FieldSpec,
+	FieldSite,
+	FieldSource,
 	FieldUpdatedAt,
 }
 
@@ -44,11 +51,39 @@ func ValidColumn(column string) bool {
 var (
 	// KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	KeyValidator func(string) error
+	// DefaultSite holds the default value on creation for the "site" field.
+	DefaultSite string
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
+
+// Source defines the type for the "source" enum field.
+type Source string
+
+// SourceConfig is the default value of the Source enum.
+const DefaultSource = SourceConfig
+
+// Source values.
+const (
+	SourceConfig Source = "config"
+	SourceAPI    Source = "api"
+)
+
+func (s Source) String() string {
+	return string(s)
+}
+
+// SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
+func SourceValidator(s Source) error {
+	switch s {
+	case SourceConfig, SourceAPI:
+		return nil
+	default:
+		return fmt.Errorf("alerttarget: invalid enum value for source field: %q", s)
+	}
+}
 
 // OrderOption defines the ordering options for the AlertTarget queries.
 type OrderOption func(*sql.Selector)
@@ -61,6 +96,16 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 // ByKey orders the results by the key field.
 func ByKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKey, opts...).ToFunc()
+}
+
+// BySite orders the results by the site field.
+func BySite(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSite, opts...).ToFunc()
+}
+
+// BySource orders the results by the source field.
+func BySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSource, opts...).ToFunc()
 }
 
 // ByUpdatedAt orders the results by the updated_at field.

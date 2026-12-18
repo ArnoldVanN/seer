@@ -1,60 +1,105 @@
 ---
 title: Alerting
-description: Send alerts to a webhook, Slack, Discord or email.
+description: Send alerts to a webhook, Slack, Discord or email through alert targets.
 ---
 
-An endpoint's [alerts](/docs/configuration/endpoints#alerts) name a provider
-by type. Each provider is set up once, under `alerting`:
+An endpoint's [alerts](/docs/configuration/endpoints#alerts) each name an
+alert target: a named place to send alerts, such as a Slack channel or a list
+of email addresses.
 
 ```yaml
-alerting:
-  slack:
-    webhookUrl: ${SLACK_WEBHOOK_URL}
+alertTargets:
+  - key: ops-slack
+    type: slack
+    url: ${SLACK_WEBHOOK_URL}
 
 endpoints:
   - key: api
     url: https://api.acme.com/health
     conditions: ["[STATUS] == 200"]
     alerts:
-      - type: slack
+      - target: ops-slack
         description: Paging the API team
 ```
 
-An alert whose type has no provider is a config error. Keep webhook URLs and
-passwords in environment variables: `${VAR}` references are expanded when the
-file is read.
+Keep webhook URLs and passwords in environment variables: `${VAR}`
+references are expanded when the file is read. Config sync stores targets in
+Postgres with their URLs and headers expanded, so anyone who can read the
+database or its backups can read them. The SMTP password stays out of the
+database.
+
+## Global and site targets
+
+Targets under the top-level `alertTargets` are global, so any endpoint's
+alerts can name them. A [site](/docs/configuration/sites) can have its own
+targets, which only that site's endpoints can use:
+
+```yaml
+alertTargets:
+  - { key: oncall, type: email, to: [oncall@acme.com] }
+
+sites:
+  - key: acme
+    hosts: [status.acme.com]
+    dashboards: [main]
+    alertTargets:
+      - { key: acme-discord, type: discord, url: ${ACME_DISCORD_URL} }
+    endpoints:
+      - key: acme-api
+        url: https://api.acme.com/health
+        conditions: ["[STATUS] == 200"]
+        alerts:
+          - target: acme-discord
+          - target: oncall
+```
+
+An alert naming a target that doesn't exist, or another site's target, is a
+config error. Target keys are unique across the top level and every site.
+
+Targets can also be created in the [config editor](/docs/admin-api#config-editor) and
+through the [admin API](/docs/admin-api#alert-targets). Those are kept in the
+database, and endpoints created the same way can name them alongside the
+config file's targets.
+
+## Delivery
 
 Alerts are queued in Postgres along with the status change that triggers
 them, and any worker sends them, so a worker dying doesn't lose one. Each
-endpoint's alerts reach a provider in order. A failed send is retried with
-backoff (10s, doubling up to 10m) for about 40 minutes.
+endpoint's alerts reach a target in order. A failed send is retried with
+backoff (10s, doubling up to 10m) for about 40 minutes. Alerts are sent to
+the target as it is when they go out, so a changed URL applies to alerts
+already queued, and alerts for a deleted target are dropped.
 
-Delivery is at least once: if a worker dies after the provider accepted an
+Delivery is at least once: if a worker dies after the receiver accepted an
 alert but before it marked it sent, another worker sends it again.
+
+| Key | | |
+|---|---|---|
+| `key` | | Required. Alerts name the target by it. |
+| `type` | | Required. `webhook`, `slack`, `discord` or `email`. |
+| `url` | | The webhook URL. Required for every type but `email`. |
+| `method` | `POST` | Webhook targets only. |
+| `headers` | | Webhook targets only. Sent with every request. |
+| `to` | | Email targets only. Required. One or more addresses. |
 
 ## webhook
 
 ```yaml
-alerting:
-  webhook:
+alertTargets:
+  - key: ops-hook
+    type: webhook
     url: https://hooks.acme.com/seer
     method: POST
     headers:
       Authorization: Bearer ${SEER_WEBHOOK_TOKEN}
 ```
 
-| Key | Default | |
-|---|---|---|
-| `url` | | Required. |
-| `method` | `POST` | |
-| `headers` | | Sent with every request. |
-
 The body is the event as JSON:
 
 ```json
 {
   "kind": "triggered",
-  "alertType": "webhook",
+  "target": "ops-hook",
   "endpointKey": "api",
   "endpointName": "API",
   "site": "acme",
@@ -67,22 +112,24 @@ The body is the event as JSON:
 ```
 
 `site` is the key of the [site](/docs/configuration/sites) the endpoint is
-defined in, and is omitted at the top level. `kind` is `triggered` or `resolved`. A triggered event lists the conditions
-that failed, with the value each one saw, how many checks in a row failed,
-and `error` if the check couldn't reach the endpoint at all. A resolved event
-has none of those, but has `downSince` when Seer knows when the endpoint went
-down. Any non-2xx response counts as a failure.
+defined in, and is omitted at the top level. `kind` is `triggered` or
+`resolved`. A triggered event lists the conditions that failed, with the
+value each one saw, how many checks in a row failed, and `error` if the check
+couldn't reach the endpoint at all. A resolved event has none of those, but
+has `downSince` when Seer knows when the endpoint went down. Any non-2xx
+response counts as a failure.
 
-Slack, Discord and email show the same details as fields. Their titles start with
-the site when there is one, as in `acme / API is down`, so endpoints with the
-same name on different sites can be told apart.
+Slack, Discord and email show the same details as fields. Their titles start
+with the site when there is one, as in `acme / API is down`, so endpoints
+with the same name on different sites can be told apart.
 
 ## slack
 
 ```yaml
-alerting:
-  slack:
-    webhookUrl: https://hooks.slack.com/services/...
+alertTargets:
+  - key: ops-slack
+    type: slack
+    url: https://hooks.slack.com/services/...
 ```
 
 An [incoming webhook](https://api.slack.com/messaging/webhooks). Messages
@@ -91,9 +138,10 @@ post to the channel it was created for.
 ## discord
 
 ```yaml
-alerting:
-  discord:
-    webhookUrl: https://discord.com/api/webhooks/...
+alertTargets:
+  - key: ops-discord
+    type: discord
+    url: https://discord.com/api/webhooks/...
 ```
 
 A channel webhook, from the channel's *Integrations* settings.
@@ -101,21 +149,26 @@ A channel webhook, from the channel's *Integrations* settings.
 ## email
 
 ```yaml
-alerting:
-  email:
-    host: smtp.acme.com
-    port: 587
-    username: seer@acme.com
-    password: ${SMTP_PASSWORD}
-    from: Seer <seer@acme.com>
+smtp:
+  host: smtp.acme.com
+  port: 587
+  username: seer@acme.com
+  password: ${SMTP_PASSWORD}
+  from: Seer <seer@acme.com>
+
+alertTargets:
+  - key: oncall
+    type: email
     to: [oncall@acme.com]
 ```
 
-| Key | Default | |
+Email targets send through the mail server under `smtp`, which a config with
+an email target must have. Each target has its own recipients.
+
+| `smtp` key | Default | |
 |---|---|---|
 | `host` | | Required. |
-| `port` | `587` | `465` connects with TLS; other ports switch to TLS with STARTTLS. |
+| `port` | `587` | `465` connects with TLS. Other ports switch to TLS with STARTTLS. |
 | `username`, `password` | | Omit for servers without auth. The password is only sent over TLS (or to localhost). |
 | `from` | | Required. An address, optionally with a name. |
-| `to` | | Required. One or more addresses. |
 | `allowPlaintext` | `false` | Send without TLS when the server doesn't offer STARTTLS. Otherwise the alert fails, so nobody on the path can strip STARTTLS and read it. Not needed for `localhost`. |

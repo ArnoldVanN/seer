@@ -24,17 +24,19 @@ import (
 )
 
 type Config struct {
-	Storage    Storage     `yaml:"storage"`
-	Server     Server      `yaml:"server"`
-	UI         UI          `yaml:"ui"`
-	Alerting   Alerting    `yaml:"alerting"`
-	Sites      []Site      `yaml:"sites"`
-	Dashboards []Dashboard `yaml:"dashboards"`
-	Endpoints  []Endpoint  `yaml:"endpoints"`
+	Storage Storage `yaml:"storage"`
+	Server  Server  `yaml:"server"`
+	UI      UI      `yaml:"ui"`
+	// The mail server email alert targets send through.
+	SMTP         *SMTP         `yaml:"smtp"`
+	AlertTargets []AlertTarget `yaml:"alertTargets"`
+	Sites        []Site        `yaml:"sites"`
+	Dashboards   []Dashboard   `yaml:"dashboards"`
+	Endpoints    []Endpoint    `yaml:"endpoints"`
 	// Planned windows during which endpoints don't count downtime or alert.
 	Maintenance []Maintenance `yaml:"maintenance"`
 
-	// Hash of the site, endpoint and dashboard definitions, used by config sync.
+	// Hash of the definitions config sync writes to the DB.
 	Hash string `yaml:"-"`
 	// Raw is the expanded file contents, or the merged files, served to the
 	// UI as needed.
@@ -90,94 +92,88 @@ type UI struct {
 	HidePoweredBy *bool `yaml:"hidePoweredBy" json:"hidePoweredBy,omitempty"`
 }
 
-// Alerting configures where alerts are sent. An endpoint alert's type names
-// one of these providers.
-type Alerting struct {
-	Webhook *Webhook `yaml:"webhook"`
-	Slack   *Chat    `yaml:"slack"`
-	Discord *Chat    `yaml:"discord"`
-	Email   *Email   `yaml:"email"`
-}
-
-// Webhook POSTs each event as JSON.
-type Webhook struct {
-	URL     string            `yaml:"url"`
-	Method  string            `yaml:"method"`
-	Headers map[string]string `yaml:"headers"`
-}
-
-// Chat is a Slack or Discord incoming webhook.
-type Chat struct {
-	WebhookURL string `yaml:"webhookUrl"`
-}
-
-type Email struct {
+type SMTP struct {
 	Host string `yaml:"host"`
-	// 465 uses implicit TLS; any other port upgrades with STARTTLS, which
+	// 465 uses implicit TLS. Any other port upgrades with STARTTLS, which
 	// must be offered unless the host is local or AllowPlaintext is set.
-	Port           int      `yaml:"port"`
-	Username       string   `yaml:"username"`
-	Password       string   `yaml:"password"`
-	From           string   `yaml:"from"`
-	To             []string `yaml:"to"`
-	AllowPlaintext bool     `yaml:"allowPlaintext"`
+	Port           int    `yaml:"port"`
+	Username       string `yaml:"username"`
+	Password       string `yaml:"password"`
+	From           string `yaml:"from"`
+	AllowPlaintext bool   `yaml:"allowPlaintext"`
 }
 
-// AlertTarget is a named place to send alerts, created through the admin
-// API, so each site can have its own. Email targets send through the
-// server under alerting.email, to their own recipients.
+// AlertTarget is a named place to send alerts. Top-level targets are global,
+// and any endpoint's alerts can name them. A site's targets are only for
+// that site's endpoints.
 type AlertTarget struct {
-	Type string `json:"type"`
+	Key  string `yaml:"key" json:"key"`
+	Type string `yaml:"type" json:"type"`
 	// Webhook URL, or a Slack or Discord incoming webhook URL.
-	URL     string            `json:"url,omitempty"`
-	Method  string            `json:"method,omitempty"`
-	Headers map[string]string `json:"headers,omitempty"`
-	To      []string          `json:"to,omitempty"`
+	URL     string            `yaml:"url" json:"url,omitempty"`
+	Method  string            `yaml:"method" json:"method,omitempty"`
+	Headers map[string]string `yaml:"headers" json:"headers,omitempty"`
+	// Email recipients, sent to through the smtp server.
+	To []string `yaml:"to" json:"to,omitempty"`
+
+	// Key of the site that defines it, empty at the top level.
+	Site string `yaml:"-" json:"-"`
 }
 
-// Validate checks a target against the providers in alerting.
-func (t AlertTarget) Validate(alerting Alerting) []error {
+// TargetTypes are the types an alert target can have.
+var TargetTypes = []string{"webhook", "slack", "discord", "email"}
+
+// UsableFrom reports whether an endpoint of the given site, empty at the top
+// level, may send alerts to t.
+func (t AlertTarget) UsableFrom(site string) bool { return t.Site == "" || t.Site == site }
+
+// Validate checks a target on its own. Email targets need smtp to send
+// through.
+func (t AlertTarget) Validate(where string, smtp *SMTP) []error {
 	var errs []error
+	if !ValidKey(t.Key) {
+		errs = append(errs, fmt.Errorf("%s: key must match %s", where, keyPattern))
+	}
 	switch t.Type {
 	case "webhook", "slack", "discord":
 		if u, err := url.Parse(t.URL); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
-			errs = append(errs, fmt.Errorf("%s target: url must be an http(s) URL", t.Type))
+			errs = append(errs, fmt.Errorf("%s: url must be an http(s) URL", where))
 		}
 		if len(t.To) > 0 {
-			errs = append(errs, fmt.Errorf("%s target: to is for email targets", t.Type))
+			errs = append(errs, fmt.Errorf("%s: to is for email targets", where))
 		}
 	case "email":
-		if alerting.Email == nil {
-			errs = append(errs, errors.New("email target: needs alerting.email in the config file to send through"))
+		if smtp == nil {
+			errs = append(errs, fmt.Errorf("%s: email targets need smtp in the config file to send through", where))
 		}
 		if len(t.To) == 0 {
-			errs = append(errs, errors.New("email target: to is required"))
+			errs = append(errs, fmt.Errorf("%s: to is required", where))
 		}
 		for _, addr := range t.To {
 			if _, err := mail.ParseAddress(addr); err != nil {
-				errs = append(errs, fmt.Errorf("email target: %q: %w", addr, err))
+				errs = append(errs, fmt.Errorf("%s: %q: %w", where, addr, err))
 			}
 		}
 		if t.URL != "" {
-			errs = append(errs, errors.New("email target: url is for webhook, slack and discord targets"))
+			errs = append(errs, fmt.Errorf("%s: url is for webhook, slack and discord targets", where))
 		}
 	default:
-		errs = append(errs, fmt.Errorf("alert target type must be one of %s", strings.Join(AlertTypes, ", ")))
+		errs = append(errs, fmt.Errorf("%s: type must be one of %s", where, strings.Join(TargetTypes, ", ")))
 	}
 	if t.Type != "webhook" && (t.Method != "" || len(t.Headers) > 0) {
-		errs = append(errs, errors.New("method and headers are for webhook targets"))
+		errs = append(errs, fmt.Errorf("%s: method and headers are for webhook targets", where))
 	}
 	if t.Method != "" && !validToken(t.Method) {
-		errs = append(errs, fmt.Errorf("webhook target: method %q is not an HTTP method", t.Method))
+		errs = append(errs, fmt.Errorf("%s: method %q is not an HTTP method", where, t.Method))
 	}
 	for _, k := range slices.Sorted(maps.Keys(t.Headers)) {
 		switch v := t.Headers[k]; {
 		case !httpguts.ValidHeaderFieldName(k):
-			errs = append(errs, fmt.Errorf("webhook target: %q is not a valid header name", k))
+			errs = append(errs, fmt.Errorf("%s: %q is not a valid header name", where, k))
 		case v == "":
-			errs = append(errs, fmt.Errorf("webhook target: header %s needs a value", k))
+			errs = append(errs, fmt.Errorf("%s: header %s needs a value", where, k))
 		case !httpguts.ValidHeaderFieldValue(v):
-			errs = append(errs, fmt.Errorf("webhook target: header %s has a character a header value can't hold", k))
+			errs = append(errs, fmt.Errorf("%s: header %s has a character a header value can't hold", where, k))
 		}
 	}
 	return errs
@@ -190,24 +186,6 @@ func validToken(s string) bool {
 		}
 	}
 	return s != ""
-}
-
-// AlertTypes are the provider names an alert's type can take.
-var AlertTypes = []string{"webhook", "slack", "discord", "email"}
-
-// Configured reports whether the provider for an alert type is set up.
-func (a Alerting) Configured(alertType string) bool {
-	switch alertType {
-	case "webhook":
-		return a.Webhook != nil
-	case "slack":
-		return a.Slack != nil
-	case "discord":
-		return a.Discord != nil
-	case "email":
-		return a.Email != nil
-	}
-	return false
 }
 
 type Link struct {
@@ -296,10 +274,8 @@ type DNSQuery struct {
 }
 
 type Alert struct {
-	Type string `yaml:"type" json:"type"`
-	// An alert target created through the admin API, instead of a provider
-	// under alerting. Not available in the config file.
-	Target           string `yaml:"-" json:"target,omitempty"`
+	// Key of the alert target to send to.
+	Target           string `yaml:"target" json:"target"`
 	FailureThreshold int    `yaml:"failureThreshold" json:"failureThreshold"`
 	SuccessThreshold int    `yaml:"successThreshold" json:"successThreshold"`
 	SendOnResolved   *bool  `yaml:"sendOnResolved" json:"sendOnResolved,omitempty"`
@@ -400,10 +376,7 @@ func (c *Config) applyDefaults() {
 	if c.Storage.Type == "" {
 		c.Storage.Type = "postgres"
 	}
-	if w := c.Alerting.Webhook; w != nil && w.Method == "" {
-		w.Method = "POST"
-	}
-	if m := c.Alerting.Email; m != nil && m.Port == 0 {
+	if m := c.SMTP; m != nil && m.Port == 0 {
 		m.Port = 587
 	}
 	if c.Storage.DSN == "" {
@@ -557,7 +530,7 @@ func (c *Config) validate() error {
 			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
 		keys[e.Key] = true
-		errs = append(errs, e.Validate(where, c.Alerting)...)
+		errs = append(errs, e.Validate(where)...)
 	}
 	for i, k := range c.Server.AdminAPIKeys {
 		if len(k) < MinAdminKey {
@@ -565,7 +538,8 @@ func (c *Config) validate() error {
 		}
 	}
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
-	errs = append(errs, c.Alerting.validate()...)
+	errs = append(errs, c.SMTP.validate()...)
+	errs = append(errs, c.validateTargets()...)
 
 	dkeys := map[string]bool{}
 	for i, d := range c.Dashboards {
@@ -604,9 +578,9 @@ func (c *Config) validate() error {
 // ValidKey reports whether k can key an endpoint, dashboard or site.
 func ValidKey(k string) bool { return keyPattern.MatchString(k) }
 
-// Validate checks an endpoint on its own, after ApplyDefaults. Alert types
-// must have a provider in alerting.
-func (e Endpoint) Validate(where string, alerting Alerting) []error {
+// Validate checks an endpoint on its own, after ApplyDefaults. Whether its
+// alert targets exist is checked by the caller.
+func (e Endpoint) Validate(where string) []error {
 	var errs []error
 	if !ValidKey(e.Key) {
 		errs = append(errs, fmt.Errorf("%s: key must match %s", where, keyPattern))
@@ -651,18 +625,10 @@ func (e Endpoint) Validate(where string, alerting Alerting) []error {
 	errs = append(errs, e.Client.validate(where, e.Type)...)
 	for _, a := range e.Alerts {
 		switch {
-		case a.Target != "" && a.Type != "":
-			errs = append(errs, fmt.Errorf("%s: an alert has a type or a target, not both", where))
-		case a.Target != "":
-			if !ValidKey(a.Target) {
-				errs = append(errs, fmt.Errorf("%s: invalid alert target %q", where, a.Target))
-			}
-		case a.Type == "":
-			errs = append(errs, fmt.Errorf("%s: alert type is required", where))
-		case !slices.Contains(AlertTypes, a.Type):
-			errs = append(errs, fmt.Errorf("%s: alert type must be one of %s", where, strings.Join(AlertTypes, ", ")))
-		case !alerting.Configured(a.Type):
-			errs = append(errs, fmt.Errorf("%s: alert type %q has no provider under alerting.%s", where, a.Type, a.Type))
+		case a.Target == "":
+			errs = append(errs, fmt.Errorf("%s: alert target is required", where))
+		case !ValidKey(a.Target):
+			errs = append(errs, fmt.Errorf("%s: invalid alert target %q", where, a.Target))
 		}
 	}
 	errs = append(errs, ValidateLinks(where+": links", e.Links)...)
@@ -720,24 +686,42 @@ func (e Endpoint) validatePush(where string) []error {
 	return errs
 }
 
-func (a Alerting) validate() []error {
+func (m *SMTP) validate() []error {
+	if m == nil {
+		return nil
+	}
 	var errs []error
-	if w := a.Webhook; w != nil && w.URL == "" {
-		errs = append(errs, errors.New("alerting.webhook: url is required"))
+	if m.Host == "" || m.From == "" {
+		errs = append(errs, errors.New("smtp: host and from are required"))
 	}
-	if a.Slack != nil && a.Slack.WebhookURL == "" {
-		errs = append(errs, errors.New("alerting.slack: webhookUrl is required"))
+	if _, err := mail.ParseAddress(m.From); m.From != "" && err != nil {
+		errs = append(errs, fmt.Errorf("smtp: from %q: %w", m.From, err))
 	}
-	if a.Discord != nil && a.Discord.WebhookURL == "" {
-		errs = append(errs, errors.New("alerting.discord: webhookUrl is required"))
-	}
-	if m := a.Email; m != nil {
-		if m.Host == "" || m.From == "" || len(m.To) == 0 {
-			errs = append(errs, errors.New("alerting.email: host, from and to are required"))
+	return errs
+}
+
+// validateTargets checks the alert targets, and that each endpoint's alerts
+// name a target its site may use.
+func (c *Config) validateTargets() []error {
+	var errs []error
+	targets := map[string]AlertTarget{}
+	for i, t := range c.AlertTargets {
+		where := t.where(i)
+		if _, dup := targets[t.Key]; dup {
+			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
-		for _, addr := range append([]string{m.From}, m.To...) {
-			if _, err := mail.ParseAddress(addr); addr != "" && err != nil {
-				errs = append(errs, fmt.Errorf("alerting.email: %q: %w", addr, err))
+		targets[t.Key] = t
+		errs = append(errs, t.Validate(where, c.SMTP)...)
+	}
+	for i, e := range c.Endpoints {
+		for _, a := range e.Alerts {
+			t, ok := targets[a.Target]
+			switch {
+			case a.Target == "":
+			case !ok:
+				errs = append(errs, fmt.Errorf("%s: unknown alert target %q", e.where(i), a.Target))
+			case !t.UsableFrom(e.Site):
+				errs = append(errs, fmt.Errorf("%s: alert target %q belongs to site %s", e.where(i), a.Target, t.Site))
 			}
 		}
 	}
@@ -770,6 +754,10 @@ func (c *Config) definitionHash() (string, error) {
 	for i, e := range c.Endpoints {
 		es[i] = owned[Endpoint]{e.Site, e}
 	}
+	ts := make([]owned[AlertTarget], len(c.AlertTargets))
+	for i, t := range c.AlertTargets {
+		ts[i] = owned[AlertTarget]{t.Site, t}
+	}
 	ms := make([]owned[Maintenance], len(c.Maintenance))
 	for i, m := range c.Maintenance {
 		ms[i] = owned[Maintenance]{m.Site, m}
@@ -793,7 +781,8 @@ func (c *Config) definitionHash() (string, error) {
 		D []owned[Dashboard]
 		E []owned[Endpoint]
 		M []owned[Maintenance] `yaml:",omitempty"`
-	}{ss, ds, es, ms})
+		T []owned[AlertTarget] `yaml:",omitempty"`
+	}{ss, ds, es, ms, ts})
 	if err != nil {
 		return "", err
 	}

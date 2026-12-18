@@ -16,8 +16,8 @@ const (
 	FieldID = "id"
 	// FieldEndpointID holds the string denoting the endpoint_id field in the database.
 	FieldEndpointID = "endpoint_id"
-	// FieldAlertType holds the string denoting the alert_type field in the database.
-	FieldAlertType = "alert_type"
+	// FieldTarget holds the string denoting the target field in the database.
+	FieldTarget = "target"
 	// FieldEvent holds the string denoting the event field in the database.
 	FieldEvent = "event"
 	// FieldAttempts holds the string denoting the attempts field in the database.
@@ -45,7 +45,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldEndpointID,
-	FieldAlertType,
+	FieldTarget,
 	FieldEvent,
 	FieldAttempts,
 	FieldNextAttemptAt,
@@ -87,9 +87,9 @@ func ByEndpointID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEndpointID, opts...).ToFunc()
 }
 
-// ByAlertType orders the results by the alert_type field.
-func ByAlertType(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAlertType, opts...).ToFunc()
+// ByTarget orders the results by the target field.
+func ByTarget(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTarget, opts...).ToFunc()
 }
 
 // ByAttempts orders the results by the attempts field.

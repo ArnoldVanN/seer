@@ -76,13 +76,13 @@ func (Source) EnumDescriptor() ([]byte, []int) {
 }
 
 // What a List returns per row: enough to find rows to delete, or to list
-// them in the config editor. Alert targets are only created through this
-// service, so theirs are all SOURCE_API.
+// them in the config editor.
 type Item struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Key    string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	Source Source                 `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
-	// Owning site, empty at the top level. Sites leave it empty.
+	// Owning site, empty at the top level. Sites leave it empty. An alert
+	// target with a site is only for that site's endpoints.
 	Site string `protobuf:"bytes,3,opt,name=site,proto3" json:"site,omitempty"`
 	// Endpoints only: false once deleted without purge.
 	Enabled bool `protobuf:"varint,4,opt,name=enabled,proto3" json:"enabled,omitempty"`
@@ -658,8 +658,7 @@ type Endpoint struct {
 	Conditions       []string `protobuf:"bytes,17,rep,name=conditions,proto3" json:"conditions,omitempty"`
 	FailureThreshold int32    `protobuf:"varint,18,opt,name=failure_threshold,json=failureThreshold,proto3" json:"failure_threshold,omitempty"`
 	SuccessThreshold int32    `protobuf:"varint,19,opt,name=success_threshold,json=successThreshold,proto3" json:"success_threshold,omitempty"`
-	// Types must have a provider under alerting in the config file.
-	Alerts []*Alert `protobuf:"bytes,20,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	Alerts           []*Alert `protobuf:"bytes,20,rep,name=alerts,proto3" json:"alerts,omitempty"`
 	// Site the endpoint belongs to, shown in its alert titles and metrics.
 	// Empty is the top level.
 	Site string `protobuf:"bytes,21,opt,name=site,proto3" json:"site,omitempty"`
@@ -1098,19 +1097,16 @@ func (x *DNSQuery) GetType() string {
 
 type Alert struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// A provider under alerting in the config file: webhook, slack, discord or
-	// email. Leave empty when target is set.
-	Type             string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	// Key of the alert target to send to. It must exist when the endpoint is
+	// put, and be global or belong to the endpoint's site.
+	Target           string `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	FailureThreshold int32  `protobuf:"varint,2,opt,name=failure_threshold,json=failureThreshold,proto3" json:"failure_threshold,omitempty"`
 	SuccessThreshold int32  `protobuf:"varint,3,opt,name=success_threshold,json=successThreshold,proto3" json:"success_threshold,omitempty"`
 	// Unset sends on resolve.
 	SendOnResolved *bool  `protobuf:"varint,4,opt,name=send_on_resolved,json=sendOnResolved,proto3,oneof" json:"send_on_resolved,omitempty"`
 	Description    string `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
-	// Key of an alert target from PutAlertTarget, instead of a type. It must
-	// exist when the endpoint is put.
-	Target        string `protobuf:"bytes,6,opt,name=target,proto3" json:"target,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Alert) Reset() {
@@ -1143,9 +1139,9 @@ func (*Alert) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *Alert) GetType() string {
+func (x *Alert) GetTarget() string {
 	if x != nil {
-		return x.Type
+		return x.Target
 	}
 	return ""
 }
@@ -1178,17 +1174,13 @@ func (x *Alert) GetDescription() string {
 	return ""
 }
 
-func (x *Alert) GetTarget() string {
-	if x != nil {
-		return x.Target
-	}
-	return ""
-}
-
-// A named place to send alerts, so each site can have its own.
+// A named place to send alerts.
 type AlertTarget struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Only this site's endpoints may use the target. Empty makes it global,
+	// for every endpoint.
+	Site string `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
 	// Types that are valid to be assigned to Kind:
 	//
 	//	*AlertTarget_Webhook
@@ -1233,6 +1225,13 @@ func (*AlertTarget) Descriptor() ([]byte, []int) {
 func (x *AlertTarget) GetKey() string {
 	if x != nil {
 		return x.Key
+	}
+	return ""
+}
+
+func (x *AlertTarget) GetSite() string {
+	if x != nil {
+		return x.Site
 	}
 	return ""
 }
@@ -1285,19 +1284,19 @@ type isAlertTarget_Kind interface {
 }
 
 type AlertTarget_Webhook struct {
-	Webhook *WebhookTarget `protobuf:"bytes,2,opt,name=webhook,proto3,oneof"`
+	Webhook *WebhookTarget `protobuf:"bytes,3,opt,name=webhook,proto3,oneof"`
 }
 
 type AlertTarget_Slack struct {
-	Slack *ChatTarget `protobuf:"bytes,3,opt,name=slack,proto3,oneof"`
+	Slack *ChatTarget `protobuf:"bytes,4,opt,name=slack,proto3,oneof"`
 }
 
 type AlertTarget_Discord struct {
-	Discord *ChatTarget `protobuf:"bytes,4,opt,name=discord,proto3,oneof"`
+	Discord *ChatTarget `protobuf:"bytes,5,opt,name=discord,proto3,oneof"`
 }
 
 type AlertTarget_Email struct {
-	Email *EmailTarget `protobuf:"bytes,5,opt,name=email,proto3,oneof"`
+	Email *EmailTarget `protobuf:"bytes,6,opt,name=email,proto3,oneof"`
 }
 
 func (*AlertTarget_Webhook) isAlertTarget_Kind() {}
@@ -1415,7 +1414,7 @@ func (x *ChatTarget) GetWebhookUrl() string {
 	return ""
 }
 
-// Sent through the server under alerting.email in the config file.
+// Sent through the server under smtp in the config file.
 type EmailTarget struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	To            []string               `protobuf:"bytes,1,rep,name=to,proto3" json:"to,omitempty"`
@@ -2983,7 +2982,7 @@ type PutAlertTargetRequest struct {
 	// when the type is unchanged.
 	Target *AlertTarget `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing a target with the same
-	// key.
+	// key, from the config file or the API.
 	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3289,6 +3288,7 @@ type GetAlertTargetResponse struct {
 	// The host the target's URL points to, for a webhook, Slack or Discord
 	// target.
 	UrlHost       string `protobuf:"bytes,2,opt,name=url_host,json=urlHost,proto3" json:"url_host,omitempty"`
+	Source        Source `protobuf:"varint,3,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3335,6 +3335,13 @@ func (x *GetAlertTargetResponse) GetUrlHost() string {
 		return x.UrlHost
 	}
 	return ""
+}
+
+func (x *GetAlertTargetResponse) GetSource() Source {
+	if x != nil {
+		return x.Source
+	}
+	return Source_SOURCE_UNSPECIFIED
 }
 
 // Planned maintenance for some endpoints. Their checks keep running, but
@@ -4053,21 +4060,21 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\aca_file\x18\x03 \x01(\tR\x06caFile\"2\n" +
 	"\bDNSQuery\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04type\x18\x02 \x01(\tR\x04type\"\xf3\x01\n" +
-	"\x05Alert\x12\x12\n" +
-	"\x04type\x18\x01 \x01(\tR\x04type\x12+\n" +
+	"\x04type\x18\x02 \x01(\tR\x04type\"\xdf\x01\n" +
+	"\x05Alert\x12\x16\n" +
+	"\x06target\x18\x01 \x01(\tR\x06target\x12+\n" +
 	"\x11failure_threshold\x18\x02 \x01(\x05R\x10failureThreshold\x12+\n" +
 	"\x11success_threshold\x18\x03 \x01(\x05R\x10successThreshold\x12-\n" +
 	"\x10send_on_resolved\x18\x04 \x01(\bH\x00R\x0esendOnResolved\x88\x01\x01\x12 \n" +
-	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x16\n" +
-	"\x06target\x18\x06 \x01(\tR\x06targetB\x13\n" +
-	"\x11_send_on_resolved\"\xff\x01\n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescriptionB\x13\n" +
+	"\x11_send_on_resolved\"\x93\x02\n" +
 	"\vAlertTarget\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
-	"\awebhook\x18\x02 \x01(\v2\x1c.seer.admin.v1.WebhookTargetH\x00R\awebhook\x121\n" +
-	"\x05slack\x18\x03 \x01(\v2\x19.seer.admin.v1.ChatTargetH\x00R\x05slack\x125\n" +
-	"\adiscord\x18\x04 \x01(\v2\x19.seer.admin.v1.ChatTargetH\x00R\adiscord\x122\n" +
-	"\x05email\x18\x05 \x01(\v2\x1a.seer.admin.v1.EmailTargetH\x00R\x05emailB\x06\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04site\x18\x02 \x01(\tR\x04site\x128\n" +
+	"\awebhook\x18\x03 \x01(\v2\x1c.seer.admin.v1.WebhookTargetH\x00R\awebhook\x121\n" +
+	"\x05slack\x18\x04 \x01(\v2\x19.seer.admin.v1.ChatTargetH\x00R\x05slack\x125\n" +
+	"\adiscord\x18\x05 \x01(\v2\x19.seer.admin.v1.ChatTargetH\x00R\adiscord\x122\n" +
+	"\x05email\x18\x06 \x01(\v2\x1a.seer.admin.v1.EmailTargetH\x00R\x05emailB\x06\n" +
 	"\x04kind\"\xba\x01\n" +
 	"\rWebhookTarget\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
@@ -4172,10 +4179,11 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x18ListAlertTargetsResponse\x12-\n" +
 	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\")\n" +
 	"\x15GetAlertTargetRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"g\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\x96\x01\n" +
 	"\x16GetAlertTargetResponse\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x19\n" +
-	"\burl_host\x18\x02 \x01(\tR\aurlHost\"\x8e\x02\n" +
+	"\burl_host\x18\x02 \x01(\tR\aurlHost\x12-\n" +
+	"\x06source\x18\x03 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\"\x8e\x02\n" +
 	"\x11MaintenanceWindow\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -4383,69 +4391,70 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	12, // 43: seer.admin.v1.PutAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
 	1,  // 44: seer.admin.v1.ListAlertTargetsResponse.targets:type_name -> seer.admin.v1.Item
 	12, // 45: seer.admin.v1.GetAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
-	58, // 46: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
-	59, // 47: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
-	74, // 48: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
-	74, // 49: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
-	73, // 50: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
-	57, // 51: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
-	57, // 52: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	1,  // 53: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
-	57, // 54: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	0,  // 55: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
-	16, // 56: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
-	18, // 57: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
-	20, // 58: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
-	22, // 59: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
-	24, // 60: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
-	26, // 61: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
-	28, // 62: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
-	30, // 63: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
-	32, // 64: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
-	34, // 65: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
-	36, // 66: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
-	38, // 67: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
-	49, // 68: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
-	51, // 69: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
-	53, // 70: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
-	55, // 71: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
-	60, // 72: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
-	62, // 73: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
-	64, // 74: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
-	66, // 75: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
-	41, // 76: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
-	43, // 77: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
-	45, // 78: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
-	47, // 79: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
-	17, // 80: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
-	19, // 81: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
-	21, // 82: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
-	23, // 83: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
-	25, // 84: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
-	27, // 85: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
-	29, // 86: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
-	31, // 87: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
-	33, // 88: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
-	35, // 89: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
-	37, // 90: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
-	39, // 91: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
-	50, // 92: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
-	52, // 93: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
-	54, // 94: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
-	56, // 95: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
-	61, // 96: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
-	63, // 97: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
-	65, // 98: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
-	67, // 99: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
-	42, // 100: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
-	44, // 101: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
-	46, // 102: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
-	48, // 103: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
-	80, // [80:104] is the sub-list for method output_type
-	56, // [56:80] is the sub-list for method input_type
-	56, // [56:56] is the sub-list for extension type_name
-	56, // [56:56] is the sub-list for extension extendee
-	0,  // [0:56] is the sub-list for field type_name
+	0,  // 46: seer.admin.v1.GetAlertTargetResponse.source:type_name -> seer.admin.v1.Source
+	58, // 47: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
+	59, // 48: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
+	74, // 49: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
+	74, // 50: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
+	73, // 51: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
+	57, // 52: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
+	57, // 53: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	1,  // 54: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
+	57, // 55: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	0,  // 56: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
+	16, // 57: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
+	18, // 58: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
+	20, // 59: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
+	22, // 60: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
+	24, // 61: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
+	26, // 62: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
+	28, // 63: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
+	30, // 64: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
+	32, // 65: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
+	34, // 66: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
+	36, // 67: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
+	38, // 68: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
+	49, // 69: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
+	51, // 70: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
+	53, // 71: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
+	55, // 72: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
+	60, // 73: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
+	62, // 74: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
+	64, // 75: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
+	66, // 76: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
+	41, // 77: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
+	43, // 78: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
+	45, // 79: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
+	47, // 80: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
+	17, // 81: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
+	19, // 82: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
+	21, // 83: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
+	23, // 84: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
+	25, // 85: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
+	27, // 86: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
+	29, // 87: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
+	31, // 88: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
+	33, // 89: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
+	35, // 90: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
+	37, // 91: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
+	39, // 92: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
+	50, // 93: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
+	52, // 94: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
+	54, // 95: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
+	56, // 96: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
+	61, // 97: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
+	63, // 98: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
+	65, // 99: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
+	67, // 100: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
+	42, // 101: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
+	44, // 102: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
+	46, // 103: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
+	48, // 104: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
+	81, // [81:105] is the sub-list for method output_type
+	57, // [57:81] is the sub-list for method input_type
+	57, // [57:57] is the sub-list for extension type_name
+	57, // [57:57] is the sub-list for extension extendee
+	0,  // [0:57] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_admin_proto_init() }

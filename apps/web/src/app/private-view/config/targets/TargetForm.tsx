@@ -7,9 +7,10 @@ import { formFields, ReadOnly, Section } from "@/components/config-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { TARGET_TYPES, type TargetFields, targetSchema } from "@/lib/target-form"
+import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveTarget } from "./actions"
 
-const { TextField, SelectField } = formFields<TargetFields>()
+const { TextField, SelectField, SiteField } = formFields<TargetFields>()
 
 const URL_HINTS: Record<string, string> = {
   webhook: "Receives each alert as a JSON POST, or with the method below.",
@@ -21,13 +22,17 @@ type Props = {
   initial: TargetFields
   // Editing an existing target: its key can't change.
   existing?: boolean
+  // Defined in the config file, so shown but not editable.
+  readOnly?: boolean
+  // Keys of every site.
+  sites: string[]
   // The host of the stored target's URL, which the API returns in place of
   // the URL.
   urlHost?: string
   cancelHref: string
 }
 
-export function TargetForm({ initial, existing = false, urlHost, cancelHref }: Props) {
+export function TargetForm({ initial, existing = false, readOnly = false, sites, urlHost, cancelHref }: Props) {
   const form = useForm<TargetFields>({
     resolver: zodResolver(targetSchema),
     defaultValues: initial,
@@ -50,7 +55,7 @@ export function TargetForm({ initial, existing = false, urlHost, cancelHref }: P
   )
 
   return (
-    <ReadOnly.Provider value={pending}>
+    <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
         <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
           <Section title="Target">
@@ -60,6 +65,13 @@ export function TargetForm({ initial, existing = false, urlHost, cancelHref }: P
               hint={existing ? "Can't change once created." : "Endpoint alerts name the target by this key."}
               readOnly={existing}
             />
+            <SiteField
+              name="site"
+              label="Site"
+              sites={sites}
+              hint="Only this site's endpoints can send alerts to the target. Without a site, every endpoint can."
+              create={(p) => <NewSiteDialog {...p} />}
+            />
             <SelectField name="type" label="Type" options={TARGET_TYPES} />
             {type === "email" ? (
               <TextField
@@ -67,7 +79,7 @@ export function TargetForm({ initial, existing = false, urlHost, cancelHref }: P
                 label="Recipients"
                 wide
                 multiline
-                hint="Email addresses, one per line. Sent through the server under alerting.email in the config file."
+                hint="Email addresses, one per line. Sent through the server under smtp in the config file."
               />
             ) : (
               <>
@@ -79,7 +91,13 @@ export function TargetForm({ initial, existing = false, urlHost, cancelHref }: P
                   autoComplete="off"
                   optional={kept}
                   placeholder={kept && urlHost ? `https://${urlHost}/…` : undefined}
-                  hint={kept ? `${URL_HINTS[type]} The stored URL is hidden. Leave it empty to keep it.` : URL_HINTS[type]}
+                  hint={
+                    readOnly
+                      ? `${URL_HINTS[type]} The URL is hidden.`
+                      : kept
+                        ? `${URL_HINTS[type]} The stored URL is hidden. Leave it empty to keep it.`
+                        : URL_HINTS[type]
+                  }
                 />
                 {type === "webhook" && (
                   <>
@@ -108,14 +126,16 @@ export function TargetForm({ initial, existing = false, urlHost, cancelHref }: P
               <AlertDescription className="whitespace-pre-line">{error}</AlertDescription>
             </Alert>
           )}
-          <div className="flex gap-3">
-            <Button type="submit" className="seer-button" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
-            </Button>
-            <Button asChild variant="outline">
-              <a href={cancelHref}>Cancel</a>
-            </Button>
-          </div>
+          {!readOnly && (
+            <div className="flex gap-3">
+              <Button type="submit" className="seer-button" disabled={pending}>
+                {pending ? "Saving…" : "Save"}
+              </Button>
+              <Button asChild variant="outline">
+                <a href={cancelHref}>Cancel</a>
+              </Button>
+            </div>
+          )}
         </form>
       </FormProvider>
     </ReadOnly.Provider>

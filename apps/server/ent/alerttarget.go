@@ -21,6 +21,10 @@ type AlertTarget struct {
 	Key string `json:"key,omitempty"`
 	// JSON-encoded config.AlertTarget
 	Spec []byte `json:"spec,omitempty"`
+	// Key of the site whose endpoints may use it, empty for every endpoint.
+	Site string `json:"site,omitempty"`
+	// What owns the row: config sync only touches config rows, the write API only api rows.
+	Source alerttarget.Source `json:"source,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt    time.Time `json:"updated_at,omitempty"`
 	selectValues sql.SelectValues
@@ -35,7 +39,7 @@ func (*AlertTarget) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case alerttarget.FieldID:
 			values[i] = new(sql.NullInt64)
-		case alerttarget.FieldKey:
+		case alerttarget.FieldKey, alerttarget.FieldSite, alerttarget.FieldSource:
 			values[i] = new(sql.NullString)
 		case alerttarget.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -71,6 +75,18 @@ func (_m *AlertTarget) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field spec", values[i])
 			} else if value != nil {
 				_m.Spec = *value
+			}
+		case alerttarget.FieldSite:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field site", values[i])
+			} else if value.Valid {
+				_m.Site = value.String
+			}
+		case alerttarget.FieldSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value.Valid {
+				_m.Source = alerttarget.Source(value.String)
 			}
 		case alerttarget.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -119,6 +135,12 @@ func (_m *AlertTarget) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("spec=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Spec))
+	builder.WriteString(", ")
+	builder.WriteString("site=")
+	builder.WriteString(_m.Site)
+	builder.WriteString(", ")
+	builder.WriteString("source=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Source))
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))

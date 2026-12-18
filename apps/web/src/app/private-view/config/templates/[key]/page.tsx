@@ -5,6 +5,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, requireEditor, templateHref, templatesHref } from "@/lib/editor"
 import { templateOption } from "@/lib/template-form"
+import { targetOptions } from "@/lib/endpoint-form"
 import { EndpointForm } from "../../EndpointForm"
 import { NotEditor } from "../../NotEditor"
 import { DeleteTemplate } from "../DeleteTemplate"
@@ -39,7 +40,7 @@ async function EditTemplate({ params }: PageProps<"/private-view/config/template
         initial={templateOption(template).fields}
         existing
         template
-        targets={targets.map((t) => t.key)}
+        targets={targetOptions(targets)}
         sites={[]}
         cancelHref={templatesHref(base)}
       />

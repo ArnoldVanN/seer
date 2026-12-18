@@ -64,6 +64,11 @@ func Spec(v []byte) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldEQ(FieldSpec, v))
 }
 
+// Site applies equality check predicate on the "site" field. It's identical to SiteEQ.
+func Site(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEQ(FieldSite, v))
+}
+
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldEQ(FieldUpdatedAt, v))
@@ -172,6 +177,91 @@ func SpecLT(v []byte) predicate.AlertTarget {
 // SpecLTE applies the LTE predicate on the "spec" field.
 func SpecLTE(v []byte) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldLTE(FieldSpec, v))
+}
+
+// SiteEQ applies the EQ predicate on the "site" field.
+func SiteEQ(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEQ(FieldSite, v))
+}
+
+// SiteNEQ applies the NEQ predicate on the "site" field.
+func SiteNEQ(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNEQ(FieldSite, v))
+}
+
+// SiteIn applies the In predicate on the "site" field.
+func SiteIn(vs ...string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldIn(FieldSite, vs...))
+}
+
+// SiteNotIn applies the NotIn predicate on the "site" field.
+func SiteNotIn(vs ...string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNotIn(FieldSite, vs...))
+}
+
+// SiteGT applies the GT predicate on the "site" field.
+func SiteGT(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldGT(FieldSite, v))
+}
+
+// SiteGTE applies the GTE predicate on the "site" field.
+func SiteGTE(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldGTE(FieldSite, v))
+}
+
+// SiteLT applies the LT predicate on the "site" field.
+func SiteLT(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldLT(FieldSite, v))
+}
+
+// SiteLTE applies the LTE predicate on the "site" field.
+func SiteLTE(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldLTE(FieldSite, v))
+}
+
+// SiteContains applies the Contains predicate on the "site" field.
+func SiteContains(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldContains(FieldSite, v))
+}
+
+// SiteHasPrefix applies the HasPrefix predicate on the "site" field.
+func SiteHasPrefix(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldHasPrefix(FieldSite, v))
+}
+
+// SiteHasSuffix applies the HasSuffix predicate on the "site" field.
+func SiteHasSuffix(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldHasSuffix(FieldSite, v))
+}
+
+// SiteEqualFold applies the EqualFold predicate on the "site" field.
+func SiteEqualFold(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEqualFold(FieldSite, v))
+}
+
+// SiteContainsFold applies the ContainsFold predicate on the "site" field.
+func SiteContainsFold(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldContainsFold(FieldSite, v))
+}
+
+// SourceEQ applies the EQ predicate on the "source" field.
+func SourceEQ(v Source) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEQ(FieldSource, v))
+}
+
+// SourceNEQ applies the NEQ predicate on the "source" field.
+func SourceNEQ(v Source) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNEQ(FieldSource, v))
+}
+
+// SourceIn applies the In predicate on the "source" field.
+func SourceIn(vs ...Source) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldIn(FieldSource, vs...))
+}
+
+// SourceNotIn applies the NotIn predicate on the "source" field.
+func SourceNotIn(vs ...Source) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNotIn(FieldSource, vs...))
 }
 
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.

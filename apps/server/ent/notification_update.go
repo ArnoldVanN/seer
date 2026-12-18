@@ -46,16 +46,16 @@ func (_u *NotificationUpdate) SetNillableEndpointID(v *int) *NotificationUpdate 
 	return _u
 }
 
-// SetAlertType sets the "alert_type" field.
-func (_u *NotificationUpdate) SetAlertType(v string) *NotificationUpdate {
-	_u.mutation.SetAlertType(v)
+// SetTarget sets the "target" field.
+func (_u *NotificationUpdate) SetTarget(v string) *NotificationUpdate {
+	_u.mutation.SetTarget(v)
 	return _u
 }
 
-// SetNillableAlertType sets the "alert_type" field if the given value is not nil.
-func (_u *NotificationUpdate) SetNillableAlertType(v *string) *NotificationUpdate {
+// SetNillableTarget sets the "target" field if the given value is not nil.
+func (_u *NotificationUpdate) SetNillableTarget(v *string) *NotificationUpdate {
 	if v != nil {
-		_u.SetAlertType(*v)
+		_u.SetTarget(*v)
 	}
 	return _u
 }
@@ -190,8 +190,8 @@ func (_u *NotificationUpdate) sqlSave(ctx context.Context) (_node int, err error
 			}
 		}
 	}
-	if value, ok := _u.mutation.AlertType(); ok {
-		_spec.SetField(notification.FieldAlertType, field.TypeString, value)
+	if value, ok := _u.mutation.Target(); ok {
+		_spec.SetField(notification.FieldTarget, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Event(); ok {
 		_spec.SetField(notification.FieldEvent, field.TypeJSON, value)
@@ -278,16 +278,16 @@ func (_u *NotificationUpdateOne) SetNillableEndpointID(v *int) *NotificationUpda
 	return _u
 }
 
-// SetAlertType sets the "alert_type" field.
-func (_u *NotificationUpdateOne) SetAlertType(v string) *NotificationUpdateOne {
-	_u.mutation.SetAlertType(v)
+// SetTarget sets the "target" field.
+func (_u *NotificationUpdateOne) SetTarget(v string) *NotificationUpdateOne {
+	_u.mutation.SetTarget(v)
 	return _u
 }
 
-// SetNillableAlertType sets the "alert_type" field if the given value is not nil.
-func (_u *NotificationUpdateOne) SetNillableAlertType(v *string) *NotificationUpdateOne {
+// SetNillableTarget sets the "target" field if the given value is not nil.
+func (_u *NotificationUpdateOne) SetNillableTarget(v *string) *NotificationUpdateOne {
 	if v != nil {
-		_u.SetAlertType(*v)
+		_u.SetTarget(*v)
 	}
 	return _u
 }
@@ -452,8 +452,8 @@ func (_u *NotificationUpdateOne) sqlSave(ctx context.Context) (_node *Notificati
 			}
 		}
 	}
-	if value, ok := _u.mutation.AlertType(); ok {
-		_spec.SetField(notification.FieldAlertType, field.TypeString, value)
+	if value, ok := _u.mutation.Target(); ok {
+		_spec.SetField(notification.FieldTarget, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Event(); ok {
 		_spec.SetField(notification.FieldEvent, field.TypeJSON, value)

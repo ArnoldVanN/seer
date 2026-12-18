@@ -18,7 +18,7 @@ import (
 )
 
 var ev = Event{
-	Kind: Triggered, AlertType: "x", EndpointKey: "api", EndpointName: "API", Site: "acme",
+	Kind: Triggered, Target: "x", EndpointKey: "api", EndpointName: "API", Site: "acme",
 	Description: "Paging the API team", Error: "status 500", At: time.Date(2026, 10, 29, 8, 0, 0, 0, time.UTC),
 	URL: "https://api.acme.test/health", FailedConditions: []string{"[STATUS] (500) == 200"}, Failures: 3,
 }
@@ -48,7 +48,7 @@ func capture(t *testing.T, status int) (string, func() (http.Header, map[string]
 
 func TestWebhook(t *testing.T) {
 	url, got := capture(t, http.StatusOK)
-	w := &webhook{cfg: config.Webhook{URL: url, Method: "PUT", Headers: map[string]string{"Authorization": "Bearer s3cret"}}}
+	w := &webhook{method: "PUT", url: url, headers: map[string]string{"Authorization": "Bearer s3cret"}}
 	if err := w.Notify(context.Background(), ev); err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func smtpServer(t *testing.T) (string, int, <-chan []string) {
 
 func TestEmail(t *testing.T) {
 	host, port, got := smtpServer(t)
-	m := &email{cfg: config.Email{Host: host, Port: port, From: "Seer <seer@acme.test>", To: []string{"ops@acme.test", "Dev <dev@acme.test>"}}}
+	m := &email{smtp: config.SMTP{Host: host, Port: port, From: "Seer <seer@acme.test>"}, to: []string{"ops@acme.test", "Dev <dev@acme.test>"}}
 	if err := m.Notify(context.Background(), ev); err != nil {
 		t.Fatal(err)
 	}
@@ -198,6 +198,7 @@ func TestDispatcherRetriesInOrder(t *testing.T) {
 	ctx := context.Background()
 	firstBackoff = time.Millisecond
 	ep := d.Ent.Endpoint.Create().SetKey("api").SetName("API").SetType("http").SetIntervalSeconds(60).SetSpec([]byte("{}")).SaveX(ctx)
+	d.Ent.AlertTarget.Create().SetKey("x").SetSpec([]byte(`{"type":"test"}`)).ExecX(ctx)
 
 	resolved := ev
 	resolved.Kind = Resolved
@@ -205,7 +206,7 @@ func TestDispatcherRetriesInOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := Enqueue(ctx, tx, ep.ID, []Event{ev, resolved, {AlertType: "unconfigured"}}); err != nil {
+	if err := Enqueue(ctx, tx, ep.ID, []Event{ev, resolved}); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.Commit(); err != nil {
@@ -213,8 +214,8 @@ func TestDispatcherRetriesInOrder(t *testing.T) {
 	}
 
 	f := &flaky{fails: 2}
-	disp := New(d, config.Alerting{})
-	disp.Register("x", f)
+	disp := New(d, nil)
+	disp.Register("test", f)
 
 	// While another worker holds the trigger, the resolve must wait for it.
 	other, err := d.SQL.BeginTx(ctx, nil)
@@ -239,9 +240,8 @@ func TestDispatcherRetriesInOrder(t *testing.T) {
 	if len(f.got) != 2 || f.got[0] != Triggered || f.got[1] != Resolved {
 		t.Errorf("delivered %v, want [triggered resolved]", f.got)
 	}
-	types, err := d.Ent.Notification.Query().Select("alert_type").Strings(ctx)
-	if err != nil || len(types) != 1 || types[0] != "unconfigured" {
-		t.Errorf("left in queue: %v, %v; want only the unconfigured one", types, err)
+	if n := d.Ent.Notification.Query().CountX(ctx); n != 0 {
+		t.Errorf("%d notifications left in the queue, want 0", n)
 	}
 }
 
@@ -267,12 +267,11 @@ func TestDispatcherSendsToAlertTargets(t *testing.T) {
 	if err := tx.Commit(); err != nil {
 		t.Fatal(err)
 	}
-	if types := d.Ent.Notification.Query().Select("alert_type").StringsX(ctx); len(types) != 2 || types[0] != "target:org-42" {
-		t.Fatalf("queued as %v, want target routes", types)
+	if targets := d.Ent.Notification.Query().Select("target").StringsX(ctx); len(targets) != 2 || targets[0] != "org-42" {
+		t.Fatalf("queued for %v, want the targets' keys", targets)
 	}
 
-	// A replica with no providers in its config still sends to targets.
-	disp := New(d, config.Alerting{})
+	disp := New(d, nil)
 	for range 2 {
 		if sent, err := disp.sendNext(ctx); err != nil || !sent {
 			t.Fatalf("sendNext = %v, %v", sent, err)
@@ -282,7 +281,7 @@ func TestDispatcherSendsToAlertTargets(t *testing.T) {
 	if h.Get("X-Org") != "42" || h.Get("X-Method") != "POST" {
 		t.Errorf("headers = %v, want the target's, with POST", h)
 	}
-	if body["alertType"] != "webhook" || body["target"] != "org-42" || body["endpointKey"] != "fleet" {
+	if body["target"] != "org-42" || body["endpointKey"] != "fleet" {
 		t.Errorf("body = %v", body)
 	}
 	if n := d.Ent.Notification.Query().CountX(ctx); n != 0 {

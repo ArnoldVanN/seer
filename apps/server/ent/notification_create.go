@@ -30,9 +30,9 @@ func (_c *NotificationCreate) SetEndpointID(v int) *NotificationCreate {
 	return _c
 }
 
-// SetAlertType sets the "alert_type" field.
-func (_c *NotificationCreate) SetAlertType(v string) *NotificationCreate {
-	_c.mutation.SetAlertType(v)
+// SetTarget sets the "target" field.
+func (_c *NotificationCreate) SetTarget(v string) *NotificationCreate {
+	_c.mutation.SetTarget(v)
 	return _c
 }
 
@@ -167,8 +167,8 @@ func (_c *NotificationCreate) check() error {
 	if _, ok := _c.mutation.EndpointID(); !ok {
 		return &ValidationError{Name: "endpoint_id", err: errors.New(`ent: missing required field "Notification.endpoint_id"`)}
 	}
-	if _, ok := _c.mutation.AlertType(); !ok {
-		return &ValidationError{Name: "alert_type", err: errors.New(`ent: missing required field "Notification.alert_type"`)}
+	if _, ok := _c.mutation.Target(); !ok {
+		return &ValidationError{Name: "target", err: errors.New(`ent: missing required field "Notification.target"`)}
 	}
 	if _, ok := _c.mutation.Event(); !ok {
 		return &ValidationError{Name: "event", err: errors.New(`ent: missing required field "Notification.event"`)}
@@ -221,9 +221,9 @@ func (_c *NotificationCreate) createSpec() (*Notification, *sqlgraph.CreateSpec)
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.AlertType(); ok {
-		_spec.SetField(notification.FieldAlertType, field.TypeString, value)
-		_node.AlertType = value
+	if value, ok := _c.mutation.Target(); ok {
+		_spec.SetField(notification.FieldTarget, field.TypeString, value)
+		_node.Target = value
 	}
 	if value, ok := _c.mutation.Event(); ok {
 		_spec.SetField(notification.FieldEvent, field.TypeJSON, value)
@@ -326,15 +326,15 @@ func (u *NotificationUpsert) UpdateEndpointID() *NotificationUpsert {
 	return u
 }
 
-// SetAlertType sets the "alert_type" field.
-func (u *NotificationUpsert) SetAlertType(v string) *NotificationUpsert {
-	u.Set(notification.FieldAlertType, v)
+// SetTarget sets the "target" field.
+func (u *NotificationUpsert) SetTarget(v string) *NotificationUpsert {
+	u.Set(notification.FieldTarget, v)
 	return u
 }
 
-// UpdateAlertType sets the "alert_type" field to the value that was provided on create.
-func (u *NotificationUpsert) UpdateAlertType() *NotificationUpsert {
-	u.SetExcluded(notification.FieldAlertType)
+// UpdateTarget sets the "target" field to the value that was provided on create.
+func (u *NotificationUpsert) UpdateTarget() *NotificationUpsert {
+	u.SetExcluded(notification.FieldTarget)
 	return u
 }
 
@@ -457,17 +457,17 @@ func (u *NotificationUpsertOne) UpdateEndpointID() *NotificationUpsertOne {
 	})
 }
 
-// SetAlertType sets the "alert_type" field.
-func (u *NotificationUpsertOne) SetAlertType(v string) *NotificationUpsertOne {
+// SetTarget sets the "target" field.
+func (u *NotificationUpsertOne) SetTarget(v string) *NotificationUpsertOne {
 	return u.Update(func(s *NotificationUpsert) {
-		s.SetAlertType(v)
+		s.SetTarget(v)
 	})
 }
 
-// UpdateAlertType sets the "alert_type" field to the value that was provided on create.
-func (u *NotificationUpsertOne) UpdateAlertType() *NotificationUpsertOne {
+// UpdateTarget sets the "target" field to the value that was provided on create.
+func (u *NotificationUpsertOne) UpdateTarget() *NotificationUpsertOne {
 	return u.Update(func(s *NotificationUpsert) {
-		s.UpdateAlertType()
+		s.UpdateTarget()
 	})
 }
 
@@ -765,17 +765,17 @@ func (u *NotificationUpsertBulk) UpdateEndpointID() *NotificationUpsertBulk {
 	})
 }
 
-// SetAlertType sets the "alert_type" field.
-func (u *NotificationUpsertBulk) SetAlertType(v string) *NotificationUpsertBulk {
+// SetTarget sets the "target" field.
+func (u *NotificationUpsertBulk) SetTarget(v string) *NotificationUpsertBulk {
 	return u.Update(func(s *NotificationUpsert) {
-		s.SetAlertType(v)
+		s.SetTarget(v)
 	})
 }
 
-// UpdateAlertType sets the "alert_type" field to the value that was provided on create.
-func (u *NotificationUpsertBulk) UpdateAlertType() *NotificationUpsertBulk {
+// UpdateTarget sets the "target" field to the value that was provided on create.
+func (u *NotificationUpsertBulk) UpdateTarget() *NotificationUpsertBulk {
 	return u.Update(func(s *NotificationUpsert) {
-		s.UpdateAlertType()
+		s.UpdateTarget()
 	})
 }
 

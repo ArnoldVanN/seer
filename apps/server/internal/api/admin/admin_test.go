@@ -62,13 +62,16 @@ func TestAdmin(t *testing.T) {
 	ctx := context.Background()
 
 	cfg, err := config.Parse([]byte(`
-alerting:
-  webhook: { url: "https://hooks.test" }
+alertTargets:
+  - { key: hook, type: webhook, url: "https://hooks.test" }
 endpoints:
   - { key: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
 dashboards: [{ key: main, sections: [{ endpoints: [web] }] }]
 sites:
-  - { key: main, hosts: [status.aquila.test], dashboards: [main] }
+  - key: main
+    hosts: [status.aquila.test]
+    dashboards: [main]
+    alertTargets: [{ key: main-chat, type: discord, url: "https://discord.test/main" }]
 maintenance:
   - { key: past, endpoints: [web], start: "2020-01-01T00:00:00Z", end: "2020-01-02T00:00:00Z" }
   - { key: short, endpoints: [web], start: "2020-01-01T00:00:00Z", duration: 2h }
@@ -83,7 +86,7 @@ maintenance:
 	st := sites.New(d, cfg.UI)
 	mux := http.NewServeMux()
 	mux.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: st},
+		&admin.Service{DB: d, SMTP: cfg.SMTP, Sites: st},
 		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil, users.Editor)),
 	))
 	pub := http.NewServeMux()
@@ -252,7 +255,9 @@ maintenance:
 		for name, ep := range map[string]*adminv1.Endpoint{
 			"bad key":            {Key: "Bad Key"},
 			"http without check": {Key: "x", Url: "https://x.test"},
-			"unconfigured alert": {Key: "x", Alerts: []*adminv1.Alert{{Type: "slack"}}},
+			"unknown target":     {Key: "x", Alerts: []*adminv1.Alert{{Target: "nope"}}},
+			"no target":          {Key: "x", Alerts: []*adminv1.Alert{{}}},
+			"other site target":  {Key: "x", Site: "other", Alerts: []*adminv1.Alert{{Target: "main-chat"}}},
 		} {
 			_, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: ep}))
 			if code(err) != connect.CodeInvalidArgument {
@@ -277,7 +282,7 @@ maintenance:
 		put, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{
 			Key: "aq-1-eu", Name: "EU servers", Site: "aq-1",
 			Interval: durationpb.New(time.Minute),
-			Alerts:   []*adminv1.Alert{{Type: "webhook"}},
+			Alerts:   []*adminv1.Alert{{Target: "hook"}},
 		}}))
 		if err != nil {
 			t.Fatal(err)
@@ -411,15 +416,59 @@ maintenance:
 		}})); err != nil {
 			t.Fatal(err)
 		}
-		if err := withAlert(&adminv1.Alert{Type: "webhook", Target: "aq-2-slack"}); code(err) != connect.CodeInvalidArgument {
-			t.Errorf("type and target: %v, want invalid argument", err)
+		if err := withAlert(&adminv1.Alert{Target: "main-chat"}); code(err) != connect.CodeInvalidArgument {
+			t.Errorf("another site's target: %v, want invalid argument", err)
 		}
 		if err := withAlert(&adminv1.Alert{Target: "aq-2-slack"}); err != nil {
 			t.Errorf("known target: %v", err)
 		}
 		list, err := c.ListAlertTargets(ctx, connect.NewRequest(&adminv1.ListAlertTargetsRequest{}))
-		if err != nil || len(list.Msg.Targets) != 1 || list.Msg.Targets[0].Key != "aq-2-slack" || list.Msg.Targets[0].Type != "slack" {
-			t.Errorf("targets = %v, %v", list.Msg.GetTargets(), err)
+		want := []string{"hook config ", "main-chat config main", "aq-2-slack api "}
+		var items []string
+		for _, it := range list.Msg.GetTargets() {
+			src := map[adminv1.Source]string{adminv1.Source_SOURCE_CONFIG: "config", adminv1.Source_SOURCE_API: "api"}[it.Source]
+			items = append(items, it.Key+" "+src+" "+it.Site)
+		}
+		slices.Sort(want)
+		if err != nil || !slices.Equal(items, want) {
+			t.Errorf("targets = %v, %v, want %v", items, err, want)
+		}
+
+		// aq-2-eu sends to aq-2-slack, so it can only move to site aq-2.
+		moveSlack := func(site string) error {
+			_, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{
+				Key: "aq-2-slack", Site: site, Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{}},
+			}}))
+			return err
+		}
+		if err := moveSlack("aq-3"); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("site that strands an endpoint: %v, want failed precondition", err)
+		}
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-2-eu"})); err != nil {
+			t.Fatal(err)
+		}
+		if err := moveSlack("aq-3"); err != nil {
+			t.Errorf("site that only a deleted endpoint conflicts with: %v", err)
+		}
+		if err := moveSlack("aq-2"); err != nil {
+			t.Errorf("endpoint's own site: %v", err)
+		}
+		if err := withAlert(&adminv1.Alert{Target: "aq-2-slack"}); err != nil {
+			t.Errorf("own site's target: %v", err)
+		}
+
+		_, err = c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{
+			Key: "hook", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://evil.test"}},
+		}}))
+		if code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("put over a config target: %v, want failed precondition", err)
+		}
+		if _, err := c.DeleteAlertTarget(ctx, connect.NewRequest(&adminv1.DeleteAlertTargetRequest{Key: "hook"})); code(err) != connect.CodeFailedPrecondition {
+			t.Errorf("delete a config target: %v, want failed precondition", err)
+		}
+		cfgHook, err := c.GetAlertTarget(ctx, connect.NewRequest(&adminv1.GetAlertTargetRequest{Key: "hook"}))
+		if err != nil || cfgHook.Msg.Source != adminv1.Source_SOURCE_CONFIG || cfgHook.Msg.Target.GetWebhook().GetUrl() != "" || cfgHook.Msg.UrlHost != "hooks.test" {
+			t.Errorf("get config target = %v, %v, want config source and no URL", cfgHook.Msg, err)
 		}
 		got, err := c.GetAlertTarget(ctx, connect.NewRequest(&adminv1.GetAlertTargetRequest{Key: "aq-2-slack"}))
 		if err != nil || got.Msg.Target.GetSlack() == nil || got.Msg.Target.GetSlack().GetWebhookUrl() != "" || got.Msg.UrlHost != "hooks.slack.test" {
@@ -682,7 +731,7 @@ dashboards: [{ key: main, sections: [{ endpoints: [web, cron] }] }]
 	signed := &auth.Signed{Secret: secret, Sessions: sessions, Users: people}
 	mux := http.NewServeMux()
 	mux.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, Alerting: cfg.Alerting, Sites: sites.New(d, cfg.UI)},
+		&admin.Service{DB: d, SMTP: cfg.SMTP, Sites: sites.New(d, cfg.UI)},
 		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, signed, users.Editor)),
 	))
 	srv := httptest.NewServer(mux)
