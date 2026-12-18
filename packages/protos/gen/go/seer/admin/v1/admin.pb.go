@@ -88,9 +88,10 @@ type Item struct {
 	Enabled bool `protobuf:"varint,4,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// Endpoints only.
 	Paused bool `protobuf:"varint,5,opt,name=paused,proto3" json:"paused,omitempty"`
-	// An endpoint's name or a dashboard's title.
+	// An endpoint's name, or a dashboard's or maintenance window's title.
 	Name string `protobuf:"bytes,6,opt,name=name,proto3" json:"name,omitempty"`
-	// Endpoints only: http, tcp, push, …
+	// An endpoint's type (http, tcp, push, …), or an alert target's (webhook,
+	// slack, discord or email).
 	Type string `protobuf:"bytes,7,opt,name=type,proto3" json:"type,omitempty"`
 	// Dashboards only.
 	Visibility v1.Visibility `protobuf:"varint,8,opt,name=visibility,proto3,enum=seer.common.v1.Visibility" json:"visibility,omitempty"`
@@ -2977,8 +2978,13 @@ func (x *GetCheckTemplateResponse) GetTemplate() *CheckTemplate {
 }
 
 type PutAlertTargetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Target        *AlertTarget           `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// An empty URL, or an empty header value, keeps the stored target's value
+	// when the type is unchanged.
+	Target *AlertTarget `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	// Fails with ALREADY_EXISTS instead of replacing a target with the same
+	// key.
+	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3018,6 +3024,13 @@ func (x *PutAlertTargetRequest) GetTarget() *AlertTarget {
 		return x.Target
 	}
 	return nil
+}
+
+func (x *PutAlertTargetRequest) GetCreateOnly() bool {
+	if x != nil {
+		return x.CreateOnly
+	}
+	return false
 }
 
 type PutAlertTargetResponse struct {
@@ -3224,6 +3237,106 @@ func (x *ListAlertTargetsResponse) GetTargets() []*Item {
 	return nil
 }
 
+type GetAlertTargetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAlertTargetRequest) Reset() {
+	*x = GetAlertTargetRequest{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAlertTargetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAlertTargetRequest) ProtoMessage() {}
+
+func (x *GetAlertTargetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAlertTargetRequest.ProtoReflect.Descriptor instead.
+func (*GetAlertTargetRequest) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *GetAlertTargetRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+type GetAlertTargetResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Without the target's secrets, so its URL and header values are empty. A
+	// put that leaves them empty keeps the stored values.
+	Target *AlertTarget `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	// The host the target's URL points to, for a webhook, Slack or Discord
+	// target.
+	UrlHost       string `protobuf:"bytes,2,opt,name=url_host,json=urlHost,proto3" json:"url_host,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAlertTargetResponse) Reset() {
+	*x = GetAlertTargetResponse{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAlertTargetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAlertTargetResponse) ProtoMessage() {}
+
+func (x *GetAlertTargetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAlertTargetResponse.ProtoReflect.Descriptor instead.
+func (*GetAlertTargetResponse) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *GetAlertTargetResponse) GetTarget() *AlertTarget {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *GetAlertTargetResponse) GetUrlHost() string {
+	if x != nil {
+		return x.UrlHost
+	}
+	return ""
+}
+
 // Planned maintenance for some endpoints. Their checks keep running, but
 // results inside the window don't count toward uptime, don't change status
 // and don't alert, and dashboards show the endpoints as under maintenance.
@@ -3249,7 +3362,7 @@ type MaintenanceWindow struct {
 
 func (x *MaintenanceWindow) Reset() {
 	*x = MaintenanceWindow{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[54]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3261,7 +3374,7 @@ func (x *MaintenanceWindow) String() string {
 func (*MaintenanceWindow) ProtoMessage() {}
 
 func (x *MaintenanceWindow) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[54]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3274,7 +3387,7 @@ func (x *MaintenanceWindow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaintenanceWindow.ProtoReflect.Descriptor instead.
 func (*MaintenanceWindow) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{54}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *MaintenanceWindow) GetKey() string {
@@ -3365,7 +3478,7 @@ type OnceSchedule struct {
 
 func (x *OnceSchedule) Reset() {
 	*x = OnceSchedule{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[55]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3377,7 +3490,7 @@ func (x *OnceSchedule) String() string {
 func (*OnceSchedule) ProtoMessage() {}
 
 func (x *OnceSchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[55]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3390,7 +3503,7 @@ func (x *OnceSchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnceSchedule.ProtoReflect.Descriptor instead.
 func (*OnceSchedule) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{55}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *OnceSchedule) GetStart() *timestamppb.Timestamp {
@@ -3423,7 +3536,7 @@ type WeeklySchedule struct {
 
 func (x *WeeklySchedule) Reset() {
 	*x = WeeklySchedule{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[56]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3435,7 +3548,7 @@ func (x *WeeklySchedule) String() string {
 func (*WeeklySchedule) ProtoMessage() {}
 
 func (x *WeeklySchedule) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[56]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3448,7 +3561,7 @@ func (x *WeeklySchedule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WeeklySchedule.ProtoReflect.Descriptor instead.
 func (*WeeklySchedule) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{56}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *WeeklySchedule) GetDays() []string {
@@ -3480,15 +3593,18 @@ func (x *WeeklySchedule) GetTimezone() string {
 }
 
 type PutMaintenanceWindowRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Window        *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Window *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	// Fails with ALREADY_EXISTS instead of replacing a window with the same
+	// key, from the config file or the API.
+	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PutMaintenanceWindowRequest) Reset() {
 	*x = PutMaintenanceWindowRequest{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[57]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3616,7 @@ func (x *PutMaintenanceWindowRequest) String() string {
 func (*PutMaintenanceWindowRequest) ProtoMessage() {}
 
 func (x *PutMaintenanceWindowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[57]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3629,7 @@ func (x *PutMaintenanceWindowRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutMaintenanceWindowRequest.ProtoReflect.Descriptor instead.
 func (*PutMaintenanceWindowRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{57}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *PutMaintenanceWindowRequest) GetWindow() *MaintenanceWindow {
@@ -3521,6 +3637,13 @@ func (x *PutMaintenanceWindowRequest) GetWindow() *MaintenanceWindow {
 		return x.Window
 	}
 	return nil
+}
+
+func (x *PutMaintenanceWindowRequest) GetCreateOnly() bool {
+	if x != nil {
+		return x.CreateOnly
+	}
+	return false
 }
 
 type PutMaintenanceWindowResponse struct {
@@ -3532,7 +3655,7 @@ type PutMaintenanceWindowResponse struct {
 
 func (x *PutMaintenanceWindowResponse) Reset() {
 	*x = PutMaintenanceWindowResponse{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[58]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3544,7 +3667,7 @@ func (x *PutMaintenanceWindowResponse) String() string {
 func (*PutMaintenanceWindowResponse) ProtoMessage() {}
 
 func (x *PutMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[58]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3557,7 +3680,7 @@ func (x *PutMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutMaintenanceWindowResponse.ProtoReflect.Descriptor instead.
 func (*PutMaintenanceWindowResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{58}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *PutMaintenanceWindowResponse) GetWindow() *MaintenanceWindow {
@@ -3576,7 +3699,7 @@ type DeleteMaintenanceWindowRequest struct {
 
 func (x *DeleteMaintenanceWindowRequest) Reset() {
 	*x = DeleteMaintenanceWindowRequest{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[59]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3588,7 +3711,7 @@ func (x *DeleteMaintenanceWindowRequest) String() string {
 func (*DeleteMaintenanceWindowRequest) ProtoMessage() {}
 
 func (x *DeleteMaintenanceWindowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[59]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3601,7 +3724,7 @@ func (x *DeleteMaintenanceWindowRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMaintenanceWindowRequest.ProtoReflect.Descriptor instead.
 func (*DeleteMaintenanceWindowRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{59}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *DeleteMaintenanceWindowRequest) GetKey() string {
@@ -3619,7 +3742,7 @@ type DeleteMaintenanceWindowResponse struct {
 
 func (x *DeleteMaintenanceWindowResponse) Reset() {
 	*x = DeleteMaintenanceWindowResponse{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[60]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3631,7 +3754,7 @@ func (x *DeleteMaintenanceWindowResponse) String() string {
 func (*DeleteMaintenanceWindowResponse) ProtoMessage() {}
 
 func (x *DeleteMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[60]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3644,7 +3767,7 @@ func (x *DeleteMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMaintenanceWindowResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMaintenanceWindowResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{60}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{62}
 }
 
 type ListMaintenanceWindowsRequest struct {
@@ -3655,7 +3778,7 @@ type ListMaintenanceWindowsRequest struct {
 
 func (x *ListMaintenanceWindowsRequest) Reset() {
 	*x = ListMaintenanceWindowsRequest{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[61]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3667,7 +3790,7 @@ func (x *ListMaintenanceWindowsRequest) String() string {
 func (*ListMaintenanceWindowsRequest) ProtoMessage() {}
 
 func (x *ListMaintenanceWindowsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[61]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3680,7 +3803,7 @@ func (x *ListMaintenanceWindowsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMaintenanceWindowsRequest.ProtoReflect.Descriptor instead.
 func (*ListMaintenanceWindowsRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{61}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{63}
 }
 
 type ListMaintenanceWindowsResponse struct {
@@ -3692,7 +3815,7 @@ type ListMaintenanceWindowsResponse struct {
 
 func (x *ListMaintenanceWindowsResponse) Reset() {
 	*x = ListMaintenanceWindowsResponse{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[62]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3704,7 +3827,7 @@ func (x *ListMaintenanceWindowsResponse) String() string {
 func (*ListMaintenanceWindowsResponse) ProtoMessage() {}
 
 func (x *ListMaintenanceWindowsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[62]
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3717,7 +3840,7 @@ func (x *ListMaintenanceWindowsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMaintenanceWindowsResponse.ProtoReflect.Descriptor instead.
 func (*ListMaintenanceWindowsResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{62}
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListMaintenanceWindowsResponse) GetWindows() []*Item {
@@ -3725,6 +3848,102 @@ func (x *ListMaintenanceWindowsResponse) GetWindows() []*Item {
 		return x.Windows
 	}
 	return nil
+}
+
+type GetMaintenanceWindowRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMaintenanceWindowRequest) Reset() {
+	*x = GetMaintenanceWindowRequest{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMaintenanceWindowRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMaintenanceWindowRequest) ProtoMessage() {}
+
+func (x *GetMaintenanceWindowRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMaintenanceWindowRequest.ProtoReflect.Descriptor instead.
+func (*GetMaintenanceWindowRequest) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *GetMaintenanceWindowRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+type GetMaintenanceWindowResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Window        *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	Source        Source                 `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMaintenanceWindowResponse) Reset() {
+	*x = GetMaintenanceWindowResponse{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMaintenanceWindowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMaintenanceWindowResponse) ProtoMessage() {}
+
+func (x *GetMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMaintenanceWindowResponse.ProtoReflect.Descriptor instead.
+func (*GetMaintenanceWindowResponse) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *GetMaintenanceWindowResponse) GetWindow() *MaintenanceWindow {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *GetMaintenanceWindowResponse) GetSource() Source {
+	if x != nil {
+		return x.Source
+	}
+	return Source_SOURCE_UNSPECIFIED
 }
 
 var File_seer_admin_v1_admin_proto protoreflect.FileDescriptor
@@ -3939,9 +4158,11 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x17GetCheckTemplateRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\"T\n" +
 	"\x18GetCheckTemplateResponse\x128\n" +
-	"\btemplate\x18\x01 \x01(\v2\x1c.seer.admin.v1.CheckTemplateR\btemplate\"K\n" +
+	"\btemplate\x18\x01 \x01(\v2\x1c.seer.admin.v1.CheckTemplateR\btemplate\"l\n" +
 	"\x15PutAlertTargetRequest\x122\n" +
-	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\"L\n" +
+	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x1f\n" +
+	"\vcreate_only\x18\x02 \x01(\bR\n" +
+	"createOnly\"L\n" +
 	"\x16PutAlertTargetResponse\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\",\n" +
 	"\x18DeleteAlertTargetRequest\x12\x10\n" +
@@ -3949,7 +4170,12 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x19DeleteAlertTargetResponse\"\x19\n" +
 	"\x17ListAlertTargetsRequest\"I\n" +
 	"\x18ListAlertTargetsResponse\x12-\n" +
-	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\"\x8e\x02\n" +
+	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\")\n" +
+	"\x15GetAlertTargetRequest\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"g\n" +
+	"\x16GetAlertTargetResponse\x122\n" +
+	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x19\n" +
+	"\burl_host\x18\x02 \x01(\tR\aurlHost\"\x8e\x02\n" +
 	"\x11MaintenanceWindow\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -3967,9 +4193,11 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x04days\x18\x01 \x03(\tR\x04days\x12\x14\n" +
 	"\x05start\x18\x02 \x01(\tR\x05start\x125\n" +
 	"\bduration\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\bduration\x12\x1a\n" +
-	"\btimezone\x18\x04 \x01(\tR\btimezone\"W\n" +
+	"\btimezone\x18\x04 \x01(\tR\btimezone\"x\n" +
 	"\x1bPutMaintenanceWindowRequest\x128\n" +
-	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\"X\n" +
+	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12\x1f\n" +
+	"\vcreate_only\x18\x02 \x01(\bR\n" +
+	"createOnly\"X\n" +
 	"\x1cPutMaintenanceWindowResponse\x128\n" +
 	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\"2\n" +
 	"\x1eDeleteMaintenanceWindowRequest\x12\x10\n" +
@@ -3977,12 +4205,17 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x1fDeleteMaintenanceWindowResponse\"\x1f\n" +
 	"\x1dListMaintenanceWindowsRequest\"O\n" +
 	"\x1eListMaintenanceWindowsResponse\x12-\n" +
-	"\awindows\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\awindows*C\n" +
+	"\awindows\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\awindows\"/\n" +
+	"\x1bGetMaintenanceWindowRequest\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\x87\x01\n" +
+	"\x1cGetMaintenanceWindowResponse\x128\n" +
+	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12-\n" +
+	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source*C\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_CONFIG\x10\x01\x12\x0e\n" +
 	"\n" +
-	"SOURCE_API\x10\x022\xd0\x10\n" +
+	"SOURCE_API\x10\x022\xa0\x12\n" +
 	"\fAdminService\x12H\n" +
 	"\aPutSite\x12\x1d.seer.admin.v1.PutSiteRequest\x1a\x1e.seer.admin.v1.PutSiteResponse\x12Q\n" +
 	"\n" +
@@ -3999,10 +4232,12 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\vGetEndpoint\x12!.seer.admin.v1.GetEndpointRequest\x1a\".seer.admin.v1.GetEndpointResponse\x12]\n" +
 	"\x0ePutAlertTarget\x12$.seer.admin.v1.PutAlertTargetRequest\x1a%.seer.admin.v1.PutAlertTargetResponse\x12f\n" +
 	"\x11DeleteAlertTarget\x12'.seer.admin.v1.DeleteAlertTargetRequest\x1a(.seer.admin.v1.DeleteAlertTargetResponse\x12c\n" +
-	"\x10ListAlertTargets\x12&.seer.admin.v1.ListAlertTargetsRequest\x1a'.seer.admin.v1.ListAlertTargetsResponse\x12o\n" +
+	"\x10ListAlertTargets\x12&.seer.admin.v1.ListAlertTargetsRequest\x1a'.seer.admin.v1.ListAlertTargetsResponse\x12]\n" +
+	"\x0eGetAlertTarget\x12$.seer.admin.v1.GetAlertTargetRequest\x1a%.seer.admin.v1.GetAlertTargetResponse\x12o\n" +
 	"\x14PutMaintenanceWindow\x12*.seer.admin.v1.PutMaintenanceWindowRequest\x1a+.seer.admin.v1.PutMaintenanceWindowResponse\x12x\n" +
 	"\x17DeleteMaintenanceWindow\x12-.seer.admin.v1.DeleteMaintenanceWindowRequest\x1a..seer.admin.v1.DeleteMaintenanceWindowResponse\x12u\n" +
-	"\x16ListMaintenanceWindows\x12,.seer.admin.v1.ListMaintenanceWindowsRequest\x1a-.seer.admin.v1.ListMaintenanceWindowsResponse\x12c\n" +
+	"\x16ListMaintenanceWindows\x12,.seer.admin.v1.ListMaintenanceWindowsRequest\x1a-.seer.admin.v1.ListMaintenanceWindowsResponse\x12o\n" +
+	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12c\n" +
 	"\x10PutCheckTemplate\x12&.seer.admin.v1.PutCheckTemplateRequest\x1a'.seer.admin.v1.PutCheckTemplateResponse\x12l\n" +
 	"\x13DeleteCheckTemplate\x12).seer.admin.v1.DeleteCheckTemplateRequest\x1a*.seer.admin.v1.DeleteCheckTemplateResponse\x12i\n" +
 	"\x12ListCheckTemplates\x12(.seer.admin.v1.ListCheckTemplatesRequest\x1a).seer.admin.v1.ListCheckTemplatesResponse\x12c\n" +
@@ -4023,7 +4258,7 @@ func file_seer_admin_v1_admin_proto_rawDescGZIP() []byte {
 }
 
 var file_seer_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
+var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 69)
 var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(Source)(0),                             // 0: seer.admin.v1.Source
 	(*Item)(nil),                            // 1: seer.admin.v1.Item
@@ -4080,37 +4315,41 @@ var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(*DeleteAlertTargetResponse)(nil),       // 52: seer.admin.v1.DeleteAlertTargetResponse
 	(*ListAlertTargetsRequest)(nil),         // 53: seer.admin.v1.ListAlertTargetsRequest
 	(*ListAlertTargetsResponse)(nil),        // 54: seer.admin.v1.ListAlertTargetsResponse
-	(*MaintenanceWindow)(nil),               // 55: seer.admin.v1.MaintenanceWindow
-	(*OnceSchedule)(nil),                    // 56: seer.admin.v1.OnceSchedule
-	(*WeeklySchedule)(nil),                  // 57: seer.admin.v1.WeeklySchedule
-	(*PutMaintenanceWindowRequest)(nil),     // 58: seer.admin.v1.PutMaintenanceWindowRequest
-	(*PutMaintenanceWindowResponse)(nil),    // 59: seer.admin.v1.PutMaintenanceWindowResponse
-	(*DeleteMaintenanceWindowRequest)(nil),  // 60: seer.admin.v1.DeleteMaintenanceWindowRequest
-	(*DeleteMaintenanceWindowResponse)(nil), // 61: seer.admin.v1.DeleteMaintenanceWindowResponse
-	(*ListMaintenanceWindowsRequest)(nil),   // 62: seer.admin.v1.ListMaintenanceWindowsRequest
-	(*ListMaintenanceWindowsResponse)(nil),  // 63: seer.admin.v1.ListMaintenanceWindowsResponse
-	nil,                                     // 64: seer.admin.v1.Endpoint.HeadersEntry
-	nil,                                     // 65: seer.admin.v1.WebhookTarget.HeadersEntry
-	(v1.Visibility)(0),                      // 66: seer.common.v1.Visibility
-	(*v1.Link)(nil),                         // 67: seer.common.v1.Link
-	(v1.HistoryRange)(0),                    // 68: seer.common.v1.HistoryRange
-	(*durationpb.Duration)(nil),             // 69: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),           // 70: google.protobuf.Timestamp
+	(*GetAlertTargetRequest)(nil),           // 55: seer.admin.v1.GetAlertTargetRequest
+	(*GetAlertTargetResponse)(nil),          // 56: seer.admin.v1.GetAlertTargetResponse
+	(*MaintenanceWindow)(nil),               // 57: seer.admin.v1.MaintenanceWindow
+	(*OnceSchedule)(nil),                    // 58: seer.admin.v1.OnceSchedule
+	(*WeeklySchedule)(nil),                  // 59: seer.admin.v1.WeeklySchedule
+	(*PutMaintenanceWindowRequest)(nil),     // 60: seer.admin.v1.PutMaintenanceWindowRequest
+	(*PutMaintenanceWindowResponse)(nil),    // 61: seer.admin.v1.PutMaintenanceWindowResponse
+	(*DeleteMaintenanceWindowRequest)(nil),  // 62: seer.admin.v1.DeleteMaintenanceWindowRequest
+	(*DeleteMaintenanceWindowResponse)(nil), // 63: seer.admin.v1.DeleteMaintenanceWindowResponse
+	(*ListMaintenanceWindowsRequest)(nil),   // 64: seer.admin.v1.ListMaintenanceWindowsRequest
+	(*ListMaintenanceWindowsResponse)(nil),  // 65: seer.admin.v1.ListMaintenanceWindowsResponse
+	(*GetMaintenanceWindowRequest)(nil),     // 66: seer.admin.v1.GetMaintenanceWindowRequest
+	(*GetMaintenanceWindowResponse)(nil),    // 67: seer.admin.v1.GetMaintenanceWindowResponse
+	nil,                                     // 68: seer.admin.v1.Endpoint.HeadersEntry
+	nil,                                     // 69: seer.admin.v1.WebhookTarget.HeadersEntry
+	(v1.Visibility)(0),                      // 70: seer.common.v1.Visibility
+	(*v1.Link)(nil),                         // 71: seer.common.v1.Link
+	(v1.HistoryRange)(0),                    // 72: seer.common.v1.HistoryRange
+	(*durationpb.Duration)(nil),             // 73: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),           // 74: google.protobuf.Timestamp
 }
 var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	0,  // 0: seer.admin.v1.Item.source:type_name -> seer.admin.v1.Source
-	66, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
+	70, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
 	3,  // 2: seer.admin.v1.Site.ui:type_name -> seer.admin.v1.SiteUI
-	67, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
-	66, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
+	71, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
+	70, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
 	4,  // 5: seer.admin.v1.Dashboard.sections:type_name -> seer.admin.v1.DashboardSection
-	68, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
-	67, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	69, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
-	69, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
-	64, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
+	72, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
+	71, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
+	73, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
+	73, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
+	68, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
 	10, // 11: seer.admin.v1.Endpoint.dns:type_name -> seer.admin.v1.DNSQuery
-	69, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
+	73, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
 	11, // 13: seer.admin.v1.Endpoint.alerts:type_name -> seer.admin.v1.Alert
 	7,  // 14: seer.admin.v1.Endpoint.client:type_name -> seer.admin.v1.ClientOptions
 	9,  // 15: seer.admin.v1.ClientOptions.tls:type_name -> seer.admin.v1.ClientTLS
@@ -4119,7 +4358,7 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	14, // 18: seer.admin.v1.AlertTarget.slack:type_name -> seer.admin.v1.ChatTarget
 	14, // 19: seer.admin.v1.AlertTarget.discord:type_name -> seer.admin.v1.ChatTarget
 	15, // 20: seer.admin.v1.AlertTarget.email:type_name -> seer.admin.v1.EmailTarget
-	65, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
+	69, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
 	2,  // 22: seer.admin.v1.PutSiteRequest.site:type_name -> seer.admin.v1.Site
 	2,  // 23: seer.admin.v1.PutSiteResponse.site:type_name -> seer.admin.v1.Site
 	1,  // 24: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
@@ -4143,63 +4382,70 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	12, // 42: seer.admin.v1.PutAlertTargetRequest.target:type_name -> seer.admin.v1.AlertTarget
 	12, // 43: seer.admin.v1.PutAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
 	1,  // 44: seer.admin.v1.ListAlertTargetsResponse.targets:type_name -> seer.admin.v1.Item
-	56, // 45: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
-	57, // 46: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
-	70, // 47: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
-	70, // 48: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
-	69, // 49: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
-	55, // 50: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
-	55, // 51: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	1,  // 52: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
-	16, // 53: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
-	18, // 54: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
-	20, // 55: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
-	22, // 56: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
-	24, // 57: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
-	26, // 58: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
-	28, // 59: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
-	30, // 60: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
-	32, // 61: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
-	34, // 62: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
-	36, // 63: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
-	38, // 64: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
-	49, // 65: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
-	51, // 66: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
-	53, // 67: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
-	58, // 68: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
-	60, // 69: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
-	62, // 70: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
-	41, // 71: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
-	43, // 72: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
-	45, // 73: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
-	47, // 74: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
-	17, // 75: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
-	19, // 76: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
-	21, // 77: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
-	23, // 78: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
-	25, // 79: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
-	27, // 80: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
-	29, // 81: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
-	31, // 82: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
-	33, // 83: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
-	35, // 84: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
-	37, // 85: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
-	39, // 86: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
-	50, // 87: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
-	52, // 88: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
-	54, // 89: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
-	59, // 90: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
-	61, // 91: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
-	63, // 92: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
-	42, // 93: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
-	44, // 94: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
-	46, // 95: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
-	48, // 96: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
-	75, // [75:97] is the sub-list for method output_type
-	53, // [53:75] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	12, // 45: seer.admin.v1.GetAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
+	58, // 46: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
+	59, // 47: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
+	74, // 48: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
+	74, // 49: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
+	73, // 50: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
+	57, // 51: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
+	57, // 52: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	1,  // 53: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
+	57, // 54: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	0,  // 55: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
+	16, // 56: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
+	18, // 57: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
+	20, // 58: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
+	22, // 59: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
+	24, // 60: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
+	26, // 61: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
+	28, // 62: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
+	30, // 63: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
+	32, // 64: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
+	34, // 65: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
+	36, // 66: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
+	38, // 67: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
+	49, // 68: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
+	51, // 69: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
+	53, // 70: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
+	55, // 71: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
+	60, // 72: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
+	62, // 73: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
+	64, // 74: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
+	66, // 75: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
+	41, // 76: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
+	43, // 77: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
+	45, // 78: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
+	47, // 79: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
+	17, // 80: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
+	19, // 81: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
+	21, // 82: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
+	23, // 83: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
+	25, // 84: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
+	27, // 85: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
+	29, // 86: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
+	31, // 87: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
+	33, // 88: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
+	35, // 89: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
+	37, // 90: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
+	39, // 91: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
+	50, // 92: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
+	52, // 93: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
+	54, // 94: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
+	56, // 95: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
+	61, // 96: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
+	63, // 97: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
+	65, // 98: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
+	67, // 99: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
+	42, // 100: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
+	44, // 101: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
+	46, // 102: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
+	48, // 103: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
+	80, // [80:104] is the sub-list for method output_type
+	56, // [56:80] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_admin_proto_init() }
@@ -4215,7 +4461,7 @@ func file_seer_admin_v1_admin_proto_init() {
 		(*AlertTarget_Discord)(nil),
 		(*AlertTarget_Email)(nil),
 	}
-	file_seer_admin_v1_admin_proto_msgTypes[54].OneofWrappers = []any{
+	file_seer_admin_v1_admin_proto_msgTypes[56].OneofWrappers = []any{
 		(*MaintenanceWindow_Once)(nil),
 		(*MaintenanceWindow_Weekly)(nil),
 	}
@@ -4225,7 +4471,7 @@ func file_seer_admin_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_admin_proto_rawDesc), len(file_seer_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   65,
+			NumMessages:   69,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

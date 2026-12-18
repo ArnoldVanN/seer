@@ -59,6 +59,7 @@ type TextFieldProps<T extends FieldValues> = {
   readOnly?: boolean
   autoComplete?: string
   inputMode?: "numeric"
+  type?: "datetime-local" | "time"
   onValueChange?: (v: string) => void
 }
 

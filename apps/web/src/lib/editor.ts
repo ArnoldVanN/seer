@@ -34,6 +34,18 @@ export const templateHref = (base: string, key: string) => `${templatesHref(base
 
 export const newTemplateHref = (base: string) => `${templatesHref(base)}/${NEW}`
 
+export const maintenanceHref = (base: string) => `${base}/maintenance`
+
+export const windowHref = (base: string, key: string) => `${maintenanceHref(base)}/${encodeURIComponent(key)}`
+
+export const newWindowHref = (base: string) => `${maintenanceHref(base)}/${NEW}`
+
+export const targetsHref = (base: string) => `${base}/targets`
+
+export const targetHref = (base: string, key: string) => `${targetsHref(base)}/${encodeURIComponent(key)}`
+
+export const newTargetHref = (base: string) => `${targetsHref(base)}/${NEW}`
+
 // The editor's sections, in the order the header menu and the config tabs
 // list them.
 export const CONFIG_SECTIONS = [
@@ -41,6 +53,8 @@ export const CONFIG_SECTIONS = [
   { id: "dashboards", label: "Dashboards", href: dashboardsHref },
   { id: "sites", label: "Sites", href: sitesHref },
   { id: "templates", label: "Check templates", href: templatesHref },
+  { id: "maintenance", label: "Maintenance", href: maintenanceHref },
+  { id: "targets", label: "Alert targets", href: targetsHref },
 ] as const
 
 export type ConfigSection = (typeof CONFIG_SECTIONS)[number]["id"]
@@ -82,4 +96,13 @@ export function editorError(err: unknown, noAccess = NO_EDIT_ACCESS): string {
   }
   console.error("admin API:", err)
   return "Seer's API couldn't save the change. Try again."
+}
+
+// Resolves to undefined when the item was deleted after the list it came
+// from was fetched.
+export function unlessDeleted<T>(p: Promise<T>): Promise<T | undefined> {
+  return p.catch((err) => {
+    if (err instanceof ConnectError && err.code === Code.NotFound) return undefined
+    throw err
+  })
 }

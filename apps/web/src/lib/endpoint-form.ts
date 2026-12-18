@@ -119,7 +119,7 @@ const TARGET_PREFIX = "target:"
 export function alertOptions(targets: string[]): Option[] {
   return [
     ...ALERT_TYPES,
-    ...targets.map((t) => ({ value: TARGET_PREFIX + t, label: t, description: "Alert target from the admin API" })),
+    ...targets.map((t) => ({ value: TARGET_PREFIX + t, label: t, description: "Alert target" })),
   ]
 }
 
@@ -256,7 +256,7 @@ export function fieldsToEndpoint(f: EndpointFields): Endpoint {
   })
 }
 
-function parseHeaders(s: string): Record<string, string> {
+export function parseHeaders(s: string): Record<string, string> {
   const out = new Map<string, string>()
   lines(s).forEach((l, i) => {
     const at = l.indexOf(":")

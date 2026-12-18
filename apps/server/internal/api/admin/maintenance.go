@@ -43,14 +43,17 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 	if err != nil {
 		return nil, err
 	}
-	err = s.DB.Ent.MaintenanceWindow.Create().
+	create := s.DB.Ent.MaintenanceWindow.Create().
 		SetKey(m.Key).
 		SetSpec(spec).
 		SetSite(m.Site).
-		SetSource(maintenancewindow.SourceAPI).
-		OnConflict(sql.ConflictColumns(maintenancewindow.FieldKey), sql.ResolveWithNewValues(), onlyAPI(maintenancewindow.FieldSource)).
-		Exec(ctx)
-	if err := guarded(err, "maintenance window", m.Key); err != nil {
+		SetSource(maintenancewindow.SourceAPI)
+	if req.Msg.CreateOnly {
+		err = created(create.Exec(ctx), "a maintenance window", m.Key)
+	} else {
+		err = guarded(create.OnConflict(sql.ConflictColumns(maintenancewindow.FieldKey), sql.ResolveWithNewValues(), onlyAPI(maintenancewindow.FieldSource)).Exec(ctx), "maintenance window", m.Key)
+	}
+	if err != nil {
 		return nil, err
 	}
 	return connect.NewResponse(&adminv1.PutMaintenanceWindowResponse{Window: maintenanceToProto(m)}), nil
@@ -79,9 +82,32 @@ func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request
 	}
 	resp := &adminv1.ListMaintenanceWindowsResponse{}
 	for _, r := range rows {
-		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site})
+		var m config.Maintenance
+		if err := json.Unmarshal(r.Spec, &m); err != nil {
+			return nil, fmt.Errorf("maintenance window %s: decode spec: %w", r.Key, err)
+		}
+		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Name: m.Title})
 	}
 	return connect.NewResponse(resp), nil
+}
+
+func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.GetMaintenanceWindowRequest]) (*connect.Response[adminv1.GetMaintenanceWindowResponse], error) {
+	r, err := s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(req.Msg.Key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no maintenance window %q", req.Msg.Key))
+	}
+	if err != nil {
+		return nil, err
+	}
+	var m config.Maintenance
+	if err := json.Unmarshal(r.Spec, &m); err != nil {
+		return nil, fmt.Errorf("maintenance window %s: decode spec: %w", r.Key, err)
+	}
+	m.Key, m.Site = r.Key, r.Site
+	return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
+		Window: maintenanceToProto(m),
+		Source: source(string(r.Source)),
+	}), nil
 }
 
 func maintenanceFromProto(in *adminv1.MaintenanceWindow) (config.Maintenance, []error) {
@@ -136,6 +162,10 @@ func maintenanceToProto(m config.Maintenance) *adminv1.MaintenanceWindow {
 	once := &adminv1.OnceSchedule{}
 	if t, err := time.Parse(time.RFC3339, m.Start); err == nil {
 		once.Start = timestamppb.New(t)
+		// The config file may give a one-off window a duration instead of an end.
+		if m.End == "" && m.Duration > 0 {
+			once.End = timestamppb.New(t.Add(m.Duration.D()))
+		}
 	}
 	if t, err := time.Parse(time.RFC3339, m.End); err == nil {
 		once.End = timestamppb.New(t)

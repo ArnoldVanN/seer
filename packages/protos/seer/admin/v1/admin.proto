@@ -41,10 +41,15 @@ service AdminService {
   // Alerts that name a deleted target are dropped when they're sent.
   rpc DeleteAlertTarget(DeleteAlertTargetRequest) returns (DeleteAlertTargetResponse);
   rpc ListAlertTargets(ListAlertTargetsRequest) returns (ListAlertTargetsResponse);
+  // The target without its webhook URL and header values, which often hold
+  // the receiver's credentials. NOT_FOUND for an unknown key.
+  rpc GetAlertTarget(GetAlertTargetRequest) returns (GetAlertTargetResponse);
 
   rpc PutMaintenanceWindow(PutMaintenanceWindowRequest) returns (PutMaintenanceWindowResponse);
   rpc DeleteMaintenanceWindow(DeleteMaintenanceWindowRequest) returns (DeleteMaintenanceWindowResponse);
   rpc ListMaintenanceWindows(ListMaintenanceWindowsRequest) returns (ListMaintenanceWindowsResponse);
+  // The full definition, for config rows too. NOT_FOUND for an unknown key.
+  rpc GetMaintenanceWindow(GetMaintenanceWindowRequest) returns (GetMaintenanceWindowResponse);
 
   rpc PutCheckTemplate(PutCheckTemplateRequest) returns (PutCheckTemplateResponse);
   rpc DeleteCheckTemplate(DeleteCheckTemplateRequest) returns (DeleteCheckTemplateResponse);
@@ -74,9 +79,10 @@ message Item {
   bool enabled = 4;
   // Endpoints only.
   bool paused = 5;
-  // An endpoint's name or a dashboard's title.
+  // An endpoint's name, or a dashboard's or maintenance window's title.
   string name = 6;
-  // Endpoints only: http, tcp, push, …
+  // An endpoint's type (http, tcp, push, …), or an alert target's (webhook,
+  // slack, discord or email).
   string type = 7;
   // Dashboards only.
   seer.common.v1.Visibility visibility = 8;
@@ -434,7 +440,12 @@ message GetCheckTemplateResponse {
 }
 
 message PutAlertTargetRequest {
+  // An empty URL, or an empty header value, keeps the stored target's value
+  // when the type is unchanged.
   AlertTarget target = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a target with the same
+  // key.
+  bool create_only = 2;
 }
 
 message PutAlertTargetResponse {
@@ -451,6 +462,19 @@ message ListAlertTargetsRequest {}
 
 message ListAlertTargetsResponse {
   repeated Item targets = 1;
+}
+
+message GetAlertTargetRequest {
+  string key = 1;
+}
+
+message GetAlertTargetResponse {
+  // Without the target's secrets, so its URL and header values are empty. A
+  // put that leaves them empty keeps the stored values.
+  AlertTarget target = 1;
+  // The host the target's URL points to, for a webhook, Slack or Discord
+  // target.
+  string url_host = 2;
 }
 
 // Planned maintenance for some endpoints. Their checks keep running, but
@@ -492,6 +516,9 @@ message WeeklySchedule {
 
 message PutMaintenanceWindowRequest {
   MaintenanceWindow window = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a window with the same
+  // key, from the config file or the API.
+  bool create_only = 2;
 }
 
 message PutMaintenanceWindowResponse {
@@ -508,4 +535,13 @@ message ListMaintenanceWindowsRequest {}
 
 message ListMaintenanceWindowsResponse {
   repeated Item windows = 1;
+}
+
+message GetMaintenanceWindowRequest {
+  string key = 1;
+}
+
+message GetMaintenanceWindowResponse {
+  MaintenanceWindow window = 1;
+  Source source = 2;
 }

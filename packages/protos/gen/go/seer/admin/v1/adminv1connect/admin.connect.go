@@ -74,6 +74,9 @@ const (
 	// AdminServiceListAlertTargetsProcedure is the fully-qualified name of the AdminService's
 	// ListAlertTargets RPC.
 	AdminServiceListAlertTargetsProcedure = "/seer.admin.v1.AdminService/ListAlertTargets"
+	// AdminServiceGetAlertTargetProcedure is the fully-qualified name of the AdminService's
+	// GetAlertTarget RPC.
+	AdminServiceGetAlertTargetProcedure = "/seer.admin.v1.AdminService/GetAlertTarget"
 	// AdminServicePutMaintenanceWindowProcedure is the fully-qualified name of the AdminService's
 	// PutMaintenanceWindow RPC.
 	AdminServicePutMaintenanceWindowProcedure = "/seer.admin.v1.AdminService/PutMaintenanceWindow"
@@ -83,6 +86,9 @@ const (
 	// AdminServiceListMaintenanceWindowsProcedure is the fully-qualified name of the AdminService's
 	// ListMaintenanceWindows RPC.
 	AdminServiceListMaintenanceWindowsProcedure = "/seer.admin.v1.AdminService/ListMaintenanceWindows"
+	// AdminServiceGetMaintenanceWindowProcedure is the fully-qualified name of the AdminService's
+	// GetMaintenanceWindow RPC.
+	AdminServiceGetMaintenanceWindowProcedure = "/seer.admin.v1.AdminService/GetMaintenanceWindow"
 	// AdminServicePutCheckTemplateProcedure is the fully-qualified name of the AdminService's
 	// PutCheckTemplate RPC.
 	AdminServicePutCheckTemplateProcedure = "/seer.admin.v1.AdminService/PutCheckTemplate"
@@ -118,9 +124,14 @@ type AdminServiceClient interface {
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)
 	ListAlertTargets(context.Context, *connect.Request[v1.ListAlertTargetsRequest]) (*connect.Response[v1.ListAlertTargetsResponse], error)
+	// The target without its webhook URL and header values, which often hold
+	// the receiver's credentials. NOT_FOUND for an unknown key.
+	GetAlertTarget(context.Context, *connect.Request[v1.GetAlertTargetRequest]) (*connect.Response[v1.GetAlertTargetResponse], error)
 	PutMaintenanceWindow(context.Context, *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error)
 	DeleteMaintenanceWindow(context.Context, *connect.Request[v1.DeleteMaintenanceWindowRequest]) (*connect.Response[v1.DeleteMaintenanceWindowResponse], error)
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error)
 	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
 	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
 	// Every template in full, by name.
@@ -230,6 +241,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(adminServiceMethods.ByName("ListAlertTargets")),
 			connect.WithClientOptions(opts...),
 		),
+		getAlertTarget: connect.NewClient[v1.GetAlertTargetRequest, v1.GetAlertTargetResponse](
+			httpClient,
+			baseURL+AdminServiceGetAlertTargetProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetAlertTarget")),
+			connect.WithClientOptions(opts...),
+		),
 		putMaintenanceWindow: connect.NewClient[v1.PutMaintenanceWindowRequest, v1.PutMaintenanceWindowResponse](
 			httpClient,
 			baseURL+AdminServicePutMaintenanceWindowProcedure,
@@ -246,6 +263,12 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			httpClient,
 			baseURL+AdminServiceListMaintenanceWindowsProcedure,
 			connect.WithSchema(adminServiceMethods.ByName("ListMaintenanceWindows")),
+			connect.WithClientOptions(opts...),
+		),
+		getMaintenanceWindow: connect.NewClient[v1.GetMaintenanceWindowRequest, v1.GetMaintenanceWindowResponse](
+			httpClient,
+			baseURL+AdminServiceGetMaintenanceWindowProcedure,
+			connect.WithSchema(adminServiceMethods.ByName("GetMaintenanceWindow")),
 			connect.WithClientOptions(opts...),
 		),
 		putCheckTemplate: connect.NewClient[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse](
@@ -292,9 +315,11 @@ type adminServiceClient struct {
 	putAlertTarget          *connect.Client[v1.PutAlertTargetRequest, v1.PutAlertTargetResponse]
 	deleteAlertTarget       *connect.Client[v1.DeleteAlertTargetRequest, v1.DeleteAlertTargetResponse]
 	listAlertTargets        *connect.Client[v1.ListAlertTargetsRequest, v1.ListAlertTargetsResponse]
+	getAlertTarget          *connect.Client[v1.GetAlertTargetRequest, v1.GetAlertTargetResponse]
 	putMaintenanceWindow    *connect.Client[v1.PutMaintenanceWindowRequest, v1.PutMaintenanceWindowResponse]
 	deleteMaintenanceWindow *connect.Client[v1.DeleteMaintenanceWindowRequest, v1.DeleteMaintenanceWindowResponse]
 	listMaintenanceWindows  *connect.Client[v1.ListMaintenanceWindowsRequest, v1.ListMaintenanceWindowsResponse]
+	getMaintenanceWindow    *connect.Client[v1.GetMaintenanceWindowRequest, v1.GetMaintenanceWindowResponse]
 	putCheckTemplate        *connect.Client[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse]
 	deleteCheckTemplate     *connect.Client[v1.DeleteCheckTemplateRequest, v1.DeleteCheckTemplateResponse]
 	listCheckTemplates      *connect.Client[v1.ListCheckTemplatesRequest, v1.ListCheckTemplatesResponse]
@@ -376,6 +401,11 @@ func (c *adminServiceClient) ListAlertTargets(ctx context.Context, req *connect.
 	return c.listAlertTargets.CallUnary(ctx, req)
 }
 
+// GetAlertTarget calls seer.admin.v1.AdminService.GetAlertTarget.
+func (c *adminServiceClient) GetAlertTarget(ctx context.Context, req *connect.Request[v1.GetAlertTargetRequest]) (*connect.Response[v1.GetAlertTargetResponse], error) {
+	return c.getAlertTarget.CallUnary(ctx, req)
+}
+
 // PutMaintenanceWindow calls seer.admin.v1.AdminService.PutMaintenanceWindow.
 func (c *adminServiceClient) PutMaintenanceWindow(ctx context.Context, req *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error) {
 	return c.putMaintenanceWindow.CallUnary(ctx, req)
@@ -389,6 +419,11 @@ func (c *adminServiceClient) DeleteMaintenanceWindow(ctx context.Context, req *c
 // ListMaintenanceWindows calls seer.admin.v1.AdminService.ListMaintenanceWindows.
 func (c *adminServiceClient) ListMaintenanceWindows(ctx context.Context, req *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error) {
 	return c.listMaintenanceWindows.CallUnary(ctx, req)
+}
+
+// GetMaintenanceWindow calls seer.admin.v1.AdminService.GetMaintenanceWindow.
+func (c *adminServiceClient) GetMaintenanceWindow(ctx context.Context, req *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error) {
+	return c.getMaintenanceWindow.CallUnary(ctx, req)
 }
 
 // PutCheckTemplate calls seer.admin.v1.AdminService.PutCheckTemplate.
@@ -432,9 +467,14 @@ type AdminServiceHandler interface {
 	// Alerts that name a deleted target are dropped when they're sent.
 	DeleteAlertTarget(context.Context, *connect.Request[v1.DeleteAlertTargetRequest]) (*connect.Response[v1.DeleteAlertTargetResponse], error)
 	ListAlertTargets(context.Context, *connect.Request[v1.ListAlertTargetsRequest]) (*connect.Response[v1.ListAlertTargetsResponse], error)
+	// The target without its webhook URL and header values, which often hold
+	// the receiver's credentials. NOT_FOUND for an unknown key.
+	GetAlertTarget(context.Context, *connect.Request[v1.GetAlertTargetRequest]) (*connect.Response[v1.GetAlertTargetResponse], error)
 	PutMaintenanceWindow(context.Context, *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error)
 	DeleteMaintenanceWindow(context.Context, *connect.Request[v1.DeleteMaintenanceWindowRequest]) (*connect.Response[v1.DeleteMaintenanceWindowResponse], error)
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
+	// The full definition, for config rows too. NOT_FOUND for an unknown key.
+	GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error)
 	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
 	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
 	// Every template in full, by name.
@@ -540,6 +580,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(adminServiceMethods.ByName("ListAlertTargets")),
 		connect.WithHandlerOptions(opts...),
 	)
+	adminServiceGetAlertTargetHandler := connect.NewUnaryHandler(
+		AdminServiceGetAlertTargetProcedure,
+		svc.GetAlertTarget,
+		connect.WithSchema(adminServiceMethods.ByName("GetAlertTarget")),
+		connect.WithHandlerOptions(opts...),
+	)
 	adminServicePutMaintenanceWindowHandler := connect.NewUnaryHandler(
 		AdminServicePutMaintenanceWindowProcedure,
 		svc.PutMaintenanceWindow,
@@ -556,6 +602,12 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		AdminServiceListMaintenanceWindowsProcedure,
 		svc.ListMaintenanceWindows,
 		connect.WithSchema(adminServiceMethods.ByName("ListMaintenanceWindows")),
+		connect.WithHandlerOptions(opts...),
+	)
+	adminServiceGetMaintenanceWindowHandler := connect.NewUnaryHandler(
+		AdminServiceGetMaintenanceWindowProcedure,
+		svc.GetMaintenanceWindow,
+		connect.WithSchema(adminServiceMethods.ByName("GetMaintenanceWindow")),
 		connect.WithHandlerOptions(opts...),
 	)
 	adminServicePutCheckTemplateHandler := connect.NewUnaryHandler(
@@ -614,12 +666,16 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceDeleteAlertTargetHandler.ServeHTTP(w, r)
 		case AdminServiceListAlertTargetsProcedure:
 			adminServiceListAlertTargetsHandler.ServeHTTP(w, r)
+		case AdminServiceGetAlertTargetProcedure:
+			adminServiceGetAlertTargetHandler.ServeHTTP(w, r)
 		case AdminServicePutMaintenanceWindowProcedure:
 			adminServicePutMaintenanceWindowHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteMaintenanceWindowProcedure:
 			adminServiceDeleteMaintenanceWindowHandler.ServeHTTP(w, r)
 		case AdminServiceListMaintenanceWindowsProcedure:
 			adminServiceListMaintenanceWindowsHandler.ServeHTTP(w, r)
+		case AdminServiceGetMaintenanceWindowProcedure:
+			adminServiceGetMaintenanceWindowHandler.ServeHTTP(w, r)
 		case AdminServicePutCheckTemplateProcedure:
 			adminServicePutCheckTemplateHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteCheckTemplateProcedure:
@@ -697,6 +753,10 @@ func (UnimplementedAdminServiceHandler) ListAlertTargets(context.Context, *conne
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListAlertTargets is not implemented"))
 }
 
+func (UnimplementedAdminServiceHandler) GetAlertTarget(context.Context, *connect.Request[v1.GetAlertTargetRequest]) (*connect.Response[v1.GetAlertTargetResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetAlertTarget is not implemented"))
+}
+
 func (UnimplementedAdminServiceHandler) PutMaintenanceWindow(context.Context, *connect.Request[v1.PutMaintenanceWindowRequest]) (*connect.Response[v1.PutMaintenanceWindowResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.PutMaintenanceWindow is not implemented"))
 }
@@ -707,6 +767,10 @@ func (UnimplementedAdminServiceHandler) DeleteMaintenanceWindow(context.Context,
 
 func (UnimplementedAdminServiceHandler) ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.ListMaintenanceWindows is not implemented"))
+}
+
+func (UnimplementedAdminServiceHandler) GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetMaintenanceWindow is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error) {
