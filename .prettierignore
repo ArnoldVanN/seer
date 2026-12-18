@@ -1,0 +1,5 @@
+packages/protos/gen
+apps/server/ent
+**/.next
+**/node_modules
+pnpm-lock.yaml

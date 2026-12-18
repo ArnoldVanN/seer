@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"maps"
 	"net/mail"
 	"net/url"
 	"os"
@@ -18,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/net/http/httpguts"
 	"gopkg.in/yaml.v3"
 )
 
@@ -165,7 +167,29 @@ func (t AlertTarget) Validate(alerting Alerting) []error {
 	if t.Type != "webhook" && (t.Method != "" || len(t.Headers) > 0) {
 		errs = append(errs, errors.New("method and headers are for webhook targets"))
 	}
+	if t.Method != "" && !validToken(t.Method) {
+		errs = append(errs, fmt.Errorf("webhook target: method %q is not an HTTP method", t.Method))
+	}
+	for _, k := range slices.Sorted(maps.Keys(t.Headers)) {
+		switch v := t.Headers[k]; {
+		case !httpguts.ValidHeaderFieldName(k):
+			errs = append(errs, fmt.Errorf("webhook target: %q is not a valid header name", k))
+		case v == "":
+			errs = append(errs, fmt.Errorf("webhook target: header %s needs a value", k))
+		case !httpguts.ValidHeaderFieldValue(v):
+			errs = append(errs, fmt.Errorf("webhook target: header %s has a character a header value can't hold", k))
+		}
+	}
 	return errs
+}
+
+func validToken(s string) bool {
+	for _, r := range s {
+		if !httpguts.IsTokenRune(r) {
+			return false
+		}
+	}
+	return s != ""
 }
 
 // AlertTypes are the provider names an alert's type can take.

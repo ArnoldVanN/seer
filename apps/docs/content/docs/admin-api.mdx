@@ -1,6 +1,6 @@
 ---
 title: Admin API
-description: Create sites, dashboards, endpoints, alert targets and check templates at runtime from another service, and manage users.
+description: Create sites, dashboards, endpoints, alert targets, maintenance windows and check templates at runtime from another service, and manage users.
 ---
 
 The config file suits what you manage by hand or through GitOps. When another
@@ -38,14 +38,12 @@ the API's row stays and config sync logs a warning.
 
 | Call | |
 |---|---|
-| `PutSite`, `PutDashboard`, `PutEndpoint` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. With `create_only`, a taken key fails with `ALREADY_EXISTS` instead of replacing the row. |
-| `DeleteSite`, `DeleteDashboard` | Remove. A missing key is not an error. |
+| `PutSite`, `PutDashboard`, `PutEndpoint`, `PutAlertTarget`, `PutMaintenanceWindow`, `PutCheckTemplate` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. With `create_only`, a taken key fails with `ALREADY_EXISTS` instead of replacing the row. |
+| `DeleteSite`, `DeleteDashboard`, `DeleteAlertTarget`, `DeleteMaintenanceWindow`, `DeleteCheckTemplate` | Remove. A missing key is not an error. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
-| `ListSites`, `ListDashboards`, `ListEndpoints` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards their title and visibility, and endpoints their name and type. |
-| `GetSite`, `GetDashboard`, `GetEndpoint` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. |
-| `PutAlertTarget`, `DeleteAlertTarget`, `ListAlertTargets` | Named places to send alerts. See below. |
-| `PutMaintenanceWindow`, `DeleteMaintenanceWindow`, `ListMaintenanceWindows` | Planned or ad hoc maintenance. See below. |
-| `PutCheckTemplate`, `DeleteCheckTemplate`, `ListCheckTemplates`, `GetCheckTemplate` | Check settings a new endpoint can start from. See below. |
+| `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type. |
+| `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. |
+| `ListCheckTemplates`, `GetCheckTemplate` | Check templates in full. The list is sorted by name. |
 
 Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
@@ -54,7 +52,8 @@ replica within 5 seconds.
 
 ## Config editor
 
-The web app has an editor for endpoints, dashboards, sites and check templates at
+The web app has an editor for endpoints, dashboards, sites, check templates,
+maintenance windows and alert targets at
 `/internal/config`, for people rather than services. It uses the admin API
 with the signed-in user's session, so what it creates is owned by the API like
 anything else here. Rows from the config file are shown read-only. The site,

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -26,6 +27,9 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 		errs = append(errs, fmt.Errorf("target key %q must be lowercase letters, digits, - and _", in.Key))
 	}
 	t := targetFromProto(in)
+	if err := s.keepSecrets(ctx, in.Key, &t); err != nil {
+		return nil, err
+	}
 	errs = append(errs, t.Validate(s.Alerting)...)
 	if len(errs) > 0 {
 		return nil, invalid(errs)
@@ -34,14 +38,18 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	if err := s.DB.Ent.AlertTarget.Create().
+	create := s.DB.Ent.AlertTarget.Create().
 		SetKey(in.Key).
-		SetSpec(spec).
-		OnConflict(sql.ConflictColumns(alerttarget.FieldKey), sql.ResolveWithNewValues()).
-		Exec(ctx); err != nil {
+		SetSpec(spec)
+	if req.Msg.CreateOnly {
+		err = created(create.Exec(ctx), "an alert target", in.Key)
+	} else {
+		err = create.OnConflict(sql.ConflictColumns(alerttarget.FieldKey), sql.ResolveWithNewValues()).Exec(ctx)
+	}
+	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.PutAlertTargetResponse{Target: targetToProto(in.Key, t)}), nil
+	return connect.NewResponse(&adminv1.PutAlertTargetResponse{Target: targetToProto(in.Key, withoutSecrets(t))}), nil
 }
 
 func (s *Service) DeleteAlertTarget(ctx context.Context, req *connect.Request[adminv1.DeleteAlertTargetRequest]) (*connect.Response[adminv1.DeleteAlertTargetResponse], error) {
@@ -52,15 +60,87 @@ func (s *Service) DeleteAlertTarget(ctx context.Context, req *connect.Request[ad
 }
 
 func (s *Service) ListAlertTargets(ctx context.Context, _ *connect.Request[adminv1.ListAlertTargetsRequest]) (*connect.Response[adminv1.ListAlertTargetsResponse], error) {
-	keys, err := s.DB.Ent.AlertTarget.Query().Order(ent.Asc(alerttarget.FieldKey)).Select(alerttarget.FieldKey).Strings(ctx)
+	rows, err := s.DB.Ent.AlertTarget.Query().Order(ent.Asc(alerttarget.FieldKey)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	resp := &adminv1.ListAlertTargetsResponse{}
-	for _, k := range keys {
-		resp.Targets = append(resp.Targets, &adminv1.Item{Key: k, Source: adminv1.Source_SOURCE_API})
+	for _, r := range rows {
+		var t config.AlertTarget
+		if err := json.Unmarshal(r.Spec, &t); err != nil {
+			return nil, fmt.Errorf("alert target %s: decode spec: %w", r.Key, err)
+		}
+		resp.Targets = append(resp.Targets, &adminv1.Item{Key: r.Key, Source: adminv1.Source_SOURCE_API, Type: t.Type})
 	}
 	return connect.NewResponse(resp), nil
+}
+
+func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[adminv1.GetAlertTargetRequest]) (*connect.Response[adminv1.GetAlertTargetResponse], error) {
+	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(req.Msg.Key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no alert target %q", req.Msg.Key))
+	}
+	if err != nil {
+		return nil, err
+	}
+	var t config.AlertTarget
+	if err := json.Unmarshal(r.Spec, &t); err != nil {
+		return nil, fmt.Errorf("alert target %s: decode spec: %w", r.Key, err)
+	}
+	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(r.Key, withoutSecrets(t))}
+	if u, err := url.Parse(t.URL); err == nil {
+		resp.UrlHost = u.Host
+	}
+	return connect.NewResponse(resp), nil
+}
+
+// withoutSecrets empties the URL and header values. Editors may change a
+// target but not read back credentials that an admin or a service set.
+func withoutSecrets(t config.AlertTarget) config.AlertTarget {
+	t.URL = ""
+	if len(t.Headers) > 0 {
+		h := make(map[string]string, len(t.Headers))
+		for k := range t.Headers {
+			h[k] = ""
+		}
+		t.Headers = h
+	}
+	return t
+}
+
+// keepSecrets fills an empty URL or header value from the stored target of
+// the same type, the counterpart of withoutSecrets.
+func (s *Service) keepSecrets(ctx context.Context, key string, t *config.AlertTarget) error {
+	blankHeader := false
+	for _, v := range t.Headers {
+		blankHeader = blankHeader || v == ""
+	}
+	if t.Type == "email" || (t.URL != "" && !blankHeader) {
+		return nil
+	}
+	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	var stored config.AlertTarget
+	if err := json.Unmarshal(r.Spec, &stored); err != nil {
+		return fmt.Errorf("alert target %s: decode spec: %w", key, err)
+	}
+	if stored.Type != t.Type {
+		return nil
+	}
+	if t.URL == "" {
+		t.URL = stored.URL
+	}
+	for k, v := range t.Headers {
+		if v == "" {
+			t.Headers[k] = stored.Headers[k]
+		}
+	}
+	return nil
 }
 
 // missingTargets returns the alert targets e names that don't exist.

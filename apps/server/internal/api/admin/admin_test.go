@@ -2,6 +2,7 @@ package admin_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
@@ -69,6 +71,7 @@ sites:
   - { key: main, hosts: [status.aquila.test], dashboards: [main] }
 maintenance:
   - { key: past, endpoints: [web], start: "2020-01-01T00:00:00Z", end: "2020-01-02T00:00:00Z" }
+  - { key: short, endpoints: [web], start: "2020-01-01T00:00:00Z", duration: 2h }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -157,6 +160,39 @@ maintenance:
 			t.Errorf("delete config window: %v, want failed precondition", err)
 		}
 
+		got2, err := c.GetMaintenanceWindow(ctx, connect.NewRequest(&adminv1.GetMaintenanceWindowRequest{Key: "outage"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if w := got2.Msg.Window; w.Title != "Platform outage" || !w.GetOnce().Start.AsTime().Equal(start) || got2.Msg.Source != adminv1.Source_SOURCE_API {
+			t.Errorf("get outage = %v", got2.Msg)
+		}
+		got2, err = c.GetMaintenanceWindow(ctx, connect.NewRequest(&adminv1.GetMaintenanceWindowRequest{Key: "past"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o := got2.Msg.Window.GetOnce(); o == nil || o.End == nil || got2.Msg.Source != adminv1.Source_SOURCE_CONFIG {
+			t.Errorf("get past = %v, want a config window with an end", got2.Msg)
+		}
+		got2, err = c.GetMaintenanceWindow(ctx, connect.NewRequest(&adminv1.GetMaintenanceWindowRequest{Key: "short"}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o := got2.Msg.Window.GetOnce(); o.GetEnd() == nil || o.End.AsTime().Sub(o.Start.AsTime()) != 2*time.Hour {
+			t.Errorf("get short = %v, want an end 2h after the start", got2.Msg)
+		}
+		if _, err := c.GetMaintenanceWindow(ctx, connect.NewRequest(&adminv1.GetMaintenanceWindowRequest{Key: "nope"})); code(err) != connect.CodeNotFound {
+			t.Errorf("get unknown: %v, want not found", err)
+		}
+		for _, k := range []string{"outage", "past"} {
+			_, err := c.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{CreateOnly: true, Window: &adminv1.MaintenanceWindow{
+				Key: k, EndpointKeys: []string{"web"}, Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{Start: timestamppb.New(start)}},
+			}}))
+			if code(err) != connect.CodeAlreadyExists {
+				t.Errorf("create-only %s: %v, want already exists", k, err)
+			}
+		}
+
 		if _, err := c.DeleteMaintenanceWindow(ctx, connect.NewRequest(&adminv1.DeleteMaintenanceWindowRequest{Key: "outage"})); err != nil {
 			t.Fatal(err)
 		}
@@ -168,7 +204,7 @@ maintenance:
 		for _, it := range list.Msg.Windows {
 			keys = append(keys, fmt.Sprintf("%s:%s", it.Key, it.Source))
 		}
-		if want := []string{"backup:SOURCE_API", "past:SOURCE_CONFIG"}; !slices.Equal(keys, want) {
+		if want := []string{"backup:SOURCE_API", "past:SOURCE_CONFIG", "short:SOURCE_CONFIG"}; !slices.Equal(keys, want) {
 			t.Errorf("windows = %v, want %v", keys, want)
 		}
 	})
@@ -350,6 +386,10 @@ maintenance:
 			"no kind":            {Key: "t"},
 			"bad url":            {Key: "t", Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: "ftp://x"}}},
 			"email without smtp": {Key: "t", Kind: &adminv1.AlertTarget_Email{Email: &adminv1.EmailTarget{To: []string{"ops@game.test"}}}},
+			"bad method":         {Key: "t", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://h.test", Method: "PO ST"}}},
+			"bad header name":    {Key: "t", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://h.test", Headers: map[string]string{"X Key": "a"}}}},
+			"no url, no stored":  {Key: "t", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{}}},
+			"no header value":    {Key: "t", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://h.test", Headers: map[string]string{"X-Key": ""}}}},
 		} {
 			_, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: tg}))
 			if code(err) != connect.CodeInvalidArgument {
@@ -378,8 +418,47 @@ maintenance:
 			t.Errorf("known target: %v", err)
 		}
 		list, err := c.ListAlertTargets(ctx, connect.NewRequest(&adminv1.ListAlertTargetsRequest{}))
-		if err != nil || len(list.Msg.Targets) != 1 || list.Msg.Targets[0].Key != "aq-2-slack" {
+		if err != nil || len(list.Msg.Targets) != 1 || list.Msg.Targets[0].Key != "aq-2-slack" || list.Msg.Targets[0].Type != "slack" {
 			t.Errorf("targets = %v, %v", list.Msg.GetTargets(), err)
+		}
+		got, err := c.GetAlertTarget(ctx, connect.NewRequest(&adminv1.GetAlertTargetRequest{Key: "aq-2-slack"}))
+		if err != nil || got.Msg.Target.GetSlack() == nil || got.Msg.Target.GetSlack().GetWebhookUrl() != "" || got.Msg.UrlHost != "hooks.slack.test" {
+			t.Errorf("get target = %v, %v, want no URL", got.Msg, err)
+		}
+
+		hook := func(url string, headers map[string]string) *adminv1.PutAlertTargetRequest {
+			return &adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{
+				Key: "aq-2-hook", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: url, Headers: headers}},
+			}}
+		}
+		if _, err := c.PutAlertTarget(ctx, connect.NewRequest(hook("https://h.test/secret", map[string]string{"Authorization": "Bearer s"}))); err != nil {
+			t.Fatal(err)
+		}
+		hidden, err := c.GetAlertTarget(ctx, connect.NewRequest(&adminv1.GetAlertTargetRequest{Key: "aq-2-hook"}))
+		if w := hidden.Msg.GetTarget().GetWebhook(); err != nil || w.GetUrl() != "" || len(w.GetHeaders()) != 1 || w.GetHeaders()["Authorization"] != "" {
+			t.Errorf("get webhook = %v, %v, want URL and header values omitted", hidden.Msg, err)
+		}
+		if _, err := c.PutAlertTarget(ctx, connect.NewRequest(hook("", map[string]string{"Authorization": "", "X-New": "n"}))); err != nil {
+			t.Fatal(err)
+		}
+		var kept config.AlertTarget
+		if err := json.Unmarshal(d.Ent.AlertTarget.Query().Where(alerttarget.Key("aq-2-hook")).OnlyX(ctx).Spec, &kept); err != nil {
+			t.Fatal(err)
+		}
+		if kept.URL != "https://h.test/secret" || kept.Headers["Authorization"] != "Bearer s" || kept.Headers["X-New"] != "n" {
+			t.Errorf("after put without secrets = %+v, want stored URL and header kept", kept)
+		}
+		if _, err := c.DeleteAlertTarget(ctx, connect.NewRequest(&adminv1.DeleteAlertTargetRequest{Key: "aq-2-hook"})); err != nil {
+			t.Error(err)
+		}
+		if _, err := c.GetAlertTarget(ctx, connect.NewRequest(&adminv1.GetAlertTargetRequest{Key: "nope"})); code(err) != connect.CodeNotFound {
+			t.Errorf("get unknown target: %v, want not found", err)
+		}
+		_, err = c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{CreateOnly: true, Target: &adminv1.AlertTarget{
+			Key: "aq-2-slack", Kind: &adminv1.AlertTarget_Discord{Discord: &adminv1.ChatTarget{WebhookUrl: "https://discord.test/x"}},
+		}}))
+		if code(err) != connect.CodeAlreadyExists {
+			t.Errorf("create-only target: %v, want already exists", err)
 		}
 		if _, err := c.DeleteAlertTarget(ctx, connect.NewRequest(&adminv1.DeleteAlertTargetRequest{Key: "aq-2-slack"})); err != nil {
 			t.Error(err)

@@ -315,7 +315,7 @@ function Alerts({ targets }: { targets: string[] }) {
   return (
     <Section title="Alerts" defaultOpen={fields.length > 0}>
       <p className="text-sm text-muted-foreground sm:col-span-2">
-        Providers are configured under alerting in the config file. Alert targets are managed through the admin API.
+        Providers are configured under alerting in the config file. Alert targets are managed on the config editor&apos;s Alert targets page.
       </p>
       {fields.map((f, i) => (
         <div key={f.id} className="grid gap-4 rounded-lg border p-4 sm:col-span-2 sm:grid-cols-2">
