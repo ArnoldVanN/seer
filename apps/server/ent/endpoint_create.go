@@ -126,6 +126,20 @@ func (_c *EndpointCreate) SetNillableSource(v *endpoint.Source) *EndpointCreate 
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *EndpointCreate) SetOrigin(v string) *EndpointCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *EndpointCreate) SetNillableOrigin(v *string) *EndpointCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *EndpointCreate) SetUpdatedAt(v time.Time) *EndpointCreate {
 	_c.mutation.SetUpdatedAt(v)
@@ -255,6 +269,10 @@ func (_c *EndpointCreate) defaults() {
 		v := endpoint.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		v := endpoint.DefaultOrigin
+		_c.mutation.SetOrigin(v)
+	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := endpoint.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
@@ -304,6 +322,9 @@ func (_c *EndpointCreate) check() error {
 		if err := endpoint.SourceValidator(v); err != nil {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Endpoint.source": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "Endpoint.origin"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Endpoint.updated_at"`)}
@@ -374,6 +395,10 @@ func (_c *EndpointCreate) createSpec() (*Endpoint, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(endpoint.FieldSource, field.TypeEnum, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(endpoint.FieldOrigin, field.TypeString, value)
+		_node.Origin = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(endpoint.FieldUpdatedAt, field.TypeTime, value)
@@ -627,6 +652,18 @@ func (u *EndpointUpsert) UpdateSource() *EndpointUpsert {
 	return u
 }
 
+// SetOrigin sets the "origin" field.
+func (u *EndpointUpsert) SetOrigin(v string) *EndpointUpsert {
+	u.Set(endpoint.FieldOrigin, v)
+	return u
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *EndpointUpsert) UpdateOrigin() *EndpointUpsert {
+	u.SetExcluded(endpoint.FieldOrigin)
+	return u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (u *EndpointUpsert) SetUpdatedAt(v time.Time) *EndpointUpsert {
 	u.Set(endpoint.FieldUpdatedAt, v)
@@ -830,6 +867,20 @@ func (u *EndpointUpsertOne) SetSource(v endpoint.Source) *EndpointUpsertOne {
 func (u *EndpointUpsertOne) UpdateSource() *EndpointUpsertOne {
 	return u.Update(func(s *EndpointUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *EndpointUpsertOne) SetOrigin(v string) *EndpointUpsertOne {
+	return u.Update(func(s *EndpointUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *EndpointUpsertOne) UpdateOrigin() *EndpointUpsertOne {
+	return u.Update(func(s *EndpointUpsert) {
+		s.UpdateOrigin()
 	})
 }
 
@@ -1202,6 +1253,20 @@ func (u *EndpointUpsertBulk) SetSource(v endpoint.Source) *EndpointUpsertBulk {
 func (u *EndpointUpsertBulk) UpdateSource() *EndpointUpsertBulk {
 	return u.Update(func(s *EndpointUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *EndpointUpsertBulk) SetOrigin(v string) *EndpointUpsertBulk {
+	return u.Update(func(s *EndpointUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *EndpointUpsertBulk) UpdateOrigin() *EndpointUpsertBulk {
+	return u.Update(func(s *EndpointUpsert) {
+		s.UpdateOrigin()
 	})
 }
 

@@ -69,6 +69,11 @@ func Site(v string) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldEQ(FieldSite, v))
 }
 
+// Origin applies equality check predicate on the "origin" field. It's identical to OriginEQ.
+func Origin(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEQ(FieldOrigin, v))
+}
+
 // UpdatedAt applies equality check predicate on the "updated_at" field. It's identical to UpdatedAtEQ.
 func UpdatedAt(v time.Time) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldEQ(FieldUpdatedAt, v))
@@ -262,6 +267,71 @@ func SourceIn(vs ...Source) predicate.AlertTarget {
 // SourceNotIn applies the NotIn predicate on the "source" field.
 func SourceNotIn(vs ...Source) predicate.AlertTarget {
 	return predicate.AlertTarget(sql.FieldNotIn(FieldSource, vs...))
+}
+
+// OriginEQ applies the EQ predicate on the "origin" field.
+func OriginEQ(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEQ(FieldOrigin, v))
+}
+
+// OriginNEQ applies the NEQ predicate on the "origin" field.
+func OriginNEQ(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNEQ(FieldOrigin, v))
+}
+
+// OriginIn applies the In predicate on the "origin" field.
+func OriginIn(vs ...string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldIn(FieldOrigin, vs...))
+}
+
+// OriginNotIn applies the NotIn predicate on the "origin" field.
+func OriginNotIn(vs ...string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldNotIn(FieldOrigin, vs...))
+}
+
+// OriginGT applies the GT predicate on the "origin" field.
+func OriginGT(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldGT(FieldOrigin, v))
+}
+
+// OriginGTE applies the GTE predicate on the "origin" field.
+func OriginGTE(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldGTE(FieldOrigin, v))
+}
+
+// OriginLT applies the LT predicate on the "origin" field.
+func OriginLT(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldLT(FieldOrigin, v))
+}
+
+// OriginLTE applies the LTE predicate on the "origin" field.
+func OriginLTE(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldLTE(FieldOrigin, v))
+}
+
+// OriginContains applies the Contains predicate on the "origin" field.
+func OriginContains(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldContains(FieldOrigin, v))
+}
+
+// OriginHasPrefix applies the HasPrefix predicate on the "origin" field.
+func OriginHasPrefix(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldHasPrefix(FieldOrigin, v))
+}
+
+// OriginHasSuffix applies the HasSuffix predicate on the "origin" field.
+func OriginHasSuffix(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldHasSuffix(FieldOrigin, v))
+}
+
+// OriginEqualFold applies the EqualFold predicate on the "origin" field.
+func OriginEqualFold(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldEqualFold(FieldOrigin, v))
+}
+
+// OriginContainsFold applies the ContainsFold predicate on the "origin" field.
+func OriginContainsFold(v string) predicate.AlertTarget {
+	return predicate.AlertTarget(sql.FieldContainsFold(FieldOrigin, v))
 }
 
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.

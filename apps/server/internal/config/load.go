@@ -87,14 +87,21 @@ func configFiles(spec string) ([]string, error) {
 // endpoints, dashboards or sites. A setting given different values in two
 // files is an error rather than an override.
 func ParseFiles(files ...File) (*Config, error) {
+	var c *Config
+	var err error
 	if len(files) == 1 {
-		return parse([]byte(os.ExpandEnv(string(files[0].Data))))
+		c, err = parse([]byte(os.ExpandEnv(string(files[0].Data))))
+	} else {
+		var merged []byte
+		if merged, err = mergeFiles(files); err == nil {
+			c, err = parse(merged)
+		}
 	}
-	merged, err := mergeFiles(files)
 	if err != nil {
 		return nil, err
 	}
-	return parse(merged)
+	c.Files = files
+	return c, nil
 }
 
 type doc struct {

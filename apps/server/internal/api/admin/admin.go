@@ -24,6 +24,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -38,6 +39,8 @@ type Service struct {
 	DB *db.DB
 	// The server email alert targets send through, if any.
 	SMTP *config.SMTP
+	// The repository proposed changes go to. Nil without a gitops section.
+	GitOps *gitops.Repo
 	// Invalidated after site writes, so this replica serves them at once.
 	// Others pick them up within sites.DefaultTTL.
 	Sites *sites.Store
@@ -94,6 +97,35 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 	st, own, errs := siteFromProto(in)
 	if len(errs) > 0 {
 		return nil, invalid(errs)
+	}
+	if req.Msg.Propose {
+		def := config.Site{Key: st.Key, Hosts: st.Hosts, UI: own, Private: st.Private, AllowedGroups: st.AllowedGroups}
+		if st.AllDashboards {
+			def.DashboardEntries = []config.SiteDashboard{{Key: "*"}}
+		}
+		for _, d := range st.Dashboards {
+			def.DashboardEntries = append(def.DashboardEntries, config.SiteDashboard{Key: d})
+		}
+		// The config files' and the repository's hosts are checked when the
+		// proposal is validated. Sites from the API are only in the database.
+		apiSites, err := s.DB.Ent.Site.Query().Where(site.KeyNEQ(st.Key), site.SourceEQ(site.SourceAPI)).All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, o := range apiSites {
+			for _, h := range st.Hosts {
+				if slices.Contains(o.Hosts, h) {
+					return nil, connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("host %q is already on site %q", h, o.Key))
+				}
+			}
+		}
+		pr, err := s.propose(ctx, config.KindSite, st.Key,
+			row(s.DB.Ent.Site.Query().Where(site.Key(st.Key)).Only, func(r *ent.Site) bool { return r.Source == site.SourceAPI }),
+			req.Msg.CreateOnly, gitops.PutSite(def))
+		if err != nil {
+			return nil, err
+		}
+		return connect.NewResponse(&adminv1.PutSiteResponse{Site: siteToProto(st, own), ProposedIn: pr}), nil
 	}
 	ui, err := json.Marshal(own)
 	if err != nil {
@@ -216,6 +248,11 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 
 func (s *Service) DeleteSite(ctx context.Context, req *connect.Request[adminv1.DeleteSiteRequest]) (*connect.Response[adminv1.DeleteSiteResponse], error) {
 	key := req.Msg.Key
+	if req.Msg.Propose {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindSite, key); err != nil || ok {
+			return connect.NewResponse(&adminv1.DeleteSiteResponse{ProposedIn: pr}), err
+		}
+	}
 	n, err := s.DB.Ent.Site.Delete().Where(site.Key(key), site.SourceEQ(site.SourceAPI)).Exec(ctx)
 	if err != nil {
 		return nil, err
@@ -238,18 +275,37 @@ func (s *Service) ListSites(ctx context.Context, _ *connect.Request[adminv1.List
 	}
 	resp := &adminv1.ListSitesResponse{}
 	for _, r := range rows {
-		resp.Sites = append(resp.Sites, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Hosts: r.Hosts, Private: r.Private, Implicit: r.TopLevelDashboards})
+		resp.Sites = append(resp.Sites, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)),
+			Repo: s.repoOf(r.Origin), Hosts: r.Hosts, Private: r.Private, Implicit: r.TopLevelDashboards})
 	}
 	return connect.NewResponse(resp), nil
 }
 
 func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetSiteRequest]) (*connect.Response[adminv1.GetSiteResponse], error) {
 	r, err := s.DB.Ent.Site.Query().Where(site.Key(req.Msg.Key)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no site %q", req.Msg.Key))
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
+	}
+	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+		if def := doc.Site(req.Msg.Key); def != nil {
+			st := config.Site{Key: def.Key, Hosts: def.Hosts, Private: def.Private, AllowedGroups: def.AllowedGroups}
+			for _, e := range def.DashboardEntries {
+				switch {
+				case e.Key == "*":
+					st.AllDashboards = true
+				case e.Def != nil:
+					st.Dashboards = append(st.Dashboards, e.Def.Key)
+				default:
+					st.Dashboards = append(st.Dashboards, e.Key)
+				}
+			}
+			return connect.NewResponse(&adminv1.GetSiteResponse{
+				Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr, Site: siteToProto(st, def.UI),
+			}), nil
+		}
+	}
+	if r == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no site %q", req.Msg.Key))
 	}
 	var own config.UI
 	if len(r.UI) > 0 {
@@ -259,6 +315,7 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 	}
 	return connect.NewResponse(&adminv1.GetSiteResponse{
 		Source: source(string(r.Source)),
+		Repo:   s.repoOf(r.Origin),
 		Site: siteToProto(config.Site{
 			Key:           r.Key,
 			Hosts:         r.Hosts,
@@ -302,6 +359,7 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		Unlisted:      in.Unlisted,
 		Site:          in.Site,
 	}
+	given := d
 	d.ApplyDefaults()
 	errs := d.Validate("dashboard")
 	if d.Site != "" && !config.ValidKey(d.Site) {
@@ -316,6 +374,15 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 	}
 	if len(errs) > 0 {
 		return nil, invalid(errs)
+	}
+	if req.Msg.Propose {
+		pr, err := s.propose(ctx, config.KindDashboard, d.Key,
+			row(s.DB.Ent.Dashboard.Query().Where(dashboard.Key(d.Key)).Only, func(r *ent.Dashboard) bool { return r.Source == dashboard.SourceAPI }),
+			req.Msg.CreateOnly, gitops.PutDashboard(given))
+		if err != nil {
+			return nil, err
+		}
+		return connect.NewResponse(&adminv1.PutDashboardResponse{Dashboard: dashboardToProto(d), ProposedIn: pr}), nil
 	}
 	create := s.DB.Ent.Dashboard.Create().
 		SetKey(d.Key).
@@ -379,6 +446,11 @@ func sectionsToProto(in []config.Section) []*adminv1.DashboardSection {
 
 func (s *Service) DeleteDashboard(ctx context.Context, req *connect.Request[adminv1.DeleteDashboardRequest]) (*connect.Response[adminv1.DeleteDashboardResponse], error) {
 	key := req.Msg.Key
+	if req.Msg.Propose {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindDashboard, key); err != nil || ok {
+			return connect.NewResponse(&adminv1.DeleteDashboardResponse{ProposedIn: pr}), err
+		}
+	}
 	n, err := s.DB.Ent.Dashboard.Delete().Where(dashboard.Key(key), dashboard.SourceEQ(dashboard.SourceAPI)).Exec(ctx)
 	if err != nil {
 		return nil, err
@@ -404,6 +476,7 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[adminv1
 		resp.Dashboards = append(resp.Dashboards, &adminv1.Item{
 			Key:        r.Key,
 			Source:     source(string(r.Source)),
+			Repo:       s.repoOf(r.Origin),
 			Site:       r.Site,
 			Name:       r.Title,
 			Visibility: visibilityToProto(string(r.Visibility)),
@@ -415,14 +488,24 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[adminv1
 
 func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1.GetDashboardRequest]) (*connect.Response[adminv1.GetDashboardResponse], error) {
 	r, err := s.DB.Ent.Dashboard.Query().Where(dashboard.Key(req.Msg.Key)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no dashboard %q", req.Msg.Key))
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
+	}
+	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+		if def := doc.Dashboard(req.Msg.Key); def != nil {
+			d := *def
+			d.ApplyDefaults()
+			return connect.NewResponse(&adminv1.GetDashboardResponse{
+				Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr, Dashboard: dashboardToProto(d),
+			}), nil
+		}
+	}
+	if r == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no dashboard %q", req.Msg.Key))
 	}
 	return connect.NewResponse(&adminv1.GetDashboardResponse{
 		Source:   source(string(r.Source)),
+		Repo:     s.repoOf(r.Origin),
 		Implicit: r.TopLevelEndpoints,
 		Dashboard: dashboardToProto(config.Dashboard{
 			Key:           r.Key,
@@ -449,6 +532,9 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	e := endpointFromProto(in)
 	if e.Site != "" && !config.ValidKey(e.Site) {
 		return nil, invalid([]error{fmt.Errorf("site: invalid key %q", e.Site)})
+	}
+	if req.Msg.Propose {
+		return s.proposeEndpoint(ctx, e, req.Msg.CreateOnly)
 	}
 
 	// A push endpoint without a token keeps its stored one, so a reconcile
@@ -531,6 +617,11 @@ func newToken() (string, error) {
 
 func (s *Service) DeleteEndpoint(ctx context.Context, req *connect.Request[adminv1.DeleteEndpointRequest]) (*connect.Response[adminv1.DeleteEndpointResponse], error) {
 	key := req.Msg.Key
+	if req.Msg.Propose {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindEndpoint, key); err != nil || ok {
+			return connect.NewResponse(&adminv1.DeleteEndpointResponse{ProposedIn: pr}), err
+		}
+	}
 	var n int
 	var err error
 	if req.Msg.Purge {
@@ -559,6 +650,7 @@ func (s *Service) ListEndpoints(ctx context.Context, _ *connect.Request[adminv1.
 		resp.Endpoints = append(resp.Endpoints, &adminv1.Item{
 			Key:     r.Key,
 			Source:  source(string(r.Source)),
+			Repo:    s.repoOf(r.Origin),
 			Site:    r.Site,
 			Enabled: r.Enabled,
 			Paused:  r.Paused,
@@ -571,11 +663,23 @@ func (s *Service) ListEndpoints(ctx context.Context, _ *connect.Request[adminv1.
 
 func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.GetEndpointRequest]) (*connect.Response[adminv1.GetEndpointResponse], error) {
 	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(req.Msg.Key)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no endpoint %q", req.Msg.Key))
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
+	}
+	if pr, doc := s.pending(ctx, row != nil && row.Origin != gitops.Deployment); doc != nil {
+		if def := doc.Endpoint(req.Msg.Key); def != nil {
+			e := *def
+			e.ApplyDefaults()
+			if row != nil {
+				e.Paused = row.Paused
+			}
+			return connect.NewResponse(&adminv1.GetEndpointResponse{
+				Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr, Endpoint: endpointToProto(e),
+			}), nil
+		}
+	}
+	if row == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no endpoint %q", req.Msg.Key))
 	}
 	var e config.Endpoint
 	if err := json.Unmarshal(row.Spec, &e); err != nil {
@@ -583,7 +687,7 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	}
 	e.Site = row.Site
 	e.Paused = row.Paused
-	resp := &adminv1.GetEndpointResponse{Source: source(string(row.Source))}
+	resp := &adminv1.GetEndpointResponse{Source: source(string(row.Source)), Repo: s.repoOf(row.Origin)}
 	if row.Source == endpoint.SourceAPI {
 		// A delete without purge only clears the column.
 		resp.Deleted = !row.Enabled && e.IsEnabled()

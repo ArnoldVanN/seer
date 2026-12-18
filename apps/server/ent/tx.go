@@ -26,6 +26,8 @@ type Tx struct {
 	Endpoint *EndpointClient
 	// EndpointState is the client for interacting with the EndpointState builders.
 	EndpointState *EndpointStateClient
+	// GitSource is the client for interacting with the GitSource builders.
+	GitSource *GitSourceClient
 	// MaintenanceWindow is the client for interacting with the MaintenanceWindow builders.
 	MaintenanceWindow *MaintenanceWindowClient
 	// Notification is the client for interacting with the Notification builders.
@@ -179,6 +181,7 @@ func (tx *Tx) init() {
 	tx.Dashboard = NewDashboardClient(tx.config)
 	tx.Endpoint = NewEndpointClient(tx.config)
 	tx.EndpointState = NewEndpointStateClient(tx.config)
+	tx.GitSource = NewGitSourceClient(tx.config)
 	tx.MaintenanceWindow = NewMaintenanceWindowClient(tx.config)
 	tx.Notification = NewNotificationClient(tx.config)
 	tx.Result = NewResultClient(tx.config)

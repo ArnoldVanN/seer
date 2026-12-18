@@ -81,6 +81,18 @@ func (f EndpointStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.EndpointStateMutation", m)
 }
 
+// The GitSourceFunc type is an adapter to allow the use of ordinary
+// function as GitSource mutator.
+type GitSourceFunc func(context.Context, *ent.GitSourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GitSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GitSourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GitSourceMutation", m)
+}
+
 // The MaintenanceWindowFunc type is an adapter to allow the use of ordinary
 // function as MaintenanceWindow mutator.
 type MaintenanceWindowFunc func(context.Context, *ent.MaintenanceWindowMutation) (ent.Value, error)

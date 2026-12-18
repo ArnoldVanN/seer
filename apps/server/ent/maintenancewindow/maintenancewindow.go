@@ -22,6 +22,8 @@ const (
 	FieldSite = "site"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldOrigin holds the string denoting the origin field in the database.
+	FieldOrigin = "origin"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
 	// Table holds the table name of the maintenancewindow in the database.
@@ -35,6 +37,7 @@ var Columns = []string{
 	FieldSpec,
 	FieldSite,
 	FieldSource,
+	FieldOrigin,
 	FieldUpdatedAt,
 }
 
@@ -53,6 +56,8 @@ var (
 	KeyValidator func(string) error
 	// DefaultSite holds the default value on creation for the "site" field.
 	DefaultSite string
+	// DefaultOrigin holds the default value on creation for the "origin" field.
+	DefaultOrigin string
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
@@ -106,6 +111,11 @@ func BySite(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByOrigin orders the results by the origin field.
+func ByOrigin(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrigin, opts...).ToFunc()
 }
 
 // ByUpdatedAt orders the results by the updated_at field.

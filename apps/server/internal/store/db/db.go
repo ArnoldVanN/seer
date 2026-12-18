@@ -52,6 +52,9 @@ const (
 	LockConfigSync
 	LockRollups
 	LockRetention
+	// Serializes commits to the GitOps pull request branch.
+	LockGitOps
+	LockGitPull
 )
 
 // TryRun runs fn only if this replica gets the advisory lock for key, and

@@ -11,6 +11,7 @@ import {
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
+import type { RowOrigin } from "@/lib/row-origin"
 import { type Origin, OriginFilter, originColumn } from "../origin"
 
 export type SiteRow = {
@@ -18,7 +19,7 @@ export type SiteRow = {
   href: string
   hosts: string[]
   access: "Public" | "Private"
-  editable: boolean
+  origin: RowOrigin
 }
 
 const columns: ColumnDef<SiteRow>[] = [
@@ -40,7 +41,7 @@ const columns: ColumnDef<SiteRow>[] = [
     // site.
     cell: ({ getValue, row: { original: r } }) =>
       getValue<string>() || (
-        <span className="text-muted-foreground">{r.editable ? "none" : "every hostname no site lists"}</span>
+        <span className="text-muted-foreground">{r.origin === "config" ? "every hostname no site lists" : "none"}</span>
       ),
   },
   { accessorKey: "access", header: "Access" },
@@ -49,13 +50,12 @@ const columns: ColumnDef<SiteRow>[] = [
 
 export function SiteTable({ rows }: { rows: SiteRow[] }) {
   "use no memo"
-  // Editable sites first, since those are what the editor is for.
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "editable", desc: true },
+    { id: "origin", desc: false },
     { id: "key", desc: false },
   ])
   const [origin, setOrigin] = useState<Origin>("all")
-  const columnFilters = useMemo(() => [{ id: "editable", value: origin }], [origin])
+  const columnFilters = useMemo(() => [{ id: "origin", value: origin }], [origin])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- opted out above
   const table = useReactTable({
@@ -71,7 +71,12 @@ export function SiteTable({ rows }: { rows: SiteRow[] }) {
   return (
     <div className="grid gap-3">
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
-      <SortableTable table={table} className="seer-config-table" empty="No sites here." muted={(r) => !r.editable} />
+      <SortableTable
+        table={table}
+        className="seer-config-table"
+        empty="No sites here."
+        muted={(r) => r.origin === "config"}
+      />
     </div>
   )
 }

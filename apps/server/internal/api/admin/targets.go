@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -15,6 +16,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
 )
 
@@ -27,6 +29,12 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 	var errs []error
 	if t.Site != "" && !config.ValidKey(t.Site) {
 		errs = append(errs, fmt.Errorf("site: invalid key %q", t.Site))
+	}
+	if req.Msg.Propose {
+		if len(errs) > 0 {
+			return nil, invalid(errs)
+		}
+		return s.proposeTarget(ctx, t, req.Msg.CreateOnly)
 	}
 	if err := s.keepSecrets(ctx, &t); err != nil {
 		return nil, err
@@ -100,6 +108,11 @@ func (s *Service) checkNoOtherSites(ctx context.Context, t config.AlertTarget) e
 
 func (s *Service) DeleteAlertTarget(ctx context.Context, req *connect.Request[adminv1.DeleteAlertTargetRequest]) (*connect.Response[adminv1.DeleteAlertTargetResponse], error) {
 	key := req.Msg.Key
+	if req.Msg.Propose {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindAlertTarget, key); err != nil || ok {
+			return connect.NewResponse(&adminv1.DeleteAlertTargetResponse{ProposedIn: pr}), err
+		}
+	}
 	n, err := s.DB.Ent.AlertTarget.Delete().
 		Where(alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).
 		Exec(ctx)
@@ -125,24 +138,36 @@ func (s *Service) ListAlertTargets(ctx context.Context, _ *connect.Request[admin
 		if err != nil {
 			return nil, err
 		}
-		resp.Targets = append(resp.Targets, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Type: t.Type})
+		resp.Targets = append(resp.Targets, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)),
+			Repo: s.repoOf(r.Origin), Site: r.Site, Type: t.Type})
 	}
 	return connect.NewResponse(resp), nil
 }
 
 func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[adminv1.GetAlertTargetRequest]) (*connect.Response[adminv1.GetAlertTargetResponse], error) {
 	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(req.Msg.Key)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no alert target %q", req.Msg.Key))
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
+	}
+	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+		if def := doc.AlertTarget(req.Msg.Key); def != nil {
+			resp := &adminv1.GetAlertTargetResponse{
+				Target: targetToProto(withoutSecrets(*def)), Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr,
+			}
+			if u, err := url.Parse(os.ExpandEnv(def.URL)); err == nil {
+				resp.UrlHost = u.Host
+			}
+			return connect.NewResponse(resp), nil
+		}
+	}
+	if r == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no alert target %q", req.Msg.Key))
 	}
 	t, err := decodeTarget(r)
 	if err != nil {
 		return nil, err
 	}
-	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), Source: source(string(r.Source))}
+	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), Source: source(string(r.Source)), Repo: s.repoOf(r.Origin)}
 	if u, err := url.Parse(t.URL); err == nil {
 		resp.UrlHost = u.Host
 	}

@@ -1,15 +1,16 @@
 import { Code, ConnectError } from "@connectrpc/connect"
-import { ArchiveRestoreIcon, LockIcon } from "lucide-react"
+import { ArchiveRestoreIcon, GitBranchIcon, LockIcon } from "lucide-react"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, freshFormKey, requireEditor } from "@/lib/editor"
+import { configBase, endpointHref, freshFormKey, gitMode, requireEditor } from "@/lib/editor"
+import { rowOrigin } from "@/lib/row-origin"
 import { endpointToFields, targetOptions } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
 import { EndpointForm } from "../../EndpointForm"
+import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
 import { siteKeys } from "../../sites/options"
 
@@ -27,40 +28,52 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
   const viewer = await requireEditor(endpointHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { targets }, { sites }] = await Promise.all([
+  const [got, { targets }, { sites }, git] = await Promise.all([
     api.getEndpoint({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listAlertTargets({}),
     api.listSites({}),
+    gitMode(viewer),
   ])
   if (!got.endpoint) notFound()
-  const fromConfig = got.source !== Source.API
+  const origin = rowOrigin(got.source, got.repo)
+  const fromConfig = origin === "config"
   return (
-    <div className="seer-config grid max-w-3xl gap-6">
-      <h1 className="text-2xl font-semibold">{got.endpoint.name || key}</h1>
-      {got.deleted && (
-        <Alert>
-          <ArchiveRestoreIcon />
-          <AlertDescription>This endpoint was deleted and its history kept. Save to restore it.</AlertDescription>
-        </Alert>
-      )}
-      {fromConfig && (
-        <Alert variant="destructive">
-          <LockIcon />
-          <AlertDescription>This endpoint is defined in the config file. Edit it there.</AlertDescription>
-        </Alert>
-      )}
-      <EndpointForm key={freshFormKey()}
-        initial={endpointToFields(got.endpoint)}
-        existing
-        readOnly={fromConfig}
-        targets={targetOptions(targets)}
-        sites={siteKeys(sites)}
-        cancelHref={base}
-      />
-      {!fromConfig && !got.deleted && <DeleteEndpoint endpointKey={key} />}
-    </div>
+    <GitModeProvider git={git}>
+      <div className="seer-config grid max-w-3xl gap-6">
+        <h1 className="text-2xl font-semibold">{got.endpoint.name || key}</h1>
+        {got.deleted && (
+          <Alert>
+            <ArchiveRestoreIcon />
+            <AlertDescription>This endpoint was deleted and its history kept. Save to restore it.</AlertDescription>
+          </Alert>
+        )}
+        {fromConfig && (
+          <Alert variant="destructive">
+            <LockIcon />
+            <AlertDescription>This endpoint is defined in the config file. Edit it there.</AlertDescription>
+          </Alert>
+        )}
+        {origin === "repo" && (
+          <Alert>
+            <GitBranchIcon />
+            <AlertDescription>This endpoint is defined in {got.repo}.</AlertDescription>
+          </Alert>
+        )}
+        <EndpointForm
+          key={freshFormKey()}
+          initial={endpointToFields(got.endpoint)}
+          existing
+          readOnly={fromConfig}
+          propose={origin === "repo"}
+          targets={targetOptions(targets)}
+          sites={siteKeys(sites)}
+          cancelHref={base}
+        />
+        {!fromConfig && !got.deleted && <DeleteEndpoint endpointKey={key} propose={origin === "repo"} />}
+      </div>
+    </GitModeProvider>
   )
 }

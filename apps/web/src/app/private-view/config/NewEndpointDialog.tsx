@@ -10,15 +10,25 @@ import { duration, emptyEndpoint, keyFromName, requiredDuration } from "@/lib/en
 import { keyField, REQUIRED } from "@/lib/form-fields"
 import { applyTemplate, type TemplateOption, urlExample, urlFitsType } from "@/lib/template-form"
 import { saveEndpoint } from "./actions"
+import { useProposesNew } from "./git-mode"
 
-type Fields = { template: string; name: string; key: string; url: string; dnsName: string; interval: string; timeout: string }
+type Fields = {
+  template: string
+  name: string
+  key: string
+  url: string
+  dnsName: string
+  token: string
+  interval: string
+  timeout: string
+}
 
 const { TextField, SelectField } = formFields<Fields>()
 
 // The template picked first, when it exists.
 const DEFAULT_TEMPLATE = "website"
 
-function schemaFor(templates: TemplateOption[]) {
+function schemaFor(templates: TemplateOption[], propose: boolean) {
   return z
     .object({
       template: z.string(),
@@ -26,6 +36,7 @@ function schemaFor(templates: TemplateOption[]) {
       key: keyField,
       url: z.string(),
       dnsName: z.string(),
+      token: z.string(),
       interval: requiredDuration,
       timeout: duration,
     })
@@ -36,6 +47,7 @@ function schemaFor(templates: TemplateOption[]) {
         ctx.addIssue({ code: "custom", path: ["url"], message: `Use a URL like ${urlExample(type ?? "")}` })
       }
       if (type === "dns" && !f.dnsName.trim()) ctx.addIssue({ code: "custom", path: ["dnsName"], message: REQUIRED })
+      if (type === "push" && propose && !f.token.trim()) ctx.addIssue({ code: "custom", path: ["token"], message: REQUIRED })
       if (type !== "push" && !f.timeout.trim()) ctx.addIssue({ code: "custom", path: ["timeout"], message: REQUIRED })
     })
 }
@@ -55,8 +67,14 @@ export function NewEndpointDialog({ site, templates, ...props }: CreateDialogPro
   )
 }
 
-function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
-  const schema = useMemo(() => schemaFor(templates), [templates])
+function NewEndpointForm({
+  site,
+  templates,
+  name,
+  onCreated,
+}: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
+  const propose = useProposesNew()
+  const schema = useMemo(() => schemaFor(templates, propose), [templates, propose])
   const initial = templates.find((t) => t.key === DEFAULT_TEMPLATE) ?? templates[0]
   const form = useForm<Fields>({
     resolver: zodResolver(schema),
@@ -66,6 +84,7 @@ function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps
       key: keyFromName(name),
       url: "",
       dnsName: "",
+      token: "",
       interval: (initial?.fields ?? emptyEndpoint).interval,
       timeout: (initial?.fields ?? emptyEndpoint).timeout,
     },
@@ -80,8 +99,17 @@ function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps
       form={form}
       save={(f) => {
         const base = picked ? applyTemplate(emptyEndpoint, picked) : emptyEndpoint
-        const own = { name: f.name, key: f.key, url: f.url, dnsName: f.dnsName, interval: f.interval, timeout: f.timeout, site }
-        return saveEndpoint({ ...base, ...own }, { create: true, inline: true })
+        const own = {
+          name: f.name,
+          key: f.key,
+          url: f.url,
+          dnsName: f.dnsName,
+          token: type === "push" ? f.token : "",
+          interval: f.interval,
+          timeout: f.timeout,
+          site,
+        }
+        return saveEndpoint({ ...base, ...own }, { create: true, inline: true, propose })
       }}
       onSaved={(f) => onCreated({ key: f.key.trim(), label: f.name.trim(), detail: site ? `site ${site}` : undefined })}
     >
@@ -110,7 +138,19 @@ function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps
       />
       <TextField name="key" label="Key" hint="Generated from the name." onValueChange={(k) => setKeyFollowsName(k === "")} />
       {type === "push" ? (
-        <p className="text-sm text-muted-foreground">Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.</p>
+        propose ? (
+          <TextField
+            name="token"
+            label="Token"
+            mono
+            autoComplete="off"
+            hint="In the repository, write it as ${VAR}, a variable in seer's environment that holds the token."
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.
+          </p>
+        )
       ) : (
         <TextField name="url" label="URL" placeholder={urlExample(type)} />
       )}

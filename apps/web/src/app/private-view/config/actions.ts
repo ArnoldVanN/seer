@@ -3,7 +3,14 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
-import { configBase, currentEditor, editorError, invalidateAfterEdit, NO_EDIT_ACCESS } from "@/lib/editor"
+import {
+  afterEditHref,
+  configBase,
+  currentEditor,
+  editorError,
+  invalidateAfterEdit,
+  NO_EDIT_ACCESS,
+} from "@/lib/editor"
 import { type EndpointFields, endpointSchema, FieldError, fieldsToEndpoint } from "@/lib/endpoint-form"
 
 export type SaveState = {
@@ -16,13 +23,23 @@ export type SaveState = {
 // An inline save, from a create dialog in another form, neither revalidates
 // nor redirects: revalidating re-renders the page and remounts that form,
 // discarding its unsaved changes.
-export async function saveEndpoint(fields: EndpointFields, opts: { create: boolean; inline?: boolean }): Promise<SaveState> {
+export async function saveEndpoint(
+  fields: EndpointFields,
+  opts: { create: boolean; inline?: boolean; propose?: boolean },
+): Promise<SaveState> {
   const parsed = endpointSchema.safeParse(fields)
   if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n") }
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
+  let proposedIn
   try {
-    await adminClient(viewer).putEndpoint({ endpoint: fieldsToEndpoint(parsed.data), createOnly: opts.create })
+    proposedIn = (
+      await adminClient(viewer).putEndpoint({
+        endpoint: fieldsToEndpoint(parsed.data),
+        createOnly: opts.create,
+        propose: opts.propose,
+      })
+    ).proposedIn
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
       return { fieldErrors: { key: "Another endpoint already has this key" } }
@@ -31,7 +48,7 @@ export async function saveEndpoint(fields: EndpointFields, opts: { create: boole
   }
   if (opts.inline) return {}
   invalidateAfterEdit()
-  redirect(`${configBase()}?saved=${encodeURIComponent(parsed.data.key)}`)
+  redirect(afterEditHref(configBase(), "saved", parsed.data.key, proposedIn))
 }
 
 export type DeleteState = { error?: string }
@@ -41,13 +58,15 @@ export type DeleteState = { error?: string }
 export async function deleteEndpoint(_: DeleteState, form: FormData): Promise<DeleteState> {
   const key = String(form.get("key"))
   const purge = form.get("purge") === "on"
+  const propose = form.get("propose") === "true"
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
+  let proposedIn
   try {
-    await adminClient(viewer).deleteEndpoint({ key, purge })
+    proposedIn = (await adminClient(viewer).deleteEndpoint({ key, purge, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(`${configBase()}?${purge ? "deleted" : "disabled"}=${encodeURIComponent(key)}`)
+  redirect(afterEditHref(configBase(), purge ? "deleted" : "disabled", key, proposedIn))
 }

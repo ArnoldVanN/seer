@@ -36,7 +36,9 @@ type Site struct {
 	// JSON-encoded config.UI: the site's own overrides, merged over the top-level ui when read.
 	UI []byte `json:"ui,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
-	Source       site.Source `json:"source,omitempty"`
+	Source site.Source `json:"source,omitempty"`
+	// Config rows: the git source that defines it, empty for seer's config files.
+	Origin       string `json:"origin,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -51,7 +53,7 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case site.FieldID, site.FieldPosition:
 			values[i] = new(sql.NullInt64)
-		case site.FieldKey, site.FieldSource:
+		case site.FieldKey, site.FieldSource, site.FieldOrigin:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -140,6 +142,12 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Source = site.Source(value.String)
 			}
+		case site.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -205,6 +213,9 @@ func (_m *Site) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(_m.Origin)
 	builder.WriteByte(')')
 	return builder.String()
 }

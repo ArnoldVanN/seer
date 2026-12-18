@@ -43,7 +43,9 @@ type Dashboard struct {
 	// Left out of the dashboard list but still viewable by URL, and still counts for badges and endpoint pages.
 	Unlisted bool `json:"unlisted,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
-	Source       dashboard.Source `json:"source,omitempty"`
+	Source dashboard.Source `json:"source,omitempty"`
+	// Config rows: the git source that defines it, empty for seer's config files.
+	Origin       string `json:"origin,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -58,7 +60,7 @@ func (*Dashboard) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case dashboard.FieldID, dashboard.FieldPosition:
 			values[i] = new(sql.NullInt64)
-		case dashboard.FieldKey, dashboard.FieldTitle, dashboard.FieldVisibility, dashboard.FieldSite, dashboard.FieldDescription, dashboard.FieldDefaultRange, dashboard.FieldCustomCSS, dashboard.FieldSource:
+		case dashboard.FieldKey, dashboard.FieldTitle, dashboard.FieldVisibility, dashboard.FieldSite, dashboard.FieldDescription, dashboard.FieldDefaultRange, dashboard.FieldCustomCSS, dashboard.FieldSource, dashboard.FieldOrigin:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -163,6 +165,12 @@ func (_m *Dashboard) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Source = dashboard.Source(value.String)
 			}
+		case dashboard.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -237,6 +245,9 @@ func (_m *Dashboard) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(_m.Origin)
 	builder.WriteByte(')')
 	return builder.String()
 }

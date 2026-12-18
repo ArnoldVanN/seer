@@ -39,6 +39,8 @@ const (
 	FieldUnlisted = "unlisted"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldOrigin holds the string denoting the origin field in the database.
+	FieldOrigin = "origin"
 	// Table holds the table name of the dashboard in the database.
 	Table = "dashboards"
 )
@@ -59,6 +61,7 @@ var Columns = []string{
 	FieldCustomCSS,
 	FieldUnlisted,
 	FieldSource,
+	FieldOrigin,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -86,6 +89,8 @@ var (
 	DefaultCustomCSS string
 	// DefaultUnlisted holds the default value on creation for the "unlisted" field.
 	DefaultUnlisted bool
+	// DefaultOrigin holds the default value on creation for the "origin" field.
+	DefaultOrigin string
 )
 
 // Visibility defines the type for the "visibility" enum field.
@@ -198,4 +203,9 @@ func ByUnlisted(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByOrigin orders the results by the origin field.
+func ByOrigin(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrigin, opts...).ToFunc()
 }

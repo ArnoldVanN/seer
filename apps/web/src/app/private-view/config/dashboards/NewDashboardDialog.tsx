@@ -9,6 +9,7 @@ import { CreateDialog, CreateForm } from "@/components/create-dialog"
 import { emptyDashboard } from "@/lib/dashboard-form"
 import { keyField, keyFromName } from "@/lib/form-fields"
 import { saveDashboard } from "./actions"
+import { useProposesNew } from "../git-mode"
 
 const schema = z.object({ title: z.string(), key: keyField })
 
@@ -31,6 +32,7 @@ export function NewDashboardDialog({ site, ...props }: CreateDialogProps & { sit
 }
 
 function NewDashboardForm({ site, name, onCreated }: CreateDialogProps & { site: string }) {
+  const propose = useProposesNew()
   const form = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { title: name, key: keyFromName(name) },
@@ -40,7 +42,9 @@ function NewDashboardForm({ site, name, onCreated }: CreateDialogProps & { site:
   return (
     <CreateForm
       form={form}
-      save={(f) => saveDashboard({ ...emptyDashboard, ...f, site, sections: [] }, { create: true, inline: true })}
+      save={(f) =>
+        saveDashboard({ ...emptyDashboard, ...f, site, sections: [] }, { create: true, inline: true, propose })
+      }
       onSaved={(f) =>
         onCreated({ key: f.key.trim(), label: f.title.trim() || f.key.trim(), detail: site ? `site ${site}` : undefined })
       }

@@ -18,6 +18,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/sessions"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
@@ -82,7 +83,7 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
 	root.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, SMTP: cfg.SMTP, Sites: siteStore},
+		&admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg), Sites: siteStore},
 		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor)),
 	))
 	root.Handle(adminv1connect.NewUserServiceHandler(

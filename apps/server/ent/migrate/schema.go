@@ -15,6 +15,7 @@ var (
 		{Name: "spec", Type: field.TypeBytes},
 		{Name: "site", Type: field.TypeString, Default: ""},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "origin", Type: field.TypeString, Default: ""},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
 	// AlertTargetsTable holds the schema information for the "alert_targets" table.
@@ -68,6 +69,7 @@ var (
 		{Name: "custom_css", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "unlisted", Type: field.TypeBool, Default: false},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "origin", Type: field.TypeString, Default: ""},
 	}
 	// DashboardsTable holds the schema information for the "dashboards" table.
 	DashboardsTable = &schema.Table{
@@ -88,6 +90,7 @@ var (
 		{Name: "spec", Type: field.TypeBytes},
 		{Name: "site", Type: field.TypeString, Default: ""},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "origin", Type: field.TypeString, Default: ""},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
 	// EndpointsTable holds the schema information for the "endpoints" table.
@@ -125,6 +128,26 @@ var (
 			},
 		},
 	}
+	// GitSourcesColumns holds the columns for the "git_sources" table.
+	GitSourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "repo", Type: field.TypeString},
+		{Name: "path", Type: field.TypeString},
+		{Name: "branch", Type: field.TypeString},
+		{Name: "commit", Type: field.TypeString, Default: ""},
+		{Name: "content", Type: field.TypeBytes, Nullable: true},
+		{Name: "content_commit", Type: field.TypeString, Default: ""},
+		{Name: "error", Type: field.TypeString, Default: ""},
+		{Name: "checked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// GitSourcesTable holds the schema information for the "git_sources" table.
+	GitSourcesTable = &schema.Table{
+		Name:       "git_sources",
+		Columns:    GitSourcesColumns,
+		PrimaryKey: []*schema.Column{GitSourcesColumns[0]},
+	}
 	// MaintenanceWindowsColumns holds the columns for the "maintenance_windows" table.
 	MaintenanceWindowsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -132,6 +155,7 @@ var (
 		{Name: "spec", Type: field.TypeBytes},
 		{Name: "site", Type: field.TypeString, Default: ""},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "origin", Type: field.TypeString, Default: ""},
 		{Name: "updated_at", Type: field.TypeTime},
 	}
 	// MaintenanceWindowsTable holds the schema information for the "maintenance_windows" table.
@@ -300,6 +324,7 @@ var (
 		{Name: "allowed_groups", Type: field.TypeJSON, Nullable: true},
 		{Name: "ui", Type: field.TypeBytes},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
+		{Name: "origin", Type: field.TypeString, Default: ""},
 	}
 	// SitesTable holds the schema information for the "sites" table.
 	SitesTable = &schema.Table{
@@ -352,6 +377,7 @@ var (
 		DashboardsTable,
 		EndpointsTable,
 		EndpointStatesTable,
+		GitSourcesTable,
 		MaintenanceWindowsTable,
 		NotificationsTable,
 		ResultsTable,

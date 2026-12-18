@@ -18,21 +18,21 @@ import (
 // of dashboards. One deployment can serve several; endpoints are shared, so
 // an endpoint shown on two sites is still checked once.
 type Site struct {
-	Key   string   `yaml:"key"`
-	Hosts []string `yaml:"hosts"`
+	Key   string   `yaml:"key,omitempty"`
+	Hosts []string `yaml:"hosts,omitempty"`
 	// Overrides the top-level ui field by field. customCss is appended to the
 	// top-level CSS rather than replacing it.
-	UI UI `yaml:"ui"`
+	UI UI `yaml:"ui,omitempty"`
 	// The site's dashboards, in tab order: definitions owned by this site, or
 	// keys of dashboards defined elsewhere ("*" for every dashboard). Public
 	// ones are on the site's root, private ones under the private path prefix.
-	DashboardEntries []SiteDashboard `yaml:"dashboards"`
+	DashboardEntries []SiteDashboard `yaml:"dashboards,omitempty"`
 	// Endpoints owned by this site. Their alerts and metrics name it.
-	Endpoints []Endpoint `yaml:"endpoints"`
+	Endpoints []Endpoint `yaml:"endpoints,omitempty"`
 	// Maintenance windows owned by this site.
-	Maintenance []Maintenance `yaml:"maintenance"`
+	Maintenance []Maintenance `yaml:"maintenance,omitempty"`
 	// Alert targets only this site's endpoints may use.
-	AlertTargets []AlertTarget `yaml:"alertTargets"`
+	AlertTargets []AlertTarget `yaml:"alertTargets,omitempty"`
 
 	// Resolved dashboard keys, in order.
 	Dashboards []string `yaml:"-"`
@@ -48,16 +48,23 @@ type Site struct {
 	OwnUI UI `yaml:"-"`
 	// Private sites need sign-in for everything, public dashboards included,
 	// e.g. an admin view of every site's dashboards on one internal host.
-	Private bool `yaml:"private"`
+	Private bool `yaml:"private,omitempty"`
 	// Private sites only: groups that may use the site. Empty means any
 	// signed-in user. Dashboards' own allowedGroups still apply.
-	AllowedGroups []string `yaml:"allowedGroups"`
+	AllowedGroups []string `yaml:"allowedGroups,omitempty"`
 }
 
 // SiteDashboard is a site's dashboards entry: a key, or a full definition.
 type SiteDashboard struct {
 	Key string
 	Def *Dashboard
+}
+
+func (s SiteDashboard) MarshalYAML() (any, error) {
+	if s.Def != nil {
+		return s.Def, nil
+	}
+	return s.Key, nil
 }
 
 func (s *SiteDashboard) UnmarshalYAML(n *yaml.Node) error {
@@ -82,24 +89,32 @@ func (s *SiteDashboard) UnmarshalYAML(n *yaml.Node) error {
 }
 
 // flattenSites moves site-owned endpoints, dashboards, maintenance windows
-// and alert targets into the top-level
-// lists, marked with their site, so the rest of seer sees one list of each.
-// It runs before defaults and validation.
-func (c *Config) flattenSites() {
+// and alert targets into the top-level lists, marked with their site, so the
+// rest of seer sees one list of each. Top-level dashboards that name a site
+// are added to its dashboards, after the ones nested under it. It runs before
+// defaults and validation.
+func (c *Config) flattenSites() []error {
+	var errs []error
+	nest := func(where, site, own string) string {
+		if own != "" && own != site {
+			errs = append(errs, fmt.Errorf("%s: site is %q, but it's nested under site %s", where, own, site))
+		}
+		return site
+	}
 	for i := range c.Sites {
 		s := &c.Sites[i]
 		for _, e := range s.Endpoints {
-			e.Site = s.Key
+			e.Site = nest(fmt.Sprintf("sites.%s endpoint %q", s.Key, e.Key), s.Key, e.Site)
 			c.Endpoints = append(c.Endpoints, e)
 		}
 		s.Endpoints = nil
 		for _, m := range s.Maintenance {
-			m.Site = s.Key
+			m.Site = nest(fmt.Sprintf("sites.%s maintenance %q", s.Key, m.Key), s.Key, m.Site)
 			c.Maintenance = append(c.Maintenance, m)
 		}
 		s.Maintenance = nil
 		for _, t := range s.AlertTargets {
-			t.Site = s.Key
+			t.Site = nest(fmt.Sprintf("sites.%s alertTarget %q", s.Key, t.Key), s.Key, t.Site)
 			c.AlertTargets = append(c.AlertTargets, t)
 		}
 		s.AlertTargets = nil
@@ -110,11 +125,17 @@ func (c *Config) flattenSites() {
 				continue
 			}
 			d := *entry.Def
-			d.Site = s.Key
+			d.Site = nest(fmt.Sprintf("sites.%s dashboard %q", s.Key, d.Key), s.Key, d.Site)
 			c.Dashboards = append(c.Dashboards, d)
 			s.Dashboards = append(s.Dashboards, d.Key)
 		}
 	}
+	for _, d := range c.Dashboards {
+		if s := c.SiteByKey(d.Site); s != nil && !slices.Contains(s.Dashboards, d.Key) {
+			s.Dashboards = append(s.Dashboards, d.Key)
+		}
+	}
+	return errs
 }
 
 // where names an endpoint or dashboard in error messages by where it's
@@ -288,9 +309,6 @@ func (c *Config) validateSites(dashboards map[string]bool) []error {
 			}
 			hosts[h] = s.Key
 		}
-		if len(s.Dashboards) == 0 {
-			errs = append(errs, fmt.Errorf("%s: dashboards is required", where))
-		}
 		for _, e := range s.DashboardEntries {
 			if e.Def == nil && e.Key == "*" && len(s.DashboardEntries) > 1 {
 				errs = append(errs, fmt.Errorf(`%s: "*" can't be combined with other dashboards`, where))
@@ -309,6 +327,23 @@ func (c *Config) validateSites(dashboards map[string]bool) []error {
 			}
 			onSite[d] = true
 		}
+	}
+	unknown := func(kind string, i int, key, site string) {
+		if site != "" && !keys[site] {
+			errs = append(errs, fmt.Errorf("%s: unknown site %q", where(kind, i, key, ""), site))
+		}
+	}
+	for i, e := range c.Endpoints {
+		unknown("endpoints", i, e.Key, e.Site)
+	}
+	for i, d := range c.Dashboards {
+		unknown("dashboards", i, d.Key, d.Site)
+	}
+	for i, m := range c.Maintenance {
+		unknown("maintenance", i, m.Key, m.Site)
+	}
+	for i, t := range c.AlertTargets {
+		unknown("alertTargets", i, t.Key, t.Site)
 	}
 	for _, d := range c.Dashboards {
 		if !onSite[d.Key] {

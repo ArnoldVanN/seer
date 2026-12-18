@@ -14,6 +14,7 @@ import type { TemplateOption } from "@/lib/template-form"
 import { NewEndpointDialog } from "../NewEndpointDialog"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveWindow } from "./actions"
+import { ProposeHint } from "../git-mode"
 
 const { TextField, SelectField, KeyListField, SiteField } = formFields<MaintenanceFields>()
 
@@ -28,6 +29,7 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  propose?: boolean
   // Every endpoint, from the config file and the editor.
   endpoints: KeyOption[]
   // Keys of every site.
@@ -37,7 +39,16 @@ type Props = {
   cancelHref: string
 }
 
-export function MaintenanceForm({ initial, existing = false, readOnly = false, endpoints: given, sites, templates, cancelHref }: Props) {
+export function MaintenanceForm({
+  initial,
+  existing = false,
+  readOnly = false,
+  propose = false,
+  endpoints: given,
+  sites,
+  templates,
+  cancelHref,
+}: Props) {
   const form = useForm<MaintenanceFields>({
     resolver: zodResolver(maintenanceSchema),
     defaultValues: initial,
@@ -63,7 +74,7 @@ export function MaintenanceForm({ initial, existing = false, readOnly = false, e
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await saveWindow(fields, { create: !existing })
+      const res = await saveWindow(fields, { create: !existing, propose })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as FieldPath<MaintenanceFields>, { message }, { shouldFocus: true })
@@ -82,7 +93,8 @@ export function MaintenanceForm({ initial, existing = false, readOnly = false, e
               optional
               hint="Shown on dashboards that include a covered endpoint."
               onValueChange={(title) => {
-                if (keyFollowsTitle) form.setValue("key", keyFromName(title), { shouldValidate: form.formState.isSubmitted })
+                if (keyFollowsTitle)
+                  form.setValue("key", keyFromName(title), { shouldValidate: form.formState.isSubmitted })
               }}
             />
             <TextField
@@ -146,7 +158,12 @@ export function MaintenanceForm({ initial, existing = false, readOnly = false, e
             ) : (
               <>
                 <DaysField />
-                <TextField name="time" label="Start time" type="time" hint={`In ${timezone || "the timezone above"}.`} />
+                <TextField
+                  name="time"
+                  label="Start time"
+                  type="time"
+                  hint={`In ${timezone || "the timezone above"}.`}
+                />
                 <TextField name="duration" label="Duration" mono hint="Such as 30m or 2h, up to 168h." />
               </>
             )}
@@ -160,11 +177,12 @@ export function MaintenanceForm({ initial, existing = false, readOnly = false, e
           {!readOnly && (
             <div className="flex gap-3">
               <Button type="submit" className="seer-button" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
+              {propose && <ProposeHint />}
             </div>
           )}
         </form>

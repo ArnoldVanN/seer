@@ -113,6 +113,20 @@ func (_c *SiteCreate) SetNillableSource(v *site.Source) *SiteCreate {
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *SiteCreate) SetOrigin(v string) *SiteCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *SiteCreate) SetNillableOrigin(v *string) *SiteCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_c *SiteCreate) Mutation() *SiteMutation {
 	return _c.mutation
@@ -164,6 +178,10 @@ func (_c *SiteCreate) defaults() {
 		v := site.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		v := site.DefaultOrigin
+		_c.mutation.SetOrigin(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -198,6 +216,9 @@ func (_c *SiteCreate) check() error {
 		if err := site.SourceValidator(v); err != nil {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Site.source": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "Site.origin"`)}
 	}
 	return nil
 }
@@ -265,6 +286,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(site.FieldSource, field.TypeEnum, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(site.FieldOrigin, field.TypeString, value)
+		_node.Origin = value
 	}
 	return _node, _spec
 }
@@ -459,6 +484,18 @@ func (u *SiteUpsert) SetSource(v site.Source) *SiteUpsert {
 // UpdateSource sets the "source" field to the value that was provided on create.
 func (u *SiteUpsert) UpdateSource() *SiteUpsert {
 	u.SetExcluded(site.FieldSource)
+	return u
+}
+
+// SetOrigin sets the "origin" field.
+func (u *SiteUpsert) SetOrigin(v string) *SiteUpsert {
+	u.Set(site.FieldOrigin, v)
+	return u
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateOrigin() *SiteUpsert {
+	u.SetExcluded(site.FieldOrigin)
 	return u
 }
 
@@ -667,6 +704,20 @@ func (u *SiteUpsertOne) SetSource(v site.Source) *SiteUpsertOne {
 func (u *SiteUpsertOne) UpdateSource() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *SiteUpsertOne) SetOrigin(v string) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateOrigin() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateOrigin()
 	})
 }
 
@@ -1039,6 +1090,20 @@ func (u *SiteUpsertBulk) SetSource(v site.Source) *SiteUpsertBulk {
 func (u *SiteUpsertBulk) UpdateSource() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *SiteUpsertBulk) SetOrigin(v string) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateOrigin() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateOrigin()
 	})
 }
 

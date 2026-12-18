@@ -77,6 +77,20 @@ func (_u *MaintenanceWindowUpdate) SetNillableSource(v *maintenancewindow.Source
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *MaintenanceWindowUpdate) SetOrigin(v string) *MaintenanceWindowUpdate {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *MaintenanceWindowUpdate) SetNillableOrigin(v *string) *MaintenanceWindowUpdate {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *MaintenanceWindowUpdate) SetUpdatedAt(v time.Time) *MaintenanceWindowUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -169,6 +183,9 @@ func (_u *MaintenanceWindowUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(maintenancewindow.FieldSource, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(maintenancewindow.FieldOrigin, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(maintenancewindow.FieldUpdatedAt, field.TypeTime, value)
 	}
@@ -238,6 +255,20 @@ func (_u *MaintenanceWindowUpdateOne) SetSource(v maintenancewindow.Source) *Mai
 func (_u *MaintenanceWindowUpdateOne) SetNillableSource(v *maintenancewindow.Source) *MaintenanceWindowUpdateOne {
 	if v != nil {
 		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// SetOrigin sets the "origin" field.
+func (_u *MaintenanceWindowUpdateOne) SetOrigin(v string) *MaintenanceWindowUpdateOne {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *MaintenanceWindowUpdateOne) SetNillableOrigin(v *string) *MaintenanceWindowUpdateOne {
+	if v != nil {
+		_u.SetOrigin(*v)
 	}
 	return _u
 }
@@ -363,6 +394,9 @@ func (_u *MaintenanceWindowUpdateOne) sqlSave(ctx context.Context) (_node *Maint
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(maintenancewindow.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(maintenancewindow.FieldOrigin, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(maintenancewindow.FieldUpdatedAt, field.TypeTime, value)

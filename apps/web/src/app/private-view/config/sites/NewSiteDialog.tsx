@@ -7,6 +7,7 @@ import { CreateDialog, CreateForm } from "@/components/create-dialog"
 import { keyFromName } from "@/lib/form-fields"
 import { emptySite, siteSchema } from "@/lib/site-form"
 import { saveSite } from "./actions"
+import { useProposesNew } from "../git-mode"
 
 const schema = siteSchema.pick({ key: true, hosts: true })
 
@@ -28,6 +29,7 @@ export function NewSiteDialog(props: CreateDialogProps) {
 }
 
 function NewSiteForm({ name, onCreated }: CreateDialogProps) {
+  const propose = useProposesNew()
   const form = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { key: keyFromName(name), hosts: "" },
@@ -36,7 +38,7 @@ function NewSiteForm({ name, onCreated }: CreateDialogProps) {
   return (
     <CreateForm
       form={form}
-      save={(f) => saveSite({ ...emptySite, ...f }, { create: true, inline: true })}
+      save={(f) => saveSite({ ...emptySite, ...f }, { create: true, inline: true, propose })}
       onSaved={(f) => onCreated({ key: f.key.trim(), label: f.key.trim() })}
     >
       <TextField name="key" label="Key" hint="Dashboards and endpoints with this key as their site belong to it." />

@@ -53,6 +53,9 @@ service AdminService {
   // The full definition, for config rows too. NOT_FOUND for an unknown key.
   rpc GetMaintenanceWindow(GetMaintenanceWindowRequest) returns (GetMaintenanceWindowResponse);
 
+  // Whether the config has a gitops section, and seer's open pull request.
+  rpc GetGitOps(GetGitOpsRequest) returns (GetGitOpsResponse);
+
   rpc PutCheckTemplate(PutCheckTemplateRequest) returns (PutCheckTemplateResponse);
   rpc DeleteCheckTemplate(DeleteCheckTemplateRequest) returns (DeleteCheckTemplateResponse);
   // Every template in full, by name.
@@ -97,6 +100,9 @@ message Item {
   // Sites only: the site config sync creates for a config without sites. It
   // answers every hostname and holds the top-level endpoints and dashboards.
   bool implicit = 12;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 13;
 }
 
 message Site {
@@ -293,17 +299,28 @@ message PutSiteRequest {
   // Fails with ALREADY_EXISTS instead of replacing a site with the same key,
   // from the config file or the API.
   bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
 message PutSiteResponse {
   Site site = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
 }
 
 message DeleteSiteRequest {
   string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
 }
 
-message DeleteSiteResponse {}
+message DeleteSiteResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
 
 message ListSitesRequest {}
 
@@ -318,6 +335,12 @@ message GetSiteResponse {
   // As stored: the site's own ui overrides, without the top level merged in.
   Site site = 1;
   Source source = 2;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 3;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 4;
 }
 
 message PutDashboardRequest {
@@ -325,17 +348,28 @@ message PutDashboardRequest {
   // Fails with ALREADY_EXISTS instead of replacing a dashboard with the
   // same key, from the config file or the API.
   bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
 message PutDashboardResponse {
   Dashboard dashboard = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
 }
 
 message DeleteDashboardRequest {
   string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
 }
 
-message DeleteDashboardResponse {}
+message DeleteDashboardResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
 
 message ListDashboardsRequest {}
 
@@ -353,6 +387,12 @@ message GetDashboardResponse {
   // The dashboard config sync creates for a config without dashboards. It
   // has no sections and shows every enabled top-level endpoint instead.
   bool implicit = 3;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 4;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 5;
 }
 
 message PutEndpointRequest {
@@ -360,11 +400,16 @@ message PutEndpointRequest {
   // Fails with ALREADY_EXISTS instead of replacing an endpoint with the
   // same key, from the config file or the API.
   bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
 message PutEndpointResponse {
   // As stored, defaults filled in. Push endpoints carry their token.
   Endpoint endpoint = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
 }
 
 message DeleteEndpointRequest {
@@ -372,9 +417,15 @@ message DeleteEndpointRequest {
   // Without purge the endpoint is disabled and its history kept, and a later
   // Put brings it back. With purge it's deleted with its history.
   bool purge = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
-message DeleteEndpointResponse {}
+message DeleteEndpointResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
 
 message ListEndpointsRequest {}
 
@@ -393,6 +444,12 @@ message GetEndpointResponse {
   Source source = 2;
   // Deleted without purge: a Put restores it.
   bool deleted = 3;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 4;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 5;
 }
 
 // Check settings a new endpoint can start from. Creating an endpoint copies
@@ -447,17 +504,28 @@ message PutAlertTargetRequest {
   // Fails with ALREADY_EXISTS instead of replacing a target with the same
   // key, from the config file or the API.
   bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
 message PutAlertTargetResponse {
   AlertTarget target = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
 }
 
 message DeleteAlertTargetRequest {
   string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
 }
 
-message DeleteAlertTargetResponse {}
+message DeleteAlertTargetResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
 
 message ListAlertTargetsRequest {}
 
@@ -477,6 +545,12 @@ message GetAlertTargetResponse {
   // target.
   string url_host = 2;
   Source source = 3;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 4;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 5;
 }
 
 // Planned maintenance for some endpoints. Their checks keep running, but
@@ -521,17 +595,28 @@ message PutMaintenanceWindowRequest {
   // Fails with ALREADY_EXISTS instead of replacing a window with the same
   // key, from the config file or the API.
   bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
 }
 
 message PutMaintenanceWindowResponse {
   MaintenanceWindow window = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
 }
 
 message DeleteMaintenanceWindowRequest {
   string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
 }
 
-message DeleteMaintenanceWindowResponse {}
+message DeleteMaintenanceWindowResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
 
 message ListMaintenanceWindowsRequest {}
 
@@ -546,4 +631,35 @@ message GetMaintenanceWindowRequest {
 message GetMaintenanceWindowResponse {
   MaintenanceWindow window = 1;
   Source source = 2;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 3;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 4;
+}
+
+// A pull request in the GitOps repository.
+message PullRequest {
+  int32 number = 1;
+  string url = 2;
+}
+
+message GetGitOpsRequest {}
+
+message GetGitOpsResponse {
+  // Without a gitops section in the config, the rest is empty.
+  bool enabled = 1;
+  // owner/name.
+  string repo = 2;
+  // The file seer owns in the repository.
+  string path = 3;
+  // The branch pull requests merge into.
+  string branch = 4;
+  // Seer's open pull request. Unset until a change is proposed after the
+  // last one merged or closed.
+  PullRequest pull_request = 5;
+  // Why the file at the branch's head isn't applied. Seer keeps the last
+  // valid file meanwhile. Empty when the head is applied.
+  string error = 6;
 }

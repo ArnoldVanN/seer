@@ -22,6 +22,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
@@ -131,6 +132,9 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	var disp *notify.Dispatcher
 	if worker {
 		disp = startWorker(ctx, g, d, cfg)
+		if repo := gitops.New(d, cfg); repo != nil {
+			g.Go(func() error { jobs.RunGitPull(ctx, d, cfg, repo, generation, host); return nil })
+		}
 	}
 	if api {
 		if err := startAPI(ctx, g, d, cfg, siteStore, disp); err != nil {

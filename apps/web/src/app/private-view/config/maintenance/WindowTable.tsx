@@ -13,6 +13,7 @@ import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
 import { Badge } from "@/components/ui/badge"
 import type { WindowState } from "@/lib/maintenance-form"
+import type { RowOrigin } from "@/lib/row-origin"
 import { type Origin, OriginFilter, originColumn } from "../origin"
 
 export type WindowRow = {
@@ -23,7 +24,7 @@ export type WindowRow = {
   schedule: string
   endpoints: number
   state: WindowState
-  editable: boolean
+  origin: RowOrigin
 }
 
 const STATE_ORDER: Record<WindowState, number> = { Active: 0, Scheduled: 1, Ended: 2 }
@@ -50,7 +51,11 @@ const columns: ColumnDef<WindowRow>[] = [
       return <Badge variant={s === "Active" ? "default" : "outline"}>{s}</Badge>
     },
   },
-  { accessorKey: "schedule", header: "Schedule", cell: ({ getValue }) => <span className="text-xs whitespace-normal">{getValue<string>()}</span> },
+  {
+    accessorKey: "schedule",
+    header: "Schedule",
+    cell: ({ getValue }) => <span className="text-xs whitespace-normal">{getValue<string>()}</span>,
+  },
   { accessorKey: "endpoints", header: "Endpoints" },
   {
     accessorKey: "site",
@@ -67,7 +72,7 @@ export function WindowTable({ rows }: { rows: WindowRow[] }) {
     { id: "key", desc: false },
   ])
   const [origin, setOrigin] = useState<Origin>("all")
-  const columnFilters = useMemo(() => [{ id: "editable", value: origin }], [origin])
+  const columnFilters = useMemo(() => [{ id: "origin", value: origin }], [origin])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- opted out above
   const table = useReactTable({

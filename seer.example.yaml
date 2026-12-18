@@ -36,6 +36,13 @@ ui:
 #     type: slack
 #     url: ${SLACK_WEBHOOK_URL}
 
+# Definitions pulled from a git repository, where the config editor proposes
+# its changes as a pull request: https://seer.arnovannieuwenhuyzen.com/docs/configuration/gitops
+# gitops:
+#   repo: acme/home-ops
+#   path: seer/editor.yaml
+#   token: ${SEER_GITOPS_TOKEN}
+
 # Several status pages from one deployment, each on its own hostname:
 # https://seer.arnovannieuwenhuyzen.com/docs/configuration/sites
 

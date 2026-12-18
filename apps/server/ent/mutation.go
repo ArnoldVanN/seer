@@ -18,6 +18,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
@@ -45,6 +46,7 @@ const (
 	TypeDashboard         = "Dashboard"
 	TypeEndpoint          = "Endpoint"
 	TypeEndpointState     = "EndpointState"
+	TypeGitSource         = "GitSource"
 	TypeMaintenanceWindow = "MaintenanceWindow"
 	TypeNotification      = "Notification"
 	TypeResult            = "Result"
@@ -65,6 +67,7 @@ type AlertTargetMutation struct {
 	spec          *[]byte
 	site          *string
 	source        *alerttarget.Source
+	origin        *string
 	updated_at    *time.Time
 	clearedFields map[string]struct{}
 	done          bool
@@ -314,6 +317,42 @@ func (m *AlertTargetMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetOrigin sets the "origin" field.
+func (m *AlertTargetMutation) SetOrigin(s string) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *AlertTargetMutation) Origin() (r string, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigin returns the old "origin" field's value of the AlertTarget entity.
+// If the AlertTarget object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AlertTargetMutation) OldOrigin(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *AlertTargetMutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (m *AlertTargetMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
@@ -384,7 +423,7 @@ func (m *AlertTargetMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AlertTargetMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.key != nil {
 		fields = append(fields, alerttarget.FieldKey)
 	}
@@ -396,6 +435,9 @@ func (m *AlertTargetMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, alerttarget.FieldSource)
+	}
+	if m.origin != nil {
+		fields = append(fields, alerttarget.FieldOrigin)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, alerttarget.FieldUpdatedAt)
@@ -416,6 +458,8 @@ func (m *AlertTargetMutation) Field(name string) (ent.Value, bool) {
 		return m.Site()
 	case alerttarget.FieldSource:
 		return m.Source()
+	case alerttarget.FieldOrigin:
+		return m.Origin()
 	case alerttarget.FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
@@ -435,6 +479,8 @@ func (m *AlertTargetMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldSite(ctx)
 	case alerttarget.FieldSource:
 		return m.OldSource(ctx)
+	case alerttarget.FieldOrigin:
+		return m.OldOrigin(ctx)
 	case alerttarget.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}
@@ -473,6 +519,13 @@ func (m *AlertTargetMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case alerttarget.FieldOrigin:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	case alerttarget.FieldUpdatedAt:
 		v, ok := value.(time.Time)
@@ -541,6 +594,9 @@ func (m *AlertTargetMutation) ResetField(name string) error {
 		return nil
 	case alerttarget.FieldSource:
 		m.ResetSource()
+		return nil
+	case alerttarget.FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	case alerttarget.FieldUpdatedAt:
 		m.ResetUpdatedAt()
@@ -1685,6 +1741,7 @@ type DashboardMutation struct {
 	custom_css           *string
 	unlisted             *bool
 	source               *dashboard.Source
+	origin               *string
 	clearedFields        map[string]struct{}
 	done                 bool
 	oldValue             func(context.Context) (*Dashboard, error)
@@ -2335,6 +2392,42 @@ func (m *DashboardMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetOrigin sets the "origin" field.
+func (m *DashboardMutation) SetOrigin(s string) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *DashboardMutation) Origin() (r string, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigin returns the old "origin" field's value of the Dashboard entity.
+// If the Dashboard object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DashboardMutation) OldOrigin(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *DashboardMutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // Where appends a list predicates to the DashboardMutation builder.
 func (m *DashboardMutation) Where(ps ...predicate.Dashboard) {
 	m.predicates = append(m.predicates, ps...)
@@ -2369,7 +2462,7 @@ func (m *DashboardMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DashboardMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.key != nil {
 		fields = append(fields, dashboard.FieldKey)
 	}
@@ -2409,6 +2502,9 @@ func (m *DashboardMutation) Fields() []string {
 	if m.source != nil {
 		fields = append(fields, dashboard.FieldSource)
 	}
+	if m.origin != nil {
+		fields = append(fields, dashboard.FieldOrigin)
+	}
 	return fields
 }
 
@@ -2443,6 +2539,8 @@ func (m *DashboardMutation) Field(name string) (ent.Value, bool) {
 		return m.Unlisted()
 	case dashboard.FieldSource:
 		return m.Source()
+	case dashboard.FieldOrigin:
+		return m.Origin()
 	}
 	return nil, false
 }
@@ -2478,6 +2576,8 @@ func (m *DashboardMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldUnlisted(ctx)
 	case dashboard.FieldSource:
 		return m.OldSource(ctx)
+	case dashboard.FieldOrigin:
+		return m.OldOrigin(ctx)
 	}
 	return nil, fmt.Errorf("unknown Dashboard field %s", name)
 }
@@ -2577,6 +2677,13 @@ func (m *DashboardMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case dashboard.FieldOrigin:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Dashboard field %s", name)
@@ -2696,6 +2803,9 @@ func (m *DashboardMutation) ResetField(name string) error {
 	case dashboard.FieldSource:
 		m.ResetSource()
 		return nil
+	case dashboard.FieldOrigin:
+		m.ResetOrigin()
+		return nil
 	}
 	return fmt.Errorf("unknown Dashboard field %s", name)
 }
@@ -2765,6 +2875,7 @@ type EndpointMutation struct {
 	spec                 *[]byte
 	site                 *string
 	source               *endpoint.Source
+	origin               *string
 	updated_at           *time.Time
 	clearedFields        map[string]struct{}
 	state                *int
@@ -3274,6 +3385,42 @@ func (m *EndpointMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetOrigin sets the "origin" field.
+func (m *EndpointMutation) SetOrigin(s string) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *EndpointMutation) Origin() (r string, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigin returns the old "origin" field's value of the Endpoint entity.
+// If the Endpoint object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EndpointMutation) OldOrigin(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *EndpointMutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (m *EndpointMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
@@ -3545,7 +3692,7 @@ func (m *EndpointMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EndpointMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.key != nil {
 		fields = append(fields, endpoint.FieldKey)
 	}
@@ -3575,6 +3722,9 @@ func (m *EndpointMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, endpoint.FieldSource)
+	}
+	if m.origin != nil {
+		fields = append(fields, endpoint.FieldOrigin)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, endpoint.FieldUpdatedAt)
@@ -3607,6 +3757,8 @@ func (m *EndpointMutation) Field(name string) (ent.Value, bool) {
 		return m.Site()
 	case endpoint.FieldSource:
 		return m.Source()
+	case endpoint.FieldOrigin:
+		return m.Origin()
 	case endpoint.FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
@@ -3638,6 +3790,8 @@ func (m *EndpointMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldSite(ctx)
 	case endpoint.FieldSource:
 		return m.OldSource(ctx)
+	case endpoint.FieldOrigin:
+		return m.OldOrigin(ctx)
 	case endpoint.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}
@@ -3718,6 +3872,13 @@ func (m *EndpointMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case endpoint.FieldOrigin:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	case endpoint.FieldUpdatedAt:
 		v, ok := value.(time.Time)
@@ -3828,6 +3989,9 @@ func (m *EndpointMutation) ResetField(name string) error {
 		return nil
 	case endpoint.FieldSource:
 		m.ResetSource()
+		return nil
+	case endpoint.FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	case endpoint.FieldUpdatedAt:
 		m.ResetUpdatedAt()
@@ -5103,6 +5267,859 @@ func (m *EndpointStateMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown EndpointState edge %s", name)
 }
 
+// GitSourceMutation represents an operation that mutates the GitSource nodes in the graph.
+type GitSourceMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int
+	key            *string
+	repo           *string
+	_path          *string
+	branch         *string
+	commit         *string
+	content        *[]byte
+	content_commit *string
+	error          *string
+	checked_at     *time.Time
+	updated_at     *time.Time
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*GitSource, error)
+	predicates     []predicate.GitSource
+}
+
+var _ ent.Mutation = (*GitSourceMutation)(nil)
+
+// gitsourceOption allows management of the mutation configuration using functional options.
+type gitsourceOption func(*GitSourceMutation)
+
+// newGitSourceMutation creates new mutation for the GitSource entity.
+func newGitSourceMutation(c config, op Op, opts ...gitsourceOption) *GitSourceMutation {
+	m := &GitSourceMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeGitSource,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withGitSourceID sets the ID field of the mutation.
+func withGitSourceID(id int) gitsourceOption {
+	return func(m *GitSourceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *GitSource
+		)
+		m.oldValue = func(ctx context.Context) (*GitSource, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().GitSource.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withGitSource sets the old GitSource of the mutation.
+func withGitSource(node *GitSource) gitsourceOption {
+	return func(m *GitSourceMutation) {
+		m.oldValue = func(context.Context) (*GitSource, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m GitSourceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m GitSourceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *GitSourceMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *GitSourceMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().GitSource.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetKey sets the "key" field.
+func (m *GitSourceMutation) SetKey(s string) {
+	m.key = &s
+}
+
+// Key returns the value of the "key" field in the mutation.
+func (m *GitSourceMutation) Key() (r string, exists bool) {
+	v := m.key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKey returns the old "key" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKey: %w", err)
+	}
+	return oldValue.Key, nil
+}
+
+// ResetKey resets all changes to the "key" field.
+func (m *GitSourceMutation) ResetKey() {
+	m.key = nil
+}
+
+// SetRepo sets the "repo" field.
+func (m *GitSourceMutation) SetRepo(s string) {
+	m.repo = &s
+}
+
+// Repo returns the value of the "repo" field in the mutation.
+func (m *GitSourceMutation) Repo() (r string, exists bool) {
+	v := m.repo
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRepo returns the old "repo" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldRepo(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRepo is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRepo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRepo: %w", err)
+	}
+	return oldValue.Repo, nil
+}
+
+// ResetRepo resets all changes to the "repo" field.
+func (m *GitSourceMutation) ResetRepo() {
+	m.repo = nil
+}
+
+// SetPath sets the "path" field.
+func (m *GitSourceMutation) SetPath(s string) {
+	m._path = &s
+}
+
+// Path returns the value of the "path" field in the mutation.
+func (m *GitSourceMutation) Path() (r string, exists bool) {
+	v := m._path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPath returns the old "path" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPath: %w", err)
+	}
+	return oldValue.Path, nil
+}
+
+// ResetPath resets all changes to the "path" field.
+func (m *GitSourceMutation) ResetPath() {
+	m._path = nil
+}
+
+// SetBranch sets the "branch" field.
+func (m *GitSourceMutation) SetBranch(s string) {
+	m.branch = &s
+}
+
+// Branch returns the value of the "branch" field in the mutation.
+func (m *GitSourceMutation) Branch() (r string, exists bool) {
+	v := m.branch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBranch returns the old "branch" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldBranch(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBranch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBranch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBranch: %w", err)
+	}
+	return oldValue.Branch, nil
+}
+
+// ResetBranch resets all changes to the "branch" field.
+func (m *GitSourceMutation) ResetBranch() {
+	m.branch = nil
+}
+
+// SetCommit sets the "commit" field.
+func (m *GitSourceMutation) SetCommit(s string) {
+	m.commit = &s
+}
+
+// Commit returns the value of the "commit" field in the mutation.
+func (m *GitSourceMutation) Commit() (r string, exists bool) {
+	v := m.commit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCommit returns the old "commit" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldCommit(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCommit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCommit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCommit: %w", err)
+	}
+	return oldValue.Commit, nil
+}
+
+// ResetCommit resets all changes to the "commit" field.
+func (m *GitSourceMutation) ResetCommit() {
+	m.commit = nil
+}
+
+// SetContent sets the "content" field.
+func (m *GitSourceMutation) SetContent(b []byte) {
+	m.content = &b
+}
+
+// Content returns the value of the "content" field in the mutation.
+func (m *GitSourceMutation) Content() (r []byte, exists bool) {
+	v := m.content
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContent returns the old "content" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldContent(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContent is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContent: %w", err)
+	}
+	return oldValue.Content, nil
+}
+
+// ClearContent clears the value of the "content" field.
+func (m *GitSourceMutation) ClearContent() {
+	m.content = nil
+	m.clearedFields[gitsource.FieldContent] = struct{}{}
+}
+
+// ContentCleared returns if the "content" field was cleared in this mutation.
+func (m *GitSourceMutation) ContentCleared() bool {
+	_, ok := m.clearedFields[gitsource.FieldContent]
+	return ok
+}
+
+// ResetContent resets all changes to the "content" field.
+func (m *GitSourceMutation) ResetContent() {
+	m.content = nil
+	delete(m.clearedFields, gitsource.FieldContent)
+}
+
+// SetContentCommit sets the "content_commit" field.
+func (m *GitSourceMutation) SetContentCommit(s string) {
+	m.content_commit = &s
+}
+
+// ContentCommit returns the value of the "content_commit" field in the mutation.
+func (m *GitSourceMutation) ContentCommit() (r string, exists bool) {
+	v := m.content_commit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentCommit returns the old "content_commit" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldContentCommit(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentCommit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentCommit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentCommit: %w", err)
+	}
+	return oldValue.ContentCommit, nil
+}
+
+// ResetContentCommit resets all changes to the "content_commit" field.
+func (m *GitSourceMutation) ResetContentCommit() {
+	m.content_commit = nil
+}
+
+// SetError sets the "error" field.
+func (m *GitSourceMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *GitSourceMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *GitSourceMutation) ResetError() {
+	m.error = nil
+}
+
+// SetCheckedAt sets the "checked_at" field.
+func (m *GitSourceMutation) SetCheckedAt(t time.Time) {
+	m.checked_at = &t
+}
+
+// CheckedAt returns the value of the "checked_at" field in the mutation.
+func (m *GitSourceMutation) CheckedAt() (r time.Time, exists bool) {
+	v := m.checked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCheckedAt returns the old "checked_at" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldCheckedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCheckedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCheckedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCheckedAt: %w", err)
+	}
+	return oldValue.CheckedAt, nil
+}
+
+// ClearCheckedAt clears the value of the "checked_at" field.
+func (m *GitSourceMutation) ClearCheckedAt() {
+	m.checked_at = nil
+	m.clearedFields[gitsource.FieldCheckedAt] = struct{}{}
+}
+
+// CheckedAtCleared returns if the "checked_at" field was cleared in this mutation.
+func (m *GitSourceMutation) CheckedAtCleared() bool {
+	_, ok := m.clearedFields[gitsource.FieldCheckedAt]
+	return ok
+}
+
+// ResetCheckedAt resets all changes to the "checked_at" field.
+func (m *GitSourceMutation) ResetCheckedAt() {
+	m.checked_at = nil
+	delete(m.clearedFields, gitsource.FieldCheckedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *GitSourceMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *GitSourceMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the GitSource entity.
+// If the GitSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GitSourceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *GitSourceMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// Where appends a list predicates to the GitSourceMutation builder.
+func (m *GitSourceMutation) Where(ps ...predicate.GitSource) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the GitSourceMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *GitSourceMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.GitSource, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *GitSourceMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *GitSourceMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (GitSource).
+func (m *GitSourceMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *GitSourceMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.key != nil {
+		fields = append(fields, gitsource.FieldKey)
+	}
+	if m.repo != nil {
+		fields = append(fields, gitsource.FieldRepo)
+	}
+	if m._path != nil {
+		fields = append(fields, gitsource.FieldPath)
+	}
+	if m.branch != nil {
+		fields = append(fields, gitsource.FieldBranch)
+	}
+	if m.commit != nil {
+		fields = append(fields, gitsource.FieldCommit)
+	}
+	if m.content != nil {
+		fields = append(fields, gitsource.FieldContent)
+	}
+	if m.content_commit != nil {
+		fields = append(fields, gitsource.FieldContentCommit)
+	}
+	if m.error != nil {
+		fields = append(fields, gitsource.FieldError)
+	}
+	if m.checked_at != nil {
+		fields = append(fields, gitsource.FieldCheckedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, gitsource.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *GitSourceMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case gitsource.FieldKey:
+		return m.Key()
+	case gitsource.FieldRepo:
+		return m.Repo()
+	case gitsource.FieldPath:
+		return m.Path()
+	case gitsource.FieldBranch:
+		return m.Branch()
+	case gitsource.FieldCommit:
+		return m.Commit()
+	case gitsource.FieldContent:
+		return m.Content()
+	case gitsource.FieldContentCommit:
+		return m.ContentCommit()
+	case gitsource.FieldError:
+		return m.Error()
+	case gitsource.FieldCheckedAt:
+		return m.CheckedAt()
+	case gitsource.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *GitSourceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case gitsource.FieldKey:
+		return m.OldKey(ctx)
+	case gitsource.FieldRepo:
+		return m.OldRepo(ctx)
+	case gitsource.FieldPath:
+		return m.OldPath(ctx)
+	case gitsource.FieldBranch:
+		return m.OldBranch(ctx)
+	case gitsource.FieldCommit:
+		return m.OldCommit(ctx)
+	case gitsource.FieldContent:
+		return m.OldContent(ctx)
+	case gitsource.FieldContentCommit:
+		return m.OldContentCommit(ctx)
+	case gitsource.FieldError:
+		return m.OldError(ctx)
+	case gitsource.FieldCheckedAt:
+		return m.OldCheckedAt(ctx)
+	case gitsource.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown GitSource field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GitSourceMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case gitsource.FieldKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKey(v)
+		return nil
+	case gitsource.FieldRepo:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRepo(v)
+		return nil
+	case gitsource.FieldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPath(v)
+		return nil
+	case gitsource.FieldBranch:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBranch(v)
+		return nil
+	case gitsource.FieldCommit:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCommit(v)
+		return nil
+	case gitsource.FieldContent:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContent(v)
+		return nil
+	case gitsource.FieldContentCommit:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentCommit(v)
+		return nil
+	case gitsource.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
+	case gitsource.FieldCheckedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCheckedAt(v)
+		return nil
+	case gitsource.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown GitSource field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *GitSourceMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *GitSourceMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *GitSourceMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown GitSource numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *GitSourceMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(gitsource.FieldContent) {
+		fields = append(fields, gitsource.FieldContent)
+	}
+	if m.FieldCleared(gitsource.FieldCheckedAt) {
+		fields = append(fields, gitsource.FieldCheckedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *GitSourceMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *GitSourceMutation) ClearField(name string) error {
+	switch name {
+	case gitsource.FieldContent:
+		m.ClearContent()
+		return nil
+	case gitsource.FieldCheckedAt:
+		m.ClearCheckedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown GitSource nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *GitSourceMutation) ResetField(name string) error {
+	switch name {
+	case gitsource.FieldKey:
+		m.ResetKey()
+		return nil
+	case gitsource.FieldRepo:
+		m.ResetRepo()
+		return nil
+	case gitsource.FieldPath:
+		m.ResetPath()
+		return nil
+	case gitsource.FieldBranch:
+		m.ResetBranch()
+		return nil
+	case gitsource.FieldCommit:
+		m.ResetCommit()
+		return nil
+	case gitsource.FieldContent:
+		m.ResetContent()
+		return nil
+	case gitsource.FieldContentCommit:
+		m.ResetContentCommit()
+		return nil
+	case gitsource.FieldError:
+		m.ResetError()
+		return nil
+	case gitsource.FieldCheckedAt:
+		m.ResetCheckedAt()
+		return nil
+	case gitsource.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown GitSource field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *GitSourceMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *GitSourceMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *GitSourceMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *GitSourceMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *GitSourceMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *GitSourceMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *GitSourceMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown GitSource unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *GitSourceMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown GitSource edge %s", name)
+}
+
 // MaintenanceWindowMutation represents an operation that mutates the MaintenanceWindow nodes in the graph.
 type MaintenanceWindowMutation struct {
 	config
@@ -5113,6 +6130,7 @@ type MaintenanceWindowMutation struct {
 	spec          *[]byte
 	site          *string
 	source        *maintenancewindow.Source
+	origin        *string
 	updated_at    *time.Time
 	clearedFields map[string]struct{}
 	done          bool
@@ -5362,6 +6380,42 @@ func (m *MaintenanceWindowMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetOrigin sets the "origin" field.
+func (m *MaintenanceWindowMutation) SetOrigin(s string) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *MaintenanceWindowMutation) Origin() (r string, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigin returns the old "origin" field's value of the MaintenanceWindow entity.
+// If the MaintenanceWindow object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MaintenanceWindowMutation) OldOrigin(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *MaintenanceWindowMutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (m *MaintenanceWindowMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
@@ -5432,7 +6486,7 @@ func (m *MaintenanceWindowMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MaintenanceWindowMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.key != nil {
 		fields = append(fields, maintenancewindow.FieldKey)
 	}
@@ -5444,6 +6498,9 @@ func (m *MaintenanceWindowMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, maintenancewindow.FieldSource)
+	}
+	if m.origin != nil {
+		fields = append(fields, maintenancewindow.FieldOrigin)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, maintenancewindow.FieldUpdatedAt)
@@ -5464,6 +6521,8 @@ func (m *MaintenanceWindowMutation) Field(name string) (ent.Value, bool) {
 		return m.Site()
 	case maintenancewindow.FieldSource:
 		return m.Source()
+	case maintenancewindow.FieldOrigin:
+		return m.Origin()
 	case maintenancewindow.FieldUpdatedAt:
 		return m.UpdatedAt()
 	}
@@ -5483,6 +6542,8 @@ func (m *MaintenanceWindowMutation) OldField(ctx context.Context, name string) (
 		return m.OldSite(ctx)
 	case maintenancewindow.FieldSource:
 		return m.OldSource(ctx)
+	case maintenancewindow.FieldOrigin:
+		return m.OldOrigin(ctx)
 	case maintenancewindow.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
 	}
@@ -5521,6 +6582,13 @@ func (m *MaintenanceWindowMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case maintenancewindow.FieldOrigin:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	case maintenancewindow.FieldUpdatedAt:
 		v, ok := value.(time.Time)
@@ -5589,6 +6657,9 @@ func (m *MaintenanceWindowMutation) ResetField(name string) error {
 		return nil
 	case maintenancewindow.FieldSource:
 		m.ResetSource()
+		return nil
+	case maintenancewindow.FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	case maintenancewindow.FieldUpdatedAt:
 		m.ResetUpdatedAt()
@@ -9248,6 +10319,7 @@ type SiteMutation struct {
 	appendallowed_groups []string
 	ui                   *[]byte
 	source               *site.Source
+	origin               *string
 	clearedFields        map[string]struct{}
 	done                 bool
 	oldValue             func(context.Context) (*Site, error)
@@ -9819,6 +10891,42 @@ func (m *SiteMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetOrigin sets the "origin" field.
+func (m *SiteMutation) SetOrigin(s string) {
+	m.origin = &s
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *SiteMutation) Origin() (r string, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrigin returns the old "origin" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldOrigin(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrigin requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
+	}
+	return oldValue.Origin, nil
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *SiteMutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // Where appends a list predicates to the SiteMutation builder.
 func (m *SiteMutation) Where(ps ...predicate.Site) {
 	m.predicates = append(m.predicates, ps...)
@@ -9853,7 +10961,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.key != nil {
 		fields = append(fields, site.FieldKey)
 	}
@@ -9884,6 +10992,9 @@ func (m *SiteMutation) Fields() []string {
 	if m.source != nil {
 		fields = append(fields, site.FieldSource)
 	}
+	if m.origin != nil {
+		fields = append(fields, site.FieldOrigin)
+	}
 	return fields
 }
 
@@ -9912,6 +11023,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.UI()
 	case site.FieldSource:
 		return m.Source()
+	case site.FieldOrigin:
+		return m.Origin()
 	}
 	return nil, false
 }
@@ -9941,6 +11054,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldUI(ctx)
 	case site.FieldSource:
 		return m.OldSource(ctx)
+	case site.FieldOrigin:
+		return m.OldOrigin(ctx)
 	}
 	return nil, fmt.Errorf("unknown Site field %s", name)
 }
@@ -10019,6 +11134,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case site.FieldOrigin:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)
@@ -10134,6 +11256,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldSource:
 		m.ResetSource()
+		return nil
+	case site.FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)

@@ -7,6 +7,7 @@
     "alerting",
     "maintenance",
     "sites",
+    "gitops",
     "web"
   ]
 }

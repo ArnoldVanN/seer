@@ -15,22 +15,23 @@ import (
 // neither to stay open until it's removed) or weekly (every lists weekdays,
 // start is a time of day and duration is required).
 type Maintenance struct {
-	Key         string   `yaml:"key" json:"key"`
-	Title       string   `yaml:"title" json:"title,omitempty"`
-	Description string   `yaml:"description" json:"description,omitempty"`
-	Endpoints   []string `yaml:"endpoints" json:"endpoints,omitempty"`
+	Key         string   `yaml:"key,omitempty" json:"key"`
+	Title       string   `yaml:"title,omitempty" json:"title,omitempty"`
+	Description string   `yaml:"description,omitempty" json:"description,omitempty"`
+	Endpoints   []string `yaml:"endpoints,omitempty" json:"endpoints,omitempty"`
 
 	// RFC 3339 for a one-off window, HH:MM for a weekly one.
-	Start    string   `yaml:"start" json:"start"`
-	End      string   `yaml:"end" json:"end,omitempty"`
-	Duration Duration `yaml:"duration" json:"duration,omitempty"`
+	Start    string   `yaml:"start,omitempty" json:"start"`
+	End      string   `yaml:"end,omitempty" json:"end,omitempty"`
+	Duration Duration `yaml:"duration,omitempty" json:"duration,omitempty"`
 	// Weekdays (monday or mon, …) or "daily". Makes the window weekly.
-	Every []string `yaml:"every" json:"every,omitempty"`
+	Every []string `yaml:"every,omitempty" json:"every,omitempty"`
 	// IANA name for a weekly window's start, UTC when empty.
-	Timezone string `yaml:"timezone" json:"timezone,omitempty"`
+	Timezone string `yaml:"timezone,omitempty" json:"timezone,omitempty"`
 
-	// Key of the site that defines it, empty at the top level.
-	Site string `yaml:"-" json:"-"`
+	// Key of the site that owns it, empty for none. Set by nesting it under
+	// the site, or with site on a top-level definition.
+	Site string `yaml:"site,omitempty" json:"-"`
 }
 
 func (m *Maintenance) where(i int) string { return where("maintenance", i, m.Key, m.Site) }

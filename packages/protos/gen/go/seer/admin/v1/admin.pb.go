@@ -103,7 +103,10 @@ type Item struct {
 	Private bool `protobuf:"varint,11,opt,name=private,proto3" json:"private,omitempty"`
 	// Sites only: the site config sync creates for a config without sites. It
 	// answers every hostname and holds the top-level endpoints and dashboards.
-	Implicit      bool `protobuf:"varint,12,opt,name=implicit,proto3" json:"implicit,omitempty"`
+	Implicit bool `protobuf:"varint,12,opt,name=implicit,proto3" json:"implicit,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo          string `protobuf:"bytes,13,opt,name=repo,proto3" json:"repo,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -220,6 +223,13 @@ func (x *Item) GetImplicit() bool {
 		return x.Implicit
 	}
 	return false
+}
+
+func (x *Item) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
 }
 
 type Site struct {
@@ -1464,7 +1474,10 @@ type PutSiteRequest struct {
 	Site  *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing a site with the same key,
 	// from the config file or the API.
-	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	CreateOnly bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1513,9 +1526,18 @@ func (x *PutSiteRequest) GetCreateOnly() bool {
 	return false
 }
 
+func (x *PutSiteRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type PutSiteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Site          *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Site  *Site                  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,2,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1557,9 +1579,19 @@ func (x *PutSiteResponse) GetSite() *Site {
 	return nil
 }
 
+func (x *PutSiteResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type DeleteSiteRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1601,8 +1633,17 @@ func (x *DeleteSiteRequest) GetKey() string {
 	return ""
 }
 
+func (x *DeleteSiteRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type DeleteSiteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,1,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1635,6 +1676,13 @@ func (x *DeleteSiteResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteSiteResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSiteResponse) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *DeleteSiteResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 type ListSitesRequest struct {
@@ -1764,8 +1812,14 @@ func (x *GetSiteRequest) GetKey() string {
 type GetSiteResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// As stored: the site's own ui overrides, without the top level merged in.
-	Site          *Site  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
-	Source        Source `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	Site   *Site  `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	Source Source `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo string `protobuf:"bytes,3,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Set while the open GitOps pull request changes the definition. The
+	// definition is then the pull request's, not yet applied.
+	ProposedIn    *PullRequest `protobuf:"bytes,4,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1814,12 +1868,29 @@ func (x *GetSiteResponse) GetSource() Source {
 	return Source_SOURCE_UNSPECIFIED
 }
 
+func (x *GetSiteResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetSiteResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type PutDashboardRequest struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Dashboard *Dashboard             `protobuf:"bytes,1,opt,name=dashboard,proto3" json:"dashboard,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing a dashboard with the
 	// same key, from the config file or the API.
-	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	CreateOnly bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1868,9 +1939,18 @@ func (x *PutDashboardRequest) GetCreateOnly() bool {
 	return false
 }
 
+func (x *PutDashboardRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type PutDashboardResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Dashboard     *Dashboard             `protobuf:"bytes,1,opt,name=dashboard,proto3" json:"dashboard,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Dashboard *Dashboard             `protobuf:"bytes,1,opt,name=dashboard,proto3" json:"dashboard,omitempty"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,2,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1912,9 +1992,19 @@ func (x *PutDashboardResponse) GetDashboard() *Dashboard {
 	return nil
 }
 
+func (x *PutDashboardResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type DeleteDashboardRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1956,8 +2046,17 @@ func (x *DeleteDashboardRequest) GetKey() string {
 	return ""
 }
 
+func (x *DeleteDashboardRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type DeleteDashboardResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,1,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1990,6 +2089,13 @@ func (x *DeleteDashboardResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteDashboardResponse.ProtoReflect.Descriptor instead.
 func (*DeleteDashboardResponse) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DeleteDashboardResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 type ListDashboardsRequest struct {
@@ -2123,7 +2229,13 @@ type GetDashboardResponse struct {
 	Source    Source     `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
 	// The dashboard config sync creates for a config without dashboards. It
 	// has no sections and shows every enabled top-level endpoint instead.
-	Implicit      bool `protobuf:"varint,3,opt,name=implicit,proto3" json:"implicit,omitempty"`
+	Implicit bool `protobuf:"varint,3,opt,name=implicit,proto3" json:"implicit,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo string `protobuf:"bytes,4,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Set while the open GitOps pull request changes the definition. The
+	// definition is then the pull request's, not yet applied.
+	ProposedIn    *PullRequest `protobuf:"bytes,5,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2179,12 +2291,29 @@ func (x *GetDashboardResponse) GetImplicit() bool {
 	return false
 }
 
+func (x *GetDashboardResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetDashboardResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type PutEndpointRequest struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Endpoint *Endpoint              `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing an endpoint with the
 	// same key, from the config file or the API.
-	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	CreateOnly bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2233,10 +2362,19 @@ func (x *PutEndpointRequest) GetCreateOnly() bool {
 	return false
 }
 
+func (x *PutEndpointRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type PutEndpointResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// As stored, defaults filled in. Push endpoints carry their token.
-	Endpoint      *Endpoint `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Endpoint *Endpoint `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,2,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2278,12 +2416,22 @@ func (x *PutEndpointResponse) GetEndpoint() *Endpoint {
 	return nil
 }
 
+func (x *PutEndpointResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type DeleteEndpointRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Without purge the endpoint is disabled and its history kept, and a later
 	// Put brings it back. With purge it's deleted with its history.
-	Purge         bool `protobuf:"varint,2,opt,name=purge,proto3" json:"purge,omitempty"`
+	Purge bool `protobuf:"varint,2,opt,name=purge,proto3" json:"purge,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2332,8 +2480,17 @@ func (x *DeleteEndpointRequest) GetPurge() bool {
 	return false
 }
 
+func (x *DeleteEndpointRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type DeleteEndpointResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,1,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2366,6 +2523,13 @@ func (x *DeleteEndpointResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteEndpointResponse.ProtoReflect.Descriptor instead.
 func (*DeleteEndpointResponse) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *DeleteEndpointResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 type ListEndpointsRequest struct {
@@ -2499,7 +2663,13 @@ type GetEndpointResponse struct {
 	Endpoint *Endpoint `protobuf:"bytes,1,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	Source   Source    `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
 	// Deleted without purge: a Put restores it.
-	Deleted       bool `protobuf:"varint,3,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	Deleted bool `protobuf:"varint,3,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo string `protobuf:"bytes,4,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Set while the open GitOps pull request changes the definition. The
+	// definition is then the pull request's, not yet applied.
+	ProposedIn    *PullRequest `protobuf:"bytes,5,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2553,6 +2723,20 @@ func (x *GetEndpointResponse) GetDeleted() bool {
 		return x.Deleted
 	}
 	return false
+}
+
+func (x *GetEndpointResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetEndpointResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 // Check settings a new endpoint can start from. Creating an endpoint copies
@@ -2983,7 +3167,10 @@ type PutAlertTargetRequest struct {
 	Target *AlertTarget `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing a target with the same
 	// key, from the config file or the API.
-	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	CreateOnly bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3032,9 +3219,18 @@ func (x *PutAlertTargetRequest) GetCreateOnly() bool {
 	return false
 }
 
+func (x *PutAlertTargetRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type PutAlertTargetResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Target        *AlertTarget           `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Target *AlertTarget           `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,2,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3076,9 +3272,19 @@ func (x *PutAlertTargetResponse) GetTarget() *AlertTarget {
 	return nil
 }
 
+func (x *PutAlertTargetResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type DeleteAlertTargetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3120,8 +3326,17 @@ func (x *DeleteAlertTargetRequest) GetKey() string {
 	return ""
 }
 
+func (x *DeleteAlertTargetRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type DeleteAlertTargetResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,1,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3154,6 +3369,13 @@ func (x *DeleteAlertTargetResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteAlertTargetResponse.ProtoReflect.Descriptor instead.
 func (*DeleteAlertTargetResponse) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *DeleteAlertTargetResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 type ListAlertTargetsRequest struct {
@@ -3287,8 +3509,14 @@ type GetAlertTargetResponse struct {
 	Target *AlertTarget `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
 	// The host the target's URL points to, for a webhook, Slack or Discord
 	// target.
-	UrlHost       string `protobuf:"bytes,2,opt,name=url_host,json=urlHost,proto3" json:"url_host,omitempty"`
-	Source        Source `protobuf:"varint,3,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	UrlHost string `protobuf:"bytes,2,opt,name=url_host,json=urlHost,proto3" json:"url_host,omitempty"`
+	Source  Source `protobuf:"varint,3,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo string `protobuf:"bytes,4,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Set while the open GitOps pull request changes the definition. The
+	// definition is then the pull request's, not yet applied.
+	ProposedIn    *PullRequest `protobuf:"bytes,5,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3342,6 +3570,20 @@ func (x *GetAlertTargetResponse) GetSource() Source {
 		return x.Source
 	}
 	return Source_SOURCE_UNSPECIFIED
+}
+
+func (x *GetAlertTargetResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetAlertTargetResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 // Planned maintenance for some endpoints. Their checks keep running, but
@@ -3604,7 +3846,10 @@ type PutMaintenanceWindowRequest struct {
 	Window *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
 	// Fails with ALREADY_EXISTS instead of replacing a window with the same
 	// key, from the config file or the API.
-	CreateOnly    bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	CreateOnly bool `protobuf:"varint,2,opt,name=create_only,json=createOnly,proto3" json:"create_only,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3653,9 +3898,18 @@ func (x *PutMaintenanceWindowRequest) GetCreateOnly() bool {
 	return false
 }
 
+func (x *PutMaintenanceWindowRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type PutMaintenanceWindowResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Window        *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Window *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,2,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3697,9 +3951,19 @@ func (x *PutMaintenanceWindowResponse) GetWindow() *MaintenanceWindow {
 	return nil
 }
 
+func (x *PutMaintenanceWindowResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
 type DeleteMaintenanceWindowRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Commits the change to the GitOps pull request instead of the database.
+	// FAILED_PRECONDITION when the config has no gitops section.
+	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3741,8 +4005,17 @@ func (x *DeleteMaintenanceWindowRequest) GetKey() string {
 	return ""
 }
 
+func (x *DeleteMaintenanceWindowRequest) GetPropose() bool {
+	if x != nil {
+		return x.Propose
+	}
+	return false
+}
+
 type DeleteMaintenanceWindowResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Set when the change was proposed: the pull request it's in.
+	ProposedIn    *PullRequest `protobuf:"bytes,1,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3775,6 +4048,13 @@ func (x *DeleteMaintenanceWindowResponse) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteMaintenanceWindowResponse.ProtoReflect.Descriptor instead.
 func (*DeleteMaintenanceWindowResponse) Descriptor() ([]byte, []int) {
 	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *DeleteMaintenanceWindowResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
 }
 
 type ListMaintenanceWindowsRequest struct {
@@ -3902,9 +4182,15 @@ func (x *GetMaintenanceWindowRequest) GetKey() string {
 }
 
 type GetMaintenanceWindowResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Window        *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
-	Source        Source                 `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Window *MaintenanceWindow     `protobuf:"bytes,1,opt,name=window,proto3" json:"window,omitempty"`
+	Source Source                 `protobuf:"varint,2,opt,name=source,proto3,enum=seer.admin.v1.Source" json:"source,omitempty"`
+	// Config rows defined in the GitOps repository: its owner/name. Changes
+	// to them are proposed there, with propose.
+	Repo string `protobuf:"bytes,3,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Set while the open GitOps pull request changes the definition. The
+	// definition is then the pull request's, not yet applied.
+	ProposedIn    *PullRequest `protobuf:"bytes,4,opt,name=proposed_in,json=proposedIn,proto3" json:"proposed_in,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3953,11 +4239,206 @@ func (x *GetMaintenanceWindowResponse) GetSource() Source {
 	return Source_SOURCE_UNSPECIFIED
 }
 
+func (x *GetMaintenanceWindowResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetMaintenanceWindowResponse) GetProposedIn() *PullRequest {
+	if x != nil {
+		return x.ProposedIn
+	}
+	return nil
+}
+
+// A pull request in the GitOps repository.
+type PullRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Number        int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PullRequest) Reset() {
+	*x = PullRequest{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PullRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PullRequest) ProtoMessage() {}
+
+func (x *PullRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PullRequest.ProtoReflect.Descriptor instead.
+func (*PullRequest) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *PullRequest) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
+func (x *PullRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type GetGitOpsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitOpsRequest) Reset() {
+	*x = GetGitOpsRequest{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitOpsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitOpsRequest) ProtoMessage() {}
+
+func (x *GetGitOpsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitOpsRequest.ProtoReflect.Descriptor instead.
+func (*GetGitOpsRequest) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{68}
+}
+
+type GetGitOpsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Without a gitops section in the config, the rest is empty.
+	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// owner/name.
+	Repo string `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
+	// The file seer owns in the repository.
+	Path string `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
+	// The branch pull requests merge into.
+	Branch string `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
+	// Seer's open pull request. Unset until a change is proposed after the
+	// last one merged or closed.
+	PullRequest *PullRequest `protobuf:"bytes,5,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
+	// Why the file at the branch's head isn't applied. Seer keeps the last
+	// valid file meanwhile. Empty when the head is applied.
+	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitOpsResponse) Reset() {
+	*x = GetGitOpsResponse{}
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitOpsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitOpsResponse) ProtoMessage() {}
+
+func (x *GetGitOpsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_admin_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitOpsResponse.ProtoReflect.Descriptor instead.
+func (*GetGitOpsResponse) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *GetGitOpsResponse) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *GetGitOpsResponse) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *GetGitOpsResponse) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *GetGitOpsResponse) GetBranch() string {
+	if x != nil {
+		return x.Branch
+	}
+	return ""
+}
+
+func (x *GetGitOpsResponse) GetPullRequest() *PullRequest {
+	if x != nil {
+		return x.PullRequest
+	}
+	return nil
+}
+
+func (x *GetGitOpsResponse) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
 var File_seer_admin_v1_admin_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\xd9\x02\n" +
+	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\xed\x02\n" +
 	"\x04Item\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
@@ -3973,7 +4454,8 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x05hosts\x18\n" +
 	" \x03(\tR\x05hosts\x12\x18\n" +
 	"\aprivate\x18\v \x01(\bR\aprivate\x12\x1a\n" +
-	"\bimplicit\x18\f \x01(\bR\bimplicit\"\xdd\x01\n" +
+	"\bimplicit\x18\f \x01(\bR\bimplicit\x12\x12\n" +
+	"\x04repo\x18\r \x01(\tR\x04repo\"\xdd\x01\n" +
 	"\x04Site\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05hosts\x18\x02 \x03(\tR\x05hosts\x12\x1e\n" +
@@ -4088,63 +4570,90 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\vwebhook_url\x18\x01 \x01(\tR\n" +
 	"webhookUrl\"\x1d\n" +
 	"\vEmailTarget\x12\x0e\n" +
-	"\x02to\x18\x01 \x03(\tR\x02to\"Z\n" +
+	"\x02to\x18\x01 \x03(\tR\x02to\"t\n" +
 	"\x0ePutSiteRequest\x12'\n" +
 	"\x04site\x18\x01 \x01(\v2\x13.seer.admin.v1.SiteR\x04site\x12\x1f\n" +
 	"\vcreate_only\x18\x02 \x01(\bR\n" +
-	"createOnly\":\n" +
+	"createOnly\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"w\n" +
 	"\x0fPutSiteResponse\x12'\n" +
-	"\x04site\x18\x01 \x01(\v2\x13.seer.admin.v1.SiteR\x04site\"%\n" +
+	"\x04site\x18\x01 \x01(\v2\x13.seer.admin.v1.SiteR\x04site\x12;\n" +
+	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"?\n" +
 	"\x11DeleteSiteRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x14\n" +
-	"\x12DeleteSiteResponse\"\x12\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\"Q\n" +
+	"\x12DeleteSiteResponse\x12;\n" +
+	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x12\n" +
 	"\x10ListSitesRequest\">\n" +
 	"\x11ListSitesResponse\x12)\n" +
 	"\x05sites\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\x05sites\"\"\n" +
 	"\x0eGetSiteRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"i\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\xba\x01\n" +
 	"\x0fGetSiteResponse\x12'\n" +
 	"\x04site\x18\x01 \x01(\v2\x13.seer.admin.v1.SiteR\x04site\x12-\n" +
-	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\"n\n" +
+	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
+	"\x04repo\x18\x03 \x01(\tR\x04repo\x12;\n" +
+	"\vproposed_in\x18\x04 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x88\x01\n" +
 	"\x13PutDashboardRequest\x126\n" +
 	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\x12\x1f\n" +
 	"\vcreate_only\x18\x02 \x01(\bR\n" +
-	"createOnly\"N\n" +
+	"createOnly\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"\x8b\x01\n" +
 	"\x14PutDashboardResponse\x126\n" +
-	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\"*\n" +
+	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\x12;\n" +
+	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"D\n" +
 	"\x16DeleteDashboardRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x19\n" +
-	"\x17DeleteDashboardResponse\"\x17\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\"V\n" +
+	"\x17DeleteDashboardResponse\x12;\n" +
+	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x17\n" +
 	"\x15ListDashboardsRequest\"M\n" +
 	"\x16ListDashboardsResponse\x123\n" +
 	"\n" +
 	"dashboards\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\n" +
 	"dashboards\"'\n" +
 	"\x13GetDashboardRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x99\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\xea\x01\n" +
 	"\x14GetDashboardResponse\x126\n" +
 	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x1a\n" +
-	"\bimplicit\x18\x03 \x01(\bR\bimplicit\"j\n" +
+	"\bimplicit\x18\x03 \x01(\bR\bimplicit\x12\x12\n" +
+	"\x04repo\x18\x04 \x01(\tR\x04repo\x12;\n" +
+	"\vproposed_in\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x84\x01\n" +
 	"\x12PutEndpointRequest\x123\n" +
 	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\x12\x1f\n" +
 	"\vcreate_only\x18\x02 \x01(\bR\n" +
-	"createOnly\"J\n" +
+	"createOnly\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"\x87\x01\n" +
 	"\x13PutEndpointResponse\x123\n" +
-	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\"?\n" +
+	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\x12;\n" +
+	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"Y\n" +
 	"\x15DeleteEndpointRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05purge\x18\x02 \x01(\bR\x05purge\"\x18\n" +
-	"\x16DeleteEndpointResponse\"\x16\n" +
+	"\x05purge\x18\x02 \x01(\bR\x05purge\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"U\n" +
+	"\x16DeleteEndpointResponse\x12;\n" +
+	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x16\n" +
 	"\x14ListEndpointsRequest\"J\n" +
 	"\x15ListEndpointsResponse\x121\n" +
 	"\tendpoints\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\tendpoints\"&\n" +
 	"\x12GetEndpointRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x93\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\xe4\x01\n" +
 	"\x13GetEndpointResponse\x123\n" +
 	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x18\n" +
-	"\adeleted\x18\x03 \x01(\bR\adeleted\"\x8c\x01\n" +
+	"\adeleted\x18\x03 \x01(\bR\adeleted\x12\x12\n" +
+	"\x04repo\x18\x04 \x01(\tR\x04repo\x12;\n" +
+	"\vproposed_in\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x8c\x01\n" +
 	"\rCheckTemplate\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -4165,25 +4674,34 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x17GetCheckTemplateRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\"T\n" +
 	"\x18GetCheckTemplateResponse\x128\n" +
-	"\btemplate\x18\x01 \x01(\v2\x1c.seer.admin.v1.CheckTemplateR\btemplate\"l\n" +
+	"\btemplate\x18\x01 \x01(\v2\x1c.seer.admin.v1.CheckTemplateR\btemplate\"\x86\x01\n" +
 	"\x15PutAlertTargetRequest\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x1f\n" +
 	"\vcreate_only\x18\x02 \x01(\bR\n" +
-	"createOnly\"L\n" +
+	"createOnly\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"\x89\x01\n" +
 	"\x16PutAlertTargetResponse\x122\n" +
-	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\",\n" +
+	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12;\n" +
+	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"F\n" +
 	"\x18DeleteAlertTargetRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x1b\n" +
-	"\x19DeleteAlertTargetResponse\"\x19\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\"X\n" +
+	"\x19DeleteAlertTargetResponse\x12;\n" +
+	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x19\n" +
 	"\x17ListAlertTargetsRequest\"I\n" +
 	"\x18ListAlertTargetsResponse\x12-\n" +
 	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\")\n" +
 	"\x15GetAlertTargetRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x96\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\xe7\x01\n" +
 	"\x16GetAlertTargetResponse\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x19\n" +
 	"\burl_host\x18\x02 \x01(\tR\aurlHost\x12-\n" +
-	"\x06source\x18\x03 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\"\x8e\x02\n" +
+	"\x06source\x18\x03 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
+	"\x04repo\x18\x04 \x01(\tR\x04repo\x12;\n" +
+	"\vproposed_in\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x8e\x02\n" +
 	"\x11MaintenanceWindow\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -4201,29 +4719,49 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x04days\x18\x01 \x03(\tR\x04days\x12\x14\n" +
 	"\x05start\x18\x02 \x01(\tR\x05start\x125\n" +
 	"\bduration\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\bduration\x12\x1a\n" +
-	"\btimezone\x18\x04 \x01(\tR\btimezone\"x\n" +
+	"\btimezone\x18\x04 \x01(\tR\btimezone\"\x92\x01\n" +
 	"\x1bPutMaintenanceWindowRequest\x128\n" +
 	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12\x1f\n" +
 	"\vcreate_only\x18\x02 \x01(\bR\n" +
-	"createOnly\"X\n" +
+	"createOnly\x12\x18\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\"\x95\x01\n" +
 	"\x1cPutMaintenanceWindowResponse\x128\n" +
-	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\"2\n" +
+	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12;\n" +
+	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"L\n" +
 	"\x1eDeleteMaintenanceWindowRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"!\n" +
-	"\x1fDeleteMaintenanceWindowResponse\"\x1f\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\"^\n" +
+	"\x1fDeleteMaintenanceWindowResponse\x12;\n" +
+	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"\x1f\n" +
 	"\x1dListMaintenanceWindowsRequest\"O\n" +
 	"\x1eListMaintenanceWindowsResponse\x12-\n" +
 	"\awindows\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\awindows\"/\n" +
 	"\x1bGetMaintenanceWindowRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\x87\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\"\xd8\x01\n" +
 	"\x1cGetMaintenanceWindowResponse\x128\n" +
 	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12-\n" +
-	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source*C\n" +
+	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
+	"\x04repo\x18\x03 \x01(\tR\x04repo\x12;\n" +
+	"\vproposed_in\x18\x04 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
+	"proposedIn\"7\n" +
+	"\vPullRequest\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\"\x12\n" +
+	"\x10GetGitOpsRequest\"\xc2\x01\n" +
+	"\x11GetGitOpsResponse\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
+	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
+	"\x04path\x18\x03 \x01(\tR\x04path\x12\x16\n" +
+	"\x06branch\x18\x04 \x01(\tR\x06branch\x12=\n" +
+	"\fpull_request\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\vpullRequest\x12\x14\n" +
+	"\x05error\x18\x06 \x01(\tR\x05error*C\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_CONFIG\x10\x01\x12\x0e\n" +
 	"\n" +
-	"SOURCE_API\x10\x022\xa0\x12\n" +
+	"SOURCE_API\x10\x022\xf0\x12\n" +
 	"\fAdminService\x12H\n" +
 	"\aPutSite\x12\x1d.seer.admin.v1.PutSiteRequest\x1a\x1e.seer.admin.v1.PutSiteResponse\x12Q\n" +
 	"\n" +
@@ -4245,7 +4783,8 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x14PutMaintenanceWindow\x12*.seer.admin.v1.PutMaintenanceWindowRequest\x1a+.seer.admin.v1.PutMaintenanceWindowResponse\x12x\n" +
 	"\x17DeleteMaintenanceWindow\x12-.seer.admin.v1.DeleteMaintenanceWindowRequest\x1a..seer.admin.v1.DeleteMaintenanceWindowResponse\x12u\n" +
 	"\x16ListMaintenanceWindows\x12,.seer.admin.v1.ListMaintenanceWindowsRequest\x1a-.seer.admin.v1.ListMaintenanceWindowsResponse\x12o\n" +
-	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12c\n" +
+	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12N\n" +
+	"\tGetGitOps\x12\x1f.seer.admin.v1.GetGitOpsRequest\x1a .seer.admin.v1.GetGitOpsResponse\x12c\n" +
 	"\x10PutCheckTemplate\x12&.seer.admin.v1.PutCheckTemplateRequest\x1a'.seer.admin.v1.PutCheckTemplateResponse\x12l\n" +
 	"\x13DeleteCheckTemplate\x12).seer.admin.v1.DeleteCheckTemplateRequest\x1a*.seer.admin.v1.DeleteCheckTemplateResponse\x12i\n" +
 	"\x12ListCheckTemplates\x12(.seer.admin.v1.ListCheckTemplatesRequest\x1a).seer.admin.v1.ListCheckTemplatesResponse\x12c\n" +
@@ -4266,7 +4805,7 @@ func file_seer_admin_v1_admin_proto_rawDescGZIP() []byte {
 }
 
 var file_seer_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 69)
+var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
 var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(Source)(0),                             // 0: seer.admin.v1.Source
 	(*Item)(nil),                            // 1: seer.admin.v1.Item
@@ -4336,28 +4875,31 @@ var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(*ListMaintenanceWindowsResponse)(nil),  // 65: seer.admin.v1.ListMaintenanceWindowsResponse
 	(*GetMaintenanceWindowRequest)(nil),     // 66: seer.admin.v1.GetMaintenanceWindowRequest
 	(*GetMaintenanceWindowResponse)(nil),    // 67: seer.admin.v1.GetMaintenanceWindowResponse
-	nil,                                     // 68: seer.admin.v1.Endpoint.HeadersEntry
-	nil,                                     // 69: seer.admin.v1.WebhookTarget.HeadersEntry
-	(v1.Visibility)(0),                      // 70: seer.common.v1.Visibility
-	(*v1.Link)(nil),                         // 71: seer.common.v1.Link
-	(v1.HistoryRange)(0),                    // 72: seer.common.v1.HistoryRange
-	(*durationpb.Duration)(nil),             // 73: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),           // 74: google.protobuf.Timestamp
+	(*PullRequest)(nil),                     // 68: seer.admin.v1.PullRequest
+	(*GetGitOpsRequest)(nil),                // 69: seer.admin.v1.GetGitOpsRequest
+	(*GetGitOpsResponse)(nil),               // 70: seer.admin.v1.GetGitOpsResponse
+	nil,                                     // 71: seer.admin.v1.Endpoint.HeadersEntry
+	nil,                                     // 72: seer.admin.v1.WebhookTarget.HeadersEntry
+	(v1.Visibility)(0),                      // 73: seer.common.v1.Visibility
+	(*v1.Link)(nil),                         // 74: seer.common.v1.Link
+	(v1.HistoryRange)(0),                    // 75: seer.common.v1.HistoryRange
+	(*durationpb.Duration)(nil),             // 76: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),           // 77: google.protobuf.Timestamp
 }
 var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	0,  // 0: seer.admin.v1.Item.source:type_name -> seer.admin.v1.Source
-	70, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
+	73, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
 	3,  // 2: seer.admin.v1.Site.ui:type_name -> seer.admin.v1.SiteUI
-	71, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
-	70, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
+	74, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
+	73, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
 	4,  // 5: seer.admin.v1.Dashboard.sections:type_name -> seer.admin.v1.DashboardSection
-	72, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
-	71, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	73, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
-	73, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
-	68, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
+	75, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
+	74, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
+	76, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
+	76, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
+	71, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
 	10, // 11: seer.admin.v1.Endpoint.dns:type_name -> seer.admin.v1.DNSQuery
-	73, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
+	76, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
 	11, // 13: seer.admin.v1.Endpoint.alerts:type_name -> seer.admin.v1.Alert
 	7,  // 14: seer.admin.v1.Endpoint.client:type_name -> seer.admin.v1.ClientOptions
 	9,  // 15: seer.admin.v1.ClientOptions.tls:type_name -> seer.admin.v1.ClientTLS
@@ -4366,95 +4908,113 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	14, // 18: seer.admin.v1.AlertTarget.slack:type_name -> seer.admin.v1.ChatTarget
 	14, // 19: seer.admin.v1.AlertTarget.discord:type_name -> seer.admin.v1.ChatTarget
 	15, // 20: seer.admin.v1.AlertTarget.email:type_name -> seer.admin.v1.EmailTarget
-	69, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
+	72, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
 	2,  // 22: seer.admin.v1.PutSiteRequest.site:type_name -> seer.admin.v1.Site
 	2,  // 23: seer.admin.v1.PutSiteResponse.site:type_name -> seer.admin.v1.Site
-	1,  // 24: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
-	2,  // 25: seer.admin.v1.GetSiteResponse.site:type_name -> seer.admin.v1.Site
-	0,  // 26: seer.admin.v1.GetSiteResponse.source:type_name -> seer.admin.v1.Source
-	5,  // 27: seer.admin.v1.PutDashboardRequest.dashboard:type_name -> seer.admin.v1.Dashboard
-	5,  // 28: seer.admin.v1.PutDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
-	1,  // 29: seer.admin.v1.ListDashboardsResponse.dashboards:type_name -> seer.admin.v1.Item
-	5,  // 30: seer.admin.v1.GetDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
-	0,  // 31: seer.admin.v1.GetDashboardResponse.source:type_name -> seer.admin.v1.Source
-	6,  // 32: seer.admin.v1.PutEndpointRequest.endpoint:type_name -> seer.admin.v1.Endpoint
-	6,  // 33: seer.admin.v1.PutEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
-	1,  // 34: seer.admin.v1.ListEndpointsResponse.endpoints:type_name -> seer.admin.v1.Item
-	6,  // 35: seer.admin.v1.GetEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
-	0,  // 36: seer.admin.v1.GetEndpointResponse.source:type_name -> seer.admin.v1.Source
-	6,  // 37: seer.admin.v1.CheckTemplate.endpoint:type_name -> seer.admin.v1.Endpoint
-	40, // 38: seer.admin.v1.PutCheckTemplateRequest.template:type_name -> seer.admin.v1.CheckTemplate
-	40, // 39: seer.admin.v1.PutCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
-	40, // 40: seer.admin.v1.ListCheckTemplatesResponse.templates:type_name -> seer.admin.v1.CheckTemplate
-	40, // 41: seer.admin.v1.GetCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
-	12, // 42: seer.admin.v1.PutAlertTargetRequest.target:type_name -> seer.admin.v1.AlertTarget
-	12, // 43: seer.admin.v1.PutAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
-	1,  // 44: seer.admin.v1.ListAlertTargetsResponse.targets:type_name -> seer.admin.v1.Item
-	12, // 45: seer.admin.v1.GetAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
-	0,  // 46: seer.admin.v1.GetAlertTargetResponse.source:type_name -> seer.admin.v1.Source
-	58, // 47: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
-	59, // 48: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
-	74, // 49: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
-	74, // 50: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
-	73, // 51: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
-	57, // 52: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
-	57, // 53: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	1,  // 54: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
-	57, // 55: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	0,  // 56: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
-	16, // 57: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
-	18, // 58: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
-	20, // 59: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
-	22, // 60: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
-	24, // 61: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
-	26, // 62: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
-	28, // 63: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
-	30, // 64: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
-	32, // 65: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
-	34, // 66: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
-	36, // 67: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
-	38, // 68: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
-	49, // 69: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
-	51, // 70: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
-	53, // 71: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
-	55, // 72: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
-	60, // 73: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
-	62, // 74: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
-	64, // 75: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
-	66, // 76: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
-	41, // 77: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
-	43, // 78: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
-	45, // 79: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
-	47, // 80: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
-	17, // 81: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
-	19, // 82: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
-	21, // 83: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
-	23, // 84: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
-	25, // 85: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
-	27, // 86: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
-	29, // 87: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
-	31, // 88: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
-	33, // 89: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
-	35, // 90: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
-	37, // 91: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
-	39, // 92: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
-	50, // 93: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
-	52, // 94: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
-	54, // 95: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
-	56, // 96: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
-	61, // 97: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
-	63, // 98: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
-	65, // 99: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
-	67, // 100: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
-	42, // 101: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
-	44, // 102: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
-	46, // 103: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
-	48, // 104: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
-	81, // [81:105] is the sub-list for method output_type
-	57, // [57:81] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	68, // 24: seer.admin.v1.PutSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 25: seer.admin.v1.DeleteSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	1,  // 26: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
+	2,  // 27: seer.admin.v1.GetSiteResponse.site:type_name -> seer.admin.v1.Site
+	0,  // 28: seer.admin.v1.GetSiteResponse.source:type_name -> seer.admin.v1.Source
+	68, // 29: seer.admin.v1.GetSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	5,  // 30: seer.admin.v1.PutDashboardRequest.dashboard:type_name -> seer.admin.v1.Dashboard
+	5,  // 31: seer.admin.v1.PutDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
+	68, // 32: seer.admin.v1.PutDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 33: seer.admin.v1.DeleteDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	1,  // 34: seer.admin.v1.ListDashboardsResponse.dashboards:type_name -> seer.admin.v1.Item
+	5,  // 35: seer.admin.v1.GetDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
+	0,  // 36: seer.admin.v1.GetDashboardResponse.source:type_name -> seer.admin.v1.Source
+	68, // 37: seer.admin.v1.GetDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	6,  // 38: seer.admin.v1.PutEndpointRequest.endpoint:type_name -> seer.admin.v1.Endpoint
+	6,  // 39: seer.admin.v1.PutEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
+	68, // 40: seer.admin.v1.PutEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 41: seer.admin.v1.DeleteEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	1,  // 42: seer.admin.v1.ListEndpointsResponse.endpoints:type_name -> seer.admin.v1.Item
+	6,  // 43: seer.admin.v1.GetEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
+	0,  // 44: seer.admin.v1.GetEndpointResponse.source:type_name -> seer.admin.v1.Source
+	68, // 45: seer.admin.v1.GetEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	6,  // 46: seer.admin.v1.CheckTemplate.endpoint:type_name -> seer.admin.v1.Endpoint
+	40, // 47: seer.admin.v1.PutCheckTemplateRequest.template:type_name -> seer.admin.v1.CheckTemplate
+	40, // 48: seer.admin.v1.PutCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
+	40, // 49: seer.admin.v1.ListCheckTemplatesResponse.templates:type_name -> seer.admin.v1.CheckTemplate
+	40, // 50: seer.admin.v1.GetCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
+	12, // 51: seer.admin.v1.PutAlertTargetRequest.target:type_name -> seer.admin.v1.AlertTarget
+	12, // 52: seer.admin.v1.PutAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
+	68, // 53: seer.admin.v1.PutAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 54: seer.admin.v1.DeleteAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	1,  // 55: seer.admin.v1.ListAlertTargetsResponse.targets:type_name -> seer.admin.v1.Item
+	12, // 56: seer.admin.v1.GetAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
+	0,  // 57: seer.admin.v1.GetAlertTargetResponse.source:type_name -> seer.admin.v1.Source
+	68, // 58: seer.admin.v1.GetAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	58, // 59: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
+	59, // 60: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
+	77, // 61: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
+	77, // 62: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
+	76, // 63: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
+	57, // 64: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
+	57, // 65: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	68, // 66: seer.admin.v1.PutMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 67: seer.admin.v1.DeleteMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	1,  // 68: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
+	57, // 69: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
+	0,  // 70: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
+	68, // 71: seer.admin.v1.GetMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	68, // 72: seer.admin.v1.GetGitOpsResponse.pull_request:type_name -> seer.admin.v1.PullRequest
+	16, // 73: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
+	18, // 74: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
+	20, // 75: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
+	22, // 76: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
+	24, // 77: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
+	26, // 78: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
+	28, // 79: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
+	30, // 80: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
+	32, // 81: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
+	34, // 82: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
+	36, // 83: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
+	38, // 84: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
+	49, // 85: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
+	51, // 86: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
+	53, // 87: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
+	55, // 88: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
+	60, // 89: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
+	62, // 90: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
+	64, // 91: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
+	66, // 92: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
+	69, // 93: seer.admin.v1.AdminService.GetGitOps:input_type -> seer.admin.v1.GetGitOpsRequest
+	41, // 94: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
+	43, // 95: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
+	45, // 96: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
+	47, // 97: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
+	17, // 98: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
+	19, // 99: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
+	21, // 100: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
+	23, // 101: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
+	25, // 102: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
+	27, // 103: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
+	29, // 104: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
+	31, // 105: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
+	33, // 106: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
+	35, // 107: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
+	37, // 108: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
+	39, // 109: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
+	50, // 110: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
+	52, // 111: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
+	54, // 112: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
+	56, // 113: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
+	61, // 114: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
+	63, // 115: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
+	65, // 116: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
+	67, // 117: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
+	70, // 118: seer.admin.v1.AdminService.GetGitOps:output_type -> seer.admin.v1.GetGitOpsResponse
+	42, // 119: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
+	44, // 120: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
+	46, // 121: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
+	48, // 122: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
+	98, // [98:123] is the sub-list for method output_type
+	73, // [73:98] is the sub-list for method input_type
+	73, // [73:73] is the sub-list for extension type_name
+	73, // [73:73] is the sub-list for extension extendee
+	0,  // [0:73] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_admin_proto_init() }
@@ -4480,7 +5040,7 @@ func file_seer_admin_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_admin_proto_rawDesc), len(file_seer_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   69,
+			NumMessages:   72,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

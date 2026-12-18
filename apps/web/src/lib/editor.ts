@@ -1,6 +1,7 @@
 import "server-only"
 import { Code, ConnectError } from "@connectrpc/connect"
 import { revalidatePath } from "next/cache"
+import { adminClient } from "./api"
 import { privateBase } from "./routing"
 import { canEditConfig } from "./roles"
 import { requireViewerWith, type Viewer, viewerWith } from "./session"
@@ -89,6 +90,9 @@ export function editorError(err: unknown, noAccess = NO_EDIT_ACCESS): string {
       case Code.AlreadyExists:
       case Code.NotFound:
         return err.rawMessage
+      case Code.Unavailable:
+        if (err.rawMessage.startsWith("gitops: ")) return `Couldn't propose the change: ${err.rawMessage.slice(8)}`
+        break
       case Code.PermissionDenied:
       case Code.Unauthenticated:
         return noAccess
@@ -105,4 +109,39 @@ export function unlessDeleted<T>(p: Promise<T>): Promise<T | undefined> {
     if (err instanceof ConnectError && err.code === Code.NotFound) return undefined
     throw err
   })
+}
+
+// The GitOps repository the editor proposes changes to, or null without
+// git mode.
+export type GitMode = {
+  repo: string
+  path: string
+  branch: string
+  pullRequest?: { number: number; url: string }
+  error: string
+}
+
+export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
+  const g = await adminClient(viewer).getGitOps({})
+  if (!g.enabled) return null
+  return {
+    repo: g.repo,
+    path: g.path,
+    branch: g.branch,
+    pullRequest: g.pullRequest && { number: g.pullRequest.number, url: g.pullRequest.url },
+    error: g.error,
+  }
+}
+
+// Where to redirect after a save or delete. A proposed change names its pull
+// request instead of param.
+export function afterEditHref(list: string, param: string, key: string, proposedIn?: { number: number }): string {
+  const q = new URLSearchParams(proposedIn ? { proposed: key, pr: String(proposedIn.number) } : { [param]: key })
+  return `${list}?${q}`
+}
+
+export function proposedNotice(q: Record<string, string | string[] | undefined>): string | null {
+  const { proposed, pr } = q
+  if (typeof proposed !== "string" || typeof pr !== "string") return null
+  return `Proposed the change to ${proposed} in pull request #${pr}. Seer applies it once the pull request is merged.`
 }

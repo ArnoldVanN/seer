@@ -28,6 +28,17 @@ watcher and this docs site together. Regenerate the demo history with
 | Public / private API | :18080 / :18081 |
 | Health, metrics | http://localhost:19090/metrics |
 
+### Git mode
+
+`pnpm dev:gitops` runs the Go server and the web app with [GitOps](/docs/configuration/gitops)
+enabled against a fake git host (`apps/server/cmd/fakegit`) instead of a real
+repository. The fake host holds `dev/ops` in memory, with an example endpoint in
+`seer/editor.yaml`, and loses everything on exit. Its pages at
+http://localhost:18099 show seer's pull requests with their diffs, merge or
+close them, and edit files on `main`, for example to commit an invalid file.
+The editor's pull request links lead there. Seer pulls `main` every minute, so
+a merge is applied within a minute.
+
 | Task | Command |
 |---|---|
 | Unit tests | `cd apps/server && go test ./...` |

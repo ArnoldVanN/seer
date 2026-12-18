@@ -44,6 +44,13 @@ the API's row stays and config sync logs a warning.
 | `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type and site. |
 | `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. |
 | `ListCheckTemplates`, `GetCheckTemplate` | Check templates in full. The list is sorted by name. |
+| `GetGitOps` | The [GitOps](/docs/configuration/gitops) repository, seer's open pull request, and why the file on the branch isn't applied, if it isn't. |
+
+With `propose: true`, a put or delete is committed to seer's
+[GitOps](/docs/configuration/gitops) pull request instead, and the response
+names the pull request in `proposed_in`. Rows from the repository have `repo`
+set. While the pull request is open, a get returns the item as the pull
+request has it, with `proposed_in` set.
 
 Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
@@ -56,7 +63,9 @@ The web app has an editor for endpoints, dashboards, sites, check templates,
 maintenance windows and alert targets at
 `/internal/config`, for people rather than services. It uses the admin API
 with the signed-in user's session, so what it creates is owned by the API like
-anything else here. Rows from the config file are shown read-only. The site,
+anything else here. Rows from the config file are shown read-only. With a
+[`gitops`](/docs/configuration/gitops) section, the editor proposes its
+changes to a git repository as a pull request instead. The site,
 endpoint and dashboard pickers end with a create item, which creates the
 missing item in a dialog and keeps the unsaved changes in the form.
 

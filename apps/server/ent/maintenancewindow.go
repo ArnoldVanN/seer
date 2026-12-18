@@ -25,6 +25,8 @@ type MaintenanceWindow struct {
 	Site string `json:"site,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
 	Source maintenancewindow.Source `json:"source,omitempty"`
+	// Config rows: the git source that defines it, empty for seer's config files.
+	Origin string `json:"origin,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt    time.Time `json:"updated_at,omitempty"`
 	selectValues sql.SelectValues
@@ -39,7 +41,7 @@ func (*MaintenanceWindow) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case maintenancewindow.FieldID:
 			values[i] = new(sql.NullInt64)
-		case maintenancewindow.FieldKey, maintenancewindow.FieldSite, maintenancewindow.FieldSource:
+		case maintenancewindow.FieldKey, maintenancewindow.FieldSite, maintenancewindow.FieldSource, maintenancewindow.FieldOrigin:
 			values[i] = new(sql.NullString)
 		case maintenancewindow.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -87,6 +89,12 @@ func (_m *MaintenanceWindow) assignValues(columns []string, values []any) error 
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = maintenancewindow.Source(value.String)
+			}
+		case maintenancewindow.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = value.String
 			}
 		case maintenancewindow.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -141,6 +149,9 @@ func (_m *MaintenanceWindow) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(_m.Origin)
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))

@@ -18,6 +18,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
@@ -92,6 +93,7 @@ func checkColumn(t, c string) error {
 			dashboard.Table:         dashboard.ValidColumn,
 			endpoint.Table:          endpoint.ValidColumn,
 			endpointstate.Table:     endpointstate.ValidColumn,
+			gitsource.Table:         gitsource.ValidColumn,
 			maintenancewindow.Table: maintenancewindow.ValidColumn,
 			notification.Table:      notification.ValidColumn,
 			result.Table:            result.ValidColumn,

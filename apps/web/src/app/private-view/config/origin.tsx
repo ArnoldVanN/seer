@@ -1,34 +1,53 @@
 "use client"
 
 import type { ColumnDef } from "@tanstack/react-table"
-import { FileTextIcon, PencilIcon } from "lucide-react"
+import { FileTextIcon, GitBranchIcon, PencilIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import type { RowOrigin } from "@/lib/row-origin"
 
-// Where a row is defined. Editable rows were created in the editor or the
-// admin API, and the rest are defined in the config file.
-export type Origin = "all" | "editor" | "config"
+export type Origin = "all" | RowOrigin
 
-export function originColumn<T extends { editable: boolean }>(): ColumnDef<T> {
+const LABELS: Record<RowOrigin, string> = { editor: "Editor", repo: "Repository", config: "Config file" }
+
+// Sorted ascending, the rows the editor can change come first.
+const RANK: Record<RowOrigin, number> = { editor: 0, repo: 1, config: 2 }
+
+export function originColumn<T extends { origin: RowOrigin }>(): ColumnDef<T> {
   return {
-    accessorKey: "editable",
+    accessorKey: "origin",
     header: "Defined in",
-    filterFn: (row, _, value: Origin) => value === "all" || row.original.editable === (value === "editor"),
-    cell: ({ getValue }) =>
-      getValue<boolean>() ? (
-        <Badge>
-          <PencilIcon data-icon="inline-start" />
-          Editor
-        </Badge>
-      ) : (
+    filterFn: (row, _, value: Origin) => value === "all" || row.original.origin === value,
+    sortingFn: (a, b) => RANK[a.original.origin] - RANK[b.original.origin],
+    cell: ({ getValue }) => {
+      const origin = getValue<RowOrigin>()
+      if (origin === "editor") {
+        return (
+          <Badge>
+            <PencilIcon data-icon="inline-start" />
+            {LABELS.editor}
+          </Badge>
+        )
+      }
+      if (origin === "repo") {
+        return (
+          <Badge variant="secondary">
+            <GitBranchIcon data-icon="inline-start" />
+            {LABELS.repo}
+          </Badge>
+        )
+      }
+      return (
         <Badge variant="outline" className="text-muted-foreground">
           <FileTextIcon data-icon="inline-start" />
-          Config file
+          {LABELS.config}
         </Badge>
-      ),
+      )
+    },
   }
 }
 
+// The repository filter is shown only when a row is defined there.
 export function OriginFilter({
   value,
   onChange,
@@ -36,9 +55,10 @@ export function OriginFilter({
 }: {
   value: Origin
   onChange: (o: Origin) => void
-  rows: { editable: boolean }[]
+  rows: { origin: RowOrigin }[]
 }) {
-  const editable = rows.filter((r) => r.editable).length
+  const count = (o: RowOrigin) => rows.filter((r) => r.origin === o).length
+  const origins = (["editor", "repo", "config"] as const).filter((o) => o !== "repo" || count(o) > 0)
   return (
     <ToggleGroup
       type="single"
@@ -49,8 +69,11 @@ export function OriginFilter({
       aria-label="Defined in"
     >
       <ToggleGroupItem value="all">All ({rows.length})</ToggleGroupItem>
-      <ToggleGroupItem value="editor">Editor ({editable})</ToggleGroupItem>
-      <ToggleGroupItem value="config">Config file ({rows.length - editable})</ToggleGroupItem>
+      {origins.map((o) => (
+        <ToggleGroupItem key={o} value={o}>
+          {LABELS[o]} ({count(o)})
+        </ToggleGroupItem>
+      ))}
     </ToggleGroup>
   )
 }

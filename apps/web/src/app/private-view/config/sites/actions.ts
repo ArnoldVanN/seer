@@ -3,7 +3,15 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
-import { configBase, currentEditor, editorError, invalidateAfterEdit, NO_EDIT_ACCESS, sitesHref } from "@/lib/editor"
+import {
+  afterEditHref,
+  configBase,
+  currentEditor,
+  editorError,
+  invalidateAfterEdit,
+  NO_EDIT_ACCESS,
+  sitesHref,
+} from "@/lib/editor"
 import { FieldError } from "@/lib/form-fields"
 import { fieldsToSite, type SiteFields, siteSchema } from "@/lib/site-form"
 
@@ -17,7 +25,10 @@ export type SaveState = {
 // An inline save, from a create dialog in another form, neither revalidates
 // nor redirects: revalidating re-renders the page and remounts that form,
 // discarding its unsaved changes.
-export async function saveSite(fields: SiteFields, opts: { create: boolean; inline?: boolean }): Promise<SaveState> {
+export async function saveSite(
+  fields: SiteFields,
+  opts: { create: boolean; inline?: boolean; propose?: boolean },
+): Promise<SaveState> {
   const parsed = siteSchema.safeParse(fields)
   if (!parsed.success) return { error: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n") }
   let site
@@ -30,14 +41,18 @@ export async function saveSite(fields: SiteFields, opts: { create: boolean; inli
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
   const api = adminClient(viewer)
+  let proposedIn
   try {
     // A dashboard deleted since the form loaded would leave a dead entry in
-    // the site's list.
-    const { dashboards } = await api.listDashboards({})
-    const known = new Set(dashboards.map((d) => d.key))
-    const unknown = site.dashboards.filter((k) => !known.has(k))
-    if (unknown.length) return { fieldErrors: { dashboards: `No dashboard with key ${unknown.join(", ")}` } }
-    await api.putSite({ site, createOnly: opts.create })
+    // the site's list. A proposed change may list dashboards that are only
+    // in the pull request, and the API checks it against the pull request.
+    if (!opts.propose) {
+      const { dashboards } = await api.listDashboards({})
+      const known = new Set(dashboards.map((d) => d.key))
+      const unknown = site.dashboards.filter((k) => !known.has(k))
+      if (unknown.length) return { fieldErrors: { dashboards: `No dashboard with key ${unknown.join(", ")}` } }
+    }
+    proposedIn = (await api.putSite({ site, createOnly: opts.create, propose: opts.propose })).proposedIn
   } catch (err) {
     if (err instanceof ConnectError && err.code === Code.AlreadyExists) {
       // The API reports a host on another site with the same code as a
@@ -49,20 +64,22 @@ export async function saveSite(fields: SiteFields, opts: { create: boolean; inli
   }
   if (opts.inline) return {}
   invalidateAfterEdit()
-  redirect(`${sitesHref(configBase())}?saved=${encodeURIComponent(site.key)}`)
+  redirect(afterEditHref(sitesHref(configBase()), "saved", site.key, proposedIn))
 }
 
 export type DeleteState = { error?: string }
 
 export async function deleteSite(_: DeleteState, form: FormData): Promise<DeleteState> {
   const key = String(form.get("key"))
+  const propose = form.get("propose") === "true"
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
+  let proposedIn
   try {
-    await adminClient(viewer).deleteSite({ key })
+    proposedIn = (await adminClient(viewer).deleteSite({ key, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(`${sitesHref(configBase())}?deleted=${encodeURIComponent(key)}`)
+  redirect(afterEditHref(sitesHref(configBase()), "deleted", key, proposedIn))
 }

@@ -227,6 +227,20 @@ func (_u *DashboardUpdate) SetNillableSource(v *dashboard.Source) *DashboardUpda
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *DashboardUpdate) SetOrigin(v string) *DashboardUpdate {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *DashboardUpdate) SetNillableOrigin(v *string) *DashboardUpdate {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // Mutation returns the DashboardMutation object of the builder.
 func (_u *DashboardUpdate) Mutation() *DashboardMutation {
 	return _u.mutation
@@ -354,6 +368,9 @@ func (_u *DashboardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(dashboard.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(dashboard.FieldOrigin, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -574,6 +591,20 @@ func (_u *DashboardUpdateOne) SetNillableSource(v *dashboard.Source) *DashboardU
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *DashboardUpdateOne) SetOrigin(v string) *DashboardUpdateOne {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *DashboardUpdateOne) SetNillableOrigin(v *string) *DashboardUpdateOne {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // Mutation returns the DashboardMutation object of the builder.
 func (_u *DashboardUpdateOne) Mutation() *DashboardMutation {
 	return _u.mutation
@@ -731,6 +762,9 @@ func (_u *DashboardUpdateOne) sqlSave(ctx context.Context) (_node *Dashboard, er
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(dashboard.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(dashboard.FieldOrigin, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Dashboard{config: _u.config}

@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/admin.proto.
  */
 export const file_seer_admin_v1_admin: GenFile = /*@__PURE__*/
-  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxIvkBCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDAoEdHlwZRgHIAEoCRIuCgp2aXNpYmlsaXR5GAggASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIQCgh1bmxpc3RlZBgJIAEoCBINCgVob3N0cxgKIAMoCRIPCgdwcml2YXRlGAsgASgIEhAKCGltcGxpY2l0GAwgASgIIpoBCgRTaXRlEgsKA2tleRgBIAEoCRINCgVob3N0cxgCIAMoCRISCgpkYXNoYm9hcmRzGAMgAygJEhYKDmFsbF9kYXNoYm9hcmRzGAQgASgIEg8KB3ByaXZhdGUYBSABKAgSFgoOYWxsb3dlZF9ncm91cHMYBiADKAkSIQoCdWkYByABKAsyFS5zZWVyLmFkbWluLnYxLlNpdGVVSSL+AQoGU2l0ZVVJEg0KBXRpdGxlGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCGxvZ29fdXJsGAMgASgJEhUKDWxvZ29fZGFya191cmwYBCABKAkSEAoIaG9tZV91cmwYBSABKAkSEwoLZmF2aWNvbl91cmwYBiABKAkSEgoKY3VzdG9tX2NzcxgHIAEoCRIOCgZmb290ZXIYCCABKAkSKgoMZm9vdGVyX2xpbmtzGAkgAygLMhQuc2Vlci5jb21tb24udjEuTGluaxIcCg9oaWRlX3Bvd2VyZWRfYnkYCiABKAhIAIgBAUISChBfaGlkZV9wb3dlcmVkX2J5IjgKEERhc2hib2FyZFNlY3Rpb24SDQoFdGl0bGUYASABKAkSFQoNZW5kcG9pbnRfa2V5cxgCIAMoCSKgAgoJRGFzaGJvYXJkEgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIuCgp2aXNpYmlsaXR5GAQgASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIxCghzZWN0aW9ucxgFIAMoCzIfLnNlZXIuYWRtaW4udjEuRGFzaGJvYXJkU2VjdGlvbhIWCg5hbGxvd2VkX2dyb3VwcxgGIAMoCRIzCg1kZWZhdWx0X3JhbmdlGAcgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlEhIKCmN1c3RvbV9jc3MYCCABKAkSDAoEc2l0ZRgJIAEoCRIQCgh1bmxpc3RlZBgKIAEoCCKXBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSIwoFbGlua3MYBCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBSABKAkSCwoDdXJsGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCSABKAgSDgoGbWV0aG9kGAogASgJEjUKB2hlYWRlcnMYCyADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GAwgASgJEhAKCGluc2VjdXJlGA0gASgIEiQKA2RucxgOIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YDyABKAkSKAoFZ3JhY2UYECABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgRIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgSIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgTIAEoBRIkCgZhbGVydHMYFCADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFSABKAkSDgoGcGF1c2VkGBYgASgIEiwKBmNsaWVudBgXIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIpYBCgVBbGVydBIOCgZ0YXJnZXQYASABKAkSGQoRZmFpbHVyZV90aHJlc2hvbGQYAiABKAUSGQoRc3VjY2Vzc190aHJlc2hvbGQYAyABKAUSHQoQc2VuZF9vbl9yZXNvbHZlZBgEIAEoCEgAiAEBEhMKC2Rlc2NyaXB0aW9uGAUgASgJQhMKEV9zZW5kX29uX3Jlc29sdmVkIugBCgtBbGVydFRhcmdldBILCgNrZXkYASABKAkSDAoEc2l0ZRgCIAEoCRIvCgd3ZWJob29rGAMgASgLMhwuc2Vlci5hZG1pbi52MS5XZWJob29rVGFyZ2V0SAASKgoFc2xhY2sYBCABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIsCgdkaXNjb3JkGAUgASgLMhkuc2Vlci5hZG1pbi52MS5DaGF0VGFyZ2V0SAASKwoFZW1haWwYBiABKAsyGi5zZWVyLmFkbWluLnYxLkVtYWlsVGFyZ2V0SABCBgoEa2luZCKYAQoNV2ViaG9va1RhcmdldBILCgN1cmwYASABKAkSDgoGbWV0aG9kGAIgASgJEjoKB2hlYWRlcnMYAyADKAsyKS5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXQuSGVhZGVyc0VudHJ5Gi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIiEKCkNoYXRUYXJnZXQSEwoLd2ViaG9va191cmwYASABKAkiGQoLRW1haWxUYXJnZXQSCgoCdG8YASADKAkiSAoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZRITCgtjcmVhdGVfb25seRgCIAEoCCI0Cg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZSIgChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkiFAoSRGVsZXRlU2l0ZVJlc3BvbnNlIhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iHQoOR2V0U2l0ZVJlcXVlc3QSCwoDa2V5GAEgASgJIlsKD0dldFNpdGVSZXNwb25zZRIhCgRzaXRlGAEgASgLMhMuc2Vlci5hZG1pbi52MS5TaXRlEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlIlcKE1B1dERhc2hib2FyZFJlcXVlc3QSKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSEwoLY3JlYXRlX29ubHkYAiABKAgiQwoUUHV0RGFzaGJvYXJkUmVzcG9uc2USKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQiJQoWRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBILCgNrZXkYASABKAkiGQoXRGVsZXRlRGFzaGJvYXJkUmVzcG9uc2UiFwoVTGlzdERhc2hib2FyZHNSZXF1ZXN0IkEKFkxpc3REYXNoYm9hcmRzUmVzcG9uc2USJwoKZGFzaGJvYXJkcxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIiChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ8ChRHZXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIQCghpbXBsaWNpdBgDIAEoCCJUChJQdXRFbmRwb2ludFJlcXVlc3QSKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50EhMKC2NyZWF0ZV9vbmx5GAIgASgIIkAKE1B1dEVuZHBvaW50UmVzcG9uc2USKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50IjMKFURlbGV0ZUVuZHBvaW50UmVxdWVzdBILCgNrZXkYASABKAkSDQoFcHVyZ2UYAiABKAgiGAoWRGVsZXRlRW5kcG9pbnRSZXNwb25zZSIWChRMaXN0RW5kcG9pbnRzUmVxdWVzdCI/ChVMaXN0RW5kcG9pbnRzUmVzcG9uc2USJgoJZW5kcG9pbnRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIiEKEkdldEVuZHBvaW50UmVxdWVzdBILCgNrZXkYASABKAkieAoTR2V0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDwoHZGVsZXRlZBgDIAEoCCJqCg1DaGVja1RlbXBsYXRlEgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEikKCGVuZHBvaW50GAQgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludCJeChdQdXRDaGVja1RlbXBsYXRlUmVxdWVzdBIuCgh0ZW1wbGF0ZRgBIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2hlY2tUZW1wbGF0ZRITCgtjcmVhdGVfb25seRgCIAEoCCJKChhQdXRDaGVja1RlbXBsYXRlUmVzcG9uc2USLgoIdGVtcGxhdGUYASABKAsyHC5zZWVyLmFkbWluLnYxLkNoZWNrVGVtcGxhdGUiKQoaRGVsZXRlQ2hlY2tUZW1wbGF0ZVJlcXVlc3QSCwoDa2V5GAEgASgJIh0KG0RlbGV0ZUNoZWNrVGVtcGxhdGVSZXNwb25zZSIbChlMaXN0Q2hlY2tUZW1wbGF0ZXNSZXF1ZXN0Ik0KGkxpc3RDaGVja1RlbXBsYXRlc1Jlc3BvbnNlEi8KCXRlbXBsYXRlcxgBIAMoCzIcLnNlZXIuYWRtaW4udjEuQ2hlY2tUZW1wbGF0ZSImChdHZXRDaGVja1RlbXBsYXRlUmVxdWVzdBILCgNrZXkYASABKAkiSgoYR2V0Q2hlY2tUZW1wbGF0ZVJlc3BvbnNlEi4KCHRlbXBsYXRlGAEgASgLMhwuc2Vlci5hZG1pbi52MS5DaGVja1RlbXBsYXRlIlgKFVB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBIqCgZ0YXJnZXQYASABKAsyGi5zZWVyLmFkbWluLnYxLkFsZXJ0VGFyZ2V0EhMKC2NyZWF0ZV9vbmx5GAIgASgIIkQKFlB1dEFsZXJ0VGFyZ2V0UmVzcG9uc2USKgoGdGFyZ2V0GAEgASgLMhouc2Vlci5hZG1pbi52MS5BbGVydFRhcmdldCInChhEZWxldGVBbGVydFRhcmdldFJlcXVlc3QSCwoDa2V5GAEgASgJIhsKGURlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2UiGQoXTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QiQAoYTGlzdEFsZXJ0VGFyZ2V0c1Jlc3BvbnNlEiQKB3RhcmdldHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iJAoVR2V0QWxlcnRUYXJnZXRSZXF1ZXN0EgsKA2tleRgBIAEoCSJ9ChZHZXRBbGVydFRhcmdldFJlc3BvbnNlEioKBnRhcmdldBgBIAEoCzIaLnNlZXIuYWRtaW4udjEuQWxlcnRUYXJnZXQSEAoIdXJsX2hvc3QYAiABKAkSJQoGc291cmNlGAMgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2Ui0wEKEU1haW50ZW5hbmNlV2luZG93EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRzaXRlGAQgASgJEhUKDWVuZHBvaW50X2tleXMYBSADKAkSKwoEb25jZRgGIAEoCzIbLnNlZXIuYWRtaW4udjEuT25jZVNjaGVkdWxlSAASLwoGd2Vla2x5GAcgASgLMh0uc2Vlci5hZG1pbi52MS5XZWVrbHlTY2hlZHVsZUgAQgoKCHNjaGVkdWxlImIKDE9uY2VTY2hlZHVsZRIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJsCg5XZWVrbHlTY2hlZHVsZRIMCgRkYXlzGAEgAygJEg0KBXN0YXJ0GAIgASgJEisKCGR1cmF0aW9uGAMgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhAKCHRpbWV6b25lGAQgASgJImQKG1B1dE1haW50ZW5hbmNlV2luZG93UmVxdWVzdBIwCgZ3aW5kb3cYASABKAsyIC5zZWVyLmFkbWluLnYxLk1haW50ZW5hbmNlV2luZG93EhMKC2NyZWF0ZV9vbmx5GAIgASgIIlAKHFB1dE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdyItCh5EZWxldGVNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSCwoDa2V5GAEgASgJIiEKH0RlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVzcG9uc2UiHwodTGlzdE1haW50ZW5hbmNlV2luZG93c1JlcXVlc3QiRgoeTGlzdE1haW50ZW5hbmNlV2luZG93c1Jlc3BvbnNlEiQKB3dpbmRvd3MYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iKgobR2V0TWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCSJ3ChxHZXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3cSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2UqQwoGU291cmNlEhYKElNPVVJDRV9VTlNQRUNJRklFRBAAEhEKDVNPVVJDRV9DT05GSUcQARIOCgpTT1VSQ0VfQVBJEAIyoBIKDEFkbWluU2VydmljZRJICgdQdXRTaXRlEh0uc2Vlci5hZG1pbi52MS5QdXRTaXRlUmVxdWVzdBoeLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlc3BvbnNlElEKCkRlbGV0ZVNpdGUSIC5zZWVyLmFkbWluLnYxLkRlbGV0ZVNpdGVSZXF1ZXN0GiEuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVzcG9uc2USTgoJTGlzdFNpdGVzEh8uc2Vlci5hZG1pbi52MS5MaXN0U2l0ZXNSZXF1ZXN0GiAuc2Vlci5hZG1pbi52MS5MaXN0U2l0ZXNSZXNwb25zZRJICgdHZXRTaXRlEh0uc2Vlci5hZG1pbi52MS5HZXRTaXRlUmVxdWVzdBoeLnNlZXIuYWRtaW4udjEuR2V0U2l0ZVJlc3BvbnNlElcKDFB1dERhc2hib2FyZBIiLnNlZXIuYWRtaW4udjEuUHV0RGFzaGJvYXJkUmVxdWVzdBojLnNlZXIuYWRtaW4udjEuUHV0RGFzaGJvYXJkUmVzcG9uc2USYAoPRGVsZXRlRGFzaGJvYXJkEiUuc2Vlci5hZG1pbi52MS5EZWxldGVEYXNoYm9hcmRSZXF1ZXN0GiYuc2Vlci5hZG1pbi52MS5EZWxldGVEYXNoYm9hcmRSZXNwb25zZRJdCg5MaXN0RGFzaGJvYXJkcxIkLnNlZXIuYWRtaW4udjEuTGlzdERhc2hib2FyZHNSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5MaXN0RGFzaGJvYXJkc1Jlc3BvbnNlElcKDEdldERhc2hib2FyZBIiLnNlZXIuYWRtaW4udjEuR2V0RGFzaGJvYXJkUmVxdWVzdBojLnNlZXIuYWRtaW4udjEuR2V0RGFzaGJvYXJkUmVzcG9uc2USVAoLUHV0RW5kcG9pbnQSIS5zZWVyLmFkbWluLnYxLlB1dEVuZHBvaW50UmVxdWVzdBoiLnNlZXIuYWRtaW4udjEuUHV0RW5kcG9pbnRSZXNwb25zZRJdCg5EZWxldGVFbmRwb2ludBIkLnNlZXIuYWRtaW4udjEuRGVsZXRlRW5kcG9pbnRSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5EZWxldGVFbmRwb2ludFJlc3BvbnNlEloKDUxpc3RFbmRwb2ludHMSIy5zZWVyLmFkbWluLnYxLkxpc3RFbmRwb2ludHNSZXF1ZXN0GiQuc2Vlci5hZG1pbi52MS5MaXN0RW5kcG9pbnRzUmVzcG9uc2USVAoLR2V0RW5kcG9pbnQSIS5zZWVyLmFkbWluLnYxLkdldEVuZHBvaW50UmVxdWVzdBoiLnNlZXIuYWRtaW4udjEuR2V0RW5kcG9pbnRSZXNwb25zZRJdCg5QdXRBbGVydFRhcmdldBIkLnNlZXIuYWRtaW4udjEuUHV0QWxlcnRUYXJnZXRSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5QdXRBbGVydFRhcmdldFJlc3BvbnNlEmYKEURlbGV0ZUFsZXJ0VGFyZ2V0Eicuc2Vlci5hZG1pbi52MS5EZWxldGVBbGVydFRhcmdldFJlcXVlc3QaKC5zZWVyLmFkbWluLnYxLkRlbGV0ZUFsZXJ0VGFyZ2V0UmVzcG9uc2USYwoQTGlzdEFsZXJ0VGFyZ2V0cxImLnNlZXIuYWRtaW4udjEuTGlzdEFsZXJ0VGFyZ2V0c1JlcXVlc3QaJy5zZWVyLmFkbWluLnYxLkxpc3RBbGVydFRhcmdldHNSZXNwb25zZRJdCg5HZXRBbGVydFRhcmdldBIkLnNlZXIuYWRtaW4udjEuR2V0QWxlcnRUYXJnZXRSZXF1ZXN0GiUuc2Vlci5hZG1pbi52MS5HZXRBbGVydFRhcmdldFJlc3BvbnNlEm8KFFB1dE1haW50ZW5hbmNlV2luZG93Eiouc2Vlci5hZG1pbi52MS5QdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaKy5zZWVyLmFkbWluLnYxLlB1dE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USeAoXRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3cSLS5zZWVyLmFkbWluLnYxLkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVxdWVzdBouLnNlZXIuYWRtaW4udjEuRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXNwb25zZRJ1ChZMaXN0TWFpbnRlbmFuY2VXaW5kb3dzEiwuc2Vlci5hZG1pbi52MS5MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVxdWVzdBotLnNlZXIuYWRtaW4udjEuTGlzdE1haW50ZW5hbmNlV2luZG93c1Jlc3BvbnNlEm8KFEdldE1haW50ZW5hbmNlV2luZG93Eiouc2Vlci5hZG1pbi52MS5HZXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaKy5zZWVyLmFkbWluLnYxLkdldE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USYwoQUHV0Q2hlY2tUZW1wbGF0ZRImLnNlZXIuYWRtaW4udjEuUHV0Q2hlY2tUZW1wbGF0ZVJlcXVlc3QaJy5zZWVyLmFkbWluLnYxLlB1dENoZWNrVGVtcGxhdGVSZXNwb25zZRJsChNEZWxldGVDaGVja1RlbXBsYXRlEikuc2Vlci5hZG1pbi52MS5EZWxldGVDaGVja1RlbXBsYXRlUmVxdWVzdBoqLnNlZXIuYWRtaW4udjEuRGVsZXRlQ2hlY2tUZW1wbGF0ZVJlc3BvbnNlEmkKEkxpc3RDaGVja1RlbXBsYXRlcxIoLnNlZXIuYWRtaW4udjEuTGlzdENoZWNrVGVtcGxhdGVzUmVxdWVzdBopLnNlZXIuYWRtaW4udjEuTGlzdENoZWNrVGVtcGxhdGVzUmVzcG9uc2USYwoQR2V0Q2hlY2tUZW1wbGF0ZRImLnNlZXIuYWRtaW4udjEuR2V0Q2hlY2tUZW1wbGF0ZVJlcXVlc3QaJy5zZWVyLmFkbWluLnYxLkdldENoZWNrVGVtcGxhdGVSZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
+  fileDesc("ChlzZWVyL2FkbWluL3YxL2FkbWluLnByb3RvEg1zZWVyLmFkbWluLnYxIocCCgRJdGVtEgsKA2tleRgBIAEoCRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRzaXRlGAMgASgJEg8KB2VuYWJsZWQYBCABKAgSDgoGcGF1c2VkGAUgASgIEgwKBG5hbWUYBiABKAkSDAoEdHlwZRgHIAEoCRIuCgp2aXNpYmlsaXR5GAggASgOMhouc2Vlci5jb21tb24udjEuVmlzaWJpbGl0eRIQCgh1bmxpc3RlZBgJIAEoCBINCgVob3N0cxgKIAMoCRIPCgdwcml2YXRlGAsgASgIEhAKCGltcGxpY2l0GAwgASgIEgwKBHJlcG8YDSABKAkimgEKBFNpdGUSCwoDa2V5GAEgASgJEg0KBWhvc3RzGAIgAygJEhIKCmRhc2hib2FyZHMYAyADKAkSFgoOYWxsX2Rhc2hib2FyZHMYBCABKAgSDwoHcHJpdmF0ZRgFIAEoCBIWCg5hbGxvd2VkX2dyb3VwcxgGIAMoCRIhCgJ1aRgHIAEoCzIVLnNlZXIuYWRtaW4udjEuU2l0ZVVJIv4BCgZTaXRlVUkSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSFQoNbG9nb19kYXJrX3VybBgEIAEoCRIQCghob21lX3VybBgFIAEoCRITCgtmYXZpY29uX3VybBgGIAEoCRISCgpjdXN0b21fY3NzGAcgASgJEg4KBmZvb3RlchgIIAEoCRIqCgxmb290ZXJfbGlua3MYCSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhwKD2hpZGVfcG93ZXJlZF9ieRgKIAEoCEgAiAEBQhIKEF9oaWRlX3Bvd2VyZWRfYnkiOAoQRGFzaGJvYXJkU2VjdGlvbhINCgV0aXRsZRgBIAEoCRIVCg1lbmRwb2ludF9rZXlzGAIgAygJIqACCglEYXNoYm9hcmQSCwoDa2V5GAEgASgJEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEi4KCnZpc2liaWxpdHkYBCABKA4yGi5zZWVyLmNvbW1vbi52MS5WaXNpYmlsaXR5EjEKCHNlY3Rpb25zGAUgAygLMh8uc2Vlci5hZG1pbi52MS5EYXNoYm9hcmRTZWN0aW9uEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEjMKDWRlZmF1bHRfcmFuZ2UYByABKA4yHC5zZWVyLmNvbW1vbi52MS5IaXN0b3J5UmFuZ2USEgoKY3VzdG9tX2NzcxgIIAEoCRIMCgRzaXRlGAkgASgJEhAKCHVubGlzdGVkGAogASgIIpcFCghFbmRwb2ludBILCgNrZXkYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIjCgVsaW5rcxgEIAMoCzIULnNlZXIuY29tbW9uLnYxLkxpbmsSDAoEdHlwZRgFIAEoCRILCgN1cmwYBiABKAkSKwoIaW50ZXJ2YWwYByABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SKgoHdGltZW91dBgIIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCghkaXNhYmxlZBgJIAEoCBIOCgZtZXRob2QYCiABKAkSNQoHaGVhZGVycxgLIAMoCzIkLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQuSGVhZGVyc0VudHJ5EgwKBGJvZHkYDCABKAkSEAoIaW5zZWN1cmUYDSABKAgSJAoDZG5zGA4gASgLMhcuc2Vlci5hZG1pbi52MS5ETlNRdWVyeRINCgV0b2tlbhgPIAEoCRIoCgVncmFjZRgQIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhISCgpjb25kaXRpb25zGBEgAygJEhkKEWZhaWx1cmVfdGhyZXNob2xkGBIgASgFEhkKEXN1Y2Nlc3NfdGhyZXNob2xkGBMgASgFEiQKBmFsZXJ0cxgUIAMoCzIULnNlZXIuYWRtaW4udjEuQWxlcnQSDAoEc2l0ZRgVIAEoCRIOCgZwYXVzZWQYFiABKAgSLAoGY2xpZW50GBcgASgLMhwuc2Vlci5hZG1pbi52MS5DbGllbnRPcHRpb25zGi4KDEhlYWRlcnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIoIBCg1DbGllbnRPcHRpb25zEg0KBXByb3h5GAEgASgJEhQKDGRuc19yZXNvbHZlchgCIAEoCRIlCgN0bHMYAyABKAsyGC5zZWVyLmFkbWluLnYxLkNsaWVudFRMUxIlCgNzc2gYBCABKAsyGC5zZWVyLmFkbWluLnYxLkNsaWVudFNTSCIeCglDbGllbnRTU0gSEQoJaG9zdF9rZXlzGAEgAygJIkEKCUNsaWVudFRMUxIRCgljZXJ0X2ZpbGUYASABKAkSEAoIa2V5X2ZpbGUYAiABKAkSDwoHY2FfZmlsZRgDIAEoCSImCghETlNRdWVyeRIMCgRuYW1lGAEgASgJEgwKBHR5cGUYAiABKAkilgEKBUFsZXJ0Eg4KBnRhcmdldBgBIAEoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgCIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgDIAEoBRIdChBzZW5kX29uX3Jlc29sdmVkGAQgASgISACIAQESEwoLZGVzY3JpcHRpb24YBSABKAlCEwoRX3NlbmRfb25fcmVzb2x2ZWQi6AEKC0FsZXJ0VGFyZ2V0EgsKA2tleRgBIAEoCRIMCgRzaXRlGAIgASgJEi8KB3dlYmhvb2sYAyABKAsyHC5zZWVyLmFkbWluLnYxLldlYmhvb2tUYXJnZXRIABIqCgVzbGFjaxgEIAEoCzIZLnNlZXIuYWRtaW4udjEuQ2hhdFRhcmdldEgAEiwKB2Rpc2NvcmQYBSABKAsyGS5zZWVyLmFkbWluLnYxLkNoYXRUYXJnZXRIABIrCgVlbWFpbBgGIAEoCzIaLnNlZXIuYWRtaW4udjEuRW1haWxUYXJnZXRIAEIGCgRraW5kIpgBCg1XZWJob29rVGFyZ2V0EgsKA3VybBgBIAEoCRIOCgZtZXRob2QYAiABKAkSOgoHaGVhZGVycxgDIAMoCzIpLnNlZXIuYWRtaW4udjEuV2ViaG9va1RhcmdldC5IZWFkZXJzRW50cnkaLgoMSGVhZGVyc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiIQoKQ2hhdFRhcmdldBITCgt3ZWJob29rX3VybBgBIAEoCSIZCgtFbWFpbFRhcmdldBIKCgJ0bxgBIAMoCSJZCg5QdXRTaXRlUmVxdWVzdBIhCgRzaXRlGAEgASgLMhMuc2Vlci5hZG1pbi52MS5TaXRlEhMKC2NyZWF0ZV9vbmx5GAIgASgIEg8KB3Byb3Bvc2UYAyABKAgiZQoPUHV0U2l0ZVJlc3BvbnNlEiEKBHNpdGUYASABKAsyEy5zZWVyLmFkbWluLnYxLlNpdGUSLwoLcHJvcG9zZWRfaW4YAiABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0IjEKEURlbGV0ZVNpdGVSZXF1ZXN0EgsKA2tleRgBIAEoCRIPCgdwcm9wb3NlGAIgASgIIkUKEkRlbGV0ZVNpdGVSZXNwb25zZRIvCgtwcm9wb3NlZF9pbhgBIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiEgoQTGlzdFNpdGVzUmVxdWVzdCI3ChFMaXN0U2l0ZXNSZXNwb25zZRIiCgVzaXRlcxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIdCg5HZXRTaXRlUmVxdWVzdBILCgNrZXkYASABKAkimgEKD0dldFNpdGVSZXNwb25zZRIhCgRzaXRlGAEgASgLMhMuc2Vlci5hZG1pbi52MS5TaXRlEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlEgwKBHJlcG8YAyABKAkSLwoLcHJvcG9zZWRfaW4YBCABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0ImgKE1B1dERhc2hib2FyZFJlcXVlc3QSKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJ0ChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiNgoWRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCCJKChdEZWxldGVEYXNoYm9hcmRSZXNwb25zZRIvCgtwcm9wb3NlZF9pbhgBIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiFwoVTGlzdERhc2hib2FyZHNSZXF1ZXN0IkEKFkxpc3REYXNoYm9hcmRzUmVzcG9uc2USJwoKZGFzaGJvYXJkcxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIiChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSK7AQoUR2V0RGFzaGJvYXJkUmVzcG9uc2USKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USEAoIaW1wbGljaXQYAyABKAgSDAoEcmVwbxgEIAEoCRIvCgtwcm9wb3NlZF9pbhgFIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiZQoSUHV0RW5kcG9pbnRSZXF1ZXN0EikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBITCgtjcmVhdGVfb25seRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIInEKE1B1dEVuZHBvaW50UmVzcG9uc2USKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50Ei8KC3Byb3Bvc2VkX2luGAIgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCJEChVEZWxldGVFbmRwb2ludFJlcXVlc3QSCwoDa2V5GAEgASgJEg0KBXB1cmdlGAIgASgIEg8KB3Byb3Bvc2UYAyABKAgiSQoWRGVsZXRlRW5kcG9pbnRSZXNwb25zZRIvCgtwcm9wb3NlZF9pbhgBIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiFgoUTGlzdEVuZHBvaW50c1JlcXVlc3QiPwoVTGlzdEVuZHBvaW50c1Jlc3BvbnNlEiYKCWVuZHBvaW50cxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIhChJHZXRFbmRwb2ludFJlcXVlc3QSCwoDa2V5GAEgASgJIrcBChNHZXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIPCgdkZWxldGVkGAMgASgIEgwKBHJlcG8YBCABKAkSLwoLcHJvcG9zZWRfaW4YBSABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0ImoKDUNoZWNrVGVtcGxhdGUSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoIZW5kcG9pbnQYBCABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50Il4KF1B1dENoZWNrVGVtcGxhdGVSZXF1ZXN0Ei4KCHRlbXBsYXRlGAEgASgLMhwuc2Vlci5hZG1pbi52MS5DaGVja1RlbXBsYXRlEhMKC2NyZWF0ZV9vbmx5GAIgASgIIkoKGFB1dENoZWNrVGVtcGxhdGVSZXNwb25zZRIuCgh0ZW1wbGF0ZRgBIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2hlY2tUZW1wbGF0ZSIpChpEZWxldGVDaGVja1RlbXBsYXRlUmVxdWVzdBILCgNrZXkYASABKAkiHQobRGVsZXRlQ2hlY2tUZW1wbGF0ZVJlc3BvbnNlIhsKGUxpc3RDaGVja1RlbXBsYXRlc1JlcXVlc3QiTQoaTGlzdENoZWNrVGVtcGxhdGVzUmVzcG9uc2USLwoJdGVtcGxhdGVzGAEgAygLMhwuc2Vlci5hZG1pbi52MS5DaGVja1RlbXBsYXRlIiYKF0dldENoZWNrVGVtcGxhdGVSZXF1ZXN0EgsKA2tleRgBIAEoCSJKChhHZXRDaGVja1RlbXBsYXRlUmVzcG9uc2USLgoIdGVtcGxhdGUYASABKAsyHC5zZWVyLmFkbWluLnYxLkNoZWNrVGVtcGxhdGUiaQoVUHV0QWxlcnRUYXJnZXRSZXF1ZXN0EioKBnRhcmdldBgBIAEoCzIaLnNlZXIuYWRtaW4udjEuQWxlcnRUYXJnZXQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJ1ChZQdXRBbGVydFRhcmdldFJlc3BvbnNlEioKBnRhcmdldBgBIAEoCzIaLnNlZXIuYWRtaW4udjEuQWxlcnRUYXJnZXQSLwoLcHJvcG9zZWRfaW4YAiABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0IjgKGERlbGV0ZUFsZXJ0VGFyZ2V0UmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCCJMChlEZWxldGVBbGVydFRhcmdldFJlc3BvbnNlEi8KC3Byb3Bvc2VkX2luGAEgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCIZChdMaXN0QWxlcnRUYXJnZXRzUmVxdWVzdCJAChhMaXN0QWxlcnRUYXJnZXRzUmVzcG9uc2USJAoHdGFyZ2V0cxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIkChVHZXRBbGVydFRhcmdldFJlcXVlc3QSCwoDa2V5GAEgASgJIrwBChZHZXRBbGVydFRhcmdldFJlc3BvbnNlEioKBnRhcmdldBgBIAEoCzIaLnNlZXIuYWRtaW4udjEuQWxlcnRUYXJnZXQSEAoIdXJsX2hvc3QYAiABKAkSJQoGc291cmNlGAMgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDAoEcmVwbxgEIAEoCRIvCgtwcm9wb3NlZF9pbhgFIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3Qi0wEKEU1haW50ZW5hbmNlV2luZG93EgsKA2tleRgBIAEoCRINCgV0aXRsZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRzaXRlGAQgASgJEhUKDWVuZHBvaW50X2tleXMYBSADKAkSKwoEb25jZRgGIAEoCzIbLnNlZXIuYWRtaW4udjEuT25jZVNjaGVkdWxlSAASLwoGd2Vla2x5GAcgASgLMh0uc2Vlci5hZG1pbi52MS5XZWVrbHlTY2hlZHVsZUgAQgoKCHNjaGVkdWxlImIKDE9uY2VTY2hlZHVsZRIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJsCg5XZWVrbHlTY2hlZHVsZRIMCgRkYXlzGAEgAygJEg0KBXN0YXJ0GAIgASgJEisKCGR1cmF0aW9uGAMgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEhAKCHRpbWV6b25lGAQgASgJInUKG1B1dE1haW50ZW5hbmNlV2luZG93UmVxdWVzdBIwCgZ3aW5kb3cYASABKAsyIC5zZWVyLmFkbWluLnYxLk1haW50ZW5hbmNlV2luZG93EhMKC2NyZWF0ZV9vbmx5GAIgASgIEg8KB3Byb3Bvc2UYAyABKAgigQEKHFB1dE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdxIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiPgoeRGVsZXRlTWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0EgsKA2tleRgBIAEoCRIPCgdwcm9wb3NlGAIgASgIIlIKH0RlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USLwoLcHJvcG9zZWRfaW4YASABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Ih8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIioKG0dldE1haW50ZW5hbmNlV2luZG93UmVxdWVzdBILCgNrZXkYASABKAkitgEKHEdldE1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdxIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRyZXBvGAMgASgJEi8KC3Byb3Bvc2VkX2luGAQgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCIqCgtQdWxsUmVxdWVzdBIOCgZudW1iZXIYASABKAUSCwoDdXJsGAIgASgJIhIKEEdldEdpdE9wc1JlcXVlc3QikQEKEUdldEdpdE9wc1Jlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSDAoEcmVwbxgCIAEoCRIMCgRwYXRoGAMgASgJEg4KBmJyYW5jaBgEIAEoCRIwCgxwdWxsX3JlcXVlc3QYBSABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Eg0KBWVycm9yGAYgASgJKkMKBlNvdXJjZRIWChJTT1VSQ0VfVU5TUEVDSUZJRUQQABIRCg1TT1VSQ0VfQ09ORklHEAESDgoKU09VUkNFX0FQSRACMvASCgxBZG1pblNlcnZpY2USSAoHUHV0U2l0ZRIdLnNlZXIuYWRtaW4udjEuUHV0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLlB1dFNpdGVSZXNwb25zZRJRCgpEZWxldGVTaXRlEiAuc2Vlci5hZG1pbi52MS5EZWxldGVTaXRlUmVxdWVzdBohLnNlZXIuYWRtaW4udjEuRGVsZXRlU2l0ZVJlc3BvbnNlEk4KCUxpc3RTaXRlcxIfLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuTGlzdFNpdGVzUmVzcG9uc2USSAoHR2V0U2l0ZRIdLnNlZXIuYWRtaW4udjEuR2V0U2l0ZVJlcXVlc3QaHi5zZWVyLmFkbWluLnYxLkdldFNpdGVSZXNwb25zZRJXCgxQdXREYXNoYm9hcmQSIi5zZWVyLmFkbWluLnYxLlB1dERhc2hib2FyZFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLlB1dERhc2hib2FyZFJlc3BvbnNlEmAKD0RlbGV0ZURhc2hib2FyZBIlLnNlZXIuYWRtaW4udjEuRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBomLnNlZXIuYWRtaW4udjEuRGVsZXRlRGFzaGJvYXJkUmVzcG9uc2USXQoOTGlzdERhc2hib2FyZHMSJC5zZWVyLmFkbWluLnYxLkxpc3REYXNoYm9hcmRzUmVxdWVzdBolLnNlZXIuYWRtaW4udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZRJXCgxHZXREYXNoYm9hcmQSIi5zZWVyLmFkbWluLnYxLkdldERhc2hib2FyZFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLkdldERhc2hib2FyZFJlc3BvbnNlElQKC1B1dEVuZHBvaW50EiEuc2Vlci5hZG1pbi52MS5QdXRFbmRwb2ludFJlcXVlc3QaIi5zZWVyLmFkbWluLnYxLlB1dEVuZHBvaW50UmVzcG9uc2USXQoORGVsZXRlRW5kcG9pbnQSJC5zZWVyLmFkbWluLnYxLkRlbGV0ZUVuZHBvaW50UmVxdWVzdBolLnNlZXIuYWRtaW4udjEuRGVsZXRlRW5kcG9pbnRSZXNwb25zZRJaCg1MaXN0RW5kcG9pbnRzEiMuc2Vlci5hZG1pbi52MS5MaXN0RW5kcG9pbnRzUmVxdWVzdBokLnNlZXIuYWRtaW4udjEuTGlzdEVuZHBvaW50c1Jlc3BvbnNlElQKC0dldEVuZHBvaW50EiEuc2Vlci5hZG1pbi52MS5HZXRFbmRwb2ludFJlcXVlc3QaIi5zZWVyLmFkbWluLnYxLkdldEVuZHBvaW50UmVzcG9uc2USXQoOUHV0QWxlcnRUYXJnZXQSJC5zZWVyLmFkbWluLnYxLlB1dEFsZXJ0VGFyZ2V0UmVxdWVzdBolLnNlZXIuYWRtaW4udjEuUHV0QWxlcnRUYXJnZXRSZXNwb25zZRJmChFEZWxldGVBbGVydFRhcmdldBInLnNlZXIuYWRtaW4udjEuRGVsZXRlQWxlcnRUYXJnZXRSZXF1ZXN0Giguc2Vlci5hZG1pbi52MS5EZWxldGVBbGVydFRhcmdldFJlc3BvbnNlEmMKEExpc3RBbGVydFRhcmdldHMSJi5zZWVyLmFkbWluLnYxLkxpc3RBbGVydFRhcmdldHNSZXF1ZXN0Gicuc2Vlci5hZG1pbi52MS5MaXN0QWxlcnRUYXJnZXRzUmVzcG9uc2USXQoOR2V0QWxlcnRUYXJnZXQSJC5zZWVyLmFkbWluLnYxLkdldEFsZXJ0VGFyZ2V0UmVxdWVzdBolLnNlZXIuYWRtaW4udjEuR2V0QWxlcnRUYXJnZXRSZXNwb25zZRJvChRQdXRNYWludGVuYW5jZVdpbmRvdxIqLnNlZXIuYWRtaW4udjEuUHV0TWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0Gisuc2Vlci5hZG1pbi52MS5QdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEngKF0RlbGV0ZU1haW50ZW5hbmNlV2luZG93Ei0uc2Vlci5hZG1pbi52MS5EZWxldGVNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QaLi5zZWVyLmFkbWluLnYxLkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USdQoWTGlzdE1haW50ZW5hbmNlV2luZG93cxIsLnNlZXIuYWRtaW4udjEuTGlzdE1haW50ZW5hbmNlV2luZG93c1JlcXVlc3QaLS5zZWVyLmFkbWluLnYxLkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRJvChRHZXRNYWludGVuYW5jZVdpbmRvdxIqLnNlZXIuYWRtaW4udjEuR2V0TWFpbnRlbmFuY2VXaW5kb3dSZXF1ZXN0Gisuc2Vlci5hZG1pbi52MS5HZXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEk4KCUdldEdpdE9wcxIfLnNlZXIuYWRtaW4udjEuR2V0R2l0T3BzUmVxdWVzdBogLnNlZXIuYWRtaW4udjEuR2V0R2l0T3BzUmVzcG9uc2USYwoQUHV0Q2hlY2tUZW1wbGF0ZRImLnNlZXIuYWRtaW4udjEuUHV0Q2hlY2tUZW1wbGF0ZVJlcXVlc3QaJy5zZWVyLmFkbWluLnYxLlB1dENoZWNrVGVtcGxhdGVSZXNwb25zZRJsChNEZWxldGVDaGVja1RlbXBsYXRlEikuc2Vlci5hZG1pbi52MS5EZWxldGVDaGVja1RlbXBsYXRlUmVxdWVzdBoqLnNlZXIuYWRtaW4udjEuRGVsZXRlQ2hlY2tUZW1wbGF0ZVJlc3BvbnNlEmkKEkxpc3RDaGVja1RlbXBsYXRlcxIoLnNlZXIuYWRtaW4udjEuTGlzdENoZWNrVGVtcGxhdGVzUmVxdWVzdBopLnNlZXIuYWRtaW4udjEuTGlzdENoZWNrVGVtcGxhdGVzUmVzcG9uc2USYwoQR2V0Q2hlY2tUZW1wbGF0ZRImLnNlZXIuYWRtaW4udjEuR2V0Q2hlY2tUZW1wbGF0ZVJlcXVlc3QaJy5zZWVyLmFkbWluLnYxLkdldENoZWNrVGVtcGxhdGVSZXNwb25zZWIGcHJvdG8z", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_common_v1_common]);
 
 /**
  * What a List returns per row: enough to find rows to delete, or to list
@@ -105,6 +105,14 @@ export type Item = Message<"seer.admin.v1.Item"> & {
    * @generated from field: bool implicit = 12;
    */
   implicit: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 13;
+   */
+  repo: string;
 };
 
 /**
@@ -196,6 +204,14 @@ export type ItemJson = {
    * @generated from field: bool implicit = 12;
    */
   implicit?: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 13;
+   */
+  repo?: string;
 };
 
 /**
@@ -1466,6 +1482,14 @@ export type PutSiteRequest = Message<"seer.admin.v1.PutSiteRequest"> & {
    * @generated from field: bool create_only = 2;
    */
   createOnly: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -1484,6 +1508,14 @@ export type PutSiteRequestJson = {
    * @generated from field: bool create_only = 2;
    */
   createOnly?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -1501,6 +1533,13 @@ export type PutSiteResponse = Message<"seer.admin.v1.PutSiteResponse"> & {
    * @generated from field: seer.admin.v1.Site site = 1;
    */
   site?: Site | undefined;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -1511,6 +1550,13 @@ export type PutSiteResponseJson = {
    * @generated from field: seer.admin.v1.Site site = 1;
    */
   site?: SiteJson;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1528,6 +1574,14 @@ export type DeleteSiteRequest = Message<"seer.admin.v1.DeleteSiteRequest"> & {
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose: boolean;
 };
 
 /**
@@ -1538,6 +1592,14 @@ export type DeleteSiteRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -1551,12 +1613,24 @@ export const DeleteSiteRequestSchema: GenMessage<DeleteSiteRequest, {jsonType: D
  * @generated from message seer.admin.v1.DeleteSiteResponse
  */
 export type DeleteSiteResponse = Message<"seer.admin.v1.DeleteSiteResponse"> & {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
  * @generated from message seer.admin.v1.DeleteSiteResponse
  */
 export type DeleteSiteResponseJson = {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1654,6 +1728,22 @@ export type GetSiteResponse = Message<"seer.admin.v1.GetSiteResponse"> & {
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source: Source;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 3;
+   */
+  repo: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 4;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -1671,6 +1761,22 @@ export type GetSiteResponseJson = {
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source?: SourceJson;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 3;
+   */
+  repo?: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 4;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1696,6 +1802,14 @@ export type PutDashboardRequest = Message<"seer.admin.v1.PutDashboardRequest"> &
    * @generated from field: bool create_only = 2;
    */
   createOnly: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -1714,6 +1828,14 @@ export type PutDashboardRequestJson = {
    * @generated from field: bool create_only = 2;
    */
   createOnly?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -1731,6 +1853,13 @@ export type PutDashboardResponse = Message<"seer.admin.v1.PutDashboardResponse">
    * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
    */
   dashboard?: Dashboard | undefined;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -1741,6 +1870,13 @@ export type PutDashboardResponseJson = {
    * @generated from field: seer.admin.v1.Dashboard dashboard = 1;
    */
   dashboard?: DashboardJson;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1758,6 +1894,14 @@ export type DeleteDashboardRequest = Message<"seer.admin.v1.DeleteDashboardReque
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose: boolean;
 };
 
 /**
@@ -1768,6 +1912,14 @@ export type DeleteDashboardRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -1781,12 +1933,24 @@ export const DeleteDashboardRequestSchema: GenMessage<DeleteDashboardRequest, {j
  * @generated from message seer.admin.v1.DeleteDashboardResponse
  */
 export type DeleteDashboardResponse = Message<"seer.admin.v1.DeleteDashboardResponse"> & {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
  * @generated from message seer.admin.v1.DeleteDashboardResponse
  */
 export type DeleteDashboardResponseJson = {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1892,6 +2056,22 @@ export type GetDashboardResponse = Message<"seer.admin.v1.GetDashboardResponse">
    * @generated from field: bool implicit = 3;
    */
   implicit: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -1917,6 +2097,22 @@ export type GetDashboardResponseJson = {
    * @generated from field: bool implicit = 3;
    */
   implicit?: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo?: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -1942,6 +2138,14 @@ export type PutEndpointRequest = Message<"seer.admin.v1.PutEndpointRequest"> & {
    * @generated from field: bool create_only = 2;
    */
   createOnly: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -1960,6 +2164,14 @@ export type PutEndpointRequestJson = {
    * @generated from field: bool create_only = 2;
    */
   createOnly?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -1979,6 +2191,13 @@ export type PutEndpointResponse = Message<"seer.admin.v1.PutEndpointResponse"> &
    * @generated from field: seer.admin.v1.Endpoint endpoint = 1;
    */
   endpoint?: Endpoint | undefined;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -1991,6 +2210,13 @@ export type PutEndpointResponseJson = {
    * @generated from field: seer.admin.v1.Endpoint endpoint = 1;
    */
   endpoint?: EndpointJson;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2016,6 +2242,14 @@ export type DeleteEndpointRequest = Message<"seer.admin.v1.DeleteEndpointRequest
    * @generated from field: bool purge = 2;
    */
   purge: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -2034,6 +2268,14 @@ export type DeleteEndpointRequestJson = {
    * @generated from field: bool purge = 2;
    */
   purge?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -2047,12 +2289,24 @@ export const DeleteEndpointRequestSchema: GenMessage<DeleteEndpointRequest, {jso
  * @generated from message seer.admin.v1.DeleteEndpointResponse
  */
 export type DeleteEndpointResponse = Message<"seer.admin.v1.DeleteEndpointResponse"> & {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
  * @generated from message seer.admin.v1.DeleteEndpointResponse
  */
 export type DeleteEndpointResponseJson = {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2158,6 +2412,22 @@ export type GetEndpointResponse = Message<"seer.admin.v1.GetEndpointResponse"> &
    * @generated from field: bool deleted = 3;
    */
   deleted: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -2183,6 +2453,22 @@ export type GetEndpointResponseJson = {
    * @generated from field: bool deleted = 3;
    */
   deleted?: boolean;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo?: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2504,6 +2790,14 @@ export type PutAlertTargetRequest = Message<"seer.admin.v1.PutAlertTargetRequest
    * @generated from field: bool create_only = 2;
    */
   createOnly: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -2525,6 +2819,14 @@ export type PutAlertTargetRequestJson = {
    * @generated from field: bool create_only = 2;
    */
   createOnly?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -2542,6 +2844,13 @@ export type PutAlertTargetResponse = Message<"seer.admin.v1.PutAlertTargetRespon
    * @generated from field: seer.admin.v1.AlertTarget target = 1;
    */
   target?: AlertTarget | undefined;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -2552,6 +2861,13 @@ export type PutAlertTargetResponseJson = {
    * @generated from field: seer.admin.v1.AlertTarget target = 1;
    */
   target?: AlertTargetJson;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2569,6 +2885,14 @@ export type DeleteAlertTargetRequest = Message<"seer.admin.v1.DeleteAlertTargetR
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose: boolean;
 };
 
 /**
@@ -2579,6 +2903,14 @@ export type DeleteAlertTargetRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -2592,12 +2924,24 @@ export const DeleteAlertTargetRequestSchema: GenMessage<DeleteAlertTargetRequest
  * @generated from message seer.admin.v1.DeleteAlertTargetResponse
  */
 export type DeleteAlertTargetResponse = Message<"seer.admin.v1.DeleteAlertTargetResponse"> & {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
  * @generated from message seer.admin.v1.DeleteAlertTargetResponse
  */
 export type DeleteAlertTargetResponseJson = {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2704,6 +3048,22 @@ export type GetAlertTargetResponse = Message<"seer.admin.v1.GetAlertTargetRespon
    * @generated from field: seer.admin.v1.Source source = 3;
    */
   source: Source;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -2730,6 +3090,22 @@ export type GetAlertTargetResponseJson = {
    * @generated from field: seer.admin.v1.Source source = 3;
    */
   source?: SourceJson;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 4;
+   */
+  repo?: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 5;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -2987,6 +3363,14 @@ export type PutMaintenanceWindowRequest = Message<"seer.admin.v1.PutMaintenanceW
    * @generated from field: bool create_only = 2;
    */
   createOnly: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose: boolean;
 };
 
 /**
@@ -3005,6 +3389,14 @@ export type PutMaintenanceWindowRequestJson = {
    * @generated from field: bool create_only = 2;
    */
   createOnly?: boolean;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 3;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -3022,6 +3414,13 @@ export type PutMaintenanceWindowResponse = Message<"seer.admin.v1.PutMaintenance
    * @generated from field: seer.admin.v1.MaintenanceWindow window = 1;
    */
   window?: MaintenanceWindow | undefined;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -3032,6 +3431,13 @@ export type PutMaintenanceWindowResponseJson = {
    * @generated from field: seer.admin.v1.MaintenanceWindow window = 1;
    */
   window?: MaintenanceWindowJson;
+
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 2;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -3049,6 +3455,14 @@ export type DeleteMaintenanceWindowRequest = Message<"seer.admin.v1.DeleteMainte
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose: boolean;
 };
 
 /**
@@ -3059,6 +3473,14 @@ export type DeleteMaintenanceWindowRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * Commits the change to the GitOps pull request instead of the database.
+   * FAILED_PRECONDITION when the config has no gitops section.
+   *
+   * @generated from field: bool propose = 2;
+   */
+  propose?: boolean;
 };
 
 /**
@@ -3072,12 +3494,24 @@ export const DeleteMaintenanceWindowRequestSchema: GenMessage<DeleteMaintenanceW
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowResponse
  */
 export type DeleteMaintenanceWindowResponse = Message<"seer.admin.v1.DeleteMaintenanceWindowResponse"> & {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
  * @generated from message seer.admin.v1.DeleteMaintenanceWindowResponse
  */
 export type DeleteMaintenanceWindowResponseJson = {
+  /**
+   * Set when the change was proposed: the pull request it's in.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 1;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -3173,6 +3607,22 @@ export type GetMaintenanceWindowResponse = Message<"seer.admin.v1.GetMaintenance
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source: Source;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 3;
+   */
+  repo: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 4;
+   */
+  proposedIn?: PullRequest | undefined;
 };
 
 /**
@@ -3188,6 +3638,22 @@ export type GetMaintenanceWindowResponseJson = {
    * @generated from field: seer.admin.v1.Source source = 2;
    */
   source?: SourceJson;
+
+  /**
+   * Config rows defined in the GitOps repository: its owner/name. Changes
+   * to them are proposed there, with propose.
+   *
+   * @generated from field: string repo = 3;
+   */
+  repo?: string;
+
+  /**
+   * Set while the open GitOps pull request changes the definition. The
+   * definition is then the pull request's, not yet applied.
+   *
+   * @generated from field: seer.admin.v1.PullRequest proposed_in = 4;
+   */
+  proposedIn?: PullRequestJson;
 };
 
 /**
@@ -3196,6 +3662,171 @@ export type GetMaintenanceWindowResponseJson = {
  */
 export const GetMaintenanceWindowResponseSchema: GenMessage<GetMaintenanceWindowResponse, {jsonType: GetMaintenanceWindowResponseJson}> = /*@__PURE__*/
   messageDesc(file_seer_admin_v1_admin, 66);
+
+/**
+ * A pull request in the GitOps repository.
+ *
+ * @generated from message seer.admin.v1.PullRequest
+ */
+export type PullRequest = Message<"seer.admin.v1.PullRequest"> & {
+  /**
+   * @generated from field: int32 number = 1;
+   */
+  number: number;
+
+  /**
+   * @generated from field: string url = 2;
+   */
+  url: string;
+};
+
+/**
+ * A pull request in the GitOps repository.
+ *
+ * @generated from message seer.admin.v1.PullRequest
+ */
+export type PullRequestJson = {
+  /**
+   * @generated from field: int32 number = 1;
+   */
+  number?: number;
+
+  /**
+   * @generated from field: string url = 2;
+   */
+  url?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.PullRequest.
+ * Use `create(PullRequestSchema)` to create a new message.
+ */
+export const PullRequestSchema: GenMessage<PullRequest, {jsonType: PullRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 67);
+
+/**
+ * @generated from message seer.admin.v1.GetGitOpsRequest
+ */
+export type GetGitOpsRequest = Message<"seer.admin.v1.GetGitOpsRequest"> & {
+};
+
+/**
+ * @generated from message seer.admin.v1.GetGitOpsRequest
+ */
+export type GetGitOpsRequestJson = {
+};
+
+/**
+ * Describes the message seer.admin.v1.GetGitOpsRequest.
+ * Use `create(GetGitOpsRequestSchema)` to create a new message.
+ */
+export const GetGitOpsRequestSchema: GenMessage<GetGitOpsRequest, {jsonType: GetGitOpsRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 68);
+
+/**
+ * @generated from message seer.admin.v1.GetGitOpsResponse
+ */
+export type GetGitOpsResponse = Message<"seer.admin.v1.GetGitOpsResponse"> & {
+  /**
+   * Without a gitops section in the config, the rest is empty.
+   *
+   * @generated from field: bool enabled = 1;
+   */
+  enabled: boolean;
+
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 2;
+   */
+  repo: string;
+
+  /**
+   * The file seer owns in the repository.
+   *
+   * @generated from field: string path = 3;
+   */
+  path: string;
+
+  /**
+   * The branch pull requests merge into.
+   *
+   * @generated from field: string branch = 4;
+   */
+  branch: string;
+
+  /**
+   * Seer's open pull request. Unset until a change is proposed after the
+   * last one merged or closed.
+   *
+   * @generated from field: seer.admin.v1.PullRequest pull_request = 5;
+   */
+  pullRequest?: PullRequest | undefined;
+
+  /**
+   * Why the file at the branch's head isn't applied. Seer keeps the last
+   * valid file meanwhile. Empty when the head is applied.
+   *
+   * @generated from field: string error = 6;
+   */
+  error: string;
+};
+
+/**
+ * @generated from message seer.admin.v1.GetGitOpsResponse
+ */
+export type GetGitOpsResponseJson = {
+  /**
+   * Without a gitops section in the config, the rest is empty.
+   *
+   * @generated from field: bool enabled = 1;
+   */
+  enabled?: boolean;
+
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 2;
+   */
+  repo?: string;
+
+  /**
+   * The file seer owns in the repository.
+   *
+   * @generated from field: string path = 3;
+   */
+  path?: string;
+
+  /**
+   * The branch pull requests merge into.
+   *
+   * @generated from field: string branch = 4;
+   */
+  branch?: string;
+
+  /**
+   * Seer's open pull request. Unset until a change is proposed after the
+   * last one merged or closed.
+   *
+   * @generated from field: seer.admin.v1.PullRequest pull_request = 5;
+   */
+  pullRequest?: PullRequestJson;
+
+  /**
+   * Why the file at the branch's head isn't applied. Seer keeps the last
+   * valid file meanwhile. Empty when the head is applied.
+   *
+   * @generated from field: string error = 6;
+   */
+  error?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.GetGitOpsResponse.
+ * Use `create(GetGitOpsResponseSchema)` to create a new message.
+ */
+export const GetGitOpsResponseSchema: GenMessage<GetGitOpsResponse, {jsonType: GetGitOpsResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_admin, 69);
 
 /**
  * @generated from enum seer.admin.v1.Source
@@ -3424,6 +4055,16 @@ export const AdminService: GenService<{
     methodKind: "unary";
     input: typeof GetMaintenanceWindowRequestSchema;
     output: typeof GetMaintenanceWindowResponseSchema;
+  },
+  /**
+   * Whether the config has a gitops section, and seer's open pull request.
+   *
+   * @generated from rpc seer.admin.v1.AdminService.GetGitOps
+   */
+  getGitOps: {
+    methodKind: "unary";
+    input: typeof GetGitOpsRequestSchema;
+    output: typeof GetGitOpsResponseSchema;
   },
   /**
    * @generated from rpc seer.admin.v1.AdminService.PutCheckTemplate

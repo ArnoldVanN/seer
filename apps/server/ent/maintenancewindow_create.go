@@ -62,6 +62,20 @@ func (_c *MaintenanceWindowCreate) SetNillableSource(v *maintenancewindow.Source
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *MaintenanceWindowCreate) SetOrigin(v string) *MaintenanceWindowCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *MaintenanceWindowCreate) SetNillableOrigin(v *string) *MaintenanceWindowCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *MaintenanceWindowCreate) SetUpdatedAt(v time.Time) *MaintenanceWindowCreate {
 	_c.mutation.SetUpdatedAt(v)
@@ -119,6 +133,10 @@ func (_c *MaintenanceWindowCreate) defaults() {
 		v := maintenancewindow.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		v := maintenancewindow.DefaultOrigin
+		_c.mutation.SetOrigin(v)
+	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := maintenancewindow.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
@@ -148,6 +166,9 @@ func (_c *MaintenanceWindowCreate) check() error {
 		if err := maintenancewindow.SourceValidator(v); err != nil {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "MaintenanceWindow.source": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "MaintenanceWindow.origin"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MaintenanceWindow.updated_at"`)}
@@ -194,6 +215,10 @@ func (_c *MaintenanceWindowCreate) createSpec() (*MaintenanceWindow, *sqlgraph.C
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(maintenancewindow.FieldSource, field.TypeEnum, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(maintenancewindow.FieldOrigin, field.TypeString, value)
+		_node.Origin = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(maintenancewindow.FieldUpdatedAt, field.TypeTime, value)
@@ -296,6 +321,18 @@ func (u *MaintenanceWindowUpsert) SetSource(v maintenancewindow.Source) *Mainten
 // UpdateSource sets the "source" field to the value that was provided on create.
 func (u *MaintenanceWindowUpsert) UpdateSource() *MaintenanceWindowUpsert {
 	u.SetExcluded(maintenancewindow.FieldSource)
+	return u
+}
+
+// SetOrigin sets the "origin" field.
+func (u *MaintenanceWindowUpsert) SetOrigin(v string) *MaintenanceWindowUpsert {
+	u.Set(maintenancewindow.FieldOrigin, v)
+	return u
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *MaintenanceWindowUpsert) UpdateOrigin() *MaintenanceWindowUpsert {
+	u.SetExcluded(maintenancewindow.FieldOrigin)
 	return u
 }
 
@@ -404,6 +441,20 @@ func (u *MaintenanceWindowUpsertOne) SetSource(v maintenancewindow.Source) *Main
 func (u *MaintenanceWindowUpsertOne) UpdateSource() *MaintenanceWindowUpsertOne {
 	return u.Update(func(s *MaintenanceWindowUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *MaintenanceWindowUpsertOne) SetOrigin(v string) *MaintenanceWindowUpsertOne {
+	return u.Update(func(s *MaintenanceWindowUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *MaintenanceWindowUpsertOne) UpdateOrigin() *MaintenanceWindowUpsertOne {
+	return u.Update(func(s *MaintenanceWindowUpsert) {
+		s.UpdateOrigin()
 	})
 }
 
@@ -678,6 +729,20 @@ func (u *MaintenanceWindowUpsertBulk) SetSource(v maintenancewindow.Source) *Mai
 func (u *MaintenanceWindowUpsertBulk) UpdateSource() *MaintenanceWindowUpsertBulk {
 	return u.Update(func(s *MaintenanceWindowUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *MaintenanceWindowUpsertBulk) SetOrigin(v string) *MaintenanceWindowUpsertBulk {
+	return u.Update(func(s *MaintenanceWindowUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *MaintenanceWindowUpsertBulk) UpdateOrigin() *MaintenanceWindowUpsertBulk {
+	return u.Update(func(s *MaintenanceWindowUpsert) {
+		s.UpdateOrigin()
 	})
 }
 

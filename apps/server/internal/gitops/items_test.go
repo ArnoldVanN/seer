@@ -1,0 +1,105 @@
+package gitops
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+)
+
+const nested = `sites:
+  - key: acme
+    hosts: [acme.test]
+    dashboards:
+      - key: main
+        sections: [{ endpoints: [api] }]
+      - other
+    endpoints:
+      - key: api
+        url: https://api.test
+        conditions: ["[STATUS] == 200"]
+    maintenance:
+      - key: m
+        start: 2026-12-24T00:00:00Z
+        duration: 1h
+        endpoints: [api]
+`
+
+func TestNestedItems(t *testing.T) {
+	doc, err := Decode([]byte(nested))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e := doc.Endpoint("api"); e == nil || e.Site != "acme" {
+		t.Fatalf("nested endpoint = %+v", e)
+	}
+	if x := doc.Dashboard("main"); x == nil || x.Site != "acme" {
+		t.Fatalf("inline dashboard = %+v", x)
+	}
+
+	// Editing a nested endpoint changes it where it is.
+	if err := PutEndpoint(config.Endpoint{Key: "api", Site: "acme", Description: "edited", URL: "https://api.test", Conditions: []string{"[STATUS] == 200"}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Endpoints) != 0 || doc.Sites[0].Endpoints[0].Description != "edited" || doc.Sites[0].Endpoints[0].Site != "" {
+		t.Errorf("edited nested endpoint: top %v, nested %+v", doc.Endpoints, doc.Sites[0].Endpoints)
+	}
+
+	// Editing the site keeps what's nested under it and its inline dashboard.
+	if err := PutSite(config.Site{Key: "acme", Hosts: []string{"acme.example"}, DashboardEntries: []config.SiteDashboard{{Key: "other"}}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	s := doc.Sites[0]
+	if len(s.Endpoints) != 1 || len(s.Maintenance) != 1 || s.Hosts[0] != "acme.example" {
+		t.Errorf("site after edit = %+v", s)
+	}
+	if len(s.DashboardEntries) != 2 || s.DashboardEntries[0].Key != "other" || s.DashboardEntries[1].Def == nil {
+		t.Errorf("site dashboards after edit = %+v", s.DashboardEntries)
+	}
+
+	// Moving a nested endpoint to another site makes it a top-level one.
+	if err := PutEndpoint(config.Endpoint{Key: "api", Site: "shop", URL: "https://api.test", Conditions: []string{"[STATUS] == 200"}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Sites[0].Endpoints) != 0 || len(doc.Endpoints) != 1 || doc.Endpoints[0].Site != "shop" {
+		t.Errorf("moved endpoint: nested %v, top %+v", doc.Sites[0].Endpoints, doc.Endpoints)
+	}
+
+	for _, kind := range []config.Kind{config.KindMaintenance, config.KindDashboard} {
+		key := map[config.Kind]string{config.KindMaintenance: "m", config.KindDashboard: "main"}[kind]
+		if err := Delete(kind, key)(doc); err != nil {
+			t.Fatal(err)
+		}
+		if doc.Has(kind, key) {
+			t.Errorf("nested %s %s not deleted", kind, key)
+		}
+	}
+}
+
+func TestDecodeRejectsFiles(t *testing.T) {
+	for name, file := range map[string]string{
+		"dashboard css": "dashboards: [{ key: x, customCssFile: /etc/passwd }]",
+		"site css":      "sites: [{ key: x, ui: { customCssFile: /etc/passwd } }]",
+		"inline css":    "sites: [{ key: x, dashboards: [{ key: d, customCssFile: /etc/passwd }] }]",
+		"endpoint tls":  `endpoints: [{ key: e, url: "https://e", client: { tls: { caFile: /etc/passwd } } }]`,
+	} {
+		if _, err := Decode([]byte(file)); err == nil || !strings.Contains(err.Error(), "seer's disk") {
+			t.Errorf("%s: %v, want an error", name, err)
+		}
+	}
+}
+
+func TestEffectiveImplicit(t *testing.T) {
+	local := []config.File{{Name: "seer.yaml", Data: []byte(`endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]`)}}
+	for name, file := range map[string]string{
+		"site":      "sites: [{ key: acme, hosts: [acme.test] }]",
+		"dashboard": "dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]",
+	} {
+		if _, err := Effective(local, Content{Deployment, []byte(file)}); err == nil || !strings.Contains(err.Error(), "define no") {
+			t.Errorf("%s: %v, want an error", name, err)
+		}
+	}
+	if _, err := Effective(local, Content{Deployment, []byte(`endpoints: [{ key: b, url: "https://b", conditions: ["[STATUS] == 200"] }]`)}); err != nil {
+		t.Errorf("endpoint: %v", err)
+	}
+}

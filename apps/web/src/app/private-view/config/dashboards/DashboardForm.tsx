@@ -13,6 +13,7 @@ import type { TemplateOption } from "@/lib/template-form"
 import { NewEndpointDialog } from "../NewEndpointDialog"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveDashboard } from "./actions"
+import { ProposeHint } from "../git-mode"
 
 const { TextField, SelectField, CheckField, KeyListField, SiteField } = formFields<DashboardFields>()
 
@@ -22,6 +23,7 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  propose?: boolean
   // Made by config sync for a config without dashboards.
   implicit?: boolean
   // Every endpoint, from the config file and the editor.
@@ -37,6 +39,7 @@ export function DashboardForm({
   initial,
   existing = false,
   readOnly = false,
+  propose = false,
   implicit = false,
   endpoints,
   sites,
@@ -57,7 +60,7 @@ export function DashboardForm({
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await saveDashboard(fields, { create: !existing })
+      const res = await saveDashboard(fields, { create: !existing, propose })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as FieldPath<DashboardFields>, { message }, { shouldFocus: true })
@@ -76,7 +79,8 @@ export function DashboardForm({
               optional
               hint="Shown as the tab and page title. Empty uses the key."
               onValueChange={(title) => {
-                if (keyFollowsTitle) form.setValue("key", keyFromName(title), { shouldValidate: form.formState.isSubmitted })
+                if (keyFollowsTitle)
+                  form.setValue("key", keyFromName(title), { shouldValidate: form.formState.isSubmitted })
               }}
             />
             <TextField
@@ -115,8 +119,8 @@ export function DashboardForm({
           <Section title="Sections">
             {implicit ? (
               <p className="text-sm text-muted-foreground sm:col-span-2">
-                The config file has no dashboards, so this dashboard shows every enabled endpoint not on a site, by name. That
-                includes endpoints made here.
+                The config file has no dashboards, so this dashboard shows every enabled endpoint not on a site, by
+                name. That includes endpoints made here.
               </p>
             ) : (
               <SectionsField endpoints={endpoints} site={site} templates={templates} />
@@ -136,11 +140,12 @@ export function DashboardForm({
           {!readOnly && (
             <div className="flex gap-3">
               <Button type="submit" className="seer-button" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
+              {propose && <ProposeHint />}
             </div>
           )}
         </form>
@@ -152,7 +157,15 @@ export function DashboardForm({
 // The dashboard's sections, in order. Each one picks its endpoints from those
 // no other section has, since an endpoint is on a dashboard once. Endpoints
 // created from a picker are on the dashboard's site.
-function SectionsField({ endpoints: given, site, templates }: { endpoints: KeyOption[]; site: string; templates: TemplateOption[] }) {
+function SectionsField({
+  endpoints: given,
+  site,
+  templates,
+}: {
+  endpoints: KeyOption[]
+  site: string
+  templates: TemplateOption[]
+}) {
   const { control } = useFormContext<DashboardFields>()
   const { fields, append, remove, move } = useFieldArray({ control, name: "sections" })
   const sections = useWatch({ control, name: "sections" })
@@ -168,7 +181,14 @@ function SectionsField({ endpoints: given, site, templates }: { endpoints: KeyOp
           <div key={f.id} className="seer-dashboard-section grid gap-4 rounded-md border p-3 sm:grid-cols-2">
             <div className="flex items-center gap-1 sm:col-span-2">
               <span className="flex-1 text-sm font-medium">Section {i + 1}</span>
-              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Move section ${i + 1} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Move section ${i + 1} up`}
+                disabled={i === 0}
+                onClick={() => move(i, i - 1)}
+              >
                 <ArrowUpIcon />
               </Button>
               <Button
@@ -213,8 +233,16 @@ function SectionsField({ endpoints: given, site, templates }: { endpoints: KeyOp
           </div>
         )
       })}
-      {fields.length === 0 && <p className="text-sm text-muted-foreground">No sections. The dashboard shows no endpoints.</p>}
-      <Button type="button" variant="outline" size="sm" className="justify-self-start" onClick={() => append({ title: "", endpoints: [] })}>
+      {fields.length === 0 && (
+        <p className="text-sm text-muted-foreground">No sections. The dashboard shows no endpoints.</p>
+      )}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="justify-self-start"
+        onClick={() => append({ title: "", endpoints: [] })}
+      >
         <PlusIcon />
         Add section
       </Button>

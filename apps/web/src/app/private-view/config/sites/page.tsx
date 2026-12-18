@@ -3,10 +3,11 @@ import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
-import { configBase, newSiteHref, requireEditor, siteHref, sitesHref } from "@/lib/editor"
+import { configBase, gitMode, newSiteHref, proposedNotice, requireEditor, siteHref, sitesHref } from "@/lib/editor"
+import { rowOrigin } from "@/lib/row-origin"
 import { ConfigNav } from "../ConfigNav"
+import { GitBanner } from "../GitBanner"
 import { NotEditor } from "../NotEditor"
 import { SiteTable } from "./SiteTable"
 
@@ -23,19 +24,21 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
   const viewer = await requireEditor(sitesHref(base))
   if (!viewer) return <NotEditor />
   // The implicit site isn't one anybody defined, and it can't be edited.
-  const sites = (await adminClient(viewer).listSites({})).sites.filter((s) => !s.implicit)
+  const [{ sites: all }, git] = await Promise.all([adminClient(viewer).listSites({}), gitMode(viewer)])
+  const sites = all.filter((s) => !s.implicit)
   const notice = noticeFor(await searchParams)
 
   return (
     <div className="seer-config grid gap-6">
       <ConfigNav base={base} active="sites" />
+      <GitBanner git={git} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Sites</h1>
           <p className="text-sm text-muted-foreground">
-            A site is a status page on its own hostnames, with its own branding and dashboards. Sites you add here are
-            stored in the database and come after the config file&apos;s, whose first site also answers every hostname
-            no site lists. Those from the config file can only be edited there.
+            A site is a status page on its own hostnames, with its own branding and dashboards. Sites you add here are{" "}
+            {git ? `added to ${git.repo}` : "stored in the database"} and come after the config file&apos;s, whose first
+            site also answers every hostname no site lists. Those from the config file can only be edited there.
           </p>
         </div>
         <Button asChild className="seer-button">
@@ -48,7 +51,9 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
         </Alert>
       )}
       {sites.length === 0 ? (
-        <EmptyState>No sites yet. Without any, one site answers every hostname and shows every top-level dashboard.</EmptyState>
+        <EmptyState>
+          No sites yet. Without any, one site answers every hostname and shows every top-level dashboard.
+        </EmptyState>
       ) : (
         <SiteTable
           rows={sites.map((s) => ({
@@ -56,7 +61,7 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
             href: siteHref(base, s.key),
             hosts: s.hosts,
             access: s.private ? "Private" : "Public",
-            editable: s.source === Source.API,
+            origin: rowOrigin(s.source, s.repo),
           }))}
         />
       )}
@@ -65,6 +70,8 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
 }
 
 function noticeFor(q: Record<string, string | string[] | undefined>): string | null {
+  const proposed = proposedNotice(q)
+  if (proposed) return proposed
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null)
   const saved = one(q.saved)
   if (saved) return `Saved ${saved}. Pages show the change within a minute.`

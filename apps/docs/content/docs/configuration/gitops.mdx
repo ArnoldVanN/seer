@@ -1,0 +1,81 @@
+---
+title: GitOps
+description: Pull definitions from a git repository, and propose the config editor's changes to it as a pull request.
+---
+
+With a `gitops` section, seer pulls definitions from a file in a git
+repository, and the [config editor](/docs/admin-api#config-editor) proposes
+its changes to that file as a pull request instead of saving them to the
+database. Merging the pull request applies the changes.
+
+```yaml
+gitops:
+  repo: acme/home-ops
+  path: kubernetes/apps/seer/editor.yaml
+  token: ${SEER_GITOPS_TOKEN}
+```
+
+| Key | Default | |
+|---|---|---|
+| `repo` | | `owner/name`. |
+| `path` | | Seer's file, relative to the repository root. It doesn't need to exist yet. |
+| `branch` | `main` | The branch seer pulls from, and that pull requests merge into. |
+| `prBranch` | `seer/editor` | The branch of seer's pull request. |
+| `apiUrl` | `https://api.github.com` | The REST API of GitHub or of a GitHub-compatible host, such as GitHub Enterprise Server's `https://<host>/api/v3`. |
+| `token` | | Needs read and write access to the repository's contents and pull requests. |
+
+## Pulling
+
+Every minute, one replica checks the branch for a new commit. When the file
+changed, seer checks it the same way as the config files, merged with them,
+and syncs it like they are. An invalid file is reported in the editor and the
+server log, and seer keeps the last valid version until the file is fixed.
+Seer never applies a commit it can't parse, so a bad merge never removes your
+endpoints. Neither does moving or deleting the file: seer keeps the last
+version and reports the missing file. To remove everything the file defines,
+empty it instead.
+
+The file holds only definitions: `sites`, `dashboards`, `endpoints`,
+`maintenance` and `alertTargets`, in the same format as the config files. Items
+of a site name it with `site`, since the site may be defined in another file:
+
+```yaml
+endpoints:
+  - key: api
+    site: acme
+    url: https://api.acme.test/healthz
+    conditions: ["[STATUS] == 200"]
+```
+
+`${VAR}` references are expanded from seer's environment, as in the config
+files. A reference to a variable that isn't set makes the file invalid.
+
+A few settings are left to the config files:
+
+- Settings that read files on seer's disk, `customCssFile` and an endpoint's
+  `client.tls`. Use `customCss` instead.
+- The first site and the first dashboard. Without sites, the config files'
+  dashboards are on one implicit site that answers every hostname, and without
+  dashboards their endpoints are on one implicit dashboard. A site or
+  dashboard from the repository would replace those, so the file can only
+  add sites and dashboards when the config files define some.
+
+## Proposing changes
+
+In git mode, Save becomes Propose change on items that go to the repository,
+and the editor's lists link to seer's pull request while one is open:
+
+- Saving a new item, or an item defined in the repository, opens a pull
+  request. Each later save adds a commit to it, until it's merged or closed.
+- Items from the config files stay read-only.
+- Items created through the [admin API](/docs/admin-api) are still saved to
+  the database. Services that provision through the API keep working as before.
+
+The editor checks each change against the config files and the pull request,
+so a change can use an item that's only in the pull request so far, like an
+endpoint sending to a new alert target.
+
+Secrets never go to the repository. A push endpoint's token, an alert
+target's URL and its header values must be `${VAR}` references to variables
+set in seer's environment. Set the variable, for example in the Helm chart's
+`env` or a Kubernetes secret, then write `${VAR}` in the form.

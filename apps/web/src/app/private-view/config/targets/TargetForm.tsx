@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { TARGET_TYPES, type TargetFields, targetSchema } from "@/lib/target-form"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveTarget } from "./actions"
+import { ProposeHint } from "../git-mode"
 
 const { TextField, SelectField, SiteField } = formFields<TargetFields>()
 
@@ -24,6 +25,7 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  propose?: boolean
   // Keys of every site.
   sites: string[]
   // The host of the stored target's URL, which the API returns in place of
@@ -32,7 +34,15 @@ type Props = {
   cancelHref: string
 }
 
-export function TargetForm({ initial, existing = false, readOnly = false, sites, urlHost, cancelHref }: Props) {
+export function TargetForm({
+  initial,
+  existing = false,
+  readOnly = false,
+  propose = false,
+  sites,
+  urlHost,
+  cancelHref,
+}: Props) {
   const form = useForm<TargetFields>({
     resolver: zodResolver(targetSchema),
     defaultValues: initial,
@@ -46,7 +56,7 @@ export function TargetForm({ initial, existing = false, readOnly = false, sites,
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await saveTarget(fields, { create: !existing })
+      const res = await saveTarget(fields, { create: !existing, propose })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as FieldPath<TargetFields>, { message }, { shouldFocus: true })
@@ -94,9 +104,14 @@ export function TargetForm({ initial, existing = false, readOnly = false, sites,
                   hint={
                     readOnly
                       ? `${URL_HINTS[type]} The URL is hidden.`
-                      : kept
-                        ? `${URL_HINTS[type]} The stored URL is hidden. Leave it empty to keep it.`
-                        : URL_HINTS[type]
+                      : [
+                          URL_HINTS[type],
+                          kept && "The stored URL is hidden. Leave it empty to keep it.",
+                          propose &&
+                            "In the repository, write it as ${VAR}, a variable in seer's environment that holds the URL.",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")
                   }
                 />
                 {type === "webhook" && (
@@ -109,11 +124,14 @@ export function TargetForm({ initial, existing = false, readOnly = false, sites,
                       wide
                       multiline
                       mono
-                      hint={
+                      hint={[
                         kept
                           ? "One per line, as Name: value. Stored values are hidden. A header without a value keeps its stored value."
-                          : "One per line, as Name: value. Use them for the receiver's credentials."
-                      }
+                          : "One per line, as Name: value. Use them for the receiver's credentials.",
+                        propose && "In the repository, values are ${VAR} references to seer's environment.",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                     />
                   </>
                 )}
@@ -129,11 +147,12 @@ export function TargetForm({ initial, existing = false, readOnly = false, sites,
           {!readOnly && (
             <div className="flex gap-3">
               <Button type="submit" className="seer-button" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
+              {propose && <ProposeHint />}
             </div>
           )}
         </form>

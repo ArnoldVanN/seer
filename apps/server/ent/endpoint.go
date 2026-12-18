@@ -38,6 +38,8 @@ type Endpoint struct {
 	Site string `json:"site,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
 	Source endpoint.Source `json:"source,omitempty"`
+	// Config rows: the git source that defines it, empty for seer's config files.
+	Origin string `json:"origin,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -110,7 +112,7 @@ func (*Endpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case endpoint.FieldID, endpoint.FieldIntervalSeconds:
 			values[i] = new(sql.NullInt64)
-		case endpoint.FieldKey, endpoint.FieldName, endpoint.FieldType, endpoint.FieldSite, endpoint.FieldSource:
+		case endpoint.FieldKey, endpoint.FieldName, endpoint.FieldType, endpoint.FieldSite, endpoint.FieldSource, endpoint.FieldOrigin:
 			values[i] = new(sql.NullString)
 		case endpoint.FieldResumedAt, endpoint.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -195,6 +197,12 @@ func (_m *Endpoint) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = endpoint.Source(value.String)
+			}
+		case endpoint.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = value.String
 			}
 		case endpoint.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -289,6 +297,9 @@ func (_m *Endpoint) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(_m.Origin)
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
