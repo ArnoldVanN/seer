@@ -70,7 +70,7 @@ function NewEndpointForm({
   name,
   onCreated,
 }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
-  const propose = useProposesNew()
+  const propose = useProposesNew(site)
   const schema = useMemo(() => schemaFor(templates), [templates])
   const initial = templates.find((t) => t.key === DEFAULT_TEMPLATE) ?? templates[0]
   const form = useForm<Fields>({

@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, freshFormKey, gitMode, requireEditor, secretsEnabled } from "@/lib/editor"
+import { configBase, endpointHref, freshFormKey, gitRepos, requireEditor, secretsEnabled } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { endpointToFields, targetOptions } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
@@ -28,21 +28,21 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
   const viewer = await requireEditor(endpointHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { targets }, { sites }, git, secrets] = await Promise.all([
+  const [got, { targets }, { sites }, repos, secrets] = await Promise.all([
     api.getEndpoint({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listAlertTargets({}),
     api.listSites({}),
-    gitMode(viewer),
+    gitRepos(viewer),
     secretsEnabled(viewer),
   ])
   if (!got.endpoint) notFound()
   const origin = rowOrigin(got.source, got.repo)
   const fromConfig = origin === "config"
   return (
-    <GitModeProvider git={git}>
+    <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">{got.endpoint.name || key}</h1>
         {got.deleted && (
@@ -69,6 +69,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
+          repo={got.repo}
           secrets={secrets}
           targets={targetOptions(targets)}
           sites={siteKeys(sites)}

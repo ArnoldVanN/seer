@@ -5,9 +5,10 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitMode, requireEditor, siteHref, sitesHref } from "@/lib/editor"
+import { configBase, freshFormKey, gitRepos, requireEditor, siteHref, sitesHref } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { siteToFields } from "@/lib/site-form"
+import { GitBanner } from "../../GitBanner"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
 import { DeleteSite } from "../DeleteSite"
@@ -28,20 +29,20 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
   const viewer = await requireEditor(siteHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { dashboards }, { sites }, git] = await Promise.all([
+  const [got, { dashboards }, { sites }, repos] = await Promise.all([
     api.getSite({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listDashboards({}),
     api.listSites({}),
-    gitMode(viewer),
+    gitRepos(viewer),
   ])
   if (!got.site) notFound()
   const origin = rowOrigin(got.source, got.repo)
   const fromConfig = origin === "config"
   return (
-    <GitModeProvider git={git}>
+    <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">{got.site.ui?.title || key}</h1>
         {fromConfig && (
@@ -56,6 +57,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
             <AlertDescription>This site is defined in {got.repo}.</AlertDescription>
           </Alert>
         )}
+        <GitBanner git={repos.sites[key] ?? null} />
         <SiteForm
           key={freshFormKey()}
           initial={siteToFields(got.site)}

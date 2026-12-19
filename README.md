@@ -152,7 +152,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 - [ ] Incidents and announcements: status updates written by hand (Investigating, Identified, Monitoring, Resolved) with a timeline and the affected endpoints, banners on the status page and a history page per site
 - [ ] Subscribers: users of a status page subscribe to incident updates by email (double opt-in), RSS/Atom or webhook
-- [ ] Custom domains with automatic TLS: a `/tls/ask` endpoint for Caddy on-demand TLS, so a site's hostnames get certificates without editing the Gateway
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support

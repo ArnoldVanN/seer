@@ -79,15 +79,10 @@ func httpTransport(e *config.Endpoint, g *netguard.Guard) (*http.Transport, erro
 	if err != nil {
 		return nil, err
 	}
-	t := http.DefaultTransport.(*http.Transport).Clone()
+	t := g.Transport()
 	t.TLSClientConfig = tc
 	t.DisableKeepAlives = true
 	t.DialContext = dialer(e, g).DialContext
-	if g != nil {
-		// A proxy from seer's environment would connect to the target in
-		// the guard's place.
-		t.Proxy = nil
-	}
 	if c := e.Client; c != nil && c.Proxy != "" {
 		u, err := url.Parse(c.Proxy)
 		if err != nil {

@@ -141,6 +141,10 @@ func (s *Service) ListAlertTargets(ctx context.Context, _ *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
+	repoOf, err := s.repoNames(ctx)
+	if err != nil {
+		return nil, err
+	}
 	resp := &adminv1.ListAlertTargetsResponse{}
 	for _, r := range rows {
 		t, err := decodeTarget(r)
@@ -148,7 +152,7 @@ func (s *Service) ListAlertTargets(ctx context.Context, _ *connect.Request[admin
 			return nil, err
 		}
 		resp.Targets = append(resp.Targets, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)),
-			Repo: s.repoOf(r.Origin), Site: r.Site, Type: t.Type})
+			Repo: repoOf(r.Origin), Site: r.Site, Type: t.Type})
 	}
 	return connect.NewResponse(resp), nil
 }
@@ -158,12 +162,17 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
-	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+	var origin string
+	if r != nil {
+		origin = r.Origin
+	}
+	has := func(d *gitops.Doc) bool { return d.AlertTarget(req.Msg.Key) != nil }
+	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
 		if def := doc.AlertTarget(req.Msg.Key); def != nil {
 			resp := &adminv1.GetAlertTargetResponse{
-				Target: targetToProto(withoutSecrets(*def)), Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr,
+				Target: targetToProto(withoutSecrets(*def)), Source: source("config"), Repo: repo.Config().Repo, ProposedIn: pr,
 			}
-			resp.UrlHost = s.urlHost(ctx, "", def.URL)
+			resp.UrlHost = s.urlHost(ctx, repo.Site(), def.URL)
 			return connect.NewResponse(resp), nil
 		}
 	}
@@ -174,8 +183,8 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 	if err != nil {
 		return nil, err
 	}
-	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), Source: source(string(r.Source)), Repo: s.repoOf(r.Origin)}
-	resp.UrlHost = s.urlHost(ctx, secrets.Scope(r.Source == alerttarget.SourceAPI, r.Site), t.URL)
+	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), Source: source(string(r.Source)), Repo: s.repoOf(ctx, r.Origin)}
+	resp.UrlHost = s.urlHost(ctx, secrets.Scope(r.Source == alerttarget.SourceAPI, r.Origin, r.Site), t.URL)
 	return connect.NewResponse(resp), nil
 }
 

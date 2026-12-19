@@ -39,7 +39,7 @@ const (
 
 // GitOpsServiceClient is a client for the seer.admin.v1.GitOpsService service.
 type GitOpsServiceClient interface {
-	// Whether the config has a gitops section, and seer's open pull request.
+	// The repositories and seer's open pull request in each.
 	GetGitOps(context.Context, *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error)
 }
 
@@ -75,7 +75,7 @@ func (c *gitOpsServiceClient) GetGitOps(ctx context.Context, req *connect.Reques
 
 // GitOpsServiceHandler is an implementation of the seer.admin.v1.GitOpsService service.
 type GitOpsServiceHandler interface {
-	// Whether the config has a gitops section, and seer's open pull request.
+	// The repositories and seer's open pull request in each.
 	GetGitOps(context.Context, *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error)
 }
 

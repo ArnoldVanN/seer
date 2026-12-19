@@ -348,6 +348,7 @@ var (
 		{Name: "ui", Type: field.TypeBytes},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
 		{Name: "origin", Type: field.TypeString, Default: ""},
+		{Name: "gitops", Type: field.TypeBytes, Nullable: true},
 	}
 	// SitesTable holds the schema information for the "sites" table.
 	SitesTable = &schema.Table{

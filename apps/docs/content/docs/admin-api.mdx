@@ -52,7 +52,7 @@ the API's row stays and config sync logs a warning.
 | `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. A push endpoint's token is resolved from its [secret](/docs/configuration/secrets), and a config file push endpoint omits a token written in plain text. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. `${secret:NAME}` references are returned as they are. |
 | `ListCheckTemplates`, `GetCheckTemplate` | Check templates in full. The list is sorted by name. |
 | `ListSecrets`, `PutSecret`, `DeleteSecret` (`SecretService`) | The [secrets](/docs/configuration/secrets) store. The list omits the values and names the endpoints and alert targets that reference each secret. A referenced secret can't be deleted. A put or delete fails with `FAILED_PRECONDITION` without `SEER_SECRETS_KEY`. |
-| `GetGitOps` (`GitOpsService`) | The [GitOps](/docs/configuration/gitops) repository, seer's open pull request, and why the file on the branch isn't applied, if it isn't. |
+| `GetGitOps` (`GitOpsService`) | The [GitOps](/docs/configuration/gitops) repository and the [sites' repositories](/docs/configuration/gitops#site-repositories), with seer's open pull request in each and why the file on the branch isn't applied, if it isn't. |
 
 With `propose: true`, a put or delete is committed to seer's
 [GitOps](/docs/configuration/gitops) pull request instead, and the response

@@ -143,7 +143,7 @@ func (h *Handler) lookup(r *http.Request, key string) (*ent.Endpoint, *config.En
 // token returns spec's token with its secret resolved, or "" when it
 // can't be, which no ping matches.
 func (h *Handler) token(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint) string {
-	tok, err := h.Secrets.Resolve(ctx, secrets.Scope(e.Source == endpoint.SourceAPI, e.Site), spec.Token)
+	tok, err := h.Secrets.Resolve(ctx, secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site), spec.Token)
 	if err != nil {
 		log.Error().Err(err).Str("endpoint", e.Key).Msg("resolve push token")
 		return ""

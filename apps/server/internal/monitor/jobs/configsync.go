@@ -25,8 +25,8 @@ import (
 )
 
 // SyncConfig writes the sites, endpoints, dashboards, maintenance windows
-// and alert targets of the local config and the GitOps repository's file to
-// the DB, which is what workers and the API read, so all replicas agree even
+// and alert targets of the local config and the GitOps repositories' files
+// to the DB, which is what workers and the API read, so all replicas agree even
 // mid-rollout.
 //
 // generation orders configs (the Helm chart passes the release revision).
@@ -34,16 +34,30 @@ import (
 // hash also wins, so without generations the most recently started replica's
 // config applies. Older replicas never overwrite a newer config.
 func SyncConfig(ctx context.Context, d *db.DB, local *config.Config, generation int64, replicaID string) error {
-	return syncConfig(ctx, d, local, generation, replicaID, zerolog.InfoLevel)
+	return syncConfig(ctx, d, local, generation, replicaID, false)
 }
 
-// syncConfig logs a config that's already synced at quiet, which the GitOps
-// pull lowers since it syncs every minute.
-func syncConfig(ctx context.Context, d *db.DB, local *config.Config, generation int64, replicaID string, quiet zerolog.Level) error {
+// syncConfig with periodic is the GitOps pull's sync, which runs every
+// minute. It logs a config that's already synced at debug level. It skips a
+// config that has nothing from a repository while the database has nothing
+// from one either, since the replica's startup sync already applied it.
+// Replicas with different config files would otherwise overwrite each other's
+// config every minute.
+func syncConfig(ctx context.Context, d *db.DB, local *config.Config, generation int64, replicaID string, periodic bool) error {
+	quiet := zerolog.InfoLevel
+	if periodic {
+		quiet = zerolog.DebugLevel
+	}
 	return d.WithLock(ctx, db.LockConfigSync, func(ctx context.Context) error {
 		cfg, err := gitops.Build(ctx, d, local)
 		if err != nil {
 			return err
+		}
+		if periodic && len(cfg.Origin) == 0 {
+			synced, err := fromRepos(ctx, d)
+			if err != nil || !synced {
+				return err
+			}
 		}
 		cur, err := d.Ent.ConfigVersion.Query().Order(ent.Desc("id")).First(ctx)
 		if err != nil && !ent.IsNotFound(err) {
@@ -83,6 +97,23 @@ func syncConfig(ctx context.Context, d *db.DB, local *config.Config, generation 
 			Msg("config synced")
 		return nil
 	})
+}
+
+// fromRepos reports whether the database has a config row from a GitOps
+// repository.
+func fromRepos(ctx context.Context, d *db.DB) (bool, error) {
+	for _, exist := range []func(context.Context) (bool, error){
+		d.Ent.Site.Query().Where(site.OriginNEQ("")).Exist,
+		d.Ent.Dashboard.Query().Where(dashboard.OriginNEQ("")).Exist,
+		d.Ent.Endpoint.Query().Where(endpoint.OriginNEQ("")).Exist,
+		d.Ent.MaintenanceWindow.Query().Where(maintenancewindow.OriginNEQ("")).Exist,
+		d.Ent.AlertTarget.Query().Where(alerttarget.OriginNEQ("")).Exist,
+	} {
+		if ok, err := exist(ctx); ok || err != nil {
+			return ok, err
+		}
+	}
+	return false, nil
 }
 
 func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
@@ -256,6 +287,18 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 		if st.AllDashboards {
 			dashboards = nil
 		}
+		var repo []byte
+		if st.GitOps != nil {
+			g := *st.GitOps
+			// The row isn't encrypted. gitops.Repos reads a token that isn't
+			// a ${secret:NAME} reference from the config files instead.
+			if !config.OneSecretRef(g.Token) {
+				g.Token = ""
+			}
+			if repo, err = json.Marshal(g); err != nil {
+				return err
+			}
+		}
 		err = tx.Site.Create().
 			SetKey(st.Key).
 			SetPosition(i).
@@ -266,6 +309,7 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetPrivate(st.Private).
 			SetAllowedGroups(st.AllowedGroups).
 			SetUI(ui).
+			SetGitops(repo).
 			SetOrigin(cfg.OriginOf(config.KindSite, st.Key)).
 			SetSource(site.SourceConfig).
 			OnConflict(

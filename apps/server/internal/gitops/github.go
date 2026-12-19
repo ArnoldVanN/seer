@@ -12,12 +12,15 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // github calls a GitHub-compatible REST API for one repository.
 type github struct {
-	api, repo, token string
-	http             *http.Client
+	api, repo string
+	token     func(context.Context) (string, error)
+	http      *http.Client
 }
 
 // PR is an open pull request.
@@ -46,12 +49,16 @@ func (g *github) do(ctx context.Context, method, path string, body, out any) err
 		}
 		r = bytes.NewReader(b)
 	}
+	token, err := g.token(ctx)
+	if err != nil {
+		return fmt.Errorf("token: %w", err)
+	}
 	req, err := http.NewRequestWithContext(ctx, method, g.api+"/repos/"+g.repo+path, r)
 	if err != nil {
 		return err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("Authorization", "Bearer "+g.token)
+	req.Header.Set("Authorization", "Bearer "+token)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
@@ -194,6 +201,7 @@ func (g *github) createPR(ctx context.Context, head, base, title, body string) (
 	return &out, err
 }
 
-func newGitHub(api, repo, token string) *github {
-	return &github{api: api, repo: repo, token: token, http: &http.Client{Timeout: 15 * time.Second}}
+func newGitHub(api, repo string, guard *netguard.Guard, token func(context.Context) (string, error)) *github {
+	c := &http.Client{Timeout: 15 * time.Second, Transport: guard.Transport()}
+	return &github{api: api, repo: repo, token: token, http: c}
 }

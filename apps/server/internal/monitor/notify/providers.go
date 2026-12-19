@@ -174,11 +174,7 @@ func httpClient(g *netguard.Guard) *http.Client {
 	if g == nil {
 		return http.DefaultClient
 	}
-	t := http.DefaultTransport.(*http.Transport).Clone()
-	t.DialContext = g.Dialer().DialContext
-	// A proxy from seer's environment would connect in the guard's place.
-	t.Proxy = nil
-	return &http.Client{Transport: t}
+	return &http.Client{Transport: g.Transport()}
 }
 
 func postJSON(ctx context.Context, client *http.Client, method, url string, headers map[string]string, body any) error {

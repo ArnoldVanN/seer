@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -42,7 +43,7 @@ func (s SecretService) ListSecrets(ctx context.Context, _ *connect.Request[admin
 	if len(rows) == 0 {
 		return connect.NewResponse(resp), nil
 	}
-	uses, err := s.secretUses(ctx, false)
+	uses, err := s.secretUses(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -84,7 +85,7 @@ func (s SecretService) PutSecret(ctx context.Context, req *connect.Request[admin
 	if err := s.Secrets.Set(ctx, m.Site, m.Name, m.Value); err != nil {
 		return nil, err
 	}
-	uses, err := s.secretUses(ctx, false)
+	uses, err := s.secretUses(ctx, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -98,7 +99,7 @@ func (s SecretService) DeleteSecret(ctx context.Context, req *connect.Request[ad
 	if !s.Secrets.Enabled() {
 		return nil, errNoSecrets()
 	}
-	uses, err := s.secretUses(ctx, true)
+	uses, err := s.secretUses(ctx, &m.Site)
 	if err != nil {
 		return nil, err
 	}
@@ -106,6 +107,9 @@ func (s SecretService) DeleteSecret(ctx context.Context, req *connect.Request[ad
 		names := make([]string, len(u))
 		for i, x := range u {
 			names[i] = strings.ReplaceAll(x.Kind, "_", " ") + " " + x.Key
+			if x.Kind == "site" {
+				names[i] += "'s repository"
+			}
 		}
 		return nil, connect.NewError(connect.CodeFailedPrecondition,
 			fmt.Errorf("%s is referenced by %s. Remove the references first", m.Name, strings.Join(names, ", ")))
@@ -118,10 +122,13 @@ func (s SecretService) DeleteSecret(ctx context.Context, req *connect.Request[ad
 
 type useKey struct{ site, name string }
 
-// secretUses maps each secret to the endpoints and alert targets that
-// reference it, in Postgres or in the repository file's open pull request.
-// strict fails when the pull request can't be read, instead of omitting it.
-func (s *Service) secretUses(ctx context.Context, strict bool) (map[useKey][]*adminv1.SecretUse, error) {
+// secretUses maps each secret to the endpoints, alert targets and site
+// repositories that reference it, in Postgres or in the open pull requests
+// of the repositories' files. With strict, a pull request that can't be read
+// fails the call instead of being omitted, when its file's items resolve in
+// the secrets of site *strict. Other sites' repositories can't reference
+// those secrets.
+func (s *Service) secretUses(ctx context.Context, strict *string) (map[useKey][]*adminv1.SecretUse, error) {
 	out := map[useKey][]*adminv1.SecretUse{}
 	add := func(kind, key, scope string, spec []byte) {
 		names := config.SecretRefs(string(spec))
@@ -138,35 +145,57 @@ func (s *Service) secretUses(ctx context.Context, strict bool) (map[useKey][]*ad
 		return nil, err
 	}
 	for _, e := range eps {
-		add("endpoint", e.Key, secrets.Scope(e.Source == endpoint.SourceAPI, e.Site), e.Spec)
+		add("endpoint", e.Key, secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site), e.Spec)
 	}
 	ts, err := s.DB.Ent.AlertTarget.Query().Order(ent.Asc(alerttarget.FieldKey)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, t := range ts {
-		add("alert_target", t.Key, secrets.Scope(t.Source == alerttarget.SourceAPI, t.Site), t.Spec)
+		add("alert_target", t.Key, secrets.Scope(t.Source == alerttarget.SourceAPI, t.Origin, t.Site), t.Spec)
 	}
-	if s.GitOps == nil {
-		return out, nil
-	}
-	_, doc, err := s.GitOps.Pending(ctx)
+	sts, err := s.DB.Ent.Site.Query().Where(site.GitopsNotNil()).Order(ent.Asc(site.FieldKey)).All(ctx)
 	if err != nil {
-		if strict {
-			return nil, fmt.Errorf("check the repository's pull request for references: %w", gitHostError(err))
-		}
-		log.Warn().Err(err).Msg("gitops: reading seer's file failed, listing secret uses without it")
-		return out, nil
+		return nil, err
 	}
-	keys := doc.Keys()
-	for _, k := range keys[config.KindEndpoint] {
-		if spec, err := json.Marshal(doc.Endpoint(k)); err == nil {
-			add("endpoint", k, "", spec)
+	for _, st := range sts {
+		// A site from the admin API keeps its repository's token in its own
+		// secrets.
+		scope := ""
+		if st.Source == site.SourceAPI {
+			scope = st.Key
 		}
+		add("site", st.Key, scope, st.Gitops)
 	}
-	for _, k := range keys[config.KindAlertTarget] {
-		if spec, err := json.Marshal(doc.AlertTarget(k)); err == nil {
-			add("alert_target", k, "", spec)
+	repos, err := s.GitOps.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range repos {
+		_, doc, err := r.Pending(ctx)
+		if err != nil {
+			if strict != nil && *strict == r.Site() {
+				return nil, fmt.Errorf("check the pull request in %s for references: %w", r.Config().Repo, gitHostError(err))
+			}
+			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading seer's file failed, listing secret uses without it")
+			continue
+		}
+		keys := doc.Keys()
+		for _, k := range keys[config.KindEndpoint] {
+			if spec, err := json.Marshal(doc.Endpoint(k)); err == nil {
+				add("endpoint", k, r.Site(), spec)
+			}
+		}
+		for _, k := range keys[config.KindAlertTarget] {
+			if spec, err := json.Marshal(doc.AlertTarget(k)); err == nil {
+				add("alert_target", k, r.Site(), spec)
+			}
+		}
+		// A site's repository token is one of the deployment's secrets.
+		for _, k := range keys[config.KindSite] {
+			if st := doc.Site(k); st != nil && st.GitOps != nil {
+				add("site", k, "", []byte(st.GitOps.Token))
+			}
 		}
 	}
 	return out, nil

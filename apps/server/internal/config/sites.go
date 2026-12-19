@@ -52,6 +52,10 @@ type Site struct {
 	// Private sites only: groups that may use the site. Empty means any
 	// signed-in user. Dashboards' own allowedGroups still apply.
 	AllowedGroups []string `yaml:"allowedGroups,omitempty"`
+	// The site's repository, which defines more of its dashboards,
+	// endpoints, maintenance windows and alert targets. The config editor
+	// proposes changes to the site's items there.
+	GitOps *GitOps `yaml:"gitops,omitempty"`
 }
 
 // SiteDashboard is a site's dashboards entry: a key, or a full definition.
@@ -211,6 +215,7 @@ func (c *Config) applySiteDefaults(keepImplicit bool) {
 		}
 		s.OwnUI = s.UI
 		s.UI = mergeUI(c.UI, s.UI)
+		s.GitOps.ApplyDefaults(s.Key)
 	}
 }
 
@@ -290,7 +295,7 @@ func readCSS(ui UI, where string) (string, error) {
 	return css, nil
 }
 
-func (c *Config) validateSites(dashboards map[string]bool) []error {
+func (c *Config) validateSites(dashboards map[string]bool, apiSites []string) []error {
 	var errs []error
 	keys := map[string]bool{}
 	hosts := map[string]string{}
@@ -326,6 +331,7 @@ func (c *Config) validateSites(dashboards map[string]bool) []error {
 		if len(s.AllowedGroups) > 0 && !s.Private {
 			errs = append(errs, fmt.Errorf("%s: allowedGroups needs private: true", where))
 		}
+		errs = append(errs, s.GitOps.Validate(fmt.Sprintf("sites.%s.gitops", s.Key))...)
 		for _, d := range s.Dashboards {
 			if !dashboards[d] {
 				errs = append(errs, fmt.Errorf("%s: unknown dashboard %q", where, d))
@@ -334,7 +340,7 @@ func (c *Config) validateSites(dashboards map[string]bool) []error {
 		}
 	}
 	unknown := func(kind string, i int, key, site string) {
-		if site != "" && !keys[site] {
+		if site != "" && !keys[site] && !slices.Contains(apiSites, site) {
 			errs = append(errs, fmt.Errorf("%s: unknown site %q", where(kind, i, key, ""), site))
 		}
 	}
@@ -351,7 +357,8 @@ func (c *Config) validateSites(dashboards map[string]bool) []error {
 		unknown("alertTargets", i, t.Key, t.Site)
 	}
 	for _, d := range c.Dashboards {
-		if !onSite[d.Key] {
+		// A dashboard of a site from the admin API is on that site.
+		if !onSite[d.Key] && !slices.Contains(apiSites, d.Site) {
 			errs = append(errs, fmt.Errorf("dashboard %q isn't on any site", d.Key))
 		}
 	}

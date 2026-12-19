@@ -29,5 +29,7 @@ func (Site) Fields() []ent.Field {
 			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
 		field.String("origin").Default("").
 			Comment("Config rows: the git source that defines it, empty for seer's config files."),
+		field.Bytes("gitops").Optional().
+			Comment("Config rows: the JSON-encoded config.GitOps of the site's repository, empty without one."),
 	}
 }

@@ -408,7 +408,10 @@ func Parse(raw []byte) (*Config, error) { return ParseFiles(File{Data: raw}) }
 // implicit is what the config files get implicitly and keep when a
 // repository's file adds sites or dashboards, as they do when the editor
 // adds some.
-type implicit struct{ site, dashboard bool }
+type implicit struct {
+	site, dashboard bool
+	apiSites        []string
+}
 
 // parse takes the config after env expansion and any merge.
 func parse(expanded []byte, keep implicit) (*Config, error) {
@@ -424,7 +427,7 @@ func parse(expanded []byte, keep implicit) (*Config, error) {
 		return nil, errors.Join(errs...)
 	}
 	c.applyDefaults(keep)
-	if err := c.validate(); err != nil {
+	if err := c.validate(keep.apiSites); err != nil {
 		return nil, err
 	}
 	if err := c.loadSiteCSS(); err != nil {
@@ -448,7 +451,7 @@ func (c *Config) applyDefaults(keep implicit) {
 	if c.Storage.Type == "" {
 		c.Storage.Type = "postgres"
 	}
-	c.GitOps.applyDefaults()
+	c.GitOps.ApplyDefaults("")
 	if m := c.SMTP; m != nil && m.Port == 0 {
 		m.Port = 587
 	}
@@ -593,7 +596,7 @@ func inferType(url string) string {
 	}
 }
 
-func (c *Config) validate() error {
+func (c *Config) validate(apiSites []string) error {
 	var errs []error
 	if c.Storage.Type != "postgres" {
 		errs = append(errs, fmt.Errorf("storage.type %q is not supported (only postgres)", c.Storage.Type))
@@ -617,7 +620,8 @@ func (c *Config) validate() error {
 	}
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
 	errs = append(errs, c.SMTP.validate()...)
-	errs = append(errs, c.GitOps.validate()...)
+	errs = append(errs, c.GitOps.Validate("gitops")...)
+	errs = append(errs, c.validateSources()...)
 	errs = append(errs, c.validateTargets()...)
 
 	dkeys := map[string]bool{}
@@ -650,7 +654,7 @@ func (c *Config) validate() error {
 			}
 		}
 	}
-	errs = append(errs, c.validateSites(dkeys)...)
+	errs = append(errs, c.validateSites(dkeys, apiSites)...)
 	return errors.Join(errs...)
 }
 
@@ -890,10 +894,11 @@ func (c *Config) definitionHash() (string, error) {
 		Private       bool
 		AllowedGroups []string
 		UI            UI
+		GitOps        *GitOps `yaml:",omitempty"`
 	}
 	ss := make([]site, len(c.Sites))
 	for i, x := range c.Sites {
-		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI}
+		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI, x.GitOps}
 	}
 	b, err := yaml.Marshal(struct {
 		S []site

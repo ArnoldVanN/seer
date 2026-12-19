@@ -25,7 +25,7 @@ import { applyTemplate, type TemplateOption, urlExample } from "@/lib/template-f
 import { NewSiteDialog } from "./sites/NewSiteDialog"
 import { saveEndpoint } from "./actions"
 import { saveTemplate } from "./templates/actions"
-import { ProposeHint } from "./git-mode"
+import { ProposeHint, useProposesNew } from "./git-mode"
 
 const { TextField, SelectField, CheckField, SiteField } = formFields<EndpointFields>()
 
@@ -41,7 +41,11 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  // An existing item from a repository. A new one is proposed when its site,
+  // or else the deployment, has a repository.
   propose?: boolean
+  // The repository an existing item is defined in.
+  repo?: string
   // Seer has a secrets store.
   secrets?: boolean
   // Every alert target. The alerts offer those the endpoint's site may use.
@@ -60,7 +64,8 @@ export function EndpointForm({
   initial,
   existing = false,
   readOnly = false,
-  propose = false,
+  propose: proposeExisting = false,
+  repo,
   secrets = false,
   targets,
   sites,
@@ -77,7 +82,9 @@ export function EndpointForm({
   const [error, setError] = useState<string>()
   // A new endpoint's key follows its name until the key is edited by hand.
   const [keyFollowsName, setKeyFollowsName] = useState(!existing)
-  const type = useWatch({ control: form.control, name: "type" })
+  const [type, site] = useWatch({ control: form.control, name: ["type", "site"] })
+  const proposesNew = useProposesNew(site)
+  const propose = !template && (existing ? proposeExisting : proposesNew)
   // Counts template picks. The sections that start collapsed remount on each
   // pick, so they open when the template fills them in.
   const [picks, setPicks] = useState(0)
@@ -306,7 +313,7 @@ export function EndpointForm({
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
-              {propose && <ProposeHint />}
+              {propose && <ProposeHint site={site} repo={existing ? repo : undefined} />}
             </div>
           )}
         </form>

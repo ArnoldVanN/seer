@@ -1,6 +1,8 @@
 package gitops
 
 import (
+	"fmt"
+
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 )
 
@@ -47,8 +49,18 @@ func locate[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T)
 
 // put writes v where the file defines it, without the fields apply would
 // fill in anyway. An item nested under a site stays there, unless v moves
-// it to another site, which makes it a top-level item naming that site.
-func put[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T) string, site func(*T) *string, v T, apply func(*T)) {
+// it to another site, which makes it a top-level item naming that site. In
+// a site's file, v keeps the site as the file spells it.
+func put[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T) string, site func(*T) *string, v T, apply func(*T)) error {
+	if d.site != "" {
+		if s := *site(&v); s != d.site {
+			return fmt.Errorf("the repository of site %s only holds the site's items. Move the item by deleting it and creating it on the other site", d.site)
+		}
+		*site(&v) = ""
+		if i := index(*top, key, key(v)); i >= 0 {
+			*site(&v) = *site(&(*top)[i])
+		}
+	}
 	l, i := locate(d, top, nested, key, key(v))
 	var prev *T
 	if i >= 0 {
@@ -69,9 +81,10 @@ func put[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T) st
 	config.OmitDefaults(&v, prev, apply)
 	if i >= 0 {
 		(*l.items)[i] = v
-		return
+		return nil
 	}
 	*l.items = append(*l.items, v)
+	return nil
 }
 
 func remove[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T) string, k string) {
@@ -88,6 +101,9 @@ func find[T any](d *Doc, top *[]T, nested func(*config.Site) *[]T, key func(T) s
 	v := (*l.items)[i]
 	if l.site != "" {
 		*site(&v) = l.site
+	}
+	if d.site != "" {
+		*site(&v) = d.site
 	}
 	return &v
 }
@@ -108,6 +124,9 @@ func noSite(*config.Site) *string                   { var s string; return &s }
 // under the site, and the dashboards defined inline in its list.
 func PutSite(s config.Site) Change {
 	return func(d *Doc) error {
+		if d.site != "" {
+			return fmt.Errorf("the repository of site %s can't define sites", d.site)
+		}
 		if i := index(d.Sites, siteKey, s.Key); i >= 0 {
 			prev := d.Sites[i]
 			s.Endpoints, s.Maintenance, s.AlertTargets = prev.Endpoints, prev.Maintenance, prev.AlertTargets
@@ -125,8 +144,7 @@ func PutSite(s config.Site) Change {
 				}
 			}
 		}
-		put(d, &d.Sites, noNesting[config.Site], siteKey, noSite, s, nil)
-		return nil
+		return put(d, &d.Sites, noNesting[config.Site], siteKey, noSite, s, nil)
 	}
 }
 
@@ -151,8 +169,7 @@ func PutDashboard(v config.Dashboard) Change {
 			}
 			s.DashboardEntries = append(s.DashboardEntries[:j], s.DashboardEntries[j+1:]...)
 		}
-		put(d, &d.Dashboards, noNesting[config.Dashboard], dashboardKey, dashboardSite, v, (*config.Dashboard).ApplyDefaults)
-		return nil
+		return put(d, &d.Dashboards, noNesting[config.Dashboard], dashboardKey, dashboardSite, v, (*config.Dashboard).ApplyDefaults)
 	}
 }
 
@@ -169,22 +186,19 @@ func (d *Doc) inlineDashboard(key string) (*config.Site, int) {
 
 func PutEndpoint(e config.Endpoint) Change {
 	return func(d *Doc) error {
-		put(d, &d.Endpoints, siteEndpoints, endpointKey, endpointSite, e, (*config.Endpoint).ApplyDefaults)
-		return nil
+		return put(d, &d.Endpoints, siteEndpoints, endpointKey, endpointSite, e, (*config.Endpoint).ApplyDefaults)
 	}
 }
 
 func PutMaintenance(m config.Maintenance) Change {
 	return func(d *Doc) error {
-		put(d, &d.Maintenance, siteMaintenance, maintenanceKey, maintenanceSite, m, nil)
-		return nil
+		return put(d, &d.Maintenance, siteMaintenance, maintenanceKey, maintenanceSite, m, nil)
 	}
 }
 
 func PutAlertTarget(t config.AlertTarget) Change {
 	return func(d *Doc) error {
-		put(d, &d.AlertTargets, siteTargets, targetKey, targetSite, t, nil)
-		return nil
+		return put(d, &d.AlertTargets, siteTargets, targetKey, targetSite, t, nil)
 	}
 }
 

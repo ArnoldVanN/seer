@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/http"
 	"net/netip"
 	"syscall"
 )
@@ -102,6 +103,18 @@ func (g *Guard) Dialer() *net.Dialer {
 		d.ControlContext = g.control
 	}
 	return d
+}
+
+// Transport returns a copy of http.DefaultTransport whose connections only
+// use allowed addresses. With a Guard it ignores the proxy settings in seer's
+// environment, since a proxy would connect in the guard's place.
+func (g *Guard) Transport() *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	if g != nil {
+		t.DialContext = g.Dialer().DialContext
+		t.Proxy = nil
+	}
+	return t
 }
 
 // Resolve returns an allowed address of host, for protocols that don't

@@ -177,3 +177,28 @@ endpoints:
 		t.Errorf("re-adding a removed endpoint: resumed_at %v, want after %v", e.ResumedAt, first)
 	}
 }
+
+// Without anything from a repository, the GitOps pull's sync leaves the
+// config alone, so replicas with different config files don't overwrite
+// each other's every minute.
+func TestPeriodicSyncWithoutRepos(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	parse := func(key string) *config.Config {
+		t.Helper()
+		cfg, err := config.Parse([]byte(`endpoints: [{ key: ` + key + `, url: https://x.test, conditions: ["[STATUS] == 200"] }]`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg
+	}
+	if err := SyncConfig(ctx, d, parse("new"), 0, "new"); err != nil {
+		t.Fatal(err)
+	}
+	if err := syncConfig(ctx, d, parse("old"), 0, "old", true); err != nil {
+		t.Fatal(err)
+	}
+	if !d.Ent.Endpoint.Query().Where(endpoint.Key("new"), endpoint.Enabled(true)).ExistX(ctx) {
+		t.Error("the periodic sync replaced the other replica's config")
+	}
+}

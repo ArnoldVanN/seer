@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { POWERED_BY_OPTIONS, type SiteFields, siteSchemaFor } from "@/lib/site-form"
 import { NewDashboardDialog } from "../dashboards/NewDashboardDialog"
 import { saveSite } from "./actions"
-import { ProposeHint } from "../git-mode"
+import { ProposeHint, useProposesNew } from "../git-mode"
 
 const { TextField, SelectField, CheckField, KeyListField } = formFields<SiteFields>()
 
@@ -19,6 +19,8 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  // An existing site from the deployment's repository. A new one is proposed
+  // when the deployment has a repository.
   propose?: boolean
   // Every dashboard, from the config file and the editor.
   dashboards: KeyOption[]
@@ -31,7 +33,7 @@ export function SiteForm({
   initial,
   existing = false,
   readOnly = false,
-  propose = false,
+  propose: proposeExisting = false,
   dashboards: given,
   takenHosts,
   cancelHref,
@@ -45,6 +47,8 @@ export function SiteForm({
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()
   const [key, allDashboards, isPrivate] = useWatch({ control: form.control, name: ["key", "allDashboards", "private"] })
+  const proposesNew = useProposesNew()
+  const propose = existing ? proposeExisting : proposesNew
   // Dashboards created from the picker, which the page's dashboards omit
   // until it loads again.
   const [created, setCreated] = useState<KeyOption[]>([])
@@ -159,6 +163,50 @@ export function SiteForm({
               multiline
               mono
               hint={`Added after the top-level CSS on every page of ${key || "the site"}.`}
+            />
+          </Section>
+
+          <Section title="Repository" defaultOpen={initial.repo !== ""}>
+            <p className="text-sm text-muted-foreground sm:col-span-2">
+              Seer pulls the site&apos;s dashboards, endpoints, maintenance windows and alert targets from a file in
+              this repository, and the editor proposes changes to them as a pull request. The file holds only the
+              site&apos;s items, without their site. A site without a repository leaves the Repository field empty.
+            </p>
+            <TextField name="repo" label="Repository" optional mono hint="owner/name, such as acme/status." />
+            <TextField name="repoPath" label="File" mono hint="Relative to the repository root, such as seer.yaml." />
+            <TextField
+              name="repoBranch"
+              label="Branch"
+              optional
+              mono
+              placeholder="main"
+              hint="The branch seer pulls from, and that pull requests merge into."
+            />
+            <TextField
+              name="repoPrBranch"
+              label="Pull request branch"
+              optional
+              mono
+              placeholder={`seer/${key || "<site>"}`}
+            />
+            <TextField
+              name="repoApiUrl"
+              label="API URL"
+              optional
+              mono
+              placeholder="https://api.github.com"
+              hint="For GitHub Enterprise or another GitHub-compatible host."
+            />
+            <TextField
+              name="repoToken"
+              label="Token"
+              optional
+              mono
+              hint={`Needs read and write access to the repository's contents and pull requests. ${
+                propose
+                  ? "Seer stores a pasted token as one of the deployment's secrets, and the repository gets a ${secret:NAME} reference to it."
+                  : "Seer stores a pasted token as one of the site's secrets."
+              } Empty keeps the saved token.`}
             />
           </Section>
 

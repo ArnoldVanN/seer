@@ -10918,6 +10918,7 @@ type SiteMutation struct {
 	ui                   *[]byte
 	source               *site.Source
 	origin               *string
+	gitops               *[]byte
 	clearedFields        map[string]struct{}
 	done                 bool
 	oldValue             func(context.Context) (*Site, error)
@@ -11525,6 +11526,55 @@ func (m *SiteMutation) ResetOrigin() {
 	m.origin = nil
 }
 
+// SetGitops sets the "gitops" field.
+func (m *SiteMutation) SetGitops(b []byte) {
+	m.gitops = &b
+}
+
+// Gitops returns the value of the "gitops" field in the mutation.
+func (m *SiteMutation) Gitops() (r []byte, exists bool) {
+	v := m.gitops
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGitops returns the old "gitops" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldGitops(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGitops is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGitops requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGitops: %w", err)
+	}
+	return oldValue.Gitops, nil
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (m *SiteMutation) ClearGitops() {
+	m.gitops = nil
+	m.clearedFields[site.FieldGitops] = struct{}{}
+}
+
+// GitopsCleared returns if the "gitops" field was cleared in this mutation.
+func (m *SiteMutation) GitopsCleared() bool {
+	_, ok := m.clearedFields[site.FieldGitops]
+	return ok
+}
+
+// ResetGitops resets all changes to the "gitops" field.
+func (m *SiteMutation) ResetGitops() {
+	m.gitops = nil
+	delete(m.clearedFields, site.FieldGitops)
+}
+
 // Where appends a list predicates to the SiteMutation builder.
 func (m *SiteMutation) Where(ps ...predicate.Site) {
 	m.predicates = append(m.predicates, ps...)
@@ -11559,7 +11609,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.key != nil {
 		fields = append(fields, site.FieldKey)
 	}
@@ -11593,6 +11643,9 @@ func (m *SiteMutation) Fields() []string {
 	if m.origin != nil {
 		fields = append(fields, site.FieldOrigin)
 	}
+	if m.gitops != nil {
+		fields = append(fields, site.FieldGitops)
+	}
 	return fields
 }
 
@@ -11623,6 +11676,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.Source()
 	case site.FieldOrigin:
 		return m.Origin()
+	case site.FieldGitops:
+		return m.Gitops()
 	}
 	return nil, false
 }
@@ -11654,6 +11709,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldSource(ctx)
 	case site.FieldOrigin:
 		return m.OldOrigin(ctx)
+	case site.FieldGitops:
+		return m.OldGitops(ctx)
 	}
 	return nil, fmt.Errorf("unknown Site field %s", name)
 }
@@ -11740,6 +11797,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOrigin(v)
 		return nil
+	case site.FieldGitops:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGitops(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)
 }
@@ -11794,6 +11858,9 @@ func (m *SiteMutation) ClearedFields() []string {
 	if m.FieldCleared(site.FieldAllowedGroups) {
 		fields = append(fields, site.FieldAllowedGroups)
 	}
+	if m.FieldCleared(site.FieldGitops) {
+		fields = append(fields, site.FieldGitops)
+	}
 	return fields
 }
 
@@ -11816,6 +11883,9 @@ func (m *SiteMutation) ClearField(name string) error {
 		return nil
 	case site.FieldAllowedGroups:
 		m.ClearAllowedGroups()
+		return nil
+	case site.FieldGitops:
+		m.ClearGitops()
 		return nil
 	}
 	return fmt.Errorf("unknown Site nullable field %s", name)
@@ -11857,6 +11927,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldOrigin:
 		m.ResetOrigin()
+		return nil
+	case site.FieldGitops:
+		m.ResetGitops()
 		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)

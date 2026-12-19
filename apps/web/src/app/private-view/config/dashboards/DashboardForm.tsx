@@ -13,7 +13,7 @@ import type { TemplateOption } from "@/lib/template-form"
 import { NewEndpointDialog } from "../NewEndpointDialog"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveDashboard } from "./actions"
-import { ProposeHint } from "../git-mode"
+import { ProposeHint, useProposesNew } from "../git-mode"
 
 const { TextField, SelectField, CheckField, KeyListField, SiteField } = formFields<DashboardFields>()
 
@@ -23,7 +23,11 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  // An existing item from a repository. A new one is proposed when its site,
+  // or else the deployment, has a repository.
   propose?: boolean
+  // The repository an existing item is defined in.
+  repo?: string
   // Made by config sync for a config without dashboards.
   implicit?: boolean
   // Every endpoint, from the config file and the editor.
@@ -39,7 +43,8 @@ export function DashboardForm({
   initial,
   existing = false,
   readOnly = false,
-  propose = false,
+  propose: proposeExisting = false,
+  repo,
   implicit = false,
   endpoints,
   sites,
@@ -56,6 +61,8 @@ export function DashboardForm({
   // A new dashboard's key follows its title until the key is edited by hand.
   const [keyFollowsTitle, setKeyFollowsTitle] = useState(!existing)
   const [key, site, visibility] = useWatch({ control: form.control, name: ["key", "site", "visibility"] })
+  const proposesNew = useProposesNew(site)
+  const propose = existing ? proposeExisting : proposesNew
 
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
@@ -145,7 +152,7 @@ export function DashboardForm({
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
-              {propose && <ProposeHint />}
+              {propose && <ProposeHint site={site} repo={existing ? repo : undefined} />}
             </div>
           )}
         </form>

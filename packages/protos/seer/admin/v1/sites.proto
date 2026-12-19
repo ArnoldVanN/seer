@@ -22,6 +22,30 @@ message Site {
   repeated string allowed_groups = 6;
   // Overrides the config file's top-level ui, field by field.
   SiteUI ui = 7;
+  // The repository seer pulls the site's dashboards, endpoints, maintenance
+  // windows and alert targets from, and that the config editor proposes the
+  // site's changes to.
+  SiteGitOps gitops = 8;
+}
+
+message SiteGitOps {
+  // owner/name.
+  string repo = 1;
+  // The file seer owns, relative to the repository root. It holds only the
+  // site's items, without their site.
+  string path = 2;
+  // The branch seer pulls from, and that pull requests merge into. Default
+  // main.
+  string branch = 3;
+  // The branch of seer's pull request. Default seer/<site>.
+  string pr_branch = 4;
+  // A GitHub-compatible REST API. Default https://api.github.com.
+  string api_url = 5;
+  // A ${secret:NAME} reference to a token with read and write access to the
+  // repository's contents and pull requests. On a site from the admin API it
+  // names one of the site's secrets, on a site from the config one of the
+  // deployment's.
+  string token = 6;
 }
 
 message SiteUI {

@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/sites.proto.
  */
 export const file_seer_admin_v1_sites: GenFile = /*@__PURE__*/
-  fileDesc("ChlzZWVyL2FkbWluL3YxL3NpdGVzLnByb3RvEg1zZWVyLmFkbWluLnYxIpoBCgRTaXRlEgsKA2tleRgBIAEoCRINCgVob3N0cxgCIAMoCRISCgpkYXNoYm9hcmRzGAMgAygJEhYKDmFsbF9kYXNoYm9hcmRzGAQgASgIEg8KB3ByaXZhdGUYBSABKAgSFgoOYWxsb3dlZF9ncm91cHMYBiADKAkSIQoCdWkYByABKAsyFS5zZWVyLmFkbWluLnYxLlNpdGVVSSL+AQoGU2l0ZVVJEg0KBXRpdGxlGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCGxvZ29fdXJsGAMgASgJEhUKDWxvZ29fZGFya191cmwYBCABKAkSEAoIaG9tZV91cmwYBSABKAkSEwoLZmF2aWNvbl91cmwYBiABKAkSEgoKY3VzdG9tX2NzcxgHIAEoCRIOCgZmb290ZXIYCCABKAkSKgoMZm9vdGVyX2xpbmtzGAkgAygLMhQuc2Vlci5jb21tb24udjEuTGluaxIcCg9oaWRlX3Bvd2VyZWRfYnkYCiABKAhIAIgBAUISChBfaGlkZV9wb3dlcmVkX2J5IlkKDlB1dFNpdGVSZXF1ZXN0EiEKBHNpdGUYASABKAsyEy5zZWVyLmFkbWluLnYxLlNpdGUSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJlCg9QdXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZRIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiMQoRRGVsZXRlU2l0ZVJlcXVlc3QSCwoDa2V5GAEgASgJEg8KB3Byb3Bvc2UYAiABKAgiRQoSRGVsZXRlU2l0ZVJlc3BvbnNlEi8KC3Byb3Bvc2VkX2luGAEgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCISChBMaXN0U2l0ZXNSZXF1ZXN0IjcKEUxpc3RTaXRlc1Jlc3BvbnNlEiIKBXNpdGVzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIh0KDkdldFNpdGVSZXF1ZXN0EgsKA2tleRgBIAEoCSKaAQoPR2V0U2l0ZVJlc3BvbnNlEiEKBHNpdGUYASABKAsyEy5zZWVyLmFkbWluLnYxLlNpdGUSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDAoEcmVwbxgDIAEoCRIvCgtwcm9wb3NlZF9pbhgEIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3RiBnByb3RvMw", [file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
+  fileDesc("ChlzZWVyL2FkbWluL3YxL3NpdGVzLnByb3RvEg1zZWVyLmFkbWluLnYxIsUBCgRTaXRlEgsKA2tleRgBIAEoCRINCgVob3N0cxgCIAMoCRISCgpkYXNoYm9hcmRzGAMgAygJEhYKDmFsbF9kYXNoYm9hcmRzGAQgASgIEg8KB3ByaXZhdGUYBSABKAgSFgoOYWxsb3dlZF9ncm91cHMYBiADKAkSIQoCdWkYByABKAsyFS5zZWVyLmFkbWluLnYxLlNpdGVVSRIpCgZnaXRvcHMYCCABKAsyGS5zZWVyLmFkbWluLnYxLlNpdGVHaXRPcHMiawoKU2l0ZUdpdE9wcxIMCgRyZXBvGAEgASgJEgwKBHBhdGgYAiABKAkSDgoGYnJhbmNoGAMgASgJEhEKCXByX2JyYW5jaBgEIAEoCRIPCgdhcGlfdXJsGAUgASgJEg0KBXRva2VuGAYgASgJIv4BCgZTaXRlVUkSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSFQoNbG9nb19kYXJrX3VybBgEIAEoCRIQCghob21lX3VybBgFIAEoCRITCgtmYXZpY29uX3VybBgGIAEoCRISCgpjdXN0b21fY3NzGAcgASgJEg4KBmZvb3RlchgIIAEoCRIqCgxmb290ZXJfbGlua3MYCSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhwKD2hpZGVfcG93ZXJlZF9ieRgKIAEoCEgAiAEBQhIKEF9oaWRlX3Bvd2VyZWRfYnkiWQoOUHV0U2l0ZVJlcXVlc3QSIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZRITCgtjcmVhdGVfb25seRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIImUKD1B1dFNpdGVSZXNwb25zZRIhCgRzaXRlGAEgASgLMhMuc2Vlci5hZG1pbi52MS5TaXRlEi8KC3Byb3Bvc2VkX2luGAIgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCIxChFEZWxldGVTaXRlUmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCCJFChJEZWxldGVTaXRlUmVzcG9uc2USLwoLcHJvcG9zZWRfaW4YASABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0IhIKEExpc3RTaXRlc1JlcXVlc3QiNwoRTGlzdFNpdGVzUmVzcG9uc2USIgoFc2l0ZXMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iHQoOR2V0U2l0ZVJlcXVlc3QSCwoDa2V5GAEgASgJIpoBCg9HZXRTaXRlUmVzcG9uc2USIQoEc2l0ZRgBIAEoCzITLnNlZXIuYWRtaW4udjEuU2l0ZRIlCgZzb3VyY2UYAiABKA4yFS5zZWVyLmFkbWluLnYxLlNvdXJjZRIMCgRyZXBvGAMgASgJEi8KC3Byb3Bvc2VkX2luGAQgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdGIGcHJvdG8z", [file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
 
 /**
  * @generated from message seer.admin.v1.Site
@@ -71,6 +71,15 @@ export type Site = Message<"seer.admin.v1.Site"> & {
    * @generated from field: seer.admin.v1.SiteUI ui = 7;
    */
   ui?: SiteUI | undefined;
+
+  /**
+   * The repository seer pulls the site's dashboards, endpoints, maintenance
+   * windows and alert targets from, and that the config editor proposes the
+   * site's changes to.
+   *
+   * @generated from field: seer.admin.v1.SiteGitOps gitops = 8;
+   */
+  gitops?: SiteGitOps | undefined;
 };
 
 /**
@@ -126,6 +135,15 @@ export type SiteJson = {
    * @generated from field: seer.admin.v1.SiteUI ui = 7;
    */
   ui?: SiteUIJson;
+
+  /**
+   * The repository seer pulls the site's dashboards, endpoints, maintenance
+   * windows and alert targets from, and that the config editor proposes the
+   * site's changes to.
+   *
+   * @generated from field: seer.admin.v1.SiteGitOps gitops = 8;
+   */
+  gitops?: SiteGitOpsJson;
 };
 
 /**
@@ -134,6 +152,117 @@ export type SiteJson = {
  */
 export const SiteSchema: GenMessage<Site, {jsonType: SiteJson}> = /*@__PURE__*/
   messageDesc(file_seer_admin_v1_sites, 0);
+
+/**
+ * @generated from message seer.admin.v1.SiteGitOps
+ */
+export type SiteGitOps = Message<"seer.admin.v1.SiteGitOps"> & {
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 1;
+   */
+  repo: string;
+
+  /**
+   * The file seer owns, relative to the repository root. It holds only the
+   * site's items, without their site.
+   *
+   * @generated from field: string path = 2;
+   */
+  path: string;
+
+  /**
+   * The branch seer pulls from, and that pull requests merge into. Default
+   * main.
+   *
+   * @generated from field: string branch = 3;
+   */
+  branch: string;
+
+  /**
+   * The branch of seer's pull request. Default seer/<site>.
+   *
+   * @generated from field: string pr_branch = 4;
+   */
+  prBranch: string;
+
+  /**
+   * A GitHub-compatible REST API. Default https://api.github.com.
+   *
+   * @generated from field: string api_url = 5;
+   */
+  apiUrl: string;
+
+  /**
+   * A ${secret:NAME} reference to a token with read and write access to the
+   * repository's contents and pull requests. On a site from the admin API it
+   * names one of the site's secrets, on a site from the config one of the
+   * deployment's.
+   *
+   * @generated from field: string token = 6;
+   */
+  token: string;
+};
+
+/**
+ * @generated from message seer.admin.v1.SiteGitOps
+ */
+export type SiteGitOpsJson = {
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 1;
+   */
+  repo?: string;
+
+  /**
+   * The file seer owns, relative to the repository root. It holds only the
+   * site's items, without their site.
+   *
+   * @generated from field: string path = 2;
+   */
+  path?: string;
+
+  /**
+   * The branch seer pulls from, and that pull requests merge into. Default
+   * main.
+   *
+   * @generated from field: string branch = 3;
+   */
+  branch?: string;
+
+  /**
+   * The branch of seer's pull request. Default seer/<site>.
+   *
+   * @generated from field: string pr_branch = 4;
+   */
+  prBranch?: string;
+
+  /**
+   * A GitHub-compatible REST API. Default https://api.github.com.
+   *
+   * @generated from field: string api_url = 5;
+   */
+  apiUrl?: string;
+
+  /**
+   * A ${secret:NAME} reference to a token with read and write access to the
+   * repository's contents and pull requests. On a site from the admin API it
+   * names one of the site's secrets, on a site from the config one of the
+   * deployment's.
+   *
+   * @generated from field: string token = 6;
+   */
+  token?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.SiteGitOps.
+ * Use `create(SiteGitOpsSchema)` to create a new message.
+ */
+export const SiteGitOpsSchema: GenMessage<SiteGitOps, {jsonType: SiteGitOpsJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_sites, 1);
 
 /**
  * @generated from message seer.admin.v1.SiteUI
@@ -266,7 +395,7 @@ export type SiteUIJson = {
  * Use `create(SiteUISchema)` to create a new message.
  */
 export const SiteUISchema: GenMessage<SiteUI, {jsonType: SiteUIJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 1);
+  messageDesc(file_seer_admin_v1_sites, 2);
 
 /**
  * @generated from message seer.admin.v1.PutSiteRequest
@@ -325,7 +454,7 @@ export type PutSiteRequestJson = {
  * Use `create(PutSiteRequestSchema)` to create a new message.
  */
 export const PutSiteRequestSchema: GenMessage<PutSiteRequest, {jsonType: PutSiteRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 2);
+  messageDesc(file_seer_admin_v1_sites, 3);
 
 /**
  * @generated from message seer.admin.v1.PutSiteResponse
@@ -366,7 +495,7 @@ export type PutSiteResponseJson = {
  * Use `create(PutSiteResponseSchema)` to create a new message.
  */
 export const PutSiteResponseSchema: GenMessage<PutSiteResponse, {jsonType: PutSiteResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 3);
+  messageDesc(file_seer_admin_v1_sites, 4);
 
 /**
  * @generated from message seer.admin.v1.DeleteSiteRequest
@@ -409,7 +538,7 @@ export type DeleteSiteRequestJson = {
  * Use `create(DeleteSiteRequestSchema)` to create a new message.
  */
 export const DeleteSiteRequestSchema: GenMessage<DeleteSiteRequest, {jsonType: DeleteSiteRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 4);
+  messageDesc(file_seer_admin_v1_sites, 5);
 
 /**
  * @generated from message seer.admin.v1.DeleteSiteResponse
@@ -440,7 +569,7 @@ export type DeleteSiteResponseJson = {
  * Use `create(DeleteSiteResponseSchema)` to create a new message.
  */
 export const DeleteSiteResponseSchema: GenMessage<DeleteSiteResponse, {jsonType: DeleteSiteResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 5);
+  messageDesc(file_seer_admin_v1_sites, 6);
 
 /**
  * @generated from message seer.admin.v1.ListSitesRequest
@@ -459,7 +588,7 @@ export type ListSitesRequestJson = {
  * Use `create(ListSitesRequestSchema)` to create a new message.
  */
 export const ListSitesRequestSchema: GenMessage<ListSitesRequest, {jsonType: ListSitesRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 6);
+  messageDesc(file_seer_admin_v1_sites, 7);
 
 /**
  * @generated from message seer.admin.v1.ListSitesResponse
@@ -486,7 +615,7 @@ export type ListSitesResponseJson = {
  * Use `create(ListSitesResponseSchema)` to create a new message.
  */
 export const ListSitesResponseSchema: GenMessage<ListSitesResponse, {jsonType: ListSitesResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 7);
+  messageDesc(file_seer_admin_v1_sites, 8);
 
 /**
  * @generated from message seer.admin.v1.GetSiteRequest
@@ -513,7 +642,7 @@ export type GetSiteRequestJson = {
  * Use `create(GetSiteRequestSchema)` to create a new message.
  */
 export const GetSiteRequestSchema: GenMessage<GetSiteRequest, {jsonType: GetSiteRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 8);
+  messageDesc(file_seer_admin_v1_sites, 9);
 
 /**
  * @generated from message seer.admin.v1.GetSiteResponse
@@ -586,5 +715,5 @@ export type GetSiteResponseJson = {
  * Use `create(GetSiteResponseSchema)` to create a new message.
  */
 export const GetSiteResponseSchema: GenMessage<GetSiteResponse, {jsonType: GetSiteResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_sites, 9);
+  messageDesc(file_seer_admin_v1_sites, 10);
 
