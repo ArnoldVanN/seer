@@ -22,6 +22,8 @@ import (
 
 	"golang.org/x/net/http/httpguts"
 	"gopkg.in/yaml.v3"
+
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 type Config struct {
@@ -79,6 +81,52 @@ type Server struct {
 	// Bearer tokens for the admin API on the private port. SEER_ADMIN_API_KEY
 	// adds one more. Empty disables the admin API.
 	AdminAPIKeys []string `yaml:"adminApiKeys,omitempty"`
+	Network      Network  `yaml:"network,omitempty"`
+}
+
+// Network limits the addresses definitions from outside the config files
+// make seer connect to: those from the admin API, the config editor and
+// GitOps repositories. The config files' are the operator's, and connect
+// anywhere.
+type Network struct {
+	// Refuses connections to loopback, private, link-local and other
+	// internal addresses, and the admin API and GitOps repositories can't
+	// set client.proxy, client.dnsResolver or client.tls. For a deployment
+	// whose admin API serves people who don't run its network.
+	Restricted bool `yaml:"restricted,omitempty"`
+	// Ranges connections may use anyway, such as a VPN range.
+	AllowCIDRs []string `yaml:"allowCIDRs,omitempty"`
+	// More ranges to refuse, such as the cluster's pod and service ranges.
+	DenyCIDRs []string `yaml:"denyCIDRs,omitempty"`
+}
+
+// Guard returns what restricted mode allows, or nil when it's disabled.
+func (n Network) Guard() (*netguard.Guard, error) {
+	if !n.Restricted {
+		return nil, nil
+	}
+	return netguard.New(n.AllowCIDRs, n.DenyCIDRs)
+}
+
+// RestrictedClient returns the client options of c that restricted mode
+// refuses outside the config files: a proxy, which connects to the target
+// in the check's place, a nameserver, which can answer for internal names,
+// and TLS files on seer's disk.
+func RestrictedClient(c *ClientOptions) []string {
+	if c == nil {
+		return nil
+	}
+	var fields []string
+	if c.Proxy != "" {
+		fields = append(fields, "client.proxy")
+	}
+	if c.DNSResolver != "" {
+		fields = append(fields, "client.dnsResolver")
+	}
+	if c.TLS != nil {
+		fields = append(fields, "client.tls")
+	}
+	return fields
 }
 
 type UI struct {
@@ -563,6 +611,9 @@ func (c *Config) validate() error {
 		if len(k) < MinAdminKey {
 			errs = append(errs, fmt.Errorf("server.adminApiKeys[%d]: shorter than %d characters; generate one with `openssl rand -hex 32`", i, MinAdminKey))
 		}
+	}
+	if _, err := c.Server.Network.Guard(); err != nil {
+		errs = append(errs, fmt.Errorf("server.network: %w", err))
 	}
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
 	errs = append(errs, c.SMTP.validate()...)

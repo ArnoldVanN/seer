@@ -47,6 +47,7 @@ func (s *Service) PutCheckTemplate(ctx context.Context, req *connect.Request[adm
 		return nil, invalid([]error{errors.New("template: endpoint with a type is required")})
 	}
 	e := templateSettings(endpointFromProto(in.GetEndpoint()))
+	errs = append(errs, s.restrictedClient(e)...)
 	if e.Type != "push" && exampleURLs[e.Type] == "" {
 		errs = append(errs, fmt.Errorf("template: type must be one of push, %s", strings.Join(templateTypes, ", ")))
 	} else {

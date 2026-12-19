@@ -1,0 +1,71 @@
+---
+title: Restricted network
+description: Keep checks and alert webhooks defined through the admin API off your internal network.
+---
+
+Endpoints and alert targets make seer connect to the addresses they name.
+When the people who write them through the [admin API](/docs/admin-api) or
+the config editor don't run seer's network, those addresses could reach
+what seer's pods can: the cloud metadata service, Postgres, the Kubernetes
+API and other services in the cluster. Restricted network mode refuses
+those connections.
+
+```yaml
+server:
+  network:
+    restricted: true
+    allowCIDRs: []   # ranges to allow anyway, such as a VPN range
+    denyCIDRs: []    # more ranges to refuse, such as the cluster's pod and service ranges
+```
+
+It applies to definitions from the admin API, the config editor and
+[GitOps](/docs/configuration/gitops) repositories. Seer's config files are
+the operator's, so their endpoints and alert targets connect anywhere.
+
+## What's refused
+
+Checks and alert webhooks can't connect to:
+
+| Range | |
+|---|---|
+| `127.0.0.0/8`, `::1` | Loopback |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7` | Private |
+| `169.254.0.0/16`, `fe80::/10` | Link-local, with the cloud metadata service at `169.254.169.254` |
+| `100.64.0.0/10` | Carrier-grade NAT |
+| `0.0.0.0/8`, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` | Reserved |
+| `2002::/16`, `2001::/32` | 6to4 and Teredo, which embed an IPv4 address |
+| Multicast, IPv4-mapped and NAT64 forms of the above | |
+
+`allowCIDRs` wins over every range, `denyCIDRs` included.
+
+Seer checks the address after DNS resolution, on the IP each connection is
+about to use. A redirect to a refused address, or a hostname that resolves
+to one, fails the same way. A refused connection and a failed DNS lookup
+both fail the check with `host not found or address not allowed`, which
+names no address or nameserver, so the status page shows neither the
+network nor which internal hostnames exist. A proxy from seer's environment, such as
+`HTTPS_PROXY`, isn't used for these checks, since it would connect in
+seer's place.
+
+The admin API also refuses an endpoint's or check template's
+`client.proxy`, `client.dnsResolver` and `client.tls`, since a proxy and a
+nameserver act on seer's behalf and `client.tls` reads files on seer's
+disk. A GitOps repository's endpoints can't set them either. Define
+endpoints that need them in the config files.
+
+## In Kubernetes
+
+The Helm chart can limit the server pods' egress to cluster DNS, Postgres
+and public addresses, as a second layer on clusters whose network plugin
+enforces NetworkPolicies:
+
+```yaml
+networkPolicy:
+  egress:
+    enabled: true
+    database:
+      - podSelector: { matchLabels: { app.kubernetes.io/name: postgresql } }
+```
+
+Add an in-cluster SMTP relay, or anything else the config files' endpoints
+check inside the cluster, under `networkPolicy.egress.extraEgress`.

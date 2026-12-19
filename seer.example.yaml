@@ -16,6 +16,10 @@ server:
   opsPort: 9090
   # Shared with the web app; signs tokens for the private API.
   internalJwtSecret: ${SEER_INTERNAL_JWT_SECRET}
+  # Keep checks and alert webhooks from the admin API and the config editor
+  # off private and internal addresses.
+  # network:
+  #   restricted: true
 
 ui:
   title: Acme Status

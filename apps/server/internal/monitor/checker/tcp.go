@@ -9,6 +9,7 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // hostPort strips a scheme like tcp:// or icmp:// if present.
@@ -32,9 +33,9 @@ func withPort(addr, port string) string {
 	return net.JoinHostPort(strings.Trim(addr, "[]"), port)
 }
 
-func probeTCP(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeTCP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	start := time.Now()
-	conn, err := dialer(e).DialContext(ctx, "tcp", hostPort(e.URL))
+	conn, err := dialer(e, g).DialContext(ctx, "tcp", hostPort(e.URL))
 	out.ResponseTime = time.Since(start)
 	if err != nil {
 		return err

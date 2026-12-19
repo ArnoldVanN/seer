@@ -44,6 +44,9 @@ type Service struct {
 	GitOps *gitops.Repo
 	// Nil without SEER_SECRETS_KEY.
 	Secrets *secrets.Store
+	// Restricted network mode, in which endpoints can't set the client
+	// options that reach past its guard.
+	Restricted bool
 	// Invalidated after site writes, so this replica serves them at once.
 	// Others pick them up within sites.DefaultTTL.
 	Sites *sites.Store
@@ -536,6 +539,9 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	if e.Site != "" && !config.ValidKey(e.Site) {
 		return nil, invalid([]error{fmt.Errorf("site: invalid key %q", e.Site)})
 	}
+	if errs := s.restrictedClient(e); len(errs) > 0 {
+		return nil, invalid(errs)
+	}
 	if req.Msg.Propose {
 		return s.proposeEndpoint(ctx, e, req.Msg.CreateOnly)
 	}
@@ -598,6 +604,19 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	out := e
 	s.showToken(ctx, e.Site, &out)
 	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(out)}), nil
+}
+
+// restrictedClient refuses the client options restricted mode keeps to the
+// config files.
+func (s *Service) restrictedClient(e config.Endpoint) []error {
+	if !s.Restricted {
+		return nil
+	}
+	var errs []error
+	for _, f := range config.RestrictedClient(e.Client) {
+		errs = append(errs, fmt.Errorf("%s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", f))
+	}
+	return errs
 }
 
 // showToken resolves e's push token, which the editor shows for the push

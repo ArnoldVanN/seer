@@ -57,6 +57,21 @@ func Effective(local []config.File, sources ...Content) (*config.Config, error) 
 	if err := cfg.SetOrigin(origin); err != nil {
 		return nil, err
 	}
+	if cfg.Server.Network.Restricted {
+		var errs []error
+		for _, e := range cfg.Endpoints {
+			src := origin[config.OriginKey(config.KindEndpoint, e.Key)]
+			if src == "" {
+				continue
+			}
+			for _, f := range config.RestrictedClient(e.Client) {
+				errs = append(errs, fmt.Errorf("gitops %s: endpoint %s: %s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", src, e.Key, f))
+			}
+		}
+		if len(errs) > 0 {
+			return nil, errors.Join(errs...)
+		}
+	}
 	return cfg, nil
 }
 

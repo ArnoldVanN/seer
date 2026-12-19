@@ -9,6 +9,7 @@
     "sites",
     "secrets",
     "gitops",
+    "network",
     "web"
   ]
 }

@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 const (
@@ -97,13 +98,17 @@ func linkURL(ev Event) string {
 type webhook struct {
 	method, url string
 	headers     map[string]string
+	client      *http.Client
 }
 
 func (w *webhook) Notify(ctx context.Context, ev Event) error {
-	return postJSON(ctx, w.method, w.url, w.headers, ev)
+	return postJSON(ctx, w.client, w.method, w.url, w.headers, ev)
 }
 
-type slack struct{ url string }
+type slack struct {
+	url    string
+	client *http.Client
+}
 
 func (s *slack) Notify(ctx context.Context, ev Event) error {
 	var fields []map[string]any
@@ -124,13 +129,16 @@ func (s *slack) Notify(ctx context.Context, ev Event) error {
 	if u := linkURL(ev); u != "" {
 		att["title"], att["title_link"] = ev.EndpointName, u
 	}
-	return postJSON(ctx, http.MethodPost, s.url, nil, map[string]any{
+	return postJSON(ctx, s.client, http.MethodPost, s.url, nil, map[string]any{
 		"text":        ev.Title(),
 		"attachments": []map[string]any{att},
 	})
 }
 
-type discord struct{ url string }
+type discord struct {
+	url    string
+	client *http.Client
+}
 
 func (d *discord) Notify(ctx context.Context, ev Event) error {
 	var fields []map[string]any
@@ -155,12 +163,25 @@ func (d *discord) Notify(ctx context.Context, ev Event) error {
 	if u := linkURL(ev); u != "" {
 		emb["url"] = u
 	}
-	return postJSON(ctx, http.MethodPost, d.url, nil, map[string]any{
+	return postJSON(ctx, d.client, http.MethodPost, d.url, nil, map[string]any{
 		"embeds": []map[string]any{emb},
 	})
 }
 
-func postJSON(ctx context.Context, method, url string, headers map[string]string, body any) error {
+// httpClient connects only to the addresses g allows, following redirects
+// too. A nil Guard allows every address.
+func httpClient(g *netguard.Guard) *http.Client {
+	if g == nil {
+		return http.DefaultClient
+	}
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.DialContext = g.Dialer().DialContext
+	// A proxy from seer's environment would connect in the guard's place.
+	t.Proxy = nil
+	return &http.Client{Transport: t}
+}
+
+func postJSON(ctx context.Context, client *http.Client, method, url string, headers map[string]string, body any) error {
 	b, err := json.Marshal(body)
 	if err != nil {
 		return err
@@ -174,7 +195,7 @@ func postJSON(ctx context.Context, method, url string, headers map[string]string
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
-	res, err := http.DefaultClient.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		return err
 	}

@@ -20,6 +20,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/cluster"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
@@ -36,6 +37,9 @@ type Worker struct {
 	DB       *db.DB
 	Recorder *Recorder
 	Secrets  *secrets.Store
+	// Limits the addresses checks of endpoints from outside the config
+	// files connect to. Nil without restricted network mode.
+	Guard *netguard.Guard
 
 	mu      sync.Mutex
 	running map[string]*runner
@@ -156,12 +160,17 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 		}
 		spec.Site = e.Site
 		scope := secrets.Scope(e.Source == endpoint.SourceAPI, e.Site)
+		guard := w.Guard
+		if e.Source == endpoint.SourceConfig && e.Origin == "" {
+			// From seer's config files, which the operator writes.
+			guard = nil
+		}
 		rctx, cancel := context.WithCancel(ctx)
 		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e), site: spec.Site}
 		w.running[key] = r
 		go func() {
 			defer close(r.done)
-			w.runEndpoint(rctx, e, &spec, scope)
+			w.runEndpoint(rctx, e, &spec, scope, guard)
 		}()
 		log.Debug().Str("endpoint", key).Msg("acquired endpoint")
 	}
@@ -173,8 +182,10 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 func runHash(e *ent.Endpoint) [32]byte {
 	h := sha256.New()
 	h.Write(e.Spec)
-	// The site isn't in the spec, and it labels the endpoint's metrics.
-	h.Write([]byte("\x00" + e.Site))
+	// The site isn't in the spec, and it labels the endpoint's metrics. The
+	// source and origin decide whose secrets the spec's references resolve
+	// in, and whether the guard applies.
+	h.Write([]byte("\x00" + e.Site + "\x00" + string(e.Source) + "\x00" + e.Origin))
 	if e.ResumedAt != nil {
 		h.Write([]byte(e.ResumedAt.UTC().Format(time.RFC3339Nano)))
 	}
@@ -194,8 +205,9 @@ func (w *Worker) stopAll() {
 // runEndpoint checks once per slot. Slots are aligned to wall-clock time plus
 // a per-key offset, so whichever worker owns the endpoint checks at the same
 // moments and the (endpoint, slot) unique key catches overlap during handoff.
-// scope is whose secrets spec's references resolve against.
-func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint, scope string) {
+// scope is whose secrets spec's references resolve against, and guard
+// limits the addresses its checks connect to.
+func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint, scope string, guard *netguard.Guard) {
 	endpointID := e.ID
 	if spec.Type == "push" {
 		w.watchPush(ctx, endpointID, spec, e.ResumedAt)
@@ -213,7 +225,7 @@ func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.
 	exists, err := w.DB.Ent.Result.Query().
 		Where(result.EndpointID(endpointID), result.Slot(cur)).Exist(ctx)
 	if err == nil && !exists {
-		w.check(ctx, endpointID, spec, scope, cur)
+		w.check(ctx, endpointID, spec, scope, guard, cur)
 	}
 
 	for {
@@ -225,12 +237,12 @@ func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.
 			return
 		case <-timer.C:
 		}
-		w.check(ctx, endpointID, spec, scope, nextSlot)
+		w.check(ctx, endpointID, spec, scope, guard, nextSlot)
 	}
 }
 
-func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoint, scope string, slot int64) {
-	out := w.run(ctx, spec, scope)
+func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoint, scope string, guard *netguard.Guard, slot int64) {
+	out := w.run(ctx, spec, scope, guard)
 	if ctx.Err() != nil {
 		return // lost ownership mid-check; the new owner covers this slot
 	}
@@ -249,13 +261,13 @@ func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoin
 // run checks spec with its secrets resolved. The outcome quotes them by
 // reference, and the recorder gets spec as stored, so the values stay out
 // of results and alerts.
-func (w *Worker) run(ctx context.Context, spec *config.Endpoint, scope string) checker.Outcome {
+func (w *Worker) run(ctx context.Context, spec *config.Endpoint, scope string, guard *netguard.Guard) checker.Outcome {
 	resolved := *spec
 	redact, err := w.Secrets.ResolveEndpoint(ctx, scope, &resolved)
 	if err != nil {
 		return checker.Outcome{CheckedAt: time.Now(), Error: err.Error()}
 	}
-	out := checker.Run(ctx, &resolved)
+	out := checker.Run(ctx, &resolved, guard)
 	out.Error = redact(out.Error)
 	for i, f := range out.Failed {
 		out.Failed[i] = redact(f)

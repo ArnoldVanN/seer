@@ -150,7 +150,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 ## To do
 
-- [ ] Restricted network mode against SSRF: refuse checks, alert webhooks and SMTP to loopback, private, link-local and cluster addresses after DNS resolution and redirects, and reject `client.proxy`, `client.dnsResolver` and `client.tls` files from the admin API
 - [ ] Incidents and announcements: status updates written by hand (Investigating, Identified, Monitoring, Resolved) with a timeline and the affected endpoints, banners on the status page and a history page per site
 - [ ] Subscribers: users of a status page subscribe to incident updates by email (double opt-in), RSS/Atom or webhook
 - [ ] Custom domains with automatic TLS: a `/tls/ask` endpoint for Caddy on-demand TLS, so a site's hostnames get certificates without editing the Gateway

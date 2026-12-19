@@ -213,6 +213,26 @@ metrics:
 # ports stay open.
 networkPolicy:
   enabled: true
+  # Limits where the server pods connect to: cluster DNS, Postgres, public
+  # addresses, and the rules in extraEgress. Private, link-local (with the
+  # cloud metadata service) and carrier-grade NAT ranges are left out, so
+  # checks can't reach the cluster's network. It backs up
+  # server.network.restricted in the config, for a deployment whose admin
+  # API serves people who don't run its network.
+  egress:
+    enabled: false
+    # -- NetworkPolicy peers where Postgres runs. Required with egress.
+    #   - podSelector: { matchLabels: { app.kubernetes.io/name: postgresql } }
+    database: []
+    databasePort: 5432
+    # -- Peers of the cluster's DNS.
+    dns:
+      - namespaceSelector:
+          matchLabels: { kubernetes.io/metadata.name: kube-system }
+        podSelector:
+          matchLabels: { k8s-app: kube-dns }
+    # -- More egress rules, such as an SMTP relay inside the cluster.
+    extraEgress: []
 
 podSecurityContext:
   runAsNonRoot: true
