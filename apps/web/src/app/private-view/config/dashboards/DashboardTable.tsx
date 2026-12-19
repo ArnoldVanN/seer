@@ -11,6 +11,7 @@ import {
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
+import type { RowOrigin } from "@/lib/row-origin"
 import { type Origin, OriginFilter, originColumn } from "../origin"
 
 export type DashboardRow = {
@@ -20,7 +21,7 @@ export type DashboardRow = {
   site: string
   visibility: "Public" | "Private"
   unlisted: boolean
-  editable: boolean
+  origin: RowOrigin
 }
 
 const columns: ColumnDef<DashboardRow>[] = [
@@ -31,7 +32,9 @@ const columns: ColumnDef<DashboardRow>[] = [
     cell: ({ row: { original: r } }) => (
       <Link href={r.href} className="font-medium hover:underline">
         {r.title || r.key}
-        {r.title && r.title !== r.key && <span className="ml-2 text-xs font-normal text-muted-foreground">{r.key}</span>}
+        {r.title && r.title !== r.key && (
+          <span className="ml-2 text-xs font-normal text-muted-foreground">{r.key}</span>
+        )}
       </Link>
     ),
   },
@@ -55,13 +58,12 @@ const columns: ColumnDef<DashboardRow>[] = [
 
 export function DashboardTable({ rows }: { rows: DashboardRow[] }) {
   "use no memo"
-  // Editable dashboards first, since those are what the editor is for.
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "editable", desc: true },
+    { id: "origin", desc: false },
     { id: "title", desc: false },
   ])
   const [origin, setOrigin] = useState<Origin>("all")
-  const columnFilters = useMemo(() => [{ id: "editable", value: origin }], [origin])
+  const columnFilters = useMemo(() => [{ id: "origin", value: origin }], [origin])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- opted out above
   const table = useReactTable({
@@ -77,7 +79,12 @@ export function DashboardTable({ rows }: { rows: DashboardRow[] }) {
   return (
     <div className="grid gap-3">
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
-      <SortableTable table={table} className="seer-config-table" empty="No dashboards here." muted={(r) => !r.editable} />
+      <SortableTable
+        table={table}
+        className="seer-config-table"
+        empty="No dashboards here."
+        muted={(r) => r.origin === "config"}
+      />
     </div>
   )
 }

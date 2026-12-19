@@ -178,6 +178,20 @@ func (_u *EndpointUpdate) SetNillableSource(v *endpoint.Source) *EndpointUpdate 
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *EndpointUpdate) SetOrigin(v string) *EndpointUpdate {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *EndpointUpdate) SetNillableOrigin(v *string) *EndpointUpdate {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EndpointUpdate) SetUpdatedAt(v time.Time) *EndpointUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -431,6 +445,9 @@ func (_u *EndpointUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(endpoint.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(endpoint.FieldOrigin, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(endpoint.FieldUpdatedAt, field.TypeTime, value)
@@ -766,6 +783,20 @@ func (_u *EndpointUpdateOne) SetNillableSource(v *endpoint.Source) *EndpointUpda
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *EndpointUpdateOne) SetOrigin(v string) *EndpointUpdateOne {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *EndpointUpdateOne) SetNillableOrigin(v *string) *EndpointUpdateOne {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EndpointUpdateOne) SetUpdatedAt(v time.Time) *EndpointUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -1049,6 +1080,9 @@ func (_u *EndpointUpdateOne) sqlSave(ctx context.Context) (_node *Endpoint, err 
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(endpoint.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(endpoint.FieldOrigin, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(endpoint.FieldUpdatedAt, field.TypeTime, value)

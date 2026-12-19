@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { POWERED_BY_OPTIONS, type SiteFields, siteSchemaFor } from "@/lib/site-form"
 import { NewDashboardDialog } from "../dashboards/NewDashboardDialog"
 import { saveSite } from "./actions"
+import { ProposeHint } from "../git-mode"
 
 const { TextField, SelectField, CheckField, KeyListField } = formFields<SiteFields>()
 
@@ -18,6 +19,7 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  propose?: boolean
   // Every dashboard, from the config file and the editor.
   dashboards: KeyOption[]
   // Hosts of the other sites, to their site keys.
@@ -25,7 +27,15 @@ type Props = {
   cancelHref: string
 }
 
-export function SiteForm({ initial, existing = false, readOnly = false, dashboards: given, takenHosts, cancelHref }: Props) {
+export function SiteForm({
+  initial,
+  existing = false,
+  readOnly = false,
+  propose = false,
+  dashboards: given,
+  takenHosts,
+  cancelHref,
+}: Props) {
   const schema = useMemo(() => siteSchemaFor(takenHosts), [takenHosts])
   const form = useForm<SiteFields>({
     resolver: zodResolver(schema),
@@ -43,7 +53,7 @@ export function SiteForm({ initial, existing = false, readOnly = false, dashboar
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await saveSite(fields, { create: !existing })
+      const res = await saveSite(fields, { create: !existing, propose })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as keyof SiteFields, { message }, { shouldFocus: true })
@@ -160,11 +170,12 @@ export function SiteForm({ initial, existing = false, readOnly = false, dashboar
           {!readOnly && (
             <div className="flex gap-3">
               <Button type="submit" className="seer-button" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
+              {propose && <ProposeHint />}
             </div>
           )}
         </form>
@@ -175,7 +186,8 @@ export function SiteForm({ initial, existing = false, readOnly = false, dashboar
 
 function hasBranding(f: SiteFields): boolean {
   return (
-    [f.title, f.description, f.logoUrl, f.logoDarkUrl, f.homeUrl, f.faviconUrl, f.footer, f.footerLinks].some(Boolean) ||
-    f.poweredBy !== "inherit"
+    [f.title, f.description, f.logoUrl, f.logoDarkUrl, f.homeUrl, f.faviconUrl, f.footer, f.footerLinks].some(
+      Boolean,
+    ) || f.poweredBy !== "inherit"
   )
 }

@@ -5,7 +5,7 @@ import {
   ChatTargetSchema,
   EmailTargetSchema,
   WebhookTargetSchema,
-} from "@seer/protos/admin"
+} from "@seer/protos/alert-targets"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { parseHeaders } from "./endpoint-form"
@@ -19,6 +19,8 @@ export const TARGET_TYPES: Option[] = [
 ]
 
 const HTTP_URL = /^https?:\/\/[^\s/]+\S*$/i
+// A ${secret:NAME} reference, which the API checks once resolved.
+const SECRET_REF = /\$\{secret:[A-Za-z_][A-Za-z0-9_]*\}/
 const EMAIL = /^[^\s@]+@[^\s@]+$/
 // RFC 9110 token, which HTTP methods and header names must be.
 const TOKEN = /^[!#$%&'*+\-.^_`|~0-9a-z]+$/i
@@ -50,7 +52,7 @@ export const targetSchema = z
     const kept = f.storedType === f.type
     if (!f.url.trim()) {
       if (!kept) issue("url", REQUIRED)
-    } else if (!HTTP_URL.test(f.url.trim())) issue("url", "Use an http:// or https:// URL")
+    } else if (!SECRET_REF.test(f.url) && !HTTP_URL.test(f.url.trim())) issue("url", "Use an http:// or https:// URL")
     if (f.type !== "webhook") return
     if (f.method.trim() && !TOKEN.test(f.method.trim())) issue("method", "Use an HTTP method, such as POST or PUT")
     let headers: Record<string, string>
@@ -67,7 +69,16 @@ export const targetSchema = z
 
 export type TargetFields = z.infer<typeof targetSchema>
 
-export const emptyTarget: TargetFields = { key: "", site: "", type: "webhook", url: "", method: "", headers: "", to: "", storedType: "" }
+export const emptyTarget: TargetFields = {
+  key: "",
+  site: "",
+  type: "webhook",
+  url: "",
+  method: "",
+  headers: "",
+  to: "",
+  storedType: "",
+}
 
 // The URL and header values are empty, as the API returns them.
 export function targetToFields(t: AlertTarget): TargetFields {
@@ -98,7 +109,11 @@ export function fieldsToTarget(f: TargetFields): AlertTarget {
     case "webhook":
       t.kind = {
         case: "webhook",
-        value: create(WebhookTargetSchema, { url, method: f.method.trim().toUpperCase(), headers: parseHeaders(f.headers) }),
+        value: create(WebhookTargetSchema, {
+          url,
+          method: f.method.trim().toUpperCase(),
+          headers: parseHeaders(f.headers),
+        }),
       }
       break
     case "slack":

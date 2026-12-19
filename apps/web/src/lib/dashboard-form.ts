@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type Dashboard, DashboardSchema } from "@seer/protos/admin"
+import { type Dashboard, DashboardSchema } from "@seer/protos/dashboards"
 import { Visibility } from "@seer/protos/common"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"

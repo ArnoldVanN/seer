@@ -180,6 +180,20 @@ func (_u *SiteUpdate) SetNillableSource(v *site.Source) *SiteUpdate {
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *SiteUpdate) SetOrigin(v string) *SiteUpdate {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillableOrigin(v *string) *SiteUpdate {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdate) Mutation() *SiteMutation {
 	return _u.mutation
@@ -301,6 +315,9 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(site.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(site.FieldOrigin, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -475,6 +492,20 @@ func (_u *SiteUpdateOne) SetNillableSource(v *site.Source) *SiteUpdateOne {
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *SiteUpdateOne) SetOrigin(v string) *SiteUpdateOne {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillableOrigin(v *string) *SiteUpdateOne {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdateOne) Mutation() *SiteMutation {
 	return _u.mutation
@@ -626,6 +657,9 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(site.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(site.FieldOrigin, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Site{config: _u.config}

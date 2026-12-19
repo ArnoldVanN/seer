@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "seer/admin/v1/gitops.proto";
+import "seer/admin/v1/items.proto";
+
+// Planned maintenance for some endpoints. Their checks keep running, but
+// results inside the window don't count toward uptime, don't change status
+// and don't alert, and dashboards show the endpoints as under maintenance.
+// A change reaches every replica within a few seconds.
+message MaintenanceWindow {
+  string key = 1;
+  // Shown on dashboards that include a covered endpoint.
+  string title = 2;
+  string description = 3;
+  // Site the window belongs to. Empty is the top level.
+  string site = 4;
+  // Endpoints covered, by key. At least one is required.
+  repeated string endpoint_keys = 5;
+  oneof schedule {
+    OnceSchedule once = 6;
+    WeeklySchedule weekly = 7;
+  }
+}
+
+message OnceSchedule {
+  google.protobuf.Timestamp start = 1;
+  // Unset leaves the window open until it's deleted, or put again with an
+  // end, e.g. for an outage whose end isn't known yet.
+  google.protobuf.Timestamp end = 2;
+}
+
+message WeeklySchedule {
+  // monday … sunday (or mon … sun). Empty means every day.
+  repeated string days = 1;
+  // Time of day in timezone, HH:MM.
+  string start = 2;
+  // Up to 168h.
+  google.protobuf.Duration duration = 3;
+  // IANA name, e.g. Europe/Amsterdam. Defaults to UTC.
+  string timezone = 4;
+}
+
+message PutMaintenanceWindowRequest {
+  MaintenanceWindow window = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a window with the same
+  // key, from the config file or the API.
+  bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
+}
+
+message PutMaintenanceWindowResponse {
+  MaintenanceWindow window = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
+}
+
+message DeleteMaintenanceWindowRequest {
+  string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
+}
+
+message DeleteMaintenanceWindowResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
+
+message ListMaintenanceWindowsRequest {}
+
+message ListMaintenanceWindowsResponse {
+  repeated Item windows = 1;
+}
+
+message GetMaintenanceWindowRequest {
+  string key = 1;
+}
+
+message GetMaintenanceWindowResponse {
+  MaintenanceWindow window = 1;
+  Source source = 2;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 3;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 4;
+}

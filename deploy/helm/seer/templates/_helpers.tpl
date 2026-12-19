@@ -55,6 +55,12 @@ app.kubernetes.io/component: {{ .component }}
     secretKeyRef:
       name: {{ include "seer.secretName" . }}
       key: internal-jwt-secret
+- name: SEER_SECRETS_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "seer.secretName" . }}
+      key: secrets-key
+      optional: true
 {{- with .Values.adminApi.existingSecret }}
 - name: SEER_ADMIN_API_KEY
   valueFrom:

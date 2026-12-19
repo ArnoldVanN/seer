@@ -4,10 +4,10 @@ tmp_dir = "apps/server/tmp"
 [build]
   cmd = "go build -o tmp/seer ./cmd/seer"
   bin = "./tmp/seer"
-  args_bin = ["all", "-config", "../../seer.example.yaml"]
+  args_bin = ["all"]
   include_dir = ["apps/server"]
   include_ext = ["go"]
-  include_file = ["seer.example.yaml"]
+  include_file = ["seer.example.yaml", "apps/server/dev/gitops.yaml"]
   exclude_dir = ["apps/server/tmp", "apps/server/bin", "apps/server/migrations"]
   exclude_regex = ["_test.go"]
   delay = 500

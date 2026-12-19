@@ -16,6 +16,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
 )
 
@@ -39,6 +40,17 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
+	if req.Msg.Propose {
+		pr, err := s.propose(ctx, config.KindMaintenance, m.Key,
+			row(s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(m.Key)).Only, func(r *ent.MaintenanceWindow) bool {
+				return r.Source == maintenancewindow.SourceAPI
+			}),
+			req.Msg.CreateOnly, gitops.PutMaintenance(m))
+		if err != nil {
+			return nil, err
+		}
+		return connect.NewResponse(&adminv1.PutMaintenanceWindowResponse{Window: maintenanceToProto(m), ProposedIn: pr}), nil
+	}
 	spec, err := json.Marshal(m)
 	if err != nil {
 		return nil, err
@@ -61,6 +73,11 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 
 func (s *Service) DeleteMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.DeleteMaintenanceWindowRequest]) (*connect.Response[adminv1.DeleteMaintenanceWindowResponse], error) {
 	key := req.Msg.Key
+	if req.Msg.Propose {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindMaintenance, key); err != nil || ok {
+			return connect.NewResponse(&adminv1.DeleteMaintenanceWindowResponse{ProposedIn: pr}), err
+		}
+	}
 	n, err := s.DB.Ent.MaintenanceWindow.Delete().
 		Where(maintenancewindow.Key(key), maintenancewindow.SourceEQ(maintenancewindow.SourceAPI)).
 		Exec(ctx)
@@ -86,18 +103,26 @@ func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request
 		if err := json.Unmarshal(r.Spec, &m); err != nil {
 			return nil, fmt.Errorf("maintenance window %s: decode spec: %w", r.Key, err)
 		}
-		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)), Site: r.Site, Name: m.Title})
+		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)),
+			Repo: s.repoOf(r.Origin), Site: r.Site, Name: m.Title})
 	}
 	return connect.NewResponse(resp), nil
 }
 
 func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.GetMaintenanceWindowRequest]) (*connect.Response[adminv1.GetMaintenanceWindowResponse], error) {
 	r, err := s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(req.Msg.Key)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no maintenance window %q", req.Msg.Key))
-	}
-	if err != nil {
+	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
+	}
+	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+		if def := doc.MaintenanceWindow(req.Msg.Key); def != nil {
+			return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
+				Window: maintenanceToProto(*def), Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr,
+			}), nil
+		}
+	}
+	if r == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no maintenance window %q", req.Msg.Key))
 	}
 	var m config.Maintenance
 	if err := json.Unmarshal(r.Spec, &m); err != nil {
@@ -107,6 +132,7 @@ func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request
 	return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
 		Window: maintenanceToProto(m),
 		Source: source(string(r.Source)),
+		Repo:   s.repoOf(r.Origin),
 	}), nil
 }
 

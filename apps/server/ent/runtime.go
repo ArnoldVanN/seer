@@ -11,11 +11,13 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
@@ -35,8 +37,12 @@ func init() {
 	alerttargetDescSite := alerttargetFields[2].Descriptor()
 	// alerttarget.DefaultSite holds the default value on creation for the site field.
 	alerttarget.DefaultSite = alerttargetDescSite.Default.(string)
+	// alerttargetDescOrigin is the schema descriptor for origin field.
+	alerttargetDescOrigin := alerttargetFields[4].Descriptor()
+	// alerttarget.DefaultOrigin holds the default value on creation for the origin field.
+	alerttarget.DefaultOrigin = alerttargetDescOrigin.Default.(string)
 	// alerttargetDescUpdatedAt is the schema descriptor for updated_at field.
-	alerttargetDescUpdatedAt := alerttargetFields[4].Descriptor()
+	alerttargetDescUpdatedAt := alerttargetFields[5].Descriptor()
 	// alerttarget.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	alerttarget.DefaultUpdatedAt = alerttargetDescUpdatedAt.Default.(func() time.Time)
 	// alerttarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -93,6 +99,10 @@ func init() {
 	dashboardDescUnlisted := dashboardFields[11].Descriptor()
 	// dashboard.DefaultUnlisted holds the default value on creation for the unlisted field.
 	dashboard.DefaultUnlisted = dashboardDescUnlisted.Default.(bool)
+	// dashboardDescOrigin is the schema descriptor for origin field.
+	dashboardDescOrigin := dashboardFields[13].Descriptor()
+	// dashboard.DefaultOrigin holds the default value on creation for the origin field.
+	dashboard.DefaultOrigin = dashboardDescOrigin.Default.(string)
 	endpointFields := schema.Endpoint{}.Fields()
 	_ = endpointFields
 	// endpointDescKey is the schema descriptor for key field.
@@ -115,8 +125,12 @@ func init() {
 	endpointDescSite := endpointFields[8].Descriptor()
 	// endpoint.DefaultSite holds the default value on creation for the site field.
 	endpoint.DefaultSite = endpointDescSite.Default.(string)
+	// endpointDescOrigin is the schema descriptor for origin field.
+	endpointDescOrigin := endpointFields[10].Descriptor()
+	// endpoint.DefaultOrigin holds the default value on creation for the origin field.
+	endpoint.DefaultOrigin = endpointDescOrigin.Default.(string)
 	// endpointDescUpdatedAt is the schema descriptor for updated_at field.
-	endpointDescUpdatedAt := endpointFields[10].Descriptor()
+	endpointDescUpdatedAt := endpointFields[11].Descriptor()
 	// endpoint.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	endpoint.DefaultUpdatedAt = endpointDescUpdatedAt.Default.(func() time.Time)
 	// endpoint.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -151,6 +165,30 @@ func init() {
 	endpointstateDescMaintenance := endpointstateFields[10].Descriptor()
 	// endpointstate.DefaultMaintenance holds the default value on creation for the maintenance field.
 	endpointstate.DefaultMaintenance = endpointstateDescMaintenance.Default.(bool)
+	gitsourceFields := schema.GitSource{}.Fields()
+	_ = gitsourceFields
+	// gitsourceDescKey is the schema descriptor for key field.
+	gitsourceDescKey := gitsourceFields[0].Descriptor()
+	// gitsource.KeyValidator is a validator for the "key" field. It is called by the builders before save.
+	gitsource.KeyValidator = gitsourceDescKey.Validators[0].(func(string) error)
+	// gitsourceDescCommit is the schema descriptor for commit field.
+	gitsourceDescCommit := gitsourceFields[4].Descriptor()
+	// gitsource.DefaultCommit holds the default value on creation for the commit field.
+	gitsource.DefaultCommit = gitsourceDescCommit.Default.(string)
+	// gitsourceDescContentCommit is the schema descriptor for content_commit field.
+	gitsourceDescContentCommit := gitsourceFields[6].Descriptor()
+	// gitsource.DefaultContentCommit holds the default value on creation for the content_commit field.
+	gitsource.DefaultContentCommit = gitsourceDescContentCommit.Default.(string)
+	// gitsourceDescError is the schema descriptor for error field.
+	gitsourceDescError := gitsourceFields[7].Descriptor()
+	// gitsource.DefaultError holds the default value on creation for the error field.
+	gitsource.DefaultError = gitsourceDescError.Default.(string)
+	// gitsourceDescUpdatedAt is the schema descriptor for updated_at field.
+	gitsourceDescUpdatedAt := gitsourceFields[9].Descriptor()
+	// gitsource.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	gitsource.DefaultUpdatedAt = gitsourceDescUpdatedAt.Default.(func() time.Time)
+	// gitsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	gitsource.UpdateDefaultUpdatedAt = gitsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
 	maintenancewindowFields := schema.MaintenanceWindow{}.Fields()
 	_ = maintenancewindowFields
 	// maintenancewindowDescKey is the schema descriptor for key field.
@@ -161,8 +199,12 @@ func init() {
 	maintenancewindowDescSite := maintenancewindowFields[2].Descriptor()
 	// maintenancewindow.DefaultSite holds the default value on creation for the site field.
 	maintenancewindow.DefaultSite = maintenancewindowDescSite.Default.(string)
+	// maintenancewindowDescOrigin is the schema descriptor for origin field.
+	maintenancewindowDescOrigin := maintenancewindowFields[4].Descriptor()
+	// maintenancewindow.DefaultOrigin holds the default value on creation for the origin field.
+	maintenancewindow.DefaultOrigin = maintenancewindowDescOrigin.Default.(string)
 	// maintenancewindowDescUpdatedAt is the schema descriptor for updated_at field.
-	maintenancewindowDescUpdatedAt := maintenancewindowFields[4].Descriptor()
+	maintenancewindowDescUpdatedAt := maintenancewindowFields[5].Descriptor()
 	// maintenancewindow.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	maintenancewindow.DefaultUpdatedAt = maintenancewindowDescUpdatedAt.Default.(func() time.Time)
 	// maintenancewindow.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -201,6 +243,30 @@ func init() {
 	rollupDescMaintenance := rollupFields[6].Descriptor()
 	// rollup.DefaultMaintenance holds the default value on creation for the maintenance field.
 	rollup.DefaultMaintenance = rollupDescMaintenance.Default.(int64)
+	secretFields := schema.Secret{}.Fields()
+	_ = secretFields
+	// secretDescSite is the schema descriptor for site field.
+	secretDescSite := secretFields[0].Descriptor()
+	// secret.DefaultSite holds the default value on creation for the site field.
+	secret.DefaultSite = secretDescSite.Default.(string)
+	// secretDescName is the schema descriptor for name field.
+	secretDescName := secretFields[1].Descriptor()
+	// secret.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	secret.NameValidator = secretDescName.Validators[0].(func(string) error)
+	// secretDescPushToken is the schema descriptor for push_token field.
+	secretDescPushToken := secretFields[3].Descriptor()
+	// secret.DefaultPushToken holds the default value on creation for the push_token field.
+	secret.DefaultPushToken = secretDescPushToken.Default.(bool)
+	// secretDescCreatedAt is the schema descriptor for created_at field.
+	secretDescCreatedAt := secretFields[4].Descriptor()
+	// secret.DefaultCreatedAt holds the default value on creation for the created_at field.
+	secret.DefaultCreatedAt = secretDescCreatedAt.Default.(func() time.Time)
+	// secretDescUpdatedAt is the schema descriptor for updated_at field.
+	secretDescUpdatedAt := secretFields[5].Descriptor()
+	// secret.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	secret.DefaultUpdatedAt = secretDescUpdatedAt.Default.(func() time.Time)
+	// secret.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	secret.UpdateDefaultUpdatedAt = secretDescUpdatedAt.UpdateDefault.(func() time.Time)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescEmail is the schema descriptor for email field.
@@ -249,6 +315,10 @@ func init() {
 	siteDescPrivate := siteFields[6].Descriptor()
 	// site.DefaultPrivate holds the default value on creation for the private field.
 	site.DefaultPrivate = siteDescPrivate.Default.(bool)
+	// siteDescOrigin is the schema descriptor for origin field.
+	siteDescOrigin := siteFields[10].Descriptor()
+	// site.DefaultOrigin holds the default value on creation for the origin field.
+	site.DefaultOrigin = siteDescOrigin.Default.(string)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescEmail is the schema descriptor for email field.

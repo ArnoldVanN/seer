@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -16,6 +17,17 @@ import (
 type File struct {
 	Name string
 	Data []byte
+	// A repository's file. Its writers mustn't read seer's environment, so
+	// ${VAR} isn't expanded. The implicit site and dashboard the other files
+	// get stay next to the sites and dashboards it adds.
+	Repo bool
+}
+
+func (f File) expanded() []byte {
+	if f.Repo {
+		return f.Data
+	}
+	return []byte(expandEnv(string(f.Data)))
 }
 
 // Load reads, merges, expands, defaults and validates the config at path: a
@@ -87,14 +99,29 @@ func configFiles(spec string) ([]string, error) {
 // endpoints, dashboards or sites. A setting given different values in two
 // files is an error rather than an override.
 func ParseFiles(files ...File) (*Config, error) {
-	if len(files) == 1 {
-		return parse([]byte(os.ExpandEnv(string(files[0].Data))))
+	var keep implicit
+	if local := slices.DeleteFunc(slices.Clone(files), func(f File) bool { return f.Repo }); len(local) < len(files) && len(local) > 0 {
+		own, err := ParseFiles(local...)
+		if err != nil {
+			return nil, err
+		}
+		keep = implicit{site: own.Sites[0].TopLevelDashboards, dashboard: own.Dashboards[0].TopLevelEndpoints}
 	}
-	merged, err := mergeFiles(files)
+	var c *Config
+	var err error
+	if len(files) == 1 {
+		c, err = parse(files[0].expanded(), keep)
+	} else {
+		var merged []byte
+		if merged, err = mergeFiles(files); err == nil {
+			c, err = parse(merged, keep)
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
-	return parse(merged)
+	c.Files = files
+	return c, nil
 }
 
 type doc struct {
@@ -106,7 +133,7 @@ func mergeFiles(files []File) ([]byte, error) {
 	var docs []doc
 	var root *yaml.Node
 	for _, f := range files {
-		expanded := []byte(os.ExpandEnv(string(f.Data)))
+		expanded := f.expanded()
 		// Each file must be valid on its own, so errors name the file and
 		// line. What it references may live in another file, so validation
 		// waits for the merge.

@@ -10,8 +10,17 @@ import { duration, emptyEndpoint, keyFromName, requiredDuration } from "@/lib/en
 import { keyField, REQUIRED } from "@/lib/form-fields"
 import { applyTemplate, type TemplateOption, urlExample, urlFitsType } from "@/lib/template-form"
 import { saveEndpoint } from "./actions"
+import { useProposesNew } from "./git-mode"
 
-type Fields = { template: string; name: string; key: string; url: string; dnsName: string; interval: string; timeout: string }
+type Fields = {
+  template: string
+  name: string
+  key: string
+  url: string
+  dnsName: string
+  interval: string
+  timeout: string
+}
 
 const { TextField, SelectField } = formFields<Fields>()
 
@@ -55,7 +64,13 @@ export function NewEndpointDialog({ site, templates, ...props }: CreateDialogPro
   )
 }
 
-function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
+function NewEndpointForm({
+  site,
+  templates,
+  name,
+  onCreated,
+}: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
+  const propose = useProposesNew()
   const schema = useMemo(() => schemaFor(templates), [templates])
   const initial = templates.find((t) => t.key === DEFAULT_TEMPLATE) ?? templates[0]
   const form = useForm<Fields>({
@@ -80,8 +95,17 @@ function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps
       form={form}
       save={(f) => {
         const base = picked ? applyTemplate(emptyEndpoint, picked) : emptyEndpoint
-        const own = { name: f.name, key: f.key, url: f.url, dnsName: f.dnsName, interval: f.interval, timeout: f.timeout, site }
-        return saveEndpoint({ ...base, ...own }, { create: true, inline: true })
+        const own = {
+          name: f.name,
+          key: f.key,
+          url: f.url,
+          dnsName: f.dnsName,
+          token: "",
+          interval: f.interval,
+          timeout: f.timeout,
+          site,
+        }
+        return saveEndpoint({ ...base, ...own }, { create: true, inline: true, propose })
       }}
       onSaved={(f) => onCreated({ key: f.key.trim(), label: f.name.trim(), detail: site ? `site ${site}` : undefined })}
     >
@@ -110,7 +134,9 @@ function NewEndpointForm({ site, templates, name, onCreated }: CreateDialogProps
       />
       <TextField name="key" label="Key" hint="Generated from the name." onValueChange={(k) => setKeyFollowsName(k === "")} />
       {type === "push" ? (
-        <p className="text-sm text-muted-foreground">Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.</p>
+        <p className="text-sm text-muted-foreground">
+          Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.
+        </p>
       ) : (
         <TextField name="url" label="URL" placeholder={urlExample(type)} />
       )}

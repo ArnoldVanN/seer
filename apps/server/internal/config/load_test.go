@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -166,5 +167,72 @@ endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]
 	}
 	if c.UI.Description != "Top only" || c.Sites[0].OwnUI.Description != "" {
 		t.Errorf("merging ui leaked into the site's aliased ui: top %+v, site %+v", c.UI, c.Sites[0].OwnUI)
+	}
+}
+
+func TestSecretRefsSurviveExpansion(t *testing.T) {
+	t.Setenv("SEER_TEST_HOST", "web.test")
+	c, err := ParseFiles(
+		File{Name: "a.yaml", Data: []byte("endpoints:\n  - { key: web, url: \"https://${SEER_TEST_HOST}/?k=${secret:KEY}\", conditions: [\"[STATUS] == 200\"] }\n")},
+		File{Name: "repo", Repo: true, Data: []byte("endpoints:\n  - { key: api, url: \"https://${SEER_TEST_HOST}/\", conditions: [\"[STATUS] == 200\"] }\n")},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.Endpoints[0].URL; got != "https://web.test/?k=${secret:KEY}" {
+		t.Errorf("config file URL = %q", got)
+	}
+	if got := c.Endpoints[1].URL; got != "https://${SEER_TEST_HOST}/" {
+		t.Errorf("repository URL = %q, want it unexpanded", got)
+	}
+}
+
+func TestRepoKeepsImplicitSiteAndDashboard(t *testing.T) {
+	c, err := ParseFiles(
+		File{Name: "a.yaml", Data: []byte("endpoints:\n  - { key: web, url: \"https://web.test/\", conditions: [\"[STATUS] == 200\"] }\n")},
+		File{Name: "repo", Repo: true, Data: []byte(`
+dashboards:
+  - { key: ops, title: Ops }
+sites:
+  - key: team
+    hosts: [team.test]
+    dashboards:
+      - { key: team-board, title: Team }
+`)},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Sites) != 2 || c.Sites[0].Key != "default" || !c.Sites[0].TopLevelDashboards || c.Sites[1].Key != "team" {
+		t.Fatalf("sites = %+v, want the implicit site first, then team", c.Sites)
+	}
+	if got := c.Sites[0].Dashboards; !slices.Equal(got, []string{"default", "ops"}) {
+		t.Errorf("implicit site dashboards = %v, want the ones no site owns", got)
+	}
+	if d := c.Dashboards[0]; d.Key != "default" || !d.TopLevelEndpoints {
+		t.Errorf("first dashboard = %+v, want the implicit one", d)
+	}
+}
+
+func TestRepoKeepsNoImplicitSiteWhenConfigHasSites(t *testing.T) {
+	c, err := ParseFiles(
+		File{Name: "a.yaml", Data: []byte("sites:\n  - { key: main, dashboards: [\"*\"] }\ndashboards:\n  - { key: main, title: Main }\n")},
+		File{Name: "repo", Repo: true, Data: []byte("sites:\n  - { key: team, hosts: [team.test], dashboards: [main] }\n")},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Sites) != 2 || c.Sites[0].Key != "main" || len(c.Dashboards) != 1 {
+		t.Errorf("sites = %+v, dashboards = %+v, want only what the files define", c.Sites, c.Dashboards)
+	}
+}
+
+func TestURLSecretNeedsType(t *testing.T) {
+	_, err := Parse([]byte("endpoints:\n  - { key: db, url: \"${secret:DB_URL}\", conditions: [\"[CONNECTED] == true\"] }\n"))
+	if err == nil || !strings.Contains(err.Error(), "type is required") {
+		t.Errorf("url that is a reference without type: %v", err)
+	}
+	if _, err := Parse([]byte("endpoints:\n  - { key: db, type: tcp, url: \"${secret:DB_URL}\", conditions: [\"[CONNECTED] == true\"] }\n")); err != nil {
+		t.Errorf("with type: %v", err)
 	}
 }

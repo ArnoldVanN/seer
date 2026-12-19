@@ -24,6 +24,9 @@ type Endpoint func(*sql.Selector)
 // EndpointState is the predicate function for endpointstate builders.
 type EndpointState func(*sql.Selector)
 
+// GitSource is the predicate function for gitsource builders.
+type GitSource func(*sql.Selector)
+
 // MaintenanceWindow is the predicate function for maintenancewindow builders.
 type MaintenanceWindow func(*sql.Selector)
 
@@ -35,6 +38,9 @@ type Result func(*sql.Selector)
 
 // Rollup is the predicate function for rollup builders.
 type Rollup func(*sql.Selector)
+
+// Secret is the predicate function for secret builders.
+type Secret func(*sql.Selector)
 
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)

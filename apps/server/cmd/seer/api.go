@@ -18,8 +18,10 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/sessions"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/events"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
@@ -32,16 +34,18 @@ import (
 
 // startAPI serves the public port, and the private port when anything is
 // enabled on it. disp is nil on an API-only replica.
-func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, siteStore *sites.Store, disp *notify.Dispatcher) error {
+func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, siteStore *sites.Store, disp *notify.Dispatcher, sec *secrets.Store) error {
 	bus := events.NewBus(d.DSN)
 	g.Go(func() error { bus.Run(ctx); return nil })
 
 	public := http.NewServeMux()
 	public.Handle(publicv1connect.NewStatusServiceHandler(status.NewPublic(d, bus, siteStore)))
-	public.Handle(push.Path, push.New(d, &scheduler.Recorder{DB: d, Notify: disp}))
+	ping := push.New(d, &scheduler.Recorder{DB: d, Notify: disp})
+	ping.Secrets = sec
+	public.Handle(push.Path, ping)
 	serve(ctx, g, "public", cfg.Server.PublicPort, withCORS(status.WithSite(siteStore, public), cfg.Server.CORSOrigins))
 
-	private, err := privateHandler(d, cfg, bus, siteStore)
+	private, err := privateHandler(d, cfg, bus, siteStore, sec)
 	if err != nil {
 		return err
 	}
@@ -53,7 +57,7 @@ func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Conf
 
 // privateHandler returns nil when neither server.internalJwtSecret nor
 // server.adminApiKeys is set.
-func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store) (http.Handler, error) {
+func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store, sec *secrets.Store) (http.Handler, error) {
 	secret, keys := cfg.Server.InternalJWTSecret, cfg.Server.AdminAPIKeys
 	sessionStore, people := session.New(d), users.New(d)
 	private := http.NewServeMux()
@@ -61,7 +65,7 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	if secret == "" {
 		log.Warn().Msg("server.internalJwtSecret is not set, so private dashboards and the web app's config editor and user management are disabled")
 	} else {
-		if err := checkSecret(secret); err != nil {
+		if err := checkSecret("server.internalJwtSecret", secret); err != nil {
 			return nil, err
 		}
 		signed = &auth.Signed{Secret: secret, Sessions: sessionStore, Users: people}
@@ -81,10 +85,11 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	// The admin API isn't scoped to a site, so it skips WithSite.
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
-	root.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, SMTP: cfg.SMTP, Sites: siteStore},
-		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor)),
-	))
+	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore}
+	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor))
+	root.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
+	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
+	root.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewUserServiceHandler(
 		&admin.UserService{Users: people, Sessions: sessionStore},
 		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Admin)),
@@ -92,16 +97,17 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	return root, nil
 }
 
-// minSecret matches the web app's check. Anyone with the secret can mint
-// tokens for any session, so a short one is refused unless
+// minSecret matches the web app's check. Anyone with the internal JWT
+// secret can mint tokens for any session, and anyone with the secrets key
+// can decrypt the stored secrets, so a short one is refused unless
 // SEER_ALLOW_WEAK_SECRETS is set (development and demos).
 const minSecret = 32
 
-func checkSecret(secret string) error {
+func checkSecret(setting, secret string) error {
 	if len(secret) >= minSecret {
 		return nil
 	}
-	msg := fmt.Sprintf("server.internalJwtSecret is shorter than %d characters. Generate one with `openssl rand -base64 32`", minSecret)
+	msg := fmt.Sprintf("%s is shorter than %d characters. Generate one with `openssl rand -base64 32`", setting, minSecret)
 	if envBool("SEER_ALLOW_WEAK_SECRETS", false) {
 		log.Warn().Msg(msg + " (allowed by SEER_ALLOW_WEAK_SECRETS)")
 		return nil

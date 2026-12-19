@@ -50,11 +50,13 @@ export function CreateForm<T extends FieldValues>({
   form,
   save,
   onSaved,
+  submit: labels = { idle: "Create", pending: "Creating…" },
   children,
 }: {
   form: UseFormReturn<T>
   save: (fields: T) => Promise<Saved>
   onSaved: (fields: T) => void
+  submit?: { idle: string; pending: string }
   children: React.ReactNode
 }) {
   const [pending, startTransition] = useTransition()
@@ -108,7 +110,7 @@ export function CreateForm<T extends FieldValues>({
             </Button>
           </DialogClose>
           <Button type="submit" className="seer-button" disabled={pending}>
-            {pending ? "Creating…" : "Create"}
+            {pending ? labels.pending : labels.idle}
           </Button>
         </DialogFooter>
       </form>

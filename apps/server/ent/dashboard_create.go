@@ -156,6 +156,20 @@ func (_c *DashboardCreate) SetNillableSource(v *dashboard.Source) *DashboardCrea
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *DashboardCreate) SetOrigin(v string) *DashboardCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *DashboardCreate) SetNillableOrigin(v *string) *DashboardCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // Mutation returns the DashboardMutation object of the builder.
 func (_c *DashboardCreate) Mutation() *DashboardMutation {
 	return _c.mutation
@@ -219,6 +233,10 @@ func (_c *DashboardCreate) defaults() {
 		v := dashboard.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		v := dashboard.DefaultOrigin
+		_c.mutation.SetOrigin(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -270,6 +288,9 @@ func (_c *DashboardCreate) check() error {
 		if err := dashboard.SourceValidator(v); err != nil {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Dashboard.source": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "Dashboard.origin"`)}
 	}
 	return nil
 }
@@ -349,6 +370,10 @@ func (_c *DashboardCreate) createSpec() (*Dashboard, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(dashboard.FieldSource, field.TypeEnum, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(dashboard.FieldOrigin, field.TypeString, value)
+		_node.Origin = value
 	}
 	return _node, _spec
 }
@@ -573,6 +598,18 @@ func (u *DashboardUpsert) SetSource(v dashboard.Source) *DashboardUpsert {
 // UpdateSource sets the "source" field to the value that was provided on create.
 func (u *DashboardUpsert) UpdateSource() *DashboardUpsert {
 	u.SetExcluded(dashboard.FieldSource)
+	return u
+}
+
+// SetOrigin sets the "origin" field.
+func (u *DashboardUpsert) SetOrigin(v string) *DashboardUpsert {
+	u.Set(dashboard.FieldOrigin, v)
+	return u
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *DashboardUpsert) UpdateOrigin() *DashboardUpsert {
+	u.SetExcluded(dashboard.FieldOrigin)
 	return u
 }
 
@@ -816,6 +853,20 @@ func (u *DashboardUpsertOne) SetSource(v dashboard.Source) *DashboardUpsertOne {
 func (u *DashboardUpsertOne) UpdateSource() *DashboardUpsertOne {
 	return u.Update(func(s *DashboardUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *DashboardUpsertOne) SetOrigin(v string) *DashboardUpsertOne {
+	return u.Update(func(s *DashboardUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *DashboardUpsertOne) UpdateOrigin() *DashboardUpsertOne {
+	return u.Update(func(s *DashboardUpsert) {
+		s.UpdateOrigin()
 	})
 }
 
@@ -1223,6 +1274,20 @@ func (u *DashboardUpsertBulk) SetSource(v dashboard.Source) *DashboardUpsertBulk
 func (u *DashboardUpsertBulk) UpdateSource() *DashboardUpsertBulk {
 	return u.Update(func(s *DashboardUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *DashboardUpsertBulk) SetOrigin(v string) *DashboardUpsertBulk {
+	return u.Update(func(s *DashboardUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *DashboardUpsertBulk) UpdateOrigin() *DashboardUpsertBulk {
+	return u.Update(func(s *DashboardUpsert) {
+		s.UpdateOrigin()
 	})
 }
 

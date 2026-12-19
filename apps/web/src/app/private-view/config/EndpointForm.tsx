@@ -20,10 +20,12 @@ import {
   type TargetOption,
   templateSchema,
 } from "@/lib/endpoint-form"
+import { secretHint } from "@/lib/form-fields"
 import { applyTemplate, type TemplateOption, urlExample } from "@/lib/template-form"
 import { NewSiteDialog } from "./sites/NewSiteDialog"
 import { saveEndpoint } from "./actions"
 import { saveTemplate } from "./templates/actions"
+import { ProposeHint } from "./git-mode"
 
 const { TextField, SelectField, CheckField, SiteField } = formFields<EndpointFields>()
 
@@ -39,6 +41,9 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  propose?: boolean
+  // Seer has a secrets store.
+  secrets?: boolean
   // Every alert target. The alerts offer those the endpoint's site may use.
   targets: TargetOption[]
   // Keys of every site.
@@ -55,6 +60,8 @@ export function EndpointForm({
   initial,
   existing = false,
   readOnly = false,
+  propose = false,
+  secrets = false,
   targets,
   sites,
   template = false,
@@ -79,7 +86,7 @@ export function EndpointForm({
   const submit = form.handleSubmit((fields) =>
     startTransition(async () => {
       setError(undefined)
-      const res = await (template ? saveTemplate : saveEndpoint)(fields, { create: !existing })
+      const res = await (template ? saveTemplate : saveEndpoint)(fields, { create: !existing, propose })
       if (res?.error) setError(res.error)
       for (const [name, message] of Object.entries(res?.fieldErrors ?? {})) {
         form.setError(name as keyof EndpointFields, { message }, { shouldFocus: true })
@@ -97,7 +104,8 @@ export function EndpointForm({
               label="Name"
               hint={template ? "Shown in the template pickers." : "Shown on dashboards."}
               onValueChange={(name) => {
-                if (keyFollowsName) form.setValue("key", keyFromName(name), { shouldValidate: form.formState.isSubmitted })
+                if (keyFollowsName)
+                  form.setValue("key", keyFromName(name), { shouldValidate: form.formState.isSubmitted })
               }}
             />
             <TextField
@@ -181,7 +189,12 @@ export function EndpointForm({
                   label="Token"
                   optional
                   autoComplete="off"
-                  hint={existing ? "Empty keeps the current token." : "Empty generates one."}
+                  hint={[
+                    existing ? "Empty keeps the current token." : "Empty generates one.",
+                    secretHint("token", secrets, propose),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                 />
               )}
               <TextField name="grace" label="Grace" optional hint={`How late a ping may be. Empty is half the interval, at most 5m. ${DURATION_HINT}`} />
@@ -191,7 +204,21 @@ export function EndpointForm({
           {REQUEST_TYPES.has(type) && (
             <Section title="Request">
               {type !== "websocket" && <TextField name="method" label="Method" />}
-              <TextField name="headers" label="Headers" optional wide multiline mono hint="One per line: Name: value" />
+              <TextField
+                name="headers"
+                label="Headers"
+                optional
+                wide
+                multiline
+                mono
+                hint={[
+                  "One per line: Name: value.",
+                  !template && propose && "Credential headers, such as Authorization, are stored as secrets, and the repository references them.",
+                  !template && !propose && secrets && "Credential headers, such as Authorization, are stored as encrypted secrets.",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              />
               <TextField
                 name="body"
                 label={type === "websocket" ? "Message" : "Body"}
@@ -221,17 +248,43 @@ export function EndpointForm({
                 mono
                 hint="One per line, all must hold, e.g. [STATUS] == 200 or [RESPONSE_TIME] < 500."
               />
-              <TextField name="failureThreshold" label="Failure threshold" inputMode="numeric" hint="Failed checks in a row before it's down." />
-              <TextField name="successThreshold" label="Success threshold" inputMode="numeric" hint="Passing checks in a row before it's up." />
-              {TLS_TYPES.has(type) && <CheckField name="insecure" label="Skip TLS verification" hint="For self-signed internal services." />}
+              <TextField
+                name="failureThreshold"
+                label="Failure threshold"
+                inputMode="numeric"
+                hint="Failed checks in a row before it's down."
+              />
+              <TextField
+                name="successThreshold"
+                label="Success threshold"
+                inputMode="numeric"
+                hint="Passing checks in a row before it's up."
+              />
+              {TLS_TYPES.has(type) && (
+                <CheckField name="insecure" label="Skip TLS verification" hint="For self-signed internal services." />
+              )}
             </Section>
           )}
 
           {!push && (
-            <Section key={`client-${picks}`} title="Connection options" defaultOpen={hasClientOptions(form.getValues())}>
+            <Section
+              key={`client-${picks}`}
+              title="Connection options"
+              defaultOpen={hasClientOptions(form.getValues())}
+            >
               <TextField name="proxy" label="Proxy" optional hint="http(s) or socks5 URL. HTTP and WebSocket only." />
-              <TextField name="dnsResolver" label="DNS resolver" optional hint='A nameserver, e.g. "1.1.1.1" or "tcp://1.1.1.1:53".' />
-              <TextField name="tlsCertFile" label="Client certificate file" optional hint="PEM on Seer's disk, for mutual TLS." />
+              <TextField
+                name="dnsResolver"
+                label="DNS resolver"
+                optional
+                hint='A nameserver, e.g. "1.1.1.1" or "tcp://1.1.1.1:53".'
+              />
+              <TextField
+                name="tlsCertFile"
+                label="Client certificate file"
+                optional
+                hint="PEM on Seer's disk, for mutual TLS."
+              />
               <TextField name="tlsKeyFile" label="Client key file" optional />
               <TextField name="tlsCaFile" label="CA file" optional hint="Verify the server with this CA instead of the system's." />
               <TextField name="sshHostKeys" label="SSH host keys" optional wide multiline mono hint="SSH only. One per line, authorized_keys format." />
@@ -248,11 +301,12 @@ export function EndpointForm({
           {!readOnly && (
             <div className="flex gap-3">
               <Button type="submit" className="seer-button" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
+              {propose && <ProposeHint />}
             </div>
           )}
         </form>
@@ -295,8 +349,8 @@ function TemplatePicker({ templates, onPick }: { templates: TemplateOption[]; on
         </SelectContent>
       </Select>
       <FieldDescription>
-        Fills in the settings below: the check, request, conditions, connection options and alerts. The name, URL and site
-        keep their values.
+        Fills in the settings below: the check, request, conditions, connection options and alerts. The name, URL and
+        site keep their values.
       </FieldDescription>
     </Field>
   )
@@ -312,7 +366,12 @@ function Alerts({ targets }: { targets: TargetOption[] }) {
   const site = useWatch({ control, name: "site" })
   const readOnly = useContext(ReadOnly)
   const options = alertOptions(targets, site)
-  const newAlert: AlertFields = { target: options[0]?.value ?? "", ...ALERT_DEFAULTS, sendOnResolved: true, description: "" }
+  const newAlert: AlertFields = {
+    target: options[0]?.value ?? "",
+    ...ALERT_DEFAULTS,
+    sendOnResolved: true,
+    description: "",
+  }
   return (
     <Section title="Alerts" defaultOpen={fields.length > 0}>
       <p className="text-sm text-muted-foreground sm:col-span-2">
@@ -324,8 +383,18 @@ function Alerts({ targets }: { targets: TargetOption[] }) {
         <div key={f.id} className="grid gap-4 rounded-lg border p-4 sm:col-span-2 sm:grid-cols-2">
           <SelectField name={`alerts.${i}.target`} label="Send to" options={options} />
           <TextField name={`alerts.${i}.description`} label="Description" optional />
-          <TextField name={`alerts.${i}.failureThreshold`} label="Failure threshold" inputMode="numeric" hint="Failed checks in a row before it alerts." />
-          <TextField name={`alerts.${i}.successThreshold`} label="Success threshold" inputMode="numeric" hint="Passing checks in a row before it resolves." />
+          <TextField
+            name={`alerts.${i}.failureThreshold`}
+            label="Failure threshold"
+            inputMode="numeric"
+            hint="Failed checks in a row before it alerts."
+          />
+          <TextField
+            name={`alerts.${i}.successThreshold`}
+            label="Success threshold"
+            inputMode="numeric"
+            hint="Passing checks in a row before it resolves."
+          />
           <CheckField name={`alerts.${i}.sendOnResolved`} label="Send on resolve" />
           <div className="flex items-end justify-end">
             <Button type="button" variant="outline" size="sm" disabled={readOnly} onClick={() => remove(i)}>

@@ -77,6 +77,20 @@ func (_u *AlertTargetUpdate) SetNillableSource(v *alerttarget.Source) *AlertTarg
 	return _u
 }
 
+// SetOrigin sets the "origin" field.
+func (_u *AlertTargetUpdate) SetOrigin(v string) *AlertTargetUpdate {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *AlertTargetUpdate) SetNillableOrigin(v *string) *AlertTargetUpdate {
+	if v != nil {
+		_u.SetOrigin(*v)
+	}
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AlertTargetUpdate) SetUpdatedAt(v time.Time) *AlertTargetUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -169,6 +183,9 @@ func (_u *AlertTargetUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(alerttarget.FieldOrigin, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)
 	}
@@ -238,6 +255,20 @@ func (_u *AlertTargetUpdateOne) SetSource(v alerttarget.Source) *AlertTargetUpda
 func (_u *AlertTargetUpdateOne) SetNillableSource(v *alerttarget.Source) *AlertTargetUpdateOne {
 	if v != nil {
 		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// SetOrigin sets the "origin" field.
+func (_u *AlertTargetUpdateOne) SetOrigin(v string) *AlertTargetUpdateOne {
+	_u.mutation.SetOrigin(v)
+	return _u
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_u *AlertTargetUpdateOne) SetNillableOrigin(v *string) *AlertTargetUpdateOne {
+	if v != nil {
+		_u.SetOrigin(*v)
 	}
 	return _u
 }
@@ -363,6 +394,9 @@ func (_u *AlertTargetUpdateOne) sqlSave(ctx context.Context) (_node *AlertTarget
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Origin(); ok {
+		_spec.SetField(alerttarget.FieldOrigin, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)

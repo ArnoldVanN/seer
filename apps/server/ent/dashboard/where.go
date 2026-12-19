@@ -97,6 +97,11 @@ func Unlisted(v bool) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldEQ(FieldUnlisted, v))
 }
 
+// Origin applies equality check predicate on the "origin" field. It's identical to OriginEQ.
+func Origin(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldEQ(FieldOrigin, v))
+}
+
 // KeyEQ applies the EQ predicate on the "key" field.
 func KeyEQ(v string) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldEQ(FieldKey, v))
@@ -605,6 +610,71 @@ func SourceIn(vs ...Source) predicate.Dashboard {
 // SourceNotIn applies the NotIn predicate on the "source" field.
 func SourceNotIn(vs ...Source) predicate.Dashboard {
 	return predicate.Dashboard(sql.FieldNotIn(FieldSource, vs...))
+}
+
+// OriginEQ applies the EQ predicate on the "origin" field.
+func OriginEQ(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldEQ(FieldOrigin, v))
+}
+
+// OriginNEQ applies the NEQ predicate on the "origin" field.
+func OriginNEQ(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldNEQ(FieldOrigin, v))
+}
+
+// OriginIn applies the In predicate on the "origin" field.
+func OriginIn(vs ...string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldIn(FieldOrigin, vs...))
+}
+
+// OriginNotIn applies the NotIn predicate on the "origin" field.
+func OriginNotIn(vs ...string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldNotIn(FieldOrigin, vs...))
+}
+
+// OriginGT applies the GT predicate on the "origin" field.
+func OriginGT(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldGT(FieldOrigin, v))
+}
+
+// OriginGTE applies the GTE predicate on the "origin" field.
+func OriginGTE(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldGTE(FieldOrigin, v))
+}
+
+// OriginLT applies the LT predicate on the "origin" field.
+func OriginLT(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldLT(FieldOrigin, v))
+}
+
+// OriginLTE applies the LTE predicate on the "origin" field.
+func OriginLTE(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldLTE(FieldOrigin, v))
+}
+
+// OriginContains applies the Contains predicate on the "origin" field.
+func OriginContains(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldContains(FieldOrigin, v))
+}
+
+// OriginHasPrefix applies the HasPrefix predicate on the "origin" field.
+func OriginHasPrefix(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldHasPrefix(FieldOrigin, v))
+}
+
+// OriginHasSuffix applies the HasSuffix predicate on the "origin" field.
+func OriginHasSuffix(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldHasSuffix(FieldOrigin, v))
+}
+
+// OriginEqualFold applies the EqualFold predicate on the "origin" field.
+func OriginEqualFold(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldEqualFold(FieldOrigin, v))
+}
+
+// OriginContainsFold applies the ContainsFold predicate on the "origin" field.
+func OriginContainsFold(v string) predicate.Dashboard {
+	return predicate.Dashboard(sql.FieldContainsFold(FieldOrigin, v))
 }
 
 // And groups predicates with the AND operator between them.

@@ -1,4 +1,4 @@
-import type { Item } from "@seer/protos/admin"
+import type { Item } from "@seer/protos/items"
 import type { KeyOption } from "@/components/config-form"
 
 export function endpointOptions(endpoints: Item[]): KeyOption[] {

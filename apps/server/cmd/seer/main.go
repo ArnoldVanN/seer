@@ -22,9 +22,11 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 )
@@ -116,6 +118,20 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 		}
 	}
 
+	key := os.Getenv("SEER_SECRETS_KEY")
+	if key != "" {
+		if err := checkSecret("SEER_SECRETS_KEY", key); err != nil {
+			return err
+		}
+	}
+	sec, err := secrets.New(d, key)
+	if err != nil {
+		return err
+	}
+	if !sec.Enabled() {
+		log.Info().Msg("SEER_SECRETS_KEY is not set, so ${secret:NAME} references can't be resolved and the editor stores credentials unencrypted")
+	}
+
 	host, _ := os.Hostname()
 	generation, _ := strconv.ParseInt(os.Getenv("SEER_CONFIG_GENERATION"), 10, 64)
 	if err := jobs.SyncConfig(ctx, d, cfg, generation, host); err != nil {
@@ -130,10 +146,13 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	// workers' dispatchers.
 	var disp *notify.Dispatcher
 	if worker {
-		disp = startWorker(ctx, g, d, cfg)
+		disp = startWorker(ctx, g, d, cfg, sec)
+		if repo := gitops.New(d, cfg, sec); repo != nil {
+			g.Go(func() error { jobs.RunGitPull(ctx, d, cfg, repo, generation, host); return nil })
+		}
 	}
 	if api {
-		if err := startAPI(ctx, g, d, cfg, siteStore, disp); err != nil {
+		if err := startAPI(ctx, g, d, cfg, siteStore, disp, sec); err != nil {
 			return err
 		}
 	}
@@ -142,9 +161,11 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	return g.Wait()
 }
 
-func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config) *notify.Dispatcher {
+func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, sec *secrets.Store) *notify.Dispatcher {
 	disp := notify.New(d, cfg.SMTP)
+	disp.Secrets = sec
 	w := scheduler.NewWorker(d, &scheduler.Recorder{DB: d, Notify: disp})
+	w.Secrets = sec
 	g.Go(func() error { return w.Run(ctx) })
 	g.Go(func() error { disp.Run(ctx); return nil })
 	g.Go(func() error {

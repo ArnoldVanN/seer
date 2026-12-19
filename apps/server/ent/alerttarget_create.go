@@ -62,6 +62,20 @@ func (_c *AlertTargetCreate) SetNillableSource(v *alerttarget.Source) *AlertTarg
 	return _c
 }
 
+// SetOrigin sets the "origin" field.
+func (_c *AlertTargetCreate) SetOrigin(v string) *AlertTargetCreate {
+	_c.mutation.SetOrigin(v)
+	return _c
+}
+
+// SetNillableOrigin sets the "origin" field if the given value is not nil.
+func (_c *AlertTargetCreate) SetNillableOrigin(v *string) *AlertTargetCreate {
+	if v != nil {
+		_c.SetOrigin(*v)
+	}
+	return _c
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_c *AlertTargetCreate) SetUpdatedAt(v time.Time) *AlertTargetCreate {
 	_c.mutation.SetUpdatedAt(v)
@@ -119,6 +133,10 @@ func (_c *AlertTargetCreate) defaults() {
 		v := alerttarget.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		v := alerttarget.DefaultOrigin
+		_c.mutation.SetOrigin(v)
+	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := alerttarget.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
@@ -148,6 +166,9 @@ func (_c *AlertTargetCreate) check() error {
 		if err := alerttarget.SourceValidator(v); err != nil {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "AlertTarget.source": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "AlertTarget.origin"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AlertTarget.updated_at"`)}
@@ -194,6 +215,10 @@ func (_c *AlertTargetCreate) createSpec() (*AlertTarget, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(alerttarget.FieldSource, field.TypeEnum, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(alerttarget.FieldOrigin, field.TypeString, value)
+		_node.Origin = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(alerttarget.FieldUpdatedAt, field.TypeTime, value)
@@ -296,6 +321,18 @@ func (u *AlertTargetUpsert) SetSource(v alerttarget.Source) *AlertTargetUpsert {
 // UpdateSource sets the "source" field to the value that was provided on create.
 func (u *AlertTargetUpsert) UpdateSource() *AlertTargetUpsert {
 	u.SetExcluded(alerttarget.FieldSource)
+	return u
+}
+
+// SetOrigin sets the "origin" field.
+func (u *AlertTargetUpsert) SetOrigin(v string) *AlertTargetUpsert {
+	u.Set(alerttarget.FieldOrigin, v)
+	return u
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *AlertTargetUpsert) UpdateOrigin() *AlertTargetUpsert {
+	u.SetExcluded(alerttarget.FieldOrigin)
 	return u
 }
 
@@ -404,6 +441,20 @@ func (u *AlertTargetUpsertOne) SetSource(v alerttarget.Source) *AlertTargetUpser
 func (u *AlertTargetUpsertOne) UpdateSource() *AlertTargetUpsertOne {
 	return u.Update(func(s *AlertTargetUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *AlertTargetUpsertOne) SetOrigin(v string) *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *AlertTargetUpsertOne) UpdateOrigin() *AlertTargetUpsertOne {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateOrigin()
 	})
 }
 
@@ -678,6 +729,20 @@ func (u *AlertTargetUpsertBulk) SetSource(v alerttarget.Source) *AlertTargetUpse
 func (u *AlertTargetUpsertBulk) UpdateSource() *AlertTargetUpsertBulk {
 	return u.Update(func(s *AlertTargetUpsert) {
 		s.UpdateSource()
+	})
+}
+
+// SetOrigin sets the "origin" field.
+func (u *AlertTargetUpsertBulk) SetOrigin(v string) *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.SetOrigin(v)
+	})
+}
+
+// UpdateOrigin sets the "origin" field to the value that was provided on create.
+func (u *AlertTargetUpsertBulk) UpdateOrigin() *AlertTargetUpsertBulk {
+	return u.Update(func(s *AlertTargetUpsert) {
+		s.UpdateOrigin()
 	})
 }
 

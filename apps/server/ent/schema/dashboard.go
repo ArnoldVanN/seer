@@ -30,6 +30,8 @@ func (Dashboard) Fields() []ent.Field {
 			Comment("Left out of the dashboard list but still viewable by URL, and still counts for badges and endpoint pages."),
 		field.Enum("source").Values("config", "api").Default("config").
 			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
+		field.String("origin").Default("").
+			Comment("Config rows: the git source that defines it, empty for seer's config files."),
 	}
 }
 

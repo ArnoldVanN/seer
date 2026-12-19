@@ -150,11 +150,16 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 ## To do
 
-- [ ] Announcements / incident notes on status pages
+- [ ] Restricted network mode against SSRF: refuse checks, alert webhooks and SMTP to loopback, private, link-local and cluster addresses after DNS resolution and redirects, and reject `client.proxy`, `client.dnsResolver` and `client.tls` files from the admin API
+- [ ] Incidents and announcements: status updates written by hand (Investigating, Identified, Monitoring, Resolved) with a timeline and the affected endpoints, banners on the status page and a history page per site
+- [ ] Subscribers: users of a status page subscribe to incident updates by email (double opt-in), RSS/Atom or webhook
+- [ ] Custom domains with automatic TLS: a `/tls/ask` endpoint for Caddy on-demand TLS, so a site's hostnames get certificates without editing the Gateway
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support
-- [ ] Syncync config with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
+- [ ] Sync config with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
+- [ ] GitOps webhook: apply a push or merge to the repository at once, with the webhook's signature verified, instead of at the next one-minute poll
+- [ ] Rotate `SEER_SECRETS_KEY`: re-encrypt stored secrets with a new key, so changing the key keeps them readable
 - [ ] Map an OIDC claim to groups, so `allowedGroups` can follow an identity provider's claim
 - [ ] Keep session groups current: refresh them with the provider's refresh token, and end sessions on OIDC back-channel logout
 - [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites

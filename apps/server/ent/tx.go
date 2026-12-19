@@ -26,6 +26,8 @@ type Tx struct {
 	Endpoint *EndpointClient
 	// EndpointState is the client for interacting with the EndpointState builders.
 	EndpointState *EndpointStateClient
+	// GitSource is the client for interacting with the GitSource builders.
+	GitSource *GitSourceClient
 	// MaintenanceWindow is the client for interacting with the MaintenanceWindow builders.
 	MaintenanceWindow *MaintenanceWindowClient
 	// Notification is the client for interacting with the Notification builders.
@@ -34,6 +36,8 @@ type Tx struct {
 	Result *ResultClient
 	// Rollup is the client for interacting with the Rollup builders.
 	Rollup *RollupClient
+	// Secret is the client for interacting with the Secret builders.
+	Secret *SecretClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// Site is the client for interacting with the Site builders.
@@ -179,10 +183,12 @@ func (tx *Tx) init() {
 	tx.Dashboard = NewDashboardClient(tx.config)
 	tx.Endpoint = NewEndpointClient(tx.config)
 	tx.EndpointState = NewEndpointStateClient(tx.config)
+	tx.GitSource = NewGitSourceClient(tx.config)
 	tx.MaintenanceWindow = NewMaintenanceWindowClient(tx.config)
 	tx.Notification = NewNotificationClient(tx.config)
 	tx.Result = NewResultClient(tx.config)
 	tx.Rollup = NewRollupClient(tx.config)
+	tx.Secret = NewSecretClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Site = NewSiteClient(tx.config)
 	tx.User = NewUserClient(tx.config)

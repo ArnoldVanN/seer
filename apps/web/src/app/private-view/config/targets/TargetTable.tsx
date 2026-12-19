@@ -11,6 +11,7 @@ import {
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
+import type { RowOrigin } from "@/lib/row-origin"
 import { type Origin, OriginFilter, originColumn } from "../origin"
 
 export type TargetRow = {
@@ -19,7 +20,7 @@ export type TargetRow = {
   type: string
   sendsTo: string
   site: string
-  editable: boolean
+  origin: RowOrigin
 }
 
 const columns: ColumnDef<TargetRow>[] = [
@@ -33,7 +34,11 @@ const columns: ColumnDef<TargetRow>[] = [
     ),
   },
   { accessorKey: "type", header: "Type" },
-  { accessorKey: "sendsTo", header: "Sends to", cell: ({ getValue }) => <span className="text-xs whitespace-normal">{getValue<string>()}</span> },
+  {
+    accessorKey: "sendsTo",
+    header: "Sends to",
+    cell: ({ getValue }) => <span className="text-xs whitespace-normal">{getValue<string>()}</span>,
+  },
   {
     accessorKey: "site",
     header: "Site",
@@ -46,7 +51,7 @@ export function TargetTable({ rows }: { rows: TargetRow[] }) {
   "use no memo"
   const [sorting, setSorting] = useState<SortingState>([{ id: "key", desc: false }])
   const [origin, setOrigin] = useState<Origin>("all")
-  const columnFilters = useMemo(() => [{ id: "editable", value: origin }], [origin])
+  const columnFilters = useMemo(() => [{ id: "origin", value: origin }], [origin])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- opted out above
   const table = useReactTable({

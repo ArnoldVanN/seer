@@ -11,6 +11,7 @@ import {
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { SortableTable } from "@/components/SortableTable"
+import type { RowOrigin } from "@/lib/row-origin"
 import { type Origin, OriginFilter, originColumn } from "./origin"
 
 export type EndpointRow = {
@@ -19,7 +20,7 @@ export type EndpointRow = {
   name: string
   site: string
   type: string
-  editable: boolean
+  origin: RowOrigin
   state: "Active" | "Paused" | "Disabled"
 }
 
@@ -54,13 +55,12 @@ const columns: ColumnDef<EndpointRow>[] = [
 
 export function EndpointTable({ rows }: { rows: EndpointRow[] }) {
   "use no memo"
-  // Editable endpoints first, since those are what the editor is for.
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "editable", desc: true },
+    { id: "origin", desc: false },
     { id: "name", desc: false },
   ])
   const [origin, setOrigin] = useState<Origin>("all")
-  const columnFilters = useMemo(() => [{ id: "editable", value: origin }], [origin])
+  const columnFilters = useMemo(() => [{ id: "origin", value: origin }], [origin])
 
   // eslint-disable-next-line react-hooks/incompatible-library -- opted out above
   const table = useReactTable({
@@ -76,7 +76,12 @@ export function EndpointTable({ rows }: { rows: EndpointRow[] }) {
   return (
     <div className="grid gap-3">
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
-      <SortableTable table={table} className="seer-config-table" empty="No endpoints here." muted={(r) => !r.editable} />
+      <SortableTable
+        table={table}
+        className="seer-config-table"
+        empty="No endpoints here."
+        muted={(r) => r.origin === "config"}
+      />
     </div>
   )
 }

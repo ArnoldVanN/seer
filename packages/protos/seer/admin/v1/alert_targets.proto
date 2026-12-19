@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "seer/admin/v1/gitops.proto";
+import "seer/admin/v1/items.proto";
+
+// A named place to send alerts.
+message AlertTarget {
+  string key = 1;
+  // Only this site's endpoints may use the target. Empty makes it global,
+  // for every endpoint.
+  string site = 2;
+  oneof kind {
+    WebhookTarget webhook = 3;
+    ChatTarget slack = 4;
+    ChatTarget discord = 5;
+    EmailTarget email = 6;
+  }
+}
+
+// Receives each alert as JSON.
+message WebhookTarget {
+  string url = 1;
+  // Defaults to POST.
+  string method = 2;
+  map<string, string> headers = 3;
+}
+
+// A Slack or Discord incoming webhook.
+message ChatTarget {
+  string webhook_url = 1;
+}
+
+// Sent through the server under smtp in the config file.
+message EmailTarget {
+  repeated string to = 1;
+}
+
+message PutAlertTargetRequest {
+  // An empty URL, or an empty header value, keeps the stored target's value
+  // when the type is unchanged.
+  AlertTarget target = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a target with the same
+  // key, from the config file or the API.
+  bool create_only = 2;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 3;
+}
+
+message PutAlertTargetResponse {
+  AlertTarget target = 1;
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 2;
+}
+
+message DeleteAlertTargetRequest {
+  string key = 1;
+  // Commits the change to the GitOps pull request instead of the database.
+  // FAILED_PRECONDITION when the config has no gitops section.
+  bool propose = 2;
+}
+
+message DeleteAlertTargetResponse {
+  // Set when the change was proposed: the pull request it's in.
+  PullRequest proposed_in = 1;
+}
+
+message ListAlertTargetsRequest {}
+
+message ListAlertTargetsResponse {
+  repeated Item targets = 1;
+}
+
+message GetAlertTargetRequest {
+  string key = 1;
+}
+
+message GetAlertTargetResponse {
+  // Without the target's secrets, so its URL and header values are empty. A
+  // put that leaves them empty keeps the stored values.
+  AlertTarget target = 1;
+  // The host the target's URL points to, for a webhook, Slack or Discord
+  // target.
+  string url_host = 2;
+  Source source = 3;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 4;
+  // Set while the open GitOps pull request changes the definition. The
+  // definition is then the pull request's, not yet applied.
+  PullRequest proposed_in = 5;
+}

@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+// The GitOps repository, where AdminService commits puts and deletes sent
+// with propose. Served on the private port next to AdminService, with the
+// same access.
+service GitOpsService {
+  // Whether the config has a gitops section, and seer's open pull request.
+  rpc GetGitOps(GetGitOpsRequest) returns (GetGitOpsResponse);
+}
+
+// A pull request in the GitOps repository.
+message PullRequest {
+  int32 number = 1;
+  string url = 2;
+}
+
+message GetGitOpsRequest {}
+
+message GetGitOpsResponse {
+  // Without a gitops section in the config, the rest is empty.
+  bool enabled = 1;
+  // owner/name.
+  string repo = 2;
+  // The file seer owns in the repository.
+  string path = 3;
+  // The branch pull requests merge into.
+  string branch = 4;
+  // Seer's open pull request. Unset until a change is proposed after the
+  // last one merged or closed.
+  PullRequest pull_request = 5;
+  // Why the file at the branch's head isn't applied. Seer keeps the last
+  // valid file meanwhile. Empty when the head is applied.
+  string error = 6;
+}

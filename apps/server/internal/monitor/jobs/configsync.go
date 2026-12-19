@@ -10,6 +10,7 @@ import (
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
@@ -19,19 +20,31 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
-// SyncConfig writes cfg's sites, endpoints, dashboards, maintenance windows
-// and alert targets to the DB, which is what workers and the API read, so all
-// replicas agree even mid-rollout.
+// SyncConfig writes the sites, endpoints, dashboards, maintenance windows
+// and alert targets of the local config and the GitOps repository's file to
+// the DB, which is what workers and the API read, so all replicas agree even
+// mid-rollout.
 //
 // generation orders configs (the Helm chart passes the release revision).
 // A config with a higher generation wins; an equal generation with a different
 // hash also wins, so without generations the most recently started replica's
 // config applies. Older replicas never overwrite a newer config.
-func SyncConfig(ctx context.Context, d *db.DB, cfg *config.Config, generation int64, replicaID string) error {
+func SyncConfig(ctx context.Context, d *db.DB, local *config.Config, generation int64, replicaID string) error {
+	return syncConfig(ctx, d, local, generation, replicaID, zerolog.InfoLevel)
+}
+
+// syncConfig logs a config that's already synced at quiet, which the GitOps
+// pull lowers since it syncs every minute.
+func syncConfig(ctx context.Context, d *db.DB, local *config.Config, generation int64, replicaID string, quiet zerolog.Level) error {
 	return d.WithLock(ctx, db.LockConfigSync, func(ctx context.Context) error {
+		cfg, err := gitops.Build(ctx, d, local)
+		if err != nil {
+			return err
+		}
 		cur, err := d.Ent.ConfigVersion.Query().Order(ent.Desc("id")).First(ctx)
 		if err != nil && !ent.IsNotFound(err) {
 			return err
@@ -39,7 +52,7 @@ func SyncConfig(ctx context.Context, d *db.DB, cfg *config.Config, generation in
 		if cur != nil {
 			switch {
 			case cur.Hash == cfg.Hash:
-				log.Info().Str("hash", short(cfg.Hash)).Msg("config already synced")
+				log.WithLevel(quiet).Str("hash", short(cfg.Hash)).Msg("config already synced")
 				return nil
 			case generation < cur.Generation:
 				log.Warn().Int64("ours", generation).Int64("synced", cur.Generation).
@@ -91,6 +104,7 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetPaused(e.Paused).
 			SetSpec(spec).
 			SetSite(e.Site).
+			SetOrigin(cfg.OriginOf(config.KindEndpoint, e.Key)).
 			SetSource(endpoint.SourceConfig).
 			OnConflict(
 				sql.ConflictColumns(endpoint.FieldKey),
@@ -132,6 +146,7 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetDefaultRange(dsh.DefaultRange).
 			SetCustomCSS(dsh.CustomCSS).
 			SetUnlisted(dsh.Unlisted).
+			SetOrigin(cfg.OriginOf(config.KindDashboard, dsh.Key)).
 			SetSource(dashboard.SourceConfig).
 			OnConflict(
 				sql.ConflictColumns(dashboard.FieldKey),
@@ -173,6 +188,7 @@ func applyMaintenance(ctx context.Context, tx *ent.Tx, cfg *config.Config) error
 			SetKey(m.Key).
 			SetSpec(spec).
 			SetSite(m.Site).
+			SetOrigin(cfg.OriginOf(config.KindMaintenance, m.Key)).
 			SetSource(maintenancewindow.SourceConfig).
 			OnConflict(
 				sql.ConflictColumns(maintenancewindow.FieldKey),
@@ -206,6 +222,7 @@ func applyTargets(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetKey(t.Key).
 			SetSpec(spec).
 			SetSite(t.Site).
+			SetOrigin(cfg.OriginOf(config.KindAlertTarget, t.Key)).
 			SetSource(alerttarget.SourceConfig).
 			OnConflict(
 				sql.ConflictColumns(alerttarget.FieldKey),
@@ -249,6 +266,7 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetPrivate(st.Private).
 			SetAllowedGroups(st.AllowedGroups).
 			SetUI(ui).
+			SetOrigin(cfg.OriginOf(config.KindSite, st.Key)).
 			SetSource(site.SourceConfig).
 			OnConflict(
 				sql.ConflictColumns(site.FieldKey),

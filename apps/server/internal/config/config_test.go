@@ -426,3 +426,34 @@ dashboards: [{ key: one, sections: [{ endpoints: [site] }, { endpoints: [site] }
 		}
 	}
 }
+
+func TestSiteField(t *testing.T) {
+	c, err := ParseFiles(File{Name: "base.yaml", Data: []byte(`
+sites: [{ key: acme, hosts: [acme.test], dashboards: [] }]
+`)}, File{Name: "editor.yaml", Data: []byte(`
+endpoints: [{ key: a, site: acme, url: "https://a", conditions: ["[STATUS] == 200"] }]
+dashboards: [{ key: main, site: acme, sections: [{ endpoints: [a] }] }]
+`)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Endpoints[0].Site != "acme" || !slices.Equal(c.SiteByKey("acme").Dashboards, []string{"main"}) {
+		t.Errorf("endpoint site %q, site dashboards %v", c.Endpoints[0].Site, c.SiteByKey("acme").Dashboards)
+	}
+
+	_, err = Parse([]byte(`
+sites:
+  - key: acme
+    dashboards: ["*"]
+    endpoints: [{ key: a, site: other, url: "https://a", conditions: ["[STATUS] == 200"] }]
+`))
+	if err == nil || !strings.Contains(err.Error(), `site is "other", but it's nested under site acme`) {
+		t.Errorf("conflicting site: %v", err)
+	}
+	_, err = Parse([]byte(`
+endpoints: [{ key: a, site: nope, url: "https://a", conditions: ["[STATUS] == 200"] }]
+`))
+	if err == nil || !strings.Contains(err.Error(), `unknown site "nope"`) {
+		t.Errorf("unknown site: %v", err)
+	}
+}

@@ -3,11 +3,21 @@ import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Source } from "@seer/protos/admin"
 import { adminClient } from "@/lib/api"
-import { configBase, maintenanceHref, newWindowHref, requireEditor, unlessDeleted, windowHref } from "@/lib/editor"
+import {
+  configBase,
+  gitMode,
+  maintenanceHref,
+  newWindowHref,
+  proposedNotice,
+  requireEditor,
+  unlessDeleted,
+  windowHref,
+} from "@/lib/editor"
+import { rowOrigin } from "@/lib/row-origin"
 import { describeSchedule, windowState } from "@/lib/maintenance-form"
 import { ConfigNav } from "../ConfigNav"
+import { GitBanner } from "../GitBanner"
 import { NotEditor } from "../NotEditor"
 import { WindowTable } from "./WindowTable"
 
@@ -24,7 +34,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
   const viewer = await requireEditor(maintenanceHref(base))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const { windows: items } = await api.listMaintenanceWindows({})
+  const [{ windows: items }, git] = await Promise.all([api.listMaintenanceWindows({}), gitMode(viewer)])
   // There are only ever a few windows, so each is fetched for its schedule.
   const windows = (await Promise.all(items.map((w) => unlessDeleted(api.getMaintenanceWindow({ key: w.key }))))).filter(
     (w) => w !== undefined,
@@ -35,6 +45,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
   return (
     <div className="seer-config grid gap-6">
       <ConfigNav base={base} active="maintenance" />
+      <GitBanner git={git} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Maintenance</h1>
@@ -57,7 +68,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
         <EmptyState>No maintenance windows.</EmptyState>
       ) : (
         <WindowTable
-          rows={windows.flatMap(({ window: w, source }) =>
+          rows={windows.flatMap(({ window: w, source, repo }) =>
             w
               ? [
                   {
@@ -68,7 +79,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
                     schedule: describeSchedule(w),
                     endpoints: w.endpointKeys.length,
                     state: windowState(w, now),
-                    editable: source === Source.API,
+                    origin: rowOrigin(source, repo),
                   },
                 ]
               : [],
@@ -80,6 +91,8 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
 }
 
 function noticeFor(q: Record<string, string | string[] | undefined>): string | null {
+  const proposed = proposedNotice(q)
+  if (proposed) return proposed
   const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : null)
   const saved = one(q.saved)
   if (saved) return `Saved ${saved}. Every replica applies it within a few seconds.`

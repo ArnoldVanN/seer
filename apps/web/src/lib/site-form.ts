@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type Site, SiteSchema, SiteUISchema } from "@seer/protos/admin"
+import { type Site, SiteSchema, SiteUISchema } from "@seer/protos/sites"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { keyField, lines, linksField, linksToText, parseLinks, REQUIRED } from "./form-fields"

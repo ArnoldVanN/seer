@@ -1,6 +1,7 @@
 // Package config loads seer's YAML config, from one file or several merged
 // into one. ${VAR} references are expanded from the environment before
-// parsing, so secrets can stay out of the files.
+// parsing, so secrets can stay out of the files. ${secret:NAME} references
+// stay, for the secrets store to resolve when the value is used.
 package config
 
 import (
@@ -24,17 +25,24 @@ import (
 )
 
 type Config struct {
-	Storage Storage `yaml:"storage"`
-	Server  Server  `yaml:"server"`
-	UI      UI      `yaml:"ui"`
+	Storage Storage `yaml:"storage,omitempty"`
+	Server  Server  `yaml:"server,omitempty"`
+	UI      UI      `yaml:"ui,omitempty"`
 	// The mail server email alert targets send through.
-	SMTP         *SMTP         `yaml:"smtp"`
-	AlertTargets []AlertTarget `yaml:"alertTargets"`
-	Sites        []Site        `yaml:"sites"`
-	Dashboards   []Dashboard   `yaml:"dashboards"`
-	Endpoints    []Endpoint    `yaml:"endpoints"`
+	SMTP         *SMTP         `yaml:"smtp,omitempty"`
+	AlertTargets []AlertTarget `yaml:"alertTargets,omitempty"`
+	Sites        []Site        `yaml:"sites,omitempty"`
+	Dashboards   []Dashboard   `yaml:"dashboards,omitempty"`
+	Endpoints    []Endpoint    `yaml:"endpoints,omitempty"`
 	// Planned windows during which endpoints don't count downtime or alert.
-	Maintenance []Maintenance `yaml:"maintenance"`
+	Maintenance []Maintenance `yaml:"maintenance,omitempty"`
+	GitOps      *GitOps       `yaml:"gitops,omitempty"`
+
+	// The files the config was parsed from, before env expansion.
+	Files []File `yaml:"-"`
+	// Where definitions from somewhere other than Files come from, by
+	// OriginKey. Config sync stores it with each row.
+	Origin map[string]string `yaml:"-"`
 
 	// Hash of the definitions config sync writes to the DB.
 	Hash string `yaml:"-"`
@@ -46,78 +54,80 @@ type Config struct {
 }
 
 type Storage struct {
-	Type      string    `yaml:"type"`
-	DSN       string    `yaml:"dsn"`
-	Retention Retention `yaml:"retention"`
+	Type      string    `yaml:"type,omitempty"`
+	DSN       string    `yaml:"dsn,omitempty"`
+	Retention Retention `yaml:"retention,omitempty"`
 }
 
 // Retention is how long each tier is kept. Zero means forever.
 type Retention struct {
-	Raw      Duration `yaml:"raw"`
-	Rollup5m Duration `yaml:"rollup5m"`
-	Rollup1h Duration `yaml:"rollup1h"`
-	Rollup1d Duration `yaml:"rollup1d"`
+	Raw      Duration `yaml:"raw,omitempty"`
+	Rollup5m Duration `yaml:"rollup5m,omitempty"`
+	Rollup1h Duration `yaml:"rollup1h,omitempty"`
+	Rollup1d Duration `yaml:"rollup1d,omitempty"`
 }
 
 type Server struct {
-	PublicPort  int `yaml:"publicPort"`
-	PrivatePort int `yaml:"privatePort"`
-	OpsPort     int `yaml:"opsPort"`
+	PublicPort  int `yaml:"publicPort,omitempty"`
+	PrivatePort int `yaml:"privatePort,omitempty"`
+	OpsPort     int `yaml:"opsPort,omitempty"`
 	// Origins allowed to call the public port from a browser. Empty allows any,
 	// which is fine since the public port only serves public data.
-	CORSOrigins []string `yaml:"corsOrigins"`
+	CORSOrigins []string `yaml:"corsOrigins,omitempty"`
 	// Shared HS256 secret the web app signs private-port tokens with.
-	InternalJWTSecret string `yaml:"internalJwtSecret"`
+	InternalJWTSecret string `yaml:"internalJwtSecret,omitempty"`
 	// Bearer tokens for the admin API on the private port. SEER_ADMIN_API_KEY
 	// adds one more. Empty disables the admin API.
-	AdminAPIKeys []string `yaml:"adminApiKeys"`
+	AdminAPIKeys []string `yaml:"adminApiKeys,omitempty"`
 }
 
 type UI struct {
-	Title       string `yaml:"title" json:"title,omitempty"`
-	Description string `yaml:"description" json:"description,omitempty"`
+	Title       string `yaml:"title,omitempty" json:"title,omitempty"`
+	Description string `yaml:"description,omitempty" json:"description,omitempty"`
 	// Logo URL. Empty uses the Seer logo; "none" hides it.
-	Logo string `yaml:"logo" json:"logo,omitempty"`
+	Logo string `yaml:"logo,omitempty" json:"logo,omitempty"`
 	// Dark-mode logo URL. Empty uses Logo.
-	LogoDark string `yaml:"logoDark" json:"logoDark,omitempty"`
+	LogoDark string `yaml:"logoDark,omitempty" json:"logoDark,omitempty"`
 	// Where the logo links to, e.g. the main site. Empty links to the status page.
-	HomeURL       string `yaml:"homeUrl" json:"homeUrl,omitempty"`
-	Favicon       string `yaml:"favicon" json:"favicon,omitempty"`
-	CustomCSS     string `yaml:"customCss" json:"customCss,omitempty"`
-	CustomCSSFile string `yaml:"customCssFile" json:"-"`
+	HomeURL       string `yaml:"homeUrl,omitempty" json:"homeUrl,omitempty"`
+	Favicon       string `yaml:"favicon,omitempty" json:"favicon,omitempty"`
+	CustomCSS     string `yaml:"customCss,omitempty" json:"customCss,omitempty"`
+	CustomCSSFile string `yaml:"customCssFile,omitempty" json:"-"`
 	// Footer text and links, shown above the "Powered by Seer" credit.
-	Footer      string `yaml:"footer" json:"footer,omitempty"`
-	FooterLinks []Link `yaml:"footerLinks" json:"footerLinks,omitempty"`
+	Footer      string `yaml:"footer,omitempty" json:"footer,omitempty"`
+	FooterLinks []Link `yaml:"footerLinks,omitempty" json:"footerLinks,omitempty"`
 	// Pointer so a site can turn the credit back on.
-	HidePoweredBy *bool `yaml:"hidePoweredBy" json:"hidePoweredBy,omitempty"`
+	HidePoweredBy *bool `yaml:"hidePoweredBy,omitempty" json:"hidePoweredBy,omitempty"`
 }
 
 type SMTP struct {
-	Host string `yaml:"host"`
+	Host string `yaml:"host,omitempty"`
 	// 465 uses implicit TLS. Any other port upgrades with STARTTLS, which
 	// must be offered unless the host is local or AllowPlaintext is set.
-	Port           int    `yaml:"port"`
-	Username       string `yaml:"username"`
-	Password       string `yaml:"password"`
-	From           string `yaml:"from"`
-	AllowPlaintext bool   `yaml:"allowPlaintext"`
+	Port           int    `yaml:"port,omitempty"`
+	Username       string `yaml:"username,omitempty"`
+	Password       string `yaml:"password,omitempty"`
+	From           string `yaml:"from,omitempty"`
+	AllowPlaintext bool   `yaml:"allowPlaintext,omitempty"`
 }
 
 // AlertTarget is a named place to send alerts. Top-level targets are global,
 // and any endpoint's alerts can name them. A site's targets are only for
 // that site's endpoints.
 type AlertTarget struct {
-	Key  string `yaml:"key" json:"key"`
-	Type string `yaml:"type" json:"type"`
+	Key  string `yaml:"key,omitempty" json:"key"`
+	Type string `yaml:"type,omitempty" json:"type"`
 	// Webhook URL, or a Slack or Discord incoming webhook URL.
-	URL     string            `yaml:"url" json:"url,omitempty"`
-	Method  string            `yaml:"method" json:"method,omitempty"`
-	Headers map[string]string `yaml:"headers" json:"headers,omitempty"`
+	URL     string            `yaml:"url,omitempty" json:"url,omitempty"`
+	Method  string            `yaml:"method,omitempty" json:"method,omitempty"`
+	Headers map[string]string `yaml:"headers,omitempty" json:"headers,omitempty"`
 	// Email recipients, sent to through the smtp server.
-	To []string `yaml:"to" json:"to,omitempty"`
+	To []string `yaml:"to,omitempty" json:"to,omitempty"`
 
-	// Key of the site that defines it, empty at the top level.
-	Site string `yaml:"-" json:"-"`
+	// Key of the site that owns it, empty for none. Set by nesting it under
+	// the site, or with site on a top-level definition, so another file can
+	// add to a site.
+	Site string `yaml:"site,omitempty" json:"-"`
 }
 
 // TargetTypes are the types an alert target can have.
@@ -136,7 +146,8 @@ func (t AlertTarget) Validate(where string, smtp *SMTP) []error {
 	}
 	switch t.Type {
 	case "webhook", "slack", "discord":
-		if u, err := url.Parse(t.URL); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		// A secret's value is only known when the alert is sent.
+		if u, err := url.Parse(t.URL); !HasSecretRef(t.URL) && (err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "") {
 			errs = append(errs, fmt.Errorf("%s: url must be an http(s) URL", where))
 		}
 		if len(t.To) > 0 {
@@ -189,34 +200,36 @@ func validToken(s string) bool {
 }
 
 type Link struct {
-	Name string `yaml:"name" json:"name"`
-	URL  string `yaml:"url" json:"url"`
+	Name string `yaml:"name,omitempty" json:"name"`
+	URL  string `yaml:"url,omitempty" json:"url"`
 }
 
 // Section is a titled part of a dashboard: its endpoints, in order.
 type Section struct {
-	Title     string   `yaml:"title" json:"title,omitempty"`
-	Endpoints []string `yaml:"endpoints" json:"endpoints"`
+	Title     string   `yaml:"title,omitempty" json:"title,omitempty"`
+	Endpoints []string `yaml:"endpoints,omitempty" json:"endpoints"`
 }
 
 type Dashboard struct {
-	Key           string    `yaml:"key" json:"key"`
-	Title         string    `yaml:"title" json:"title"`
-	Description   string    `yaml:"description" json:"description,omitempty"`
-	Visibility    string    `yaml:"visibility" json:"visibility"`
-	Sections      []Section `yaml:"sections" json:"sections"`
-	AllowedGroups []string  `yaml:"allowedGroups" json:"allowedGroups"`
+	Key           string    `yaml:"key,omitempty" json:"key"`
+	Title         string    `yaml:"title,omitempty" json:"title"`
+	Description   string    `yaml:"description,omitempty" json:"description,omitempty"`
+	Visibility    string    `yaml:"visibility,omitempty" json:"visibility"`
+	Sections      []Section `yaml:"sections,omitempty" json:"sections"`
+	AllowedGroups []string  `yaml:"allowedGroups,omitempty" json:"allowedGroups"`
 	// History range shown when the URL doesn't pick one: 24h, 7d, 30d, 90d or 1y.
-	DefaultRange string `yaml:"defaultRange" json:"defaultRange,omitempty"`
+	DefaultRange string `yaml:"defaultRange,omitempty" json:"defaultRange,omitempty"`
 	// CSS for this dashboard's page, after the site's.
-	CustomCSS     string `yaml:"customCss" json:"customCss,omitempty"`
-	CustomCSSFile string `yaml:"customCssFile" json:"customCssFile,omitempty"`
+	CustomCSS     string `yaml:"customCss,omitempty" json:"customCss,omitempty"`
+	CustomCSSFile string `yaml:"customCssFile,omitempty" json:"customCssFile,omitempty"`
 	// Left out of the dashboard list, so it gets no tab and is never the
 	// home page. Its page and its endpoints' badges still work.
-	Unlisted bool `yaml:"unlisted" json:"unlisted,omitempty"`
+	Unlisted bool `yaml:"unlisted,omitempty" json:"unlisted,omitempty"`
 
-	// Key of the site that defines it, empty at the top level.
-	Site string `yaml:"-" json:"-"`
+	// Key of the site that owns it, empty for none. Set by nesting it under
+	// the site, or with site on a top-level definition, so another file can
+	// add to a site.
+	Site string `yaml:"site,omitempty" json:"-"`
 	// Set on the dashboard made for a config without dashboards. It shows
 	// every enabled top-level endpoint, by name, instead of sections.
 	TopLevelEndpoints bool `yaml:"-" json:"topLevelEndpoints,omitempty"`
@@ -225,61 +238,63 @@ type Dashboard struct {
 func (c *Config) DashboardByKey(key string) *Dashboard { return c.dashboardIndex[key] }
 
 type Endpoint struct {
-	Key  string `yaml:"key" json:"key"`
-	Name string `yaml:"name" json:"name"`
+	Key  string `yaml:"key,omitempty" json:"key"`
+	Name string `yaml:"name,omitempty" json:"name"`
 	// Shown under the name on dashboards and on the endpoint's page.
-	Description string `yaml:"description" json:"description,omitempty"`
-	Links       []Link `yaml:"links" json:"links,omitempty"`
+	Description string `yaml:"description,omitempty" json:"description,omitempty"`
+	Links       []Link `yaml:"links,omitempty" json:"links,omitempty"`
 	// http, tcp, dns, icmp, ssh, tls, starttls, websocket, grpc or push.
 	// Inferred from URL when empty, or push when there's a token and no URL.
-	Type     string   `yaml:"type" json:"type"`
-	URL      string   `yaml:"url" json:"url"`
-	Interval Duration `yaml:"interval" json:"interval"`
-	Timeout  Duration `yaml:"timeout" json:"timeout"`
-	Enabled  *bool    `yaml:"enabled" json:"enabled,omitempty"`
+	Type     string   `yaml:"type,omitempty" json:"type"`
+	URL      string   `yaml:"url,omitempty" json:"url"`
+	Interval Duration `yaml:"interval,omitempty" json:"interval"`
+	Timeout  Duration `yaml:"timeout,omitempty" json:"timeout"`
+	Enabled  *bool    `yaml:"enabled,omitempty" json:"enabled,omitempty"`
 	// Stops checks but keeps it on dashboards and badges as paused.
-	Paused bool `yaml:"paused" json:"paused,omitempty"`
+	Paused bool `yaml:"paused,omitempty" json:"paused,omitempty"`
 
-	Method  string            `yaml:"method" json:"method,omitempty"`
-	Headers map[string]string `yaml:"headers" json:"headers,omitempty"`
-	Body    string            `yaml:"body" json:"body,omitempty"`
+	Method  string            `yaml:"method,omitempty" json:"method,omitempty"`
+	Headers map[string]string `yaml:"headers,omitempty" json:"headers,omitempty"`
+	Body    string            `yaml:"body,omitempty" json:"body,omitempty"`
 	// Skip TLS verification for self-signed internal services.
-	Insecure bool `yaml:"insecure" json:"insecure,omitempty"`
+	Insecure bool `yaml:"insecure,omitempty" json:"insecure,omitempty"`
 
-	DNS *DNSQuery `yaml:"dns" json:"dns,omitempty"`
+	DNS *DNSQuery `yaml:"dns,omitempty" json:"dns,omitempty"`
 
-	Client *ClientOptions `yaml:"client" json:"client,omitempty"`
+	Client *ClientOptions `yaml:"client,omitempty" json:"client,omitempty"`
 
 	// Push endpoints only. Token authenticates pings; Interval is how often
 	// one is expected, and Grace how late it may be before the endpoint
 	// counts as failed.
-	Token string   `yaml:"token" json:"token,omitempty"`
-	Grace Duration `yaml:"grace" json:"grace,omitempty"`
+	Token string   `yaml:"token,omitempty" json:"token,omitempty"`
+	Grace Duration `yaml:"grace,omitempty" json:"grace,omitempty"`
 
-	Conditions []string `yaml:"conditions" json:"conditions"`
+	Conditions []string `yaml:"conditions,omitempty" json:"conditions"`
 
 	// Consecutive results needed to flip the status.
-	FailureThreshold int `yaml:"failureThreshold" json:"failureThreshold"`
-	SuccessThreshold int `yaml:"successThreshold" json:"successThreshold"`
+	FailureThreshold int `yaml:"failureThreshold,omitempty" json:"failureThreshold"`
+	SuccessThreshold int `yaml:"successThreshold,omitempty" json:"successThreshold"`
 
-	Alerts []Alert `yaml:"alerts" json:"alerts,omitempty"`
+	Alerts []Alert `yaml:"alerts,omitempty" json:"alerts,omitempty"`
 
-	// Key of the site that defines it, empty at the top level.
-	Site string `yaml:"-" json:"-"`
+	// Key of the site that owns it, empty for none. Set by nesting it under
+	// the site, or with site on a top-level definition, so another file can
+	// add to a site.
+	Site string `yaml:"site,omitempty" json:"-"`
 }
 
 type DNSQuery struct {
-	Name string `yaml:"name" json:"name"`
-	Type string `yaml:"type" json:"type"`
+	Name string `yaml:"name,omitempty" json:"name"`
+	Type string `yaml:"type,omitempty" json:"type"`
 }
 
 type Alert struct {
 	// Key of the alert target to send to.
-	Target           string `yaml:"target" json:"target"`
-	FailureThreshold int    `yaml:"failureThreshold" json:"failureThreshold"`
-	SuccessThreshold int    `yaml:"successThreshold" json:"successThreshold"`
-	SendOnResolved   *bool  `yaml:"sendOnResolved" json:"sendOnResolved,omitempty"`
-	Description      string `yaml:"description" json:"description,omitempty"`
+	Target           string `yaml:"target,omitempty" json:"target"`
+	FailureThreshold int    `yaml:"failureThreshold,omitempty" json:"failureThreshold"`
+	SuccessThreshold int    `yaml:"successThreshold,omitempty" json:"successThreshold"`
+	SendOnResolved   *bool  `yaml:"sendOnResolved,omitempty" json:"sendOnResolved,omitempty"`
+	Description      string `yaml:"description,omitempty" json:"description,omitempty"`
 }
 
 func (e Endpoint) IsEnabled() bool { return e.Enabled == nil || *e.Enabled }
@@ -300,6 +315,8 @@ func (d *Duration) UnmarshalYAML(n *yaml.Node) error {
 	*d = Duration(v)
 	return nil
 }
+
+func (d Duration) MarshalYAML() (any, error) { return formatDuration(time.Duration(d)), nil }
 
 func (d Duration) MarshalJSON() ([]byte, error) {
 	return []byte(`"` + time.Duration(d).String() + `"`), nil
@@ -340,8 +357,13 @@ var Ranges = []string{"24h", "7d", "30d", "90d", "1y"}
 // Parse parses one config file's contents.
 func Parse(raw []byte) (*Config, error) { return ParseFiles(File{Data: raw}) }
 
+// implicit is what the config files get implicitly and keep when a
+// repository's file adds sites or dashboards, as they do when the editor
+// adds some.
+type implicit struct{ site, dashboard bool }
+
 // parse takes the config after env expansion and any merge.
-func parse(expanded []byte) (*Config, error) {
+func parse(expanded []byte, keep implicit) (*Config, error) {
 	var c Config
 	dec := yaml.NewDecoder(bytes.NewReader(expanded))
 	dec.KnownFields(true)
@@ -350,8 +372,10 @@ func parse(expanded []byte) (*Config, error) {
 	}
 	c.Raw = expanded
 
-	c.flattenSites()
-	c.applyDefaults()
+	if errs := c.flattenSites(); len(errs) > 0 {
+		return nil, errors.Join(errs...)
+	}
+	c.applyDefaults(keep)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
@@ -372,10 +396,11 @@ func parse(expanded []byte) (*Config, error) {
 	return &c, nil
 }
 
-func (c *Config) applyDefaults() {
+func (c *Config) applyDefaults(keep implicit) {
 	if c.Storage.Type == "" {
 		c.Storage.Type = "postgres"
 	}
+	c.GitOps.applyDefaults()
 	if m := c.SMTP; m != nil && m.Port == 0 {
 		m.Port = 587
 	}
@@ -426,13 +451,13 @@ func (c *Config) applyDefaults() {
 	// With no dashboards configured, every top-level endpoint goes on one
 	// public page, which is what a Gatus user would expect. That includes
 	// endpoints made in the editor later, so it lists none by key.
-	if len(c.Dashboards) == 0 {
-		c.Dashboards = []Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", TopLevelEndpoints: true}}
+	if len(c.Dashboards) == 0 || keep.dashboard {
+		c.Dashboards = append([]Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", TopLevelEndpoints: true}}, c.Dashboards...)
 	}
 	for i := range c.Dashboards {
 		c.Dashboards[i].ApplyDefaults()
 	}
-	c.applySiteDefaults()
+	c.applySiteDefaults(keep.site)
 }
 
 // ApplyDefaults fills in what an endpoint's definition may leave out.
@@ -440,7 +465,9 @@ func (e *Endpoint) ApplyDefaults() {
 	if e.Name == "" {
 		e.Name = e.Key
 	}
-	if e.Type == "" {
+	// A URL that starts with a reference hides its scheme until the check
+	// runs, so its type has to be set. Validate reports it.
+	if e.Type == "" && !strings.HasPrefix(e.URL, "${secret:") {
 		if e.URL == "" && e.Token != "" {
 			e.Type = "push"
 		} else {
@@ -539,6 +566,7 @@ func (c *Config) validate() error {
 	}
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
 	errs = append(errs, c.SMTP.validate()...)
+	errs = append(errs, c.GitOps.validate()...)
 	errs = append(errs, c.validateTargets()...)
 
 	dkeys := map[string]bool{}
@@ -600,22 +628,18 @@ func (e Endpoint) Validate(where string) []error {
 	}
 	switch e.Type {
 	case "http", "tcp", "icmp", "push", "ssh":
-	case "tls", "starttls":
-		if u, err := url.Parse(e.URL); err != nil || u.Port() == "" {
-			errs = append(errs, fmt.Errorf("%s: %s endpoints need a url with a port, like %s://host:465", where, e.Type, e.Type))
+	case "tls", "starttls", "websocket", "grpc":
+		if HasSecretRef(e.URL) {
+			// A secret's value is only known when the check runs.
+			break
 		}
-	case "websocket":
-		if !strings.HasPrefix(e.URL, "ws://") && !strings.HasPrefix(e.URL, "wss://") {
-			errs = append(errs, fmt.Errorf("%s: websocket endpoints need a ws:// or wss:// url", where))
-		}
-	case "grpc":
-		if u, err := url.Parse(e.URL); err != nil || (u.Scheme != "grpc" && u.Scheme != "grpcs") || u.Port() == "" {
-			errs = append(errs, fmt.Errorf("%s: grpc endpoints need a grpc:// or grpcs:// url with a port", where))
-		}
+		errs = append(errs, e.validateURL(where)...)
 	case "dns":
 		if e.DNS == nil || e.DNS.Name == "" {
 			errs = append(errs, fmt.Errorf("%s: dns.name is required for dns endpoints", where))
 		}
+	case "":
+		errs = append(errs, fmt.Errorf("%s: type is required when the url starts with a ${secret:NAME} reference", where))
 	default:
 		errs = append(errs, fmt.Errorf("%s: unknown type %q", where, e.Type))
 	}
@@ -632,6 +656,25 @@ func (e Endpoint) Validate(where string) []error {
 		}
 	}
 	errs = append(errs, ValidateLinks(where+": links", e.Links)...)
+	return errs
+}
+
+func (e Endpoint) validateURL(where string) []error {
+	var errs []error
+	switch e.Type {
+	case "tls", "starttls":
+		if u, err := url.Parse(e.URL); err != nil || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: %s endpoints need a url with a port, like %s://host:465", where, e.Type, e.Type))
+		}
+	case "websocket":
+		if !strings.HasPrefix(e.URL, "ws://") && !strings.HasPrefix(e.URL, "wss://") {
+			errs = append(errs, fmt.Errorf("%s: websocket endpoints need a ws:// or wss:// url", where))
+		}
+	case "grpc":
+		if u, err := url.Parse(e.URL); err != nil || (u.Scheme != "grpc" && u.Scheme != "grpcs") || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: grpc endpoints need a grpc:// or grpcs:// url with a port", where))
+		}
+	}
 	return errs
 }
 
@@ -663,6 +706,30 @@ func (d Dashboard) Validate(where string) []error {
 	return errs
 }
 
+// Kind is a type of definition.
+type Kind string
+
+const (
+	KindSite        Kind = "site"
+	KindDashboard   Kind = "dashboard"
+	KindEndpoint    Kind = "endpoint"
+	KindMaintenance Kind = "maintenance window"
+	KindAlertTarget Kind = "alert target"
+)
+
+func OriginKey(kind Kind, key string) string { return string(kind) + "/" + key }
+
+// SetOrigin sets Origin and updates Hash, since config sync stores it.
+func (c *Config) SetOrigin(o map[string]string) error {
+	c.Origin = o
+	h, err := c.definitionHash()
+	c.Hash = h
+	return err
+}
+
+// OriginOf returns where the definition comes from, empty for Files.
+func (c *Config) OriginOf(kind Kind, key string) string { return c.Origin[OriginKey(kind, key)] }
+
 // MinAdminKey keeps admin API keys out of guessing range.
 const MinAdminKey = 32
 
@@ -671,7 +738,8 @@ const MinPushToken = 16
 
 func (e Endpoint) validatePush(where string) []error {
 	var errs []error
-	if len(e.Token) < MinPushToken {
+	// A secret token is checked when a ping is verified.
+	if len(e.Token) < MinPushToken && !HasSecretRef(e.Token) {
 		errs = append(errs, fmt.Errorf("%s: push endpoints need a token of at least %d characters; generate one with `openssl rand -hex 16`", where, MinPushToken))
 	}
 	if e.URL != "" {
@@ -782,7 +850,8 @@ func (c *Config) definitionHash() (string, error) {
 		E []owned[Endpoint]
 		M []owned[Maintenance] `yaml:",omitempty"`
 		T []owned[AlertTarget] `yaml:",omitempty"`
-	}{ss, ds, es, ms, ts})
+		O map[string]string    `yaml:",omitempty"`
+	}{ss, ds, es, ms, ts, c.Origin})
 	if err != nil {
 		return "", err
 	}

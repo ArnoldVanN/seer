@@ -1,0 +1,71 @@
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{.Repo}} · fake git host</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+  a { color: #0969da; }
+  pre { margin: 0; font: 13px/1.45 ui-monospace, monospace; }
+  .file { border: 1px solid #d0d7de; border-radius: 6px; margin: 1rem 0; overflow: auto; }
+  .file h3 { margin: 0; padding: .5rem .75rem; background: #f6f8fa; border-bottom: 1px solid #d0d7de; font: 600 13px ui-monospace, monospace; }
+  .add { background: #e6ffec; } .del { background: #ffebe9; }
+  .state { display: inline-block; padding: 0 .5rem; border-radius: 1rem; color: #fff; background: #1a7f37; }
+  .state.merged { background: #8250df; } .state.closed { background: #cf222e; }
+  button { font: inherit; padding: .3rem .9rem; border-radius: 6px; border: 1px solid #d0d7de; cursor: pointer; }
+  button.primary { background: #1f883d; color: #fff; border-color: #1f883d; }
+  textarea { width: 100%; min-height: 24rem; font: 13px/1.45 ui-monospace, monospace; }
+  form { display: inline; }
+  .note { color: #59636e; }
+</style>
+</head>
+<body>
+<p class="note"><a href="/">{{.Repo}}</a> on a fake git host for seer's dev setup. Nothing is kept on exit.</p>
+{{end}}
+
+{{define "state"}}{{if .Open}}<span class="state">Open</span>{{else if .Merged}}<span class="state merged">Merged</span>{{else}}<span class="state closed">Closed</span>{{end}}{{end}}
+
+{{define "home"}}{{template "head" .}}
+<h1>{{.Repo}}</h1>
+<h2>Pull requests</h2>
+{{range .PRs}}
+  <p>{{template "state" .}} <a href="/pull/{{.Number}}">#{{.Number}} Config changes from the seer editor</a> <span class="note">{{.Head}} into {{.Base}}</span></p>
+{{else}}
+  <p class="note">None yet. Propose a change in seer's config editor to open one.</p>
+{{end}}
+<h2>Files on main</h2>
+{{range .Files}}<p><a href="/edit?path={{.}}">{{.}}</a></p>{{end}}
+<p><a href="/edit">New file</a> <span class="note">Commits to main directly, as pushing to the repository would.</span></p>
+</body></html>
+{{end}}
+
+{{define "pull"}}{{template "head" .}}
+<h1>#{{.PR.Number}} Config changes from the seer editor</h1>
+<p>{{template "state" .PR}} {{.PR.Head}} into {{.PR.Base}}</p>
+{{if .PR.Open}}
+<p>
+  <form method="post" action="/pull/{{.PR.Number}}/merge"><button class="primary">Merge pull request</button></form>
+  <form method="post" action="/pull/{{.PR.Number}}/close"><button>Close</button></form>
+</p>
+<p class="note">Seer pulls main within a minute after the merge.</p>
+{{end}}
+{{range .Files}}
+<div class="file">
+  <h3>{{.Path}}</h3>
+  {{range .Lines}}<pre class="{{if eq .Op "+"}}add{{else if eq .Op "-"}}del{{end}}">{{.Op}} {{.Text}}</pre>{{end}}
+</div>
+{{else}}
+<p class="note">No changes.</p>
+{{end}}
+</body></html>
+{{end}}
+
+{{define "edit"}}{{template "head" .}}
+<h1>{{if .Path}}Edit {{.Path}}{{else}}New file{{end}}</h1>
+<form method="post" action="/edit" style="display:block">
+  {{if .Path}}<input type="hidden" name="path" value="{{.Path}}">{{else}}<p><label>Path <input name="path" placeholder="seer/editor.yaml"></label></p>{{end}}
+  <textarea name="contents">{{.Contents}}</textarea>
+  <p><button class="primary">Commit to main</button></p>
+</form>
+</body></html>
+{{end}}
