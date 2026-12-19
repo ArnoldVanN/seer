@@ -1,7 +1,7 @@
 import "server-only"
 import { Code, ConnectError } from "@connectrpc/connect"
 import { revalidatePath } from "next/cache"
-import { adminClient } from "./api"
+import { gitOpsClient, secretClient } from "./api"
 import { privateBase } from "./routing"
 import { canEditConfig } from "./roles"
 import { requireViewerWith, type Viewer, viewerWith } from "./session"
@@ -47,6 +47,8 @@ export const targetHref = (base: string, key: string) => `${targetsHref(base)}/$
 
 export const newTargetHref = (base: string) => `${targetsHref(base)}/${NEW}`
 
+export const secretsHref = (base: string) => `${base}/secrets`
+
 // The editor's sections, in the order the header menu and the config tabs
 // list them.
 export const CONFIG_SECTIONS = [
@@ -56,6 +58,7 @@ export const CONFIG_SECTIONS = [
   { id: "templates", label: "Check templates", href: templatesHref },
   { id: "maintenance", label: "Maintenance", href: maintenanceHref },
   { id: "targets", label: "Alert targets", href: targetsHref },
+  { id: "secrets", label: "Secrets", href: secretsHref },
 ] as const
 
 export type ConfigSection = (typeof CONFIG_SECTIONS)[number]["id"]
@@ -122,7 +125,7 @@ export type GitMode = {
 }
 
 export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
-  const g = await adminClient(viewer).getGitOps({})
+  const g = await gitOpsClient(viewer).getGitOps({})
   if (!g.enabled) return null
   return {
     repo: g.repo,
@@ -131,6 +134,12 @@ export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
     pullRequest: g.pullRequest && { number: g.pullRequest.number, url: g.pullRequest.url },
     error: g.error,
   }
+}
+
+// Whether seer has a secrets store, which SEER_SECRETS_KEY enables. With
+// one, the credentials pasted into a form are stored as secrets.
+export async function secretsEnabled(viewer: Viewer): Promise<boolean> {
+  return (await secretClient(viewer).listSecrets({})).enabled
 }
 
 // Where to redirect after a save or delete. A proposed change names its pull

@@ -124,8 +124,8 @@ func (d *Doc) encodeNew() ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// keys lists the definitions d holds, nested ones included, by kind.
-func (d *Doc) keys() map[config.Kind][]string {
+// Keys lists the definitions d holds, nested ones included, by kind.
+func (d *Doc) Keys() map[config.Kind][]string {
 	out := map[config.Kind][]string{}
 	add := func(k config.Kind, key string) { out[k] = append(out[k], key) }
 	endpoints, maintenance, targets := d.Endpoints, d.Maintenance, d.AlertTargets
@@ -242,4 +242,3 @@ func same(a, b *yaml.Node) bool {
 	}
 	return reflect.DeepEqual(x, y)
 }
-

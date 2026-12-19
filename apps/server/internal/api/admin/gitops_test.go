@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -26,8 +27,6 @@ import (
 func TestPropose(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	t.Setenv("SEER_TEST_PUSH", "0123456789abcdef0123")
-	t.Setenv("SEER_TEST_HOOK", "https://hooks.test/secret")
 	const path = "seer/editor.yaml"
 	gh := gitopstest.New(t, "acme/ops", nil)
 	cfg, err := config.Parse([]byte(`
@@ -44,17 +43,30 @@ endpoints:
 	d.Ent.Endpoint.Create().SetKey("api-made").SetName("x").SetType("push").SetIntervalSeconds(60).
 		SetSpec([]byte(`{}`)).SetSource(endpoint.SourceAPI).ExecX(ctx)
 
-	repo := gitops.New(d, cfg)
+	sec, err := secrets.New(d, strings.Repeat("k", 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sec.Set(ctx, "", "PUSH", "0123456789abcdef0123"); err != nil {
+		t.Fatal(err)
+	}
+	if err := sec.Set(ctx, "acme", "SITE_PUSH", "0123456789abcdef0123"); err != nil {
+		t.Fatal(err)
+	}
+	repo := gitops.New(d, cfg, sec)
 	mux := http.NewServeMux()
-	mux.Handle(adminv1connect.NewAdminServiceHandler(
-		&admin.Service{DB: d, GitOps: repo},
-		connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil, users.Editor)),
-	))
+	svc := &admin.Service{DB: d, GitOps: repo, Secrets: sec}
+	editors := connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil, users.Editor))
+	mux.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
+	mux.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
+	mux.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 	c := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(key))
+	secretClient := adminv1connect.NewSecretServiceClient(http.DefaultClient, srv.URL, bearer(key))
+	gitopsClient := adminv1connect.NewGitOpsServiceClient(http.DefaultClient, srv.URL, bearer(key))
 
-	st, err := c.GetGitOps(ctx, connect.NewRequest(&adminv1.GetGitOpsRequest{}))
+	st, err := gitopsClient.GetGitOps(ctx, connect.NewRequest(&adminv1.GetGitOpsRequest{}))
 	if err != nil || !st.Msg.Enabled || st.Msg.Repo != "acme/ops" || st.Msg.PullRequest != nil {
 		t.Fatalf("gitops before a change = %v, %v", st.Msg, err)
 	}
@@ -71,10 +83,11 @@ endpoints:
 		code connect.Code
 		msg  string
 	}{
-		"plain push token":   {&adminv1.Endpoint{Key: "cron", Type: "push", Token: "0123456789abcdef0123"}, connect.CodeInvalidArgument, "${VAR} reference"},
-		"unset variable":     {&adminv1.Endpoint{Key: "cron", Type: "push", Token: "${SEER_TEST_NOPE}"}, connect.CodeInvalidArgument, "isn't set"},
+		"short push token":   {&adminv1.Endpoint{Key: "cron", Type: "push", Token: "short"}, connect.CodeInvalidArgument, "at least 16"},
+		"unknown secret":     {&adminv1.Endpoint{Key: "cron", Type: "push", Token: "${secret:NOPE}"}, connect.CodeInvalidArgument, "isn't in the deployment's secrets"},
+		"site's secret":      {&adminv1.Endpoint{Key: "cron", Type: "push", Token: "${secret:SITE_PUSH}"}, connect.CodeInvalidArgument, "isn't in the deployment's secrets"},
 		"config file key":    {&adminv1.Endpoint{Key: "web", Url: "https://web.test", Conditions: []string{"[STATUS] == 200"}}, connect.CodeFailedPrecondition, "config file"},
-		"database key":       {&adminv1.Endpoint{Key: "api-made", Type: "push", Token: "${SEER_TEST_PUSH}"}, connect.CodeFailedPrecondition, "stored in the database"},
+		"database key":       {&adminv1.Endpoint{Key: "api-made", Type: "push", Token: "${secret:PUSH}"}, connect.CodeFailedPrecondition, "stored in the database"},
 		"unknown alert dest": {&adminv1.Endpoint{Key: "x", Url: "https://x.test", Conditions: []string{"[STATUS] == 200"}, Alerts: []*adminv1.Alert{{Target: "nope"}}}, connect.CodeInvalidArgument, "unknown alert target"},
 	} {
 		if _, err := putEndpoint(tc.ep); code(err) != tc.code || !strings.Contains(err.Error(), tc.msg) {
@@ -85,29 +98,57 @@ endpoints:
 		t.Fatalf("rejected changes opened %v", gh.Open())
 	}
 
-	_, err = c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Propose: true, Target: &adminv1.AlertTarget{
-		Key: "hook", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://hooks.test/plain"}},
-	}}))
-	if code(err) != connect.CodeInvalidArgument {
-		t.Errorf("target with a plain URL: %v, want invalid argument", err)
-	}
+	// A pasted URL is stored as a secret, and the file references it.
 	tg, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Propose: true, Target: &adminv1.AlertTarget{
-		Key: "hook", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "${SEER_TEST_HOOK}"}},
+		Key: "hook", Kind: &adminv1.AlertTarget_Webhook{Webhook: &adminv1.WebhookTarget{Url: "https://hooks.test/secret"}},
 	}}))
-	if err != nil || tg.Msg.ProposedIn.GetNumber() != 1 {
+	if err != nil || tg.Msg.ProposedIn.GetNumber() != 1 || tg.Msg.Target.GetWebhook().Url != "${secret:HOOK_URL}" {
 		t.Fatalf("target: %v, %v", tg, err)
+	}
+	if v, err := sec.Resolve(ctx, "", "${secret:HOOK_URL}"); err != nil || v != "https://hooks.test/secret" {
+		t.Errorf("stored URL = %q, %v", v, err)
 	}
 	// The pending target is usable by the next proposed change, and an empty
 	// token keeps the one in the file.
-	if _, err := putEndpoint(&adminv1.Endpoint{Key: "cron", Type: "push", Token: "${SEER_TEST_PUSH}", Alerts: []*adminv1.Alert{{Target: "hook"}}}); err != nil {
+	if _, err := putEndpoint(&adminv1.Endpoint{Key: "cron", Type: "push", Token: "fedcba9876543210fedc", Alerts: []*adminv1.Alert{{Target: "hook"}}}); err != nil {
 		t.Fatal(err)
 	}
 	res, err := putEndpoint(&adminv1.Endpoint{Key: "cron", Type: "push", Name: "Cron", Alerts: []*adminv1.Alert{{Target: "hook"}}})
-	if err != nil || res.ProposedIn.GetNumber() != 1 || res.Endpoint.Token != "${SEER_TEST_PUSH}" {
+	if err != nil || res.ProposedIn.GetNumber() != 1 || res.Endpoint.Token != "fedcba9876543210fedc" {
 		t.Fatalf("edit keeping the token: %v, %v", res, err)
 	}
+	// A new value goes to a new secret, so the applied file's reference
+	// keeps working until the merge.
+	if _, err := putEndpoint(&adminv1.Endpoint{Key: "cron", Type: "push", Name: "Cron", Token: "0000000000000000cafe", Alerts: []*adminv1.Alert{{Target: "hook"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := sec.Resolve(ctx, "", "${secret:CRON_TOKEN_2}"); err != nil || v != "0000000000000000cafe" {
+		t.Errorf("new token = %q, %v", v, err)
+	}
+	if v, err := sec.Resolve(ctx, "", "${secret:CRON_TOKEN}"); err != nil || v != "fedcba9876543210fedc" {
+		t.Errorf("previous token = %q, %v", v, err)
+	}
+	// An empty token on a new endpoint is generated and stored.
+	gen, err := putEndpoint(&adminv1.Endpoint{Key: "gen", Type: "push"})
+	if err != nil || len(gen.Endpoint.Token) < config.MinPushToken {
+		t.Fatalf("generated token: %v, %v", gen, err)
+	}
+	if v, err := sec.Resolve(ctx, "", "${secret:GEN_TOKEN}"); err != nil || v != gen.Endpoint.Token {
+		t.Errorf("stored generated token = %q, %v", v, err)
+	}
+	// The pull request's references count as uses, so its secrets can't be
+	// deleted before the merge.
+	if _, err := secretClient.DeleteSecret(ctx, connect.NewRequest(&adminv1.DeleteSecretRequest{Name: "GEN_TOKEN"})); code(err) != connect.CodeFailedPrecondition {
+		t.Errorf("deleting a secret the pull request references: %v", err)
+	}
+	// The response keeps references outside the token.
+	ref, err := putEndpoint(&adminv1.Endpoint{Key: "keyed", Url: "https://api.test/?key=${secret:PUSH}", Conditions: []string{"[STATUS] == 200"}})
+	if err != nil || ref.Endpoint.Url != "https://api.test/?key=${secret:PUSH}" {
+		t.Errorf("proposed url = %q, %v", ref.GetEndpoint().GetUrl(), err)
+	}
 	file := gh.File("seer/editor", path)
-	if !strings.Contains(file, "${SEER_TEST_HOOK}") || strings.Contains(file, "hooks.test/secret") || !strings.Contains(file, "name: Cron") {
+	if !strings.Contains(file, "${secret:HOOK_URL}") || !strings.Contains(file, "${secret:CRON_TOKEN_2}") || !strings.Contains(file, "${secret:GEN_TOKEN}") ||
+		strings.Contains(file, "hooks.test/secret") || strings.Contains(file, "cafe") || !strings.Contains(file, "name: Cron") {
 		t.Errorf("file:\n%s", file)
 	}
 
@@ -129,9 +170,9 @@ endpoints:
 		t.Fatal(err)
 	}
 	got, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "cron"}))
-	// Served from the file, so the token is the reference, not its value.
+	// The token is resolved, for the push URL.
 	if err != nil || got.Msg.Repo != "acme/ops" || got.Msg.Endpoint.Alerts[0].Target != "hook" || got.Msg.ProposedIn != nil ||
-		got.Msg.Endpoint.Token != "${SEER_TEST_PUSH}" {
+		got.Msg.Endpoint.Token != "0000000000000000cafe" {
 		t.Fatalf("merged endpoint = %v, %v", got, err)
 	}
 	if web, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "web"})); err != nil || web.Msg.Repo != "" {
@@ -153,12 +194,12 @@ endpoints:
 
 	// Creating takes a new key, as in the database.
 	_, err = c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, CreateOnly: true,
-		Endpoint: &adminv1.Endpoint{Key: "cron", Type: "push", Token: "${SEER_TEST_PUSH}"}}))
+		Endpoint: &adminv1.Endpoint{Key: "cron", Type: "push", Token: "${secret:PUSH}"}}))
 	if code(err) != connect.CodeAlreadyExists {
 		t.Errorf("creating a key the repository has: %v, want already exists", err)
 	}
 	if _, err := c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, CreateOnly: true,
-		Endpoint: &adminv1.Endpoint{Key: "fresh", Type: "push", Token: "${SEER_TEST_PUSH}"}})); err != nil {
+		Endpoint: &adminv1.Endpoint{Key: "fresh", Type: "push", Token: "${secret:PUSH}"}})); err != nil {
 		t.Errorf("creating a new key: %v", err)
 	}
 
@@ -169,7 +210,11 @@ endpoints:
 	}
 
 	plain := &admin.Service{DB: d}
-	if _, err := plain.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "${SEER_TEST_PUSH}"}})); code(err) != connect.CodeFailedPrecondition {
+	if _, err := plain.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "${secret:PUSH}"}})); code(err) != connect.CodeFailedPrecondition {
 		t.Errorf("propose without gitops: %v, want failed precondition", err)
+	}
+	keyless := &admin.Service{DB: d, GitOps: gitops.New(d, cfg, nil)}
+	if _, err := keyless.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "0123456789abcdef0123"}})); code(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "SEER_SECRETS_KEY") {
+		t.Errorf("pasted token without a secrets key: %v, want invalid argument", err)
 	}
 }

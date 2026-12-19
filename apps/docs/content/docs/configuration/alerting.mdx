@@ -22,11 +22,12 @@ endpoints:
         description: Paging the API team
 ```
 
-Keep webhook URLs and passwords in environment variables: `${VAR}`
-references are expanded when the file is read. Config sync stores targets in
-Postgres with their URLs and headers expanded, so anyone who can read the
-database or its backups can read them. The SMTP password stays out of the
-database.
+Keep webhook URLs out of the file as [secrets](/docs/configuration/secrets),
+referenced as `${secret:NAME}`, which seer stores encrypted and resolves when
+it sends an alert. Environment variables work too: `${VAR}` references are
+expanded when the file is read, and config sync stores targets in Postgres
+with their URLs and headers expanded, so anyone who can read the database or
+its backups can read them. The SMTP password stays out of the database.
 
 ## Global and site targets
 

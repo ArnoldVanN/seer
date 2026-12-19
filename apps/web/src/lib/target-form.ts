@@ -19,9 +19,8 @@ export const TARGET_TYPES: Option[] = [
 ]
 
 const HTTP_URL = /^https?:\/\/[^\s/]+\S*$/i
-// In git mode the URL is a ${VAR} reference to seer's environment, which the
-// API checks once expanded.
-const ENV_REF = /\$\{[A-Za-z_][A-Za-z0-9_]*\}/
+// A ${secret:NAME} reference, which the API checks once resolved.
+const SECRET_REF = /\$\{secret:[A-Za-z_][A-Za-z0-9_]*\}/
 const EMAIL = /^[^\s@]+@[^\s@]+$/
 // RFC 9110 token, which HTTP methods and header names must be.
 const TOKEN = /^[!#$%&'*+\-.^_`|~0-9a-z]+$/i
@@ -53,7 +52,7 @@ export const targetSchema = z
     const kept = f.storedType === f.type
     if (!f.url.trim()) {
       if (!kept) issue("url", REQUIRED)
-    } else if (!ENV_REF.test(f.url) && !HTTP_URL.test(f.url.trim())) issue("url", "Use an http:// or https:// URL")
+    } else if (!SECRET_REF.test(f.url) && !HTTP_URL.test(f.url.trim())) issue("url", "Use an http:// or https:// URL")
     if (f.type !== "webhook") return
     if (f.method.trim() && !TOKEN.test(f.method.trim())) issue("method", "Use an HTTP method, such as POST or PUT")
     let headers: Record<string, string>

@@ -20,6 +20,7 @@ import {
   type TargetOption,
   templateSchema,
 } from "@/lib/endpoint-form"
+import { secretHint } from "@/lib/form-fields"
 import { applyTemplate, type TemplateOption, urlExample } from "@/lib/template-form"
 import { NewSiteDialog } from "./sites/NewSiteDialog"
 import { saveEndpoint } from "./actions"
@@ -41,6 +42,8 @@ type Props = {
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
   propose?: boolean
+  // Seer has a secrets store.
+  secrets?: boolean
   // Every alert target. The alerts offer those the endpoint's site may use.
   targets: TargetOption[]
   // Keys of every site.
@@ -58,6 +61,7 @@ export function EndpointForm({
   existing = false,
   readOnly = false,
   propose = false,
+  secrets = false,
   targets,
   sites,
   template = false,
@@ -183,12 +187,11 @@ export function EndpointForm({
                 <TextField
                   name="token"
                   label="Token"
-                  optional={existing || !propose}
+                  optional
                   autoComplete="off"
                   hint={[
-                    existing ? "Empty keeps the current token." : !propose && "Empty generates one.",
-                    propose &&
-                      "In the repository, write it as ${VAR}, a variable in seer's environment that holds the token.",
+                    existing ? "Empty keeps the current token." : "Empty generates one.",
+                    secretHint("token", secrets, propose),
                   ]
                     .filter(Boolean)
                     .join(" ")}
@@ -201,7 +204,21 @@ export function EndpointForm({
           {REQUEST_TYPES.has(type) && (
             <Section title="Request">
               {type !== "websocket" && <TextField name="method" label="Method" />}
-              <TextField name="headers" label="Headers" optional wide multiline mono hint="One per line: Name: value" />
+              <TextField
+                name="headers"
+                label="Headers"
+                optional
+                wide
+                multiline
+                mono
+                hint={[
+                  "One per line: Name: value.",
+                  !template && propose && "Credential headers, such as Authorization, are stored as secrets, and the repository references them.",
+                  !template && !propose && secrets && "Credential headers, such as Authorization, are stored as encrypted secrets.",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              />
               <TextField
                 name="body"
                 label={type === "websocket" ? "Message" : "Body"}

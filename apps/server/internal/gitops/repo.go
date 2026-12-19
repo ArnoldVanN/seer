@@ -8,8 +8,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"regexp"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
@@ -36,24 +38,17 @@ type Content struct {
 func Effective(local []config.File, sources ...Content) (*config.Config, error) {
 	files := append([]config.File(nil), local...)
 	origin := map[string]string{}
-	own, err := config.ParseFiles(local...)
-	if err != nil {
-		return nil, err
-	}
 	for _, s := range sources {
 		doc, err := Decode(s.Data)
 		if err != nil {
 			return nil, fmt.Errorf("gitops %s: %w", s.Key, err)
 		}
-		if err := fitsImplicit(own, doc); err != nil {
-			return nil, fmt.Errorf("gitops %s: %w", s.Key, err)
-		}
-		for kind, keys := range doc.keys() {
+		for kind, keys := range doc.Keys() {
 			for _, k := range keys {
 				origin[config.OriginKey(kind, k)] = s.Key
 			}
 		}
-		files = append(files, config.File{Name: "gitops " + s.Key, Data: s.Data})
+		files = append(files, config.File{Name: "gitops " + s.Key, Data: s.Data, Repo: true})
 	}
 	cfg, err := config.ParseFiles(files...)
 	if err != nil {
@@ -63,21 +58,6 @@ func Effective(local []config.File, sources ...Content) (*config.Config, error) 
 		return nil, err
 	}
 	return cfg, nil
-}
-
-// fitsImplicit rejects a file that would replace what the config files get
-// implicitly. Without sites, the config files' dashboards are on one implicit
-// site answering every hostname, which a site from the repository would
-// replace. Without dashboards, their endpoints are on one implicit
-// dashboard, which a dashboard from the repository would replace.
-func fitsImplicit(own *config.Config, doc *Doc) error {
-	if len(doc.Sites) > 0 && len(own.Sites) == 1 && own.Sites[0].TopLevelDashboards {
-		return errors.New("the config files define no sites, so the repository can't add one. Define the sites in the config files first")
-	}
-	if len(doc.Dashboards) > 0 && len(own.Dashboards) == 1 && own.Dashboards[0].TopLevelEndpoints {
-		return errors.New("the config files define no dashboards, so the repository can't add one. Define a dashboard in the config files first")
-	}
-	return nil
 }
 
 // Build returns the config to sync: cfg with the last valid content of each
@@ -120,9 +100,10 @@ func sameSource(row *ent.GitSource, g *config.GitOps) bool {
 }
 
 type Repo struct {
-	cfg config.GitOps
-	gh  *github
-	db  *db.DB
+	cfg     config.GitOps
+	gh      *github
+	db      *db.DB
+	secrets *secrets.Store
 	// Seer's config files, which the repository's file must parse with.
 	local []config.File
 	// Keys the config files define, which only change there.
@@ -143,13 +124,14 @@ type pendingState struct {
 const pendingTTL = 5 * time.Second
 
 // New returns nil when cfg has no gitops section. cfg is the config as
-// loaded from the config files.
-func New(d *db.DB, cfg *config.Config) *Repo {
+// loaded from the config files. The file's ${secret:NAME} references must
+// be in sec, the deployment's secrets.
+func New(d *db.DB, cfg *config.Config, sec *secrets.Store) *Repo {
 	g := cfg.GitOps
 	if g == nil {
 		return nil
 	}
-	r := &Repo{cfg: *g, gh: newGitHub(g.APIURL, g.Repo, g.Token), db: d, local: cfg.Files, elsewhere: map[string]bool{}}
+	r := &Repo{cfg: *g, gh: newGitHub(g.APIURL, g.Repo, g.Token), db: d, secrets: sec, local: cfg.Files, elsewhere: map[string]bool{}}
 	for kind, keys := range configKeys(cfg) {
 		for _, k := range keys {
 			r.elsewhere[config.OriginKey(kind, k)] = true
@@ -208,8 +190,8 @@ func (r *Repo) Error(ctx context.Context) (string, error) {
 
 // Pending returns the open pull request and seer's file as the pull request
 // has it. Without a pull request, it's the file seer last applied, which
-// Postgres holds. Either way the file is as written, with its ${VAR}
-// references, unlike the definitions config sync stores.
+// Postgres holds. Either way the definitions are as written, without the
+// defaults config sync stores.
 func (r *Repo) Pending(ctx context.Context) (*PR, *Doc, error) {
 	r.pendingMu.Lock()
 	defer r.pendingMu.Unlock()
@@ -283,7 +265,7 @@ func (r *Repo) Pull(ctx context.Context) (bool, error) {
 		// Applying a missing file would remove everything it defined, so a
 		// moved or deleted file keeps the last one until the path is fixed.
 		invalid = fmt.Sprintf("%s isn't on %s. Seer keeps the last version it applied. To remove what it defines, empty the file instead", r.cfg.Path, r.cfg.Branch)
-	} else if err := r.Validate(data); err != nil {
+	} else if err := r.Validate(ctx, data); err != nil {
 		invalid = err.Error()
 		log.Warn().Err(err).Str("commit", head).Msg("gitops file at the branch's head is invalid, keeping the last valid one")
 	}
@@ -373,7 +355,7 @@ func (r *Repo) propose(ctx context.Context, message string, change Change) (*PR,
 	if bytes.Equal(out, data) {
 		return pr, nil
 	}
-	if err := r.Validate(out); err != nil {
+	if err := r.Validate(ctx, out); err != nil {
 		return nil, err
 	}
 	if err := r.gh.putFile(ctx, r.cfg.PRBranch, r.cfg.Path, message, out, sha); err != nil {
@@ -405,11 +387,18 @@ func (r *Repo) Read(ctx context.Context) (*Doc, error) {
 }
 
 // Validate checks that the file holds only definitions, that it parses
-// with seer's config files, and that the variables it references are set in
-// seer's environment.
-func (r *Repo) Validate(data []byte) error {
-	errs := Unset(string(data))
+// with seer's config files, and that the deployment has the secrets it
+// references. ${VAR} isn't expanded in a repository's file, since anyone
+// who can write to it could send seer's environment out in a URL.
+func (r *Repo) Validate(ctx context.Context, data []byte) error {
+	var errs []error
+	if names := envRefs(string(data)); len(names) > 0 {
+		errs = append(errs, fmt.Errorf("%s: the repository can't read seer's environment. Store the value as a secret in seer and reference it as ${secret:NAME}", strings.Join(names, ", ")))
+	}
 	if _, err := Effective(r.local, Content{Deployment, data}); err != nil {
+		errs = append(errs, err)
+	}
+	if err := r.secrets.Missing(ctx, "", string(data)); err != nil {
 		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
@@ -418,23 +407,9 @@ func (r *Repo) Validate(data []byte) error {
 	return nil
 }
 
-var envRef = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
+var envRef = regexp.MustCompile(`\$\{[A-Za-z_][A-Za-z0-9_]*\}`)
 
-// HasEnvRef reports whether s references a variable as ${NAME}.
-func HasEnvRef(s string) bool { return envRef.MatchString(s) }
-
-// Unset returns an error for each variable the values reference that isn't
-// set in seer's environment.
-func Unset(values ...string) []error {
-	var errs []error
-	seen := map[string]bool{}
-	for _, v := range values {
-		for _, m := range envRef.FindAllStringSubmatch(v, -1) {
-			if _, ok := os.LookupEnv(m[1]); !ok && !seen[m[1]] {
-				errs = append(errs, fmt.Errorf("${%s} isn't set in seer's environment", m[1]))
-			}
-			seen[m[1]] = true
-		}
-	}
-	return errs
+// envRefs returns the ${VAR} references in s, without repeats.
+func envRefs(s string) []string {
+	return slices.Compact(slices.Sorted(slices.Values(envRef.FindAllString(s, -1))))
 }

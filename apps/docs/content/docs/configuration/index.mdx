@@ -5,7 +5,9 @@ description: The seer.yaml file, storage, ports and page settings.
 
 The server reads its config from `-config`, or `SEER_CONFIG`, default
 `seer.yaml`. `${VAR}` references are expanded from the environment first.
-Unknown keys are rejected.
+`${secret:NAME}` references stay, for seer to resolve from its
+[secrets](/docs/configuration/secrets) when it uses the value. Unknown keys
+are rejected.
 
 ## Several files
 

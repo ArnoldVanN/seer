@@ -7,10 +7,17 @@ The config file suits what you manage by hand or through GitOps. When another
 service manages status pages from its own database, such as a platform that
 gives each customer a page, it creates them through the admin API instead.
 
-The admin API is two [ConnectRPC](https://connectrpc.com) services on the
-private port: `seer.admin.v1.AdminService` for config and
-`seer.admin.v1.UserService` for [users](#users). Both are disabled until you
-set an API key:
+The admin API is a set of [ConnectRPC](https://connectrpc.com) services on
+the private port, all in the `seer.admin.v1` package:
+
+| Service | |
+|---|---|
+| `AdminService` | Config: sites, dashboards, endpoints, alert targets, maintenance windows and check templates. |
+| `SecretService` | The [secrets](/docs/configuration/secrets) store. |
+| `GitOpsService` | The [GitOps](/docs/configuration/gitops) repository. |
+| `UserService` | [Users](#users). |
+
+They're all disabled until you set an API key:
 
 ```yaml
 server:
@@ -42,9 +49,10 @@ the API's row stays and config sync logs a warning.
 | `DeleteSite`, `DeleteDashboard`, `DeleteAlertTarget`, `DeleteMaintenanceWindow`, `DeleteCheckTemplate` | Remove. A missing key is not an error. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
 | `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type and site. |
-| `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. Config file push endpoints omit their token. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. |
+| `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. A push endpoint's token is resolved from its [secret](/docs/configuration/secrets), and a config file push endpoint omits a token written in plain text. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. `${secret:NAME}` references are returned as they are. |
 | `ListCheckTemplates`, `GetCheckTemplate` | Check templates in full. The list is sorted by name. |
-| `GetGitOps` | The [GitOps](/docs/configuration/gitops) repository, seer's open pull request, and why the file on the branch isn't applied, if it isn't. |
+| `ListSecrets`, `PutSecret`, `DeleteSecret` (`SecretService`) | The [secrets](/docs/configuration/secrets) store. The list omits the values and names the endpoints and alert targets that reference each secret. A referenced secret can't be deleted. A put or delete fails with `FAILED_PRECONDITION` without `SEER_SECRETS_KEY`. |
+| `GetGitOps` (`GitOpsService`) | The [GitOps](/docs/configuration/gitops) repository, seer's open pull request, and why the file on the branch isn't applied, if it isn't. |
 
 With `propose: true`, a put or delete is committed to seer's
 [GitOps](/docs/configuration/gitops) pull request instead, and the response
@@ -73,7 +81,7 @@ It's enabled whenever `server.internalJwtSecret` is set, for users with the
 editor or admin [role](/docs/authentication#roles-and-users). The admin
 account always has the admin role, and it grants roles to others. Signed in
 with a role, the header has a "Config" menu, and the web app calls
-`AdminService` for you without an API key. Each change is logged with who
+the admin API for you without an API key. Each change is logged with who
 made it. Signing out, the session expiring or losing the role revokes access.
 
 ## Users

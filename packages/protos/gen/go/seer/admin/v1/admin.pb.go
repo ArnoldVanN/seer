@@ -659,7 +659,9 @@ type Endpoint struct {
 	Insecure bool              `protobuf:"varint,13,opt,name=insecure,proto3" json:"insecure,omitempty"`
 	Dns      *DNSQuery         `protobuf:"bytes,14,opt,name=dns,proto3" json:"dns,omitempty"`
 	// Push endpoints only. Empty keeps the stored token, or generates one for
-	// a new endpoint; the response carries it.
+	// a new endpoint, and the response carries it. With SEER_SECRETS_KEY set,
+	// a token that isn't a ${secret:NAME} reference is stored as a secret,
+	// and the endpoint references it.
 	Token string `protobuf:"bytes,15,opt,name=token,proto3" json:"token,omitempty"`
 	// Push endpoints only: how late a ping may be. Defaults to half the
 	// interval, at most 5m.
@@ -4253,192 +4255,11 @@ func (x *GetMaintenanceWindowResponse) GetProposedIn() *PullRequest {
 	return nil
 }
 
-// A pull request in the GitOps repository.
-type PullRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Number        int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
-	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PullRequest) Reset() {
-	*x = PullRequest{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[67]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PullRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PullRequest) ProtoMessage() {}
-
-func (x *PullRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[67]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PullRequest.ProtoReflect.Descriptor instead.
-func (*PullRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{67}
-}
-
-func (x *PullRequest) GetNumber() int32 {
-	if x != nil {
-		return x.Number
-	}
-	return 0
-}
-
-func (x *PullRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-type GetGitOpsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetGitOpsRequest) Reset() {
-	*x = GetGitOpsRequest{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[68]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetGitOpsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetGitOpsRequest) ProtoMessage() {}
-
-func (x *GetGitOpsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[68]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetGitOpsRequest.ProtoReflect.Descriptor instead.
-func (*GetGitOpsRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{68}
-}
-
-type GetGitOpsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Without a gitops section in the config, the rest is empty.
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// owner/name.
-	Repo string `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// The file seer owns in the repository.
-	Path string `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	// The branch pull requests merge into.
-	Branch string `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
-	// Seer's open pull request. Unset until a change is proposed after the
-	// last one merged or closed.
-	PullRequest *PullRequest `protobuf:"bytes,5,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
-	// Why the file at the branch's head isn't applied. Seer keeps the last
-	// valid file meanwhile. Empty when the head is applied.
-	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetGitOpsResponse) Reset() {
-	*x = GetGitOpsResponse{}
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[69]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetGitOpsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetGitOpsResponse) ProtoMessage() {}
-
-func (x *GetGitOpsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_admin_proto_msgTypes[69]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetGitOpsResponse.ProtoReflect.Descriptor instead.
-func (*GetGitOpsResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_admin_proto_rawDescGZIP(), []int{69}
-}
-
-func (x *GetGitOpsResponse) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *GetGitOpsResponse) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *GetGitOpsResponse) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *GetGitOpsResponse) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *GetGitOpsResponse) GetPullRequest() *PullRequest {
-	if x != nil {
-		return x.PullRequest
-	}
-	return nil
-}
-
-func (x *GetGitOpsResponse) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
 var File_seer_admin_v1_admin_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\xed\x02\n" +
+	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1aseer/admin/v1/gitops.proto\x1a\x1bseer/common/v1/common.proto\"\xed\x02\n" +
 	"\x04Item\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
@@ -4745,23 +4566,12 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +
 	"\x04repo\x18\x03 \x01(\tR\x04repo\x12;\n" +
 	"\vproposed_in\x18\x04 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
-	"proposedIn\"7\n" +
-	"\vPullRequest\x12\x16\n" +
-	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\"\x12\n" +
-	"\x10GetGitOpsRequest\"\xc2\x01\n" +
-	"\x11GetGitOpsResponse\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x16\n" +
-	"\x06branch\x18\x04 \x01(\tR\x06branch\x12=\n" +
-	"\fpull_request\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\vpullRequest\x12\x14\n" +
-	"\x05error\x18\x06 \x01(\tR\x05error*C\n" +
+	"proposedIn*C\n" +
 	"\x06Source\x12\x16\n" +
 	"\x12SOURCE_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rSOURCE_CONFIG\x10\x01\x12\x0e\n" +
 	"\n" +
-	"SOURCE_API\x10\x022\xf0\x12\n" +
+	"SOURCE_API\x10\x022\xa0\x12\n" +
 	"\fAdminService\x12H\n" +
 	"\aPutSite\x12\x1d.seer.admin.v1.PutSiteRequest\x1a\x1e.seer.admin.v1.PutSiteResponse\x12Q\n" +
 	"\n" +
@@ -4783,8 +4593,7 @@ const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\x14PutMaintenanceWindow\x12*.seer.admin.v1.PutMaintenanceWindowRequest\x1a+.seer.admin.v1.PutMaintenanceWindowResponse\x12x\n" +
 	"\x17DeleteMaintenanceWindow\x12-.seer.admin.v1.DeleteMaintenanceWindowRequest\x1a..seer.admin.v1.DeleteMaintenanceWindowResponse\x12u\n" +
 	"\x16ListMaintenanceWindows\x12,.seer.admin.v1.ListMaintenanceWindowsRequest\x1a-.seer.admin.v1.ListMaintenanceWindowsResponse\x12o\n" +
-	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12N\n" +
-	"\tGetGitOps\x12\x1f.seer.admin.v1.GetGitOpsRequest\x1a .seer.admin.v1.GetGitOpsResponse\x12c\n" +
+	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12c\n" +
 	"\x10PutCheckTemplate\x12&.seer.admin.v1.PutCheckTemplateRequest\x1a'.seer.admin.v1.PutCheckTemplateResponse\x12l\n" +
 	"\x13DeleteCheckTemplate\x12).seer.admin.v1.DeleteCheckTemplateRequest\x1a*.seer.admin.v1.DeleteCheckTemplateResponse\x12i\n" +
 	"\x12ListCheckTemplates\x12(.seer.admin.v1.ListCheckTemplatesRequest\x1a).seer.admin.v1.ListCheckTemplatesResponse\x12c\n" +
@@ -4805,7 +4614,7 @@ func file_seer_admin_v1_admin_proto_rawDescGZIP() []byte {
 }
 
 var file_seer_admin_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
+var file_seer_admin_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 69)
 var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(Source)(0),                             // 0: seer.admin.v1.Source
 	(*Item)(nil),                            // 1: seer.admin.v1.Item
@@ -4875,31 +4684,29 @@ var file_seer_admin_v1_admin_proto_goTypes = []any{
 	(*ListMaintenanceWindowsResponse)(nil),  // 65: seer.admin.v1.ListMaintenanceWindowsResponse
 	(*GetMaintenanceWindowRequest)(nil),     // 66: seer.admin.v1.GetMaintenanceWindowRequest
 	(*GetMaintenanceWindowResponse)(nil),    // 67: seer.admin.v1.GetMaintenanceWindowResponse
-	(*PullRequest)(nil),                     // 68: seer.admin.v1.PullRequest
-	(*GetGitOpsRequest)(nil),                // 69: seer.admin.v1.GetGitOpsRequest
-	(*GetGitOpsResponse)(nil),               // 70: seer.admin.v1.GetGitOpsResponse
-	nil,                                     // 71: seer.admin.v1.Endpoint.HeadersEntry
-	nil,                                     // 72: seer.admin.v1.WebhookTarget.HeadersEntry
-	(v1.Visibility)(0),                      // 73: seer.common.v1.Visibility
-	(*v1.Link)(nil),                         // 74: seer.common.v1.Link
-	(v1.HistoryRange)(0),                    // 75: seer.common.v1.HistoryRange
-	(*durationpb.Duration)(nil),             // 76: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),           // 77: google.protobuf.Timestamp
+	nil,                                     // 68: seer.admin.v1.Endpoint.HeadersEntry
+	nil,                                     // 69: seer.admin.v1.WebhookTarget.HeadersEntry
+	(v1.Visibility)(0),                      // 70: seer.common.v1.Visibility
+	(*v1.Link)(nil),                         // 71: seer.common.v1.Link
+	(v1.HistoryRange)(0),                    // 72: seer.common.v1.HistoryRange
+	(*durationpb.Duration)(nil),             // 73: google.protobuf.Duration
+	(*PullRequest)(nil),                     // 74: seer.admin.v1.PullRequest
+	(*timestamppb.Timestamp)(nil),           // 75: google.protobuf.Timestamp
 }
 var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	0,  // 0: seer.admin.v1.Item.source:type_name -> seer.admin.v1.Source
-	73, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
+	70, // 1: seer.admin.v1.Item.visibility:type_name -> seer.common.v1.Visibility
 	3,  // 2: seer.admin.v1.Site.ui:type_name -> seer.admin.v1.SiteUI
-	74, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
-	73, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
+	71, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
+	70, // 4: seer.admin.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
 	4,  // 5: seer.admin.v1.Dashboard.sections:type_name -> seer.admin.v1.DashboardSection
-	75, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
-	74, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	76, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
-	76, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
-	71, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
+	72, // 6: seer.admin.v1.Dashboard.default_range:type_name -> seer.common.v1.HistoryRange
+	71, // 7: seer.admin.v1.Endpoint.links:type_name -> seer.common.v1.Link
+	73, // 8: seer.admin.v1.Endpoint.interval:type_name -> google.protobuf.Duration
+	73, // 9: seer.admin.v1.Endpoint.timeout:type_name -> google.protobuf.Duration
+	68, // 10: seer.admin.v1.Endpoint.headers:type_name -> seer.admin.v1.Endpoint.HeadersEntry
 	10, // 11: seer.admin.v1.Endpoint.dns:type_name -> seer.admin.v1.DNSQuery
-	76, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
+	73, // 12: seer.admin.v1.Endpoint.grace:type_name -> google.protobuf.Duration
 	11, // 13: seer.admin.v1.Endpoint.alerts:type_name -> seer.admin.v1.Alert
 	7,  // 14: seer.admin.v1.Endpoint.client:type_name -> seer.admin.v1.ClientOptions
 	9,  // 15: seer.admin.v1.ClientOptions.tls:type_name -> seer.admin.v1.ClientTLS
@@ -4908,31 +4715,31 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	14, // 18: seer.admin.v1.AlertTarget.slack:type_name -> seer.admin.v1.ChatTarget
 	14, // 19: seer.admin.v1.AlertTarget.discord:type_name -> seer.admin.v1.ChatTarget
 	15, // 20: seer.admin.v1.AlertTarget.email:type_name -> seer.admin.v1.EmailTarget
-	72, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
+	69, // 21: seer.admin.v1.WebhookTarget.headers:type_name -> seer.admin.v1.WebhookTarget.HeadersEntry
 	2,  // 22: seer.admin.v1.PutSiteRequest.site:type_name -> seer.admin.v1.Site
 	2,  // 23: seer.admin.v1.PutSiteResponse.site:type_name -> seer.admin.v1.Site
-	68, // 24: seer.admin.v1.PutSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 25: seer.admin.v1.DeleteSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 24: seer.admin.v1.PutSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 25: seer.admin.v1.DeleteSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	1,  // 26: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
 	2,  // 27: seer.admin.v1.GetSiteResponse.site:type_name -> seer.admin.v1.Site
 	0,  // 28: seer.admin.v1.GetSiteResponse.source:type_name -> seer.admin.v1.Source
-	68, // 29: seer.admin.v1.GetSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 29: seer.admin.v1.GetSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	5,  // 30: seer.admin.v1.PutDashboardRequest.dashboard:type_name -> seer.admin.v1.Dashboard
 	5,  // 31: seer.admin.v1.PutDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
-	68, // 32: seer.admin.v1.PutDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 33: seer.admin.v1.DeleteDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 32: seer.admin.v1.PutDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 33: seer.admin.v1.DeleteDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	1,  // 34: seer.admin.v1.ListDashboardsResponse.dashboards:type_name -> seer.admin.v1.Item
 	5,  // 35: seer.admin.v1.GetDashboardResponse.dashboard:type_name -> seer.admin.v1.Dashboard
 	0,  // 36: seer.admin.v1.GetDashboardResponse.source:type_name -> seer.admin.v1.Source
-	68, // 37: seer.admin.v1.GetDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 37: seer.admin.v1.GetDashboardResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	6,  // 38: seer.admin.v1.PutEndpointRequest.endpoint:type_name -> seer.admin.v1.Endpoint
 	6,  // 39: seer.admin.v1.PutEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
-	68, // 40: seer.admin.v1.PutEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 41: seer.admin.v1.DeleteEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 40: seer.admin.v1.PutEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 41: seer.admin.v1.DeleteEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	1,  // 42: seer.admin.v1.ListEndpointsResponse.endpoints:type_name -> seer.admin.v1.Item
 	6,  // 43: seer.admin.v1.GetEndpointResponse.endpoint:type_name -> seer.admin.v1.Endpoint
 	0,  // 44: seer.admin.v1.GetEndpointResponse.source:type_name -> seer.admin.v1.Source
-	68, // 45: seer.admin.v1.GetEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 45: seer.admin.v1.GetEndpointResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	6,  // 46: seer.admin.v1.CheckTemplate.endpoint:type_name -> seer.admin.v1.Endpoint
 	40, // 47: seer.admin.v1.PutCheckTemplateRequest.template:type_name -> seer.admin.v1.CheckTemplate
 	40, // 48: seer.admin.v1.PutCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
@@ -4940,81 +4747,78 @@ var file_seer_admin_v1_admin_proto_depIdxs = []int32{
 	40, // 50: seer.admin.v1.GetCheckTemplateResponse.template:type_name -> seer.admin.v1.CheckTemplate
 	12, // 51: seer.admin.v1.PutAlertTargetRequest.target:type_name -> seer.admin.v1.AlertTarget
 	12, // 52: seer.admin.v1.PutAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
-	68, // 53: seer.admin.v1.PutAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 54: seer.admin.v1.DeleteAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 53: seer.admin.v1.PutAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 54: seer.admin.v1.DeleteAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	1,  // 55: seer.admin.v1.ListAlertTargetsResponse.targets:type_name -> seer.admin.v1.Item
 	12, // 56: seer.admin.v1.GetAlertTargetResponse.target:type_name -> seer.admin.v1.AlertTarget
 	0,  // 57: seer.admin.v1.GetAlertTargetResponse.source:type_name -> seer.admin.v1.Source
-	68, // 58: seer.admin.v1.GetAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 58: seer.admin.v1.GetAlertTargetResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	58, // 59: seer.admin.v1.MaintenanceWindow.once:type_name -> seer.admin.v1.OnceSchedule
 	59, // 60: seer.admin.v1.MaintenanceWindow.weekly:type_name -> seer.admin.v1.WeeklySchedule
-	77, // 61: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
-	77, // 62: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
-	76, // 63: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
+	75, // 61: seer.admin.v1.OnceSchedule.start:type_name -> google.protobuf.Timestamp
+	75, // 62: seer.admin.v1.OnceSchedule.end:type_name -> google.protobuf.Timestamp
+	73, // 63: seer.admin.v1.WeeklySchedule.duration:type_name -> google.protobuf.Duration
 	57, // 64: seer.admin.v1.PutMaintenanceWindowRequest.window:type_name -> seer.admin.v1.MaintenanceWindow
 	57, // 65: seer.admin.v1.PutMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
-	68, // 66: seer.admin.v1.PutMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 67: seer.admin.v1.DeleteMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 66: seer.admin.v1.PutMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	74, // 67: seer.admin.v1.DeleteMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
 	1,  // 68: seer.admin.v1.ListMaintenanceWindowsResponse.windows:type_name -> seer.admin.v1.Item
 	57, // 69: seer.admin.v1.GetMaintenanceWindowResponse.window:type_name -> seer.admin.v1.MaintenanceWindow
 	0,  // 70: seer.admin.v1.GetMaintenanceWindowResponse.source:type_name -> seer.admin.v1.Source
-	68, // 71: seer.admin.v1.GetMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	68, // 72: seer.admin.v1.GetGitOpsResponse.pull_request:type_name -> seer.admin.v1.PullRequest
-	16, // 73: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
-	18, // 74: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
-	20, // 75: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
-	22, // 76: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
-	24, // 77: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
-	26, // 78: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
-	28, // 79: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
-	30, // 80: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
-	32, // 81: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
-	34, // 82: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
-	36, // 83: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
-	38, // 84: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
-	49, // 85: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
-	51, // 86: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
-	53, // 87: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
-	55, // 88: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
-	60, // 89: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
-	62, // 90: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
-	64, // 91: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
-	66, // 92: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
-	69, // 93: seer.admin.v1.AdminService.GetGitOps:input_type -> seer.admin.v1.GetGitOpsRequest
-	41, // 94: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
-	43, // 95: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
-	45, // 96: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
-	47, // 97: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
-	17, // 98: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
-	19, // 99: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
-	21, // 100: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
-	23, // 101: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
-	25, // 102: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
-	27, // 103: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
-	29, // 104: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
-	31, // 105: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
-	33, // 106: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
-	35, // 107: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
-	37, // 108: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
-	39, // 109: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
-	50, // 110: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
-	52, // 111: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
-	54, // 112: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
-	56, // 113: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
-	61, // 114: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
-	63, // 115: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
-	65, // 116: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
-	67, // 117: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
-	70, // 118: seer.admin.v1.AdminService.GetGitOps:output_type -> seer.admin.v1.GetGitOpsResponse
-	42, // 119: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
-	44, // 120: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
-	46, // 121: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
-	48, // 122: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
-	98, // [98:123] is the sub-list for method output_type
-	73, // [73:98] is the sub-list for method input_type
-	73, // [73:73] is the sub-list for extension type_name
-	73, // [73:73] is the sub-list for extension extendee
-	0,  // [0:73] is the sub-list for field type_name
+	74, // 71: seer.admin.v1.GetMaintenanceWindowResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	16, // 72: seer.admin.v1.AdminService.PutSite:input_type -> seer.admin.v1.PutSiteRequest
+	18, // 73: seer.admin.v1.AdminService.DeleteSite:input_type -> seer.admin.v1.DeleteSiteRequest
+	20, // 74: seer.admin.v1.AdminService.ListSites:input_type -> seer.admin.v1.ListSitesRequest
+	22, // 75: seer.admin.v1.AdminService.GetSite:input_type -> seer.admin.v1.GetSiteRequest
+	24, // 76: seer.admin.v1.AdminService.PutDashboard:input_type -> seer.admin.v1.PutDashboardRequest
+	26, // 77: seer.admin.v1.AdminService.DeleteDashboard:input_type -> seer.admin.v1.DeleteDashboardRequest
+	28, // 78: seer.admin.v1.AdminService.ListDashboards:input_type -> seer.admin.v1.ListDashboardsRequest
+	30, // 79: seer.admin.v1.AdminService.GetDashboard:input_type -> seer.admin.v1.GetDashboardRequest
+	32, // 80: seer.admin.v1.AdminService.PutEndpoint:input_type -> seer.admin.v1.PutEndpointRequest
+	34, // 81: seer.admin.v1.AdminService.DeleteEndpoint:input_type -> seer.admin.v1.DeleteEndpointRequest
+	36, // 82: seer.admin.v1.AdminService.ListEndpoints:input_type -> seer.admin.v1.ListEndpointsRequest
+	38, // 83: seer.admin.v1.AdminService.GetEndpoint:input_type -> seer.admin.v1.GetEndpointRequest
+	49, // 84: seer.admin.v1.AdminService.PutAlertTarget:input_type -> seer.admin.v1.PutAlertTargetRequest
+	51, // 85: seer.admin.v1.AdminService.DeleteAlertTarget:input_type -> seer.admin.v1.DeleteAlertTargetRequest
+	53, // 86: seer.admin.v1.AdminService.ListAlertTargets:input_type -> seer.admin.v1.ListAlertTargetsRequest
+	55, // 87: seer.admin.v1.AdminService.GetAlertTarget:input_type -> seer.admin.v1.GetAlertTargetRequest
+	60, // 88: seer.admin.v1.AdminService.PutMaintenanceWindow:input_type -> seer.admin.v1.PutMaintenanceWindowRequest
+	62, // 89: seer.admin.v1.AdminService.DeleteMaintenanceWindow:input_type -> seer.admin.v1.DeleteMaintenanceWindowRequest
+	64, // 90: seer.admin.v1.AdminService.ListMaintenanceWindows:input_type -> seer.admin.v1.ListMaintenanceWindowsRequest
+	66, // 91: seer.admin.v1.AdminService.GetMaintenanceWindow:input_type -> seer.admin.v1.GetMaintenanceWindowRequest
+	41, // 92: seer.admin.v1.AdminService.PutCheckTemplate:input_type -> seer.admin.v1.PutCheckTemplateRequest
+	43, // 93: seer.admin.v1.AdminService.DeleteCheckTemplate:input_type -> seer.admin.v1.DeleteCheckTemplateRequest
+	45, // 94: seer.admin.v1.AdminService.ListCheckTemplates:input_type -> seer.admin.v1.ListCheckTemplatesRequest
+	47, // 95: seer.admin.v1.AdminService.GetCheckTemplate:input_type -> seer.admin.v1.GetCheckTemplateRequest
+	17, // 96: seer.admin.v1.AdminService.PutSite:output_type -> seer.admin.v1.PutSiteResponse
+	19, // 97: seer.admin.v1.AdminService.DeleteSite:output_type -> seer.admin.v1.DeleteSiteResponse
+	21, // 98: seer.admin.v1.AdminService.ListSites:output_type -> seer.admin.v1.ListSitesResponse
+	23, // 99: seer.admin.v1.AdminService.GetSite:output_type -> seer.admin.v1.GetSiteResponse
+	25, // 100: seer.admin.v1.AdminService.PutDashboard:output_type -> seer.admin.v1.PutDashboardResponse
+	27, // 101: seer.admin.v1.AdminService.DeleteDashboard:output_type -> seer.admin.v1.DeleteDashboardResponse
+	29, // 102: seer.admin.v1.AdminService.ListDashboards:output_type -> seer.admin.v1.ListDashboardsResponse
+	31, // 103: seer.admin.v1.AdminService.GetDashboard:output_type -> seer.admin.v1.GetDashboardResponse
+	33, // 104: seer.admin.v1.AdminService.PutEndpoint:output_type -> seer.admin.v1.PutEndpointResponse
+	35, // 105: seer.admin.v1.AdminService.DeleteEndpoint:output_type -> seer.admin.v1.DeleteEndpointResponse
+	37, // 106: seer.admin.v1.AdminService.ListEndpoints:output_type -> seer.admin.v1.ListEndpointsResponse
+	39, // 107: seer.admin.v1.AdminService.GetEndpoint:output_type -> seer.admin.v1.GetEndpointResponse
+	50, // 108: seer.admin.v1.AdminService.PutAlertTarget:output_type -> seer.admin.v1.PutAlertTargetResponse
+	52, // 109: seer.admin.v1.AdminService.DeleteAlertTarget:output_type -> seer.admin.v1.DeleteAlertTargetResponse
+	54, // 110: seer.admin.v1.AdminService.ListAlertTargets:output_type -> seer.admin.v1.ListAlertTargetsResponse
+	56, // 111: seer.admin.v1.AdminService.GetAlertTarget:output_type -> seer.admin.v1.GetAlertTargetResponse
+	61, // 112: seer.admin.v1.AdminService.PutMaintenanceWindow:output_type -> seer.admin.v1.PutMaintenanceWindowResponse
+	63, // 113: seer.admin.v1.AdminService.DeleteMaintenanceWindow:output_type -> seer.admin.v1.DeleteMaintenanceWindowResponse
+	65, // 114: seer.admin.v1.AdminService.ListMaintenanceWindows:output_type -> seer.admin.v1.ListMaintenanceWindowsResponse
+	67, // 115: seer.admin.v1.AdminService.GetMaintenanceWindow:output_type -> seer.admin.v1.GetMaintenanceWindowResponse
+	42, // 116: seer.admin.v1.AdminService.PutCheckTemplate:output_type -> seer.admin.v1.PutCheckTemplateResponse
+	44, // 117: seer.admin.v1.AdminService.DeleteCheckTemplate:output_type -> seer.admin.v1.DeleteCheckTemplateResponse
+	46, // 118: seer.admin.v1.AdminService.ListCheckTemplates:output_type -> seer.admin.v1.ListCheckTemplatesResponse
+	48, // 119: seer.admin.v1.AdminService.GetCheckTemplate:output_type -> seer.admin.v1.GetCheckTemplateResponse
+	96, // [96:120] is the sub-list for method output_type
+	72, // [72:96] is the sub-list for method input_type
+	72, // [72:72] is the sub-list for extension type_name
+	72, // [72:72] is the sub-list for extension extendee
+	0,  // [0:72] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_admin_proto_init() }
@@ -5022,6 +4826,7 @@ func file_seer_admin_v1_admin_proto_init() {
 	if File_seer_admin_v1_admin_proto != nil {
 		return
 	}
+	file_seer_admin_v1_gitops_proto_init()
 	file_seer_admin_v1_admin_proto_msgTypes[2].OneofWrappers = []any{}
 	file_seer_admin_v1_admin_proto_msgTypes[10].OneofWrappers = []any{}
 	file_seer_admin_v1_admin_proto_msgTypes[11].OneofWrappers = []any{
@@ -5040,7 +4845,7 @@ func file_seer_admin_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_admin_proto_rawDesc), len(file_seer_admin_v1_admin_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   72,
+			NumMessages:   69,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

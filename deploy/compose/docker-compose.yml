@@ -13,6 +13,10 @@
 x-seer-env: &seer-env
   SEER_DB_DSN: postgres://seer:seer@postgres:5432/seer?sslmode=disable
   SEER_INTERNAL_JWT_SECRET: ${SEER_INTERNAL_JWT_SECRET:-change-me-internal}
+  # Empty disables the secrets store. Set a random key of at least 32
+  # characters before storing secrets, and keep it: changing it makes them
+  # unreadable.
+  SEER_SECRETS_KEY: ${SEER_SECRETS_KEY:-}
   SEER_ALLOW_WEAK_SECRETS: ${SEER_ALLOW_WEAK_SECRETS:-true}
 
 services:

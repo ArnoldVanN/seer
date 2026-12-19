@@ -10,6 +10,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
 )
 
@@ -31,7 +32,7 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 	if err != nil {
 		t.Fatal(err)
 	}
-	repo := gitops.New(d, cfg)
+	repo := gitops.New(d, cfg, nil)
 	if !repo.Elsewhere(config.KindEndpoint, "web") || repo.Elsewhere(config.KindEndpoint, "api") {
 		t.Error("Elsewhere should hold the config files' keys only")
 	}
@@ -128,17 +129,38 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 
 func TestValidateRefs(t *testing.T) {
 	d := testdb.New(t)
+	ctx := context.Background()
 	cfg, err := config.Parse([]byte(`gitops: { repo: acme/ops, path: x.yaml, token: t }`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SEER_TEST_HOOK", "https://hooks.test")
-	repo := gitops.New(d, cfg)
-	ok := "alertTargets: [{ key: a, type: webhook, url: \"${SEER_TEST_HOOK}\" }]\n"
-	if err := repo.Validate([]byte(ok)); err != nil {
-		t.Errorf("set variable: %v", err)
+	sec, err := secrets.New(d, strings.Repeat("k", 32))
+	if err != nil {
+		t.Fatal(err)
 	}
-	if err := repo.Validate([]byte(strings.ReplaceAll(ok, "SEER_TEST_HOOK", "SEER_TEST_UNSET"))); err == nil || !strings.Contains(err.Error(), "${SEER_TEST_UNSET} isn't set") {
-		t.Errorf("unset variable: %v", err)
+	if err := sec.Set(ctx, "", "HOOK", "https://hooks.test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := sec.Set(ctx, "acme", "SITE_HOOK", "https://hooks.test"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("SEER_TEST_HOOK", "https://hooks.test")
+	repo := gitops.New(d, cfg, sec)
+	file := func(url string) []byte {
+		return []byte("alertTargets: [{ key: a, type: webhook, url: \"" + url + "\" }]\n")
+	}
+	for url, want := range map[string]string{
+		"${secret:HOOK}":      "",
+		"${secret:NOPE}":      "${secret:NOPE} isn't in the deployment's secrets",
+		"${secret:SITE_HOOK}": "${secret:SITE_HOOK} isn't in the deployment's secrets",
+		"${SEER_TEST_HOOK}":   "can't read seer's environment",
+	} {
+		err := repo.Validate(ctx, file(url))
+		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+			t.Errorf("%s: %v, want %q", url, err, want)
+		}
+	}
+	if err := gitops.New(d, cfg, nil).Validate(ctx, file("${secret:HOOK}")); err == nil || !strings.Contains(err.Error(), "SEER_SECRETS_KEY") {
+		t.Errorf("without a secrets key: %v", err)
 	}
 }

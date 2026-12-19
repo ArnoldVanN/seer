@@ -89,17 +89,19 @@ func TestDecodeRejectsFiles(t *testing.T) {
 	}
 }
 
-func TestEffectiveImplicit(t *testing.T) {
+func TestEffectiveKeepsImplicit(t *testing.T) {
 	local := []config.File{{Name: "seer.yaml", Data: []byte(`endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]`)}}
-	for name, file := range map[string]string{
-		"site":      "sites: [{ key: acme, hosts: [acme.test] }]",
-		"dashboard": "dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]",
-	} {
-		if _, err := Effective(local, Content{Deployment, []byte(file)}); err == nil || !strings.Contains(err.Error(), "define no") {
-			t.Errorf("%s: %v, want an error", name, err)
-		}
+	cfg, err := Effective(local, Content{Deployment, []byte(`
+sites: [{ key: acme, hosts: [acme.test] }]
+dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
+`)})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := Effective(local, Content{Deployment, []byte(`endpoints: [{ key: b, url: "https://b", conditions: ["[STATUS] == 200"] }]`)}); err != nil {
-		t.Errorf("endpoint: %v", err)
+	if len(cfg.Sites) != 2 || !cfg.Sites[0].TopLevelDashboards || cfg.OriginOf(config.KindSite, "default") != "" || cfg.OriginOf(config.KindSite, "acme") != Deployment {
+		t.Errorf("sites = %+v, want the implicit site first, then acme from the repository", cfg.Sites)
+	}
+	if len(cfg.Dashboards) != 2 || !cfg.Dashboards[0].TopLevelEndpoints {
+		t.Errorf("dashboards = %+v, want the implicit dashboard first", cfg.Dashboards)
 	}
 }

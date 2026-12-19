@@ -39,6 +39,9 @@ type Result func(*sql.Selector)
 // Rollup is the predicate function for rollup builders.
 type Rollup func(*sql.Selector)
 
+// Secret is the predicate function for secret builders.
+type Secret func(*sql.Selector)
+
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
 

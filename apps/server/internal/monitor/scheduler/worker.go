@@ -20,6 +20,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/cluster"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
@@ -34,6 +35,7 @@ type Worker struct {
 	ID       string
 	DB       *db.DB
 	Recorder *Recorder
+	Secrets  *secrets.Store
 
 	mu      sync.Mutex
 	running map[string]*runner
@@ -153,12 +155,13 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 			continue
 		}
 		spec.Site = e.Site
+		scope := secrets.Scope(e.Source == endpoint.SourceAPI, e.Site)
 		rctx, cancel := context.WithCancel(ctx)
 		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e), site: spec.Site}
 		w.running[key] = r
 		go func() {
 			defer close(r.done)
-			w.runEndpoint(rctx, e, &spec)
+			w.runEndpoint(rctx, e, &spec, scope)
 		}()
 		log.Debug().Str("endpoint", key).Msg("acquired endpoint")
 	}
@@ -191,7 +194,8 @@ func (w *Worker) stopAll() {
 // runEndpoint checks once per slot. Slots are aligned to wall-clock time plus
 // a per-key offset, so whichever worker owns the endpoint checks at the same
 // moments and the (endpoint, slot) unique key catches overlap during handoff.
-func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint) {
+// scope is whose secrets spec's references resolve against.
+func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint, scope string) {
 	endpointID := e.ID
 	if spec.Type == "push" {
 		w.watchPush(ctx, endpointID, spec, e.ResumedAt)
@@ -209,7 +213,7 @@ func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.
 	exists, err := w.DB.Ent.Result.Query().
 		Where(result.EndpointID(endpointID), result.Slot(cur)).Exist(ctx)
 	if err == nil && !exists {
-		w.check(ctx, endpointID, spec, cur)
+		w.check(ctx, endpointID, spec, scope, cur)
 	}
 
 	for {
@@ -221,12 +225,12 @@ func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.
 			return
 		case <-timer.C:
 		}
-		w.check(ctx, endpointID, spec, nextSlot)
+		w.check(ctx, endpointID, spec, scope, nextSlot)
 	}
 }
 
-func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoint, slot int64) {
-	out := checker.Run(ctx, spec)
+func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoint, scope string, slot int64) {
+	out := w.run(ctx, spec, scope)
 	if ctx.Err() != nil {
 		return // lost ownership mid-check; the new owner covers this slot
 	}
@@ -240,4 +244,21 @@ func (w *Worker) check(ctx context.Context, endpointID int, spec *config.Endpoin
 	}
 	observe(spec, out.Success, out.ResponseTime)
 	checksTotal.WithLabelValues(spec.Key, spec.Site, strconv.FormatBool(out.Success)).Inc()
+}
+
+// run checks spec with its secrets resolved. The outcome quotes them by
+// reference, and the recorder gets spec as stored, so the values stay out
+// of results and alerts.
+func (w *Worker) run(ctx context.Context, spec *config.Endpoint, scope string) checker.Outcome {
+	resolved := *spec
+	redact, err := w.Secrets.ResolveEndpoint(ctx, scope, &resolved)
+	if err != nil {
+		return checker.Outcome{CheckedAt: time.Now(), Error: err.Error()}
+	}
+	out := checker.Run(ctx, &resolved)
+	out.Error = redact(out.Error)
+	for i, f := range out.Failed {
+		out.Failed[i] = redact(f)
+	}
+	return out
 }

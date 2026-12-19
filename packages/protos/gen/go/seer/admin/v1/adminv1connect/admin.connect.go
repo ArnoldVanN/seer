@@ -89,8 +89,6 @@ const (
 	// AdminServiceGetMaintenanceWindowProcedure is the fully-qualified name of the AdminService's
 	// GetMaintenanceWindow RPC.
 	AdminServiceGetMaintenanceWindowProcedure = "/seer.admin.v1.AdminService/GetMaintenanceWindow"
-	// AdminServiceGetGitOpsProcedure is the fully-qualified name of the AdminService's GetGitOps RPC.
-	AdminServiceGetGitOpsProcedure = "/seer.admin.v1.AdminService/GetGitOps"
 	// AdminServicePutCheckTemplateProcedure is the fully-qualified name of the AdminService's
 	// PutCheckTemplate RPC.
 	AdminServicePutCheckTemplateProcedure = "/seer.admin.v1.AdminService/PutCheckTemplate"
@@ -136,8 +134,6 @@ type AdminServiceClient interface {
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
 	// The full definition, for config rows too. NOT_FOUND for an unknown key.
 	GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error)
-	// Whether the config has a gitops section, and seer's open pull request.
-	GetGitOps(context.Context, *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error)
 	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
 	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
 	// Every template in full, by name.
@@ -277,12 +273,6 @@ func NewAdminServiceClient(httpClient connect.HTTPClient, baseURL string, opts .
 			connect.WithSchema(adminServiceMethods.ByName("GetMaintenanceWindow")),
 			connect.WithClientOptions(opts...),
 		),
-		getGitOps: connect.NewClient[v1.GetGitOpsRequest, v1.GetGitOpsResponse](
-			httpClient,
-			baseURL+AdminServiceGetGitOpsProcedure,
-			connect.WithSchema(adminServiceMethods.ByName("GetGitOps")),
-			connect.WithClientOptions(opts...),
-		),
 		putCheckTemplate: connect.NewClient[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse](
 			httpClient,
 			baseURL+AdminServicePutCheckTemplateProcedure,
@@ -332,7 +322,6 @@ type adminServiceClient struct {
 	deleteMaintenanceWindow *connect.Client[v1.DeleteMaintenanceWindowRequest, v1.DeleteMaintenanceWindowResponse]
 	listMaintenanceWindows  *connect.Client[v1.ListMaintenanceWindowsRequest, v1.ListMaintenanceWindowsResponse]
 	getMaintenanceWindow    *connect.Client[v1.GetMaintenanceWindowRequest, v1.GetMaintenanceWindowResponse]
-	getGitOps               *connect.Client[v1.GetGitOpsRequest, v1.GetGitOpsResponse]
 	putCheckTemplate        *connect.Client[v1.PutCheckTemplateRequest, v1.PutCheckTemplateResponse]
 	deleteCheckTemplate     *connect.Client[v1.DeleteCheckTemplateRequest, v1.DeleteCheckTemplateResponse]
 	listCheckTemplates      *connect.Client[v1.ListCheckTemplatesRequest, v1.ListCheckTemplatesResponse]
@@ -439,11 +428,6 @@ func (c *adminServiceClient) GetMaintenanceWindow(ctx context.Context, req *conn
 	return c.getMaintenanceWindow.CallUnary(ctx, req)
 }
 
-// GetGitOps calls seer.admin.v1.AdminService.GetGitOps.
-func (c *adminServiceClient) GetGitOps(ctx context.Context, req *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error) {
-	return c.getGitOps.CallUnary(ctx, req)
-}
-
 // PutCheckTemplate calls seer.admin.v1.AdminService.PutCheckTemplate.
 func (c *adminServiceClient) PutCheckTemplate(ctx context.Context, req *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error) {
 	return c.putCheckTemplate.CallUnary(ctx, req)
@@ -495,8 +479,6 @@ type AdminServiceHandler interface {
 	ListMaintenanceWindows(context.Context, *connect.Request[v1.ListMaintenanceWindowsRequest]) (*connect.Response[v1.ListMaintenanceWindowsResponse], error)
 	// The full definition, for config rows too. NOT_FOUND for an unknown key.
 	GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error)
-	// Whether the config has a gitops section, and seer's open pull request.
-	GetGitOps(context.Context, *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error)
 	PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error)
 	DeleteCheckTemplate(context.Context, *connect.Request[v1.DeleteCheckTemplateRequest]) (*connect.Response[v1.DeleteCheckTemplateResponse], error)
 	// Every template in full, by name.
@@ -632,12 +614,6 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 		connect.WithSchema(adminServiceMethods.ByName("GetMaintenanceWindow")),
 		connect.WithHandlerOptions(opts...),
 	)
-	adminServiceGetGitOpsHandler := connect.NewUnaryHandler(
-		AdminServiceGetGitOpsProcedure,
-		svc.GetGitOps,
-		connect.WithSchema(adminServiceMethods.ByName("GetGitOps")),
-		connect.WithHandlerOptions(opts...),
-	)
 	adminServicePutCheckTemplateHandler := connect.NewUnaryHandler(
 		AdminServicePutCheckTemplateProcedure,
 		svc.PutCheckTemplate,
@@ -704,8 +680,6 @@ func NewAdminServiceHandler(svc AdminServiceHandler, opts ...connect.HandlerOpti
 			adminServiceListMaintenanceWindowsHandler.ServeHTTP(w, r)
 		case AdminServiceGetMaintenanceWindowProcedure:
 			adminServiceGetMaintenanceWindowHandler.ServeHTTP(w, r)
-		case AdminServiceGetGitOpsProcedure:
-			adminServiceGetGitOpsHandler.ServeHTTP(w, r)
 		case AdminServicePutCheckTemplateProcedure:
 			adminServicePutCheckTemplateHandler.ServeHTTP(w, r)
 		case AdminServiceDeleteCheckTemplateProcedure:
@@ -801,10 +775,6 @@ func (UnimplementedAdminServiceHandler) ListMaintenanceWindows(context.Context, 
 
 func (UnimplementedAdminServiceHandler) GetMaintenanceWindow(context.Context, *connect.Request[v1.GetMaintenanceWindowRequest]) (*connect.Response[v1.GetMaintenanceWindowResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetMaintenanceWindow is not implemented"))
-}
-
-func (UnimplementedAdminServiceHandler) GetGitOps(context.Context, *connect.Request[v1.GetGitOpsRequest]) (*connect.Response[v1.GetGitOpsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.admin.v1.AdminService.GetGitOps is not implemented"))
 }
 
 func (UnimplementedAdminServiceHandler) PutCheckTemplate(context.Context, *connect.Request[v1.PutCheckTemplateRequest]) (*connect.Response[v1.PutCheckTemplateResponse], error) {

@@ -2,6 +2,8 @@ import "server-only"
 import { createClient, type Interceptor } from "@connectrpc/connect"
 import { createConnectTransport } from "@connectrpc/connect-node"
 import { AdminService } from "@seer/protos/admin"
+import { GitOpsService } from "@seer/protos/gitops"
+import { SecretService } from "@seer/protos/secrets"
 import { UserService } from "@seer/protos/users"
 import { StatusService } from "@seer/protos/public"
 import { PrivateStatusService } from "@seer/protos/private"
@@ -90,5 +92,9 @@ function viewerTransport(viewer: Viewer) {
 }
 
 export const adminClient = (viewer: Viewer) => createClient(AdminService, viewerTransport(viewer))
+
+export const secretClient = (viewer: Viewer) => createClient(SecretService, viewerTransport(viewer))
+
+export const gitOpsClient = (viewer: Viewer) => createClient(GitOpsService, viewerTransport(viewer))
 
 export const userClient = (viewer: Viewer) => createClient(UserService, viewerTransport(viewer))

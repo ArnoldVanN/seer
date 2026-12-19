@@ -5,6 +5,7 @@
 package push
 
 import (
+	"context"
 	"crypto/subtle"
 	"encoding/json"
 	"net/http"
@@ -20,6 +21,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
@@ -36,6 +38,7 @@ const (
 type Handler struct {
 	DB       *db.DB
 	Recorder *scheduler.Recorder
+	Secrets  *secrets.Store
 
 	mu      sync.Mutex
 	buckets map[string]*bucket
@@ -87,7 +90,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Unknown, disabled and wrong-token all answer the same, so keys can't
 	// be probed for.
 	e, spec, ok := h.lookup(r, key)
-	if !ok || !validToken(r, spec.Token) {
+	if !ok || !validToken(r, h.token(r.Context(), e, spec)) {
 		http.Error(w, "not found", http.StatusNotFound)
 		return
 	}
@@ -135,6 +138,21 @@ func (h *Handler) lookup(r *http.Request, key string) (*ent.Endpoint, *config.En
 	}
 	spec.Site = e.Site
 	return e, &spec, true
+}
+
+// token returns spec's token with its secret resolved, or "" when it
+// can't be, which no ping matches.
+func (h *Handler) token(ctx context.Context, e *ent.Endpoint, spec *config.Endpoint) string {
+	tok, err := h.Secrets.Resolve(ctx, secrets.Scope(e.Source == endpoint.SourceAPI, e.Site), spec.Token)
+	if err != nil {
+		log.Error().Err(err).Str("endpoint", e.Key).Msg("resolve push token")
+		return ""
+	}
+	if len(tok) < config.MinPushToken {
+		log.Error().Str("endpoint", e.Key).Msgf("push token is shorter than %d characters, refusing pings", config.MinPushToken)
+		return ""
+	}
+	return tok
 }
 
 func validToken(r *http.Request, want string) bool {

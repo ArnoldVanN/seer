@@ -23,6 +23,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
+	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
@@ -98,6 +99,7 @@ func checkColumn(t, c string) error {
 			notification.Table:      notification.ValidColumn,
 			result.Table:            result.ValidColumn,
 			rollup.Table:            rollup.ValidColumn,
+			secret.Table:            secret.ValidColumn,
 			session.Table:           session.ValidColumn,
 			site.Table:              site.ValidColumn,
 			user.Table:              user.ValidColumn,

@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitMode, newTargetHref, requireEditor, targetsHref } from "@/lib/editor"
+import { configBase, freshFormKey, gitMode, newTargetHref, requireEditor, secretsEnabled, targetsHref } from "@/lib/editor"
 import { emptyTarget } from "@/lib/target-form"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
@@ -20,7 +20,11 @@ async function NewTarget() {
   const base = configBase()
   const viewer = await requireEditor(newTargetHref(base))
   if (!viewer) return <NotEditor />
-  const [{ sites }, git] = await Promise.all([adminClient(viewer).listSites({}), gitMode(viewer)])
+  const [{ sites }, git, secrets] = await Promise.all([
+    adminClient(viewer).listSites({}),
+    gitMode(viewer),
+    secretsEnabled(viewer),
+  ])
   return (
     <GitModeProvider git={git}>
       <div className="seer-config grid max-w-3xl gap-6">
@@ -29,6 +33,7 @@ async function NewTarget() {
           key={freshFormKey()}
           initial={emptyTarget}
           propose={git !== null}
+          secrets={secrets}
           sites={siteKeys(sites)}
           cancelHref={targetsHref(base)}
         />

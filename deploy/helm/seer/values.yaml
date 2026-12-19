@@ -45,13 +45,22 @@ database:
   existingSecret: ""
   existingSecretKey: dsn
 
-# -- Shared secrets between the web app and the API. Generated and kept across
-# upgrades when left empty, unless existingSecret is set (keys:
-# internal-jwt-secret, session-secret).
+# -- Keys the web app and the API use. The chart generates each empty key
+# and keeps it across upgrades.
 secrets:
+  # -- An existing Secret to read the keys from instead, with the keys
+  # internal-jwt-secret, session-secret and optionally secrets-key.
   existingSecret: ""
+  # -- Signs the tokens the web app sends to the API.
   internalJwtSecret: ""
+  # -- Encrypts the web app's session cookie.
   sessionSecret: ""
+  # -- SEER_SECRETS_KEY, which encrypts the secrets store. Losing it makes
+  # the stored secrets unreadable. helm template and Argo CD render without
+  # access to the cluster, so the chart can't generate this key there. Set
+  # secretsKey or existingSecret when deploying with them, or the secrets
+  # store is disabled.
+  secretsKey: ""
 
 # -- Sign-in for private dashboards. Configure OIDC, the admin account, or both.
 auth:

@@ -4,7 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
+	"maps"
+	"slices"
 
 	"connectrpc.com/connect"
 	"github.com/rs/zerolog/log"
@@ -15,9 +16,14 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
 )
 
-func (s *Service) GetGitOps(ctx context.Context, _ *connect.Request[adminv1.GetGitOpsRequest]) (*connect.Response[adminv1.GetGitOpsResponse], error) {
+type GitOpsService struct{ *Service }
+
+var _ adminv1connect.GitOpsServiceHandler = GitOpsService{}
+
+func (s GitOpsService) GetGitOps(ctx context.Context, _ *connect.Request[adminv1.GetGitOpsRequest]) (*connect.Response[adminv1.GetGitOpsResponse], error) {
 	if s.GitOps == nil {
 		return connect.NewResponse(&adminv1.GetGitOpsResponse{}), nil
 	}
@@ -144,8 +150,8 @@ func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, key strin
 }
 
 // proposeEndpoint proposes e as given, before defaults, so seer's file only
-// holds what the editor set. A push endpoint's token must be a ${VAR}
-// reference, which keeps the secret out of the repository.
+// holds what the editor set. A pasted or generated token, and a credential
+// header, is stored in the deployment's secrets, and the file references it.
 func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, createOnly bool) (*connect.Response[adminv1.PutEndpointResponse], error) {
 	if s.GitOps == nil {
 		return nil, errNoGitOps()
@@ -153,86 +159,58 @@ func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, create
 	if e.Type == "" && e.URL == "" {
 		e.Type = "push"
 	}
-	if e.Type == "push" && e.Token == "" {
+	var stored *config.Endpoint
+	if e.Type == "push" || slices.ContainsFunc(slices.Collect(maps.Keys(e.Headers)), sensitiveHeader) {
 		doc, err := s.GitOps.Read(ctx)
 		if err != nil {
 			return nil, gitHostError(err)
 		}
-		if d := doc.Endpoint(e.Key); d != nil {
-			e.Token = d.Token
+		stored = doc.Endpoint(e.Key)
+	}
+	if e.Type == "push" && e.Token == "" && (stored == nil || stored.Token == "") {
+		var err error
+		if e.Token, err = newToken(); err != nil {
+			return nil, err
 		}
 	}
-	var errs []error
-	if e.Type == "push" && !gitops.HasEnvRef(e.Token) {
-		errs = append(errs, errors.New("token: a push endpoint in the repository needs its token as a ${VAR} reference to a secret in seer's environment"))
-	}
-	if unset := gitops.Unset(e.Token); len(unset) > 0 {
-		return nil, invalid(append(errs, unset...))
-	}
-	check := e
-	check.Token = os.ExpandEnv(e.Token)
+	check, writes, errs := s.endpointSecrets(ctx, &e, stored, "", "", true)
 	check.ApplyDefaults()
 	if errs = append(errs, check.Validate("endpoint")...); len(errs) > 0 {
 		return nil, invalid(errs)
+	}
+	undo, err := s.writeSecrets(ctx, writes)
+	if err != nil {
+		return nil, err
 	}
 	pr, err := s.propose(ctx, config.KindEndpoint, e.Key,
 		row(s.DB.Ent.Endpoint.Query().Where(endpoint.Key(e.Key)).Only, func(r *ent.Endpoint) bool { return r.Source == endpoint.SourceAPI }),
 		createOnly, gitops.PutEndpoint(e))
 	if err != nil {
+		undo()
 		return nil, err
 	}
-	out := endpointToProto(check)
-	out.Token = e.Token
-	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: out, ProposedIn: pr}), nil
+	// The token resolved, as in the editor, so a generated one can be copied.
+	out := e
+	s.showToken(ctx, "", &out)
+	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(out), ProposedIn: pr}), nil
 }
 
-// proposeTarget proposes t. Its URL and header values must be ${VAR}
-// references, which keeps credentials out of the repository. Empty ones keep
-// the values seer's file has.
+// proposeTarget proposes t. A pasted URL or header value is stored in the
+// deployment's secrets, and the file references it. Empty ones keep the
+// values seer's file has.
 func (s *Service) proposeTarget(ctx context.Context, t config.AlertTarget, createOnly bool) (*connect.Response[adminv1.PutAlertTargetResponse], error) {
 	if s.GitOps == nil {
 		return nil, errNoGitOps()
 	}
-	blank := t.URL == ""
-	for _, v := range t.Headers {
-		blank = blank || v == ""
-	}
-	if blank && t.Type != "email" {
+	var stored *config.AlertTarget
+	if t.Type != "email" {
 		doc, err := s.GitOps.Read(ctx)
 		if err != nil {
 			return nil, gitHostError(err)
 		}
-		if stored := doc.AlertTarget(t.Key); stored != nil && stored.Type == t.Type {
-			if t.URL == "" {
-				t.URL = stored.URL
-			}
-			for k, v := range t.Headers {
-				if v == "" {
-					t.Headers[k] = stored.Headers[k]
-				}
-			}
-		}
+		stored = doc.AlertTarget(t.Key)
 	}
-	var errs []error
-	refs := []string{t.URL}
-	if t.Type != "email" && t.URL != "" && !gitops.HasEnvRef(t.URL) {
-		errs = append(errs, errors.New("url: in the repository, the URL must reference a secret in seer's environment as ${VAR}"))
-	}
-	check := t
-	check.URL = os.ExpandEnv(t.URL)
-	if len(t.Headers) > 0 {
-		check.Headers = map[string]string{}
-	}
-	for k, v := range t.Headers {
-		if v != "" && !gitops.HasEnvRef(v) {
-			errs = append(errs, fmt.Errorf("header %s: in the repository, header values must be ${VAR} references to secrets in seer's environment", k))
-		}
-		refs = append(refs, v)
-		check.Headers[k] = os.ExpandEnv(v)
-	}
-	if unset := gitops.Unset(refs...); len(unset) > 0 {
-		return nil, invalid(append(errs, unset...))
-	}
+	check, writes, errs := s.targetSecrets(ctx, &t, stored, "", "", true)
 	if errs = append(errs, check.Validate("target", s.SMTP)...); len(errs) > 0 {
 		return nil, invalid(errs)
 	}
@@ -241,10 +219,15 @@ func (s *Service) proposeTarget(ctx context.Context, t config.AlertTarget, creat
 			return nil, err
 		}
 	}
+	undo, err := s.writeSecrets(ctx, writes)
+	if err != nil {
+		return nil, err
+	}
 	pr, err := s.propose(ctx, config.KindAlertTarget, t.Key,
 		row(s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(t.Key)).Only, func(r *ent.AlertTarget) bool { return r.Source == alerttarget.SourceAPI }),
 		createOnly, gitops.PutAlertTarget(t))
 	if err != nil {
+		undo()
 		return nil, err
 	}
 	return connect.NewResponse(&adminv1.PutAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), ProposedIn: pr}), nil
@@ -261,8 +244,8 @@ func (s *Service) repoOf(origin string) string {
 // pending returns seer's file for a row from the repository, or one that
 // only the pull request adds so far, and the open pull request if any. A row
 // from elsewhere, the database or the config files, has a nil file. The
-// file keeps its ${VAR} references, which the stored definitions have
-// replaced with their values, so saving the form never commits them.
+// file holds only what the editor set, without the defaults the stored
+// definitions have, so saving the form commits only the change.
 func (s *Service) pending(ctx context.Context, elsewhere bool) (*adminv1.PullRequest, *gitops.Doc) {
 	if s.GitOps == nil || elsewhere {
 		return nil, nil

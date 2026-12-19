@@ -19,6 +19,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
 
@@ -101,6 +102,8 @@ func Enqueue(ctx context.Context, tx *ent.Tx, endpointID int, evs []Event) error
 // Dispatcher sends queued events to their alert targets.
 type Dispatcher struct {
 	db *db.DB
+	// Resolves the targets' ${secret:NAME} references.
+	Secrets *secrets.Store
 	// The server email targets send through, if any.
 	smtp *config.SMTP
 	// Replace how targets of a type are sent, for tests.
@@ -201,7 +204,7 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 	}
 
 	l := log.With().Str("target", key).Str("kind", string(ev.Kind)).Str("endpoint", ev.EndpointKey).Logger()
-	t, err := d.target(ctx, key)
+	t, scope, err := d.target(ctx, key)
 	if err != nil {
 		return false, err
 	}
@@ -212,11 +215,15 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 		}
 		return true, tx.Commit()
 	}
-	n, sendErr := d.notifier(*t)
+	n, redact, sendErr := d.notifier(ctx, *t, scope)
 	if sendErr == nil {
 		sctx, cancel := context.WithTimeout(ctx, timeout)
 		sendErr = n.Notify(sctx, ev)
 		cancel()
+	}
+	if sendErr != nil {
+		// An HTTP client error quotes the URL.
+		sendErr = errors.New(redact(sendErr.Error()))
 	}
 	attempts++
 	switch {
@@ -240,23 +247,34 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 }
 
 // target loads an alert target as it is now, so a changed URL or address
-// applies to events already queued. Nil if it was deleted.
-func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarget, error) {
+// applies to events already queued. Nil if it was deleted. scope is whose
+// secrets its references resolve against.
+func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarget, string, error) {
 	row, err := d.db.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil, nil
+		return nil, "", nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var t config.AlertTarget
 	if err := json.Unmarshal(row.Spec, &t); err != nil {
-		return nil, fmt.Errorf("alert target %s: %w", key, err)
+		return nil, "", fmt.Errorf("alert target %s: %w", key, err)
 	}
-	return &t, nil
+	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Site), nil
 }
 
-func (d *Dispatcher) notifier(t config.AlertTarget) (Notifier, error) {
+// notifier sends to t with the secrets of scope resolved.
+func (d *Dispatcher) notifier(ctx context.Context, t config.AlertTarget, scope string) (Notifier, secrets.Redact, error) {
+	redact, err := d.Secrets.ResolveTarget(ctx, scope, &t)
+	if err != nil {
+		return nil, redact, err
+	}
+	n, err := d.notifierFor(t)
+	return n, redact, err
+}
+
+func (d *Dispatcher) notifierFor(t config.AlertTarget) (Notifier, error) {
 	if n, ok := d.overrides[t.Type]; ok {
 		return n, nil
 	}

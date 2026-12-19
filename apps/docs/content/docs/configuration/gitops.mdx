@@ -47,8 +47,11 @@ endpoints:
     conditions: ["[STATUS] == 200"]
 ```
 
-`${VAR}` references are expanded from seer's environment, as in the config
-files. A reference to a variable that isn't set makes the file invalid.
+Credentials are `${secret:NAME}` references to the deployment's
+[secrets](/docs/configuration/secrets). A reference to a secret the
+deployment doesn't have makes the file invalid. `${VAR}` isn't expanded in
+the file, and makes it invalid too: anyone who can write to the repository
+could otherwise send seer's environment variables to a URL of their choosing.
 
 A few settings are left to the config files:
 
@@ -56,9 +59,9 @@ A few settings are left to the config files:
   `client.tls`. Use `customCss` instead.
 - The first site and the first dashboard. Without sites, the config files'
   dashboards are on one implicit site that answers every hostname, and without
-  dashboards their endpoints are on one implicit dashboard. A site or
-  dashboard from the repository would replace those, so the file can only
-  add sites and dashboards when the config files define some.
+  dashboards their endpoints are on one implicit dashboard. Sites and
+  dashboards from the repository are added after those, as in editor mode, so
+  the implicit site still answers the hostnames no other site lists.
 
 ## Proposing changes
 
@@ -75,7 +78,8 @@ The editor checks each change against the config files and the pull request,
 so a change can use an item that's only in the pull request so far, like an
 endpoint sending to a new alert target.
 
-Secrets never go to the repository. A push endpoint's token, an alert
-target's URL and its header values must be `${VAR}` references to variables
-set in seer's environment. Set the variable, for example in the Helm chart's
-`env` or a Kubernetes secret, then write `${VAR}` in the form.
+Credentials never go to the repository. A push token, an alert target's URL
+or header value, or a credential header pasted into a form is stored in the
+deployment's [secrets](/docs/configuration/secrets), and the pull request
+gets a `${secret:NAME}` reference to it. A push endpoint created without a
+token gets a generated one. This needs `SEER_SECRETS_KEY`.

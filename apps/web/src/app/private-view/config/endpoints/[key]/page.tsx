@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
-import { configBase, endpointHref, freshFormKey, gitMode, requireEditor } from "@/lib/editor"
+import { configBase, endpointHref, freshFormKey, gitMode, requireEditor, secretsEnabled } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { endpointToFields, targetOptions } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
@@ -28,7 +28,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
   const viewer = await requireEditor(endpointHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { targets }, { sites }, git] = await Promise.all([
+  const [got, { targets }, { sites }, git, secrets] = await Promise.all([
     api.getEndpoint({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
@@ -36,6 +36,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
     api.listAlertTargets({}),
     api.listSites({}),
     gitMode(viewer),
+    secretsEnabled(viewer),
   ])
   if (!got.endpoint) notFound()
   const origin = rowOrigin(got.source, got.repo)
@@ -68,6 +69,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
+          secrets={secrets}
           targets={targetOptions(targets)}
           sites={siteKeys(sites)}
           cancelHref={base}

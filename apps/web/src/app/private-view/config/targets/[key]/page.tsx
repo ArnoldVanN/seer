@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitMode, requireEditor, targetHref, targetsHref } from "@/lib/editor"
+import { configBase, freshFormKey, gitMode, requireEditor, secretsEnabled, targetHref, targetsHref } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { targetToFields } from "@/lib/target-form"
 import { GitModeProvider } from "../../git-mode"
@@ -28,13 +28,14 @@ async function EditTarget({ params }: PageProps<"/private-view/config/targets/[k
   const viewer = await requireEditor(targetHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [{ target, urlHost, source, repo }, { sites }, git] = await Promise.all([
+  const [{ target, urlHost, source, repo }, { sites }, git, secrets] = await Promise.all([
     api.getAlertTarget({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
     api.listSites({}),
     gitMode(viewer),
+    secretsEnabled(viewer),
   ])
   if (!target) notFound()
   const origin = rowOrigin(source, repo)
@@ -61,6 +62,7 @@ async function EditTarget({ params }: PageProps<"/private-view/config/targets/[k
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
+          secrets={secrets}
           sites={siteKeys(sites)}
           urlHost={urlHost}
           cancelHref={targetsHref(base)}

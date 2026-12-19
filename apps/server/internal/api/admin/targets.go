@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"slices"
 
 	"connectrpc.com/connect"
@@ -17,6 +16,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
 )
 
@@ -36,10 +36,13 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 		}
 		return s.proposeTarget(ctx, t, req.Msg.CreateOnly)
 	}
-	if err := s.keepSecrets(ctx, &t); err != nil {
+	stored, storedSite, err := s.storedTarget(ctx, t.Key)
+	if err != nil {
 		return nil, err
 	}
-	errs = append(errs, t.Validate("target", s.SMTP)...)
+	check, writes, serrs := s.targetSecrets(ctx, &t, stored, storedSite, t.Site, false)
+	errs = append(errs, serrs...)
+	errs = append(errs, check.Validate("target", s.SMTP)...)
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
@@ -48,8 +51,13 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 			return nil, err
 		}
 	}
+	undo, err := s.writeSecrets(ctx, writes)
+	if err != nil {
+		return nil, err
+	}
 	spec, err := json.Marshal(t)
 	if err != nil {
+		undo()
 		return nil, err
 	}
 	create := s.DB.Ent.AlertTarget.Create().
@@ -63,6 +71,7 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 		err = guarded(create.OnConflict(sql.ConflictColumns(alerttarget.FieldKey), sql.ResolveWithNewValues(), onlyAPI(alerttarget.FieldSource)).Exec(ctx), "alert target", t.Key)
 	}
 	if err != nil {
+		undo()
 		return nil, err
 	}
 	return connect.NewResponse(&adminv1.PutAlertTargetResponse{Target: targetToProto(withoutSecrets(t))}), nil
@@ -154,9 +163,7 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 			resp := &adminv1.GetAlertTargetResponse{
 				Target: targetToProto(withoutSecrets(*def)), Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr,
 			}
-			if u, err := url.Parse(os.ExpandEnv(def.URL)); err == nil {
-				resp.UrlHost = u.Host
-			}
+			resp.UrlHost = s.urlHost(ctx, "", def.URL)
 			return connect.NewResponse(resp), nil
 		}
 	}
@@ -168,9 +175,7 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 		return nil, err
 	}
 	resp := &adminv1.GetAlertTargetResponse{Target: targetToProto(withoutSecrets(t)), Source: source(string(r.Source)), Repo: s.repoOf(r.Origin)}
-	if u, err := url.Parse(t.URL); err == nil {
-		resp.UrlHost = u.Host
-	}
+	resp.UrlHost = s.urlHost(ctx, secrets.Scope(r.Source == alerttarget.SourceAPI, r.Site), t.URL)
 	return connect.NewResponse(resp), nil
 }
 
@@ -184,54 +189,55 @@ func decodeTarget(r *ent.AlertTarget) (config.AlertTarget, error) {
 	return t, nil
 }
 
-// withoutSecrets empties the URL and header values. Editors may change a
-// target but not read back credentials that an admin, a service or the
-// config file set.
+// urlHost returns the host of a target's URL with its secrets resolved, or
+// "".
+func (s *Service) urlHost(ctx context.Context, scope, raw string) string {
+	resolved, err := s.Secrets.Resolve(ctx, scope, raw)
+	if err != nil {
+		return ""
+	}
+	if u, err := url.Parse(resolved); err == nil {
+		return u.Host
+	}
+	return ""
+}
+
+// withoutSecrets empties the URL and header values that aren't
+// ${secret:NAME} references. Editors may change a target but not read back
+// credentials that an admin, a service or the config file set.
 func withoutSecrets(t config.AlertTarget) config.AlertTarget {
-	t.URL = ""
+	if !config.HasSecretRef(t.URL) {
+		t.URL = ""
+	}
 	if len(t.Headers) > 0 {
 		h := make(map[string]string, len(t.Headers))
-		for k := range t.Headers {
-			h[k] = ""
+		for k, v := range t.Headers {
+			if config.HasSecretRef(v) {
+				h[k] = v
+			} else {
+				h[k] = ""
+			}
 		}
 		t.Headers = h
 	}
 	return t
 }
 
-// keepSecrets fills an empty URL or header value from the stored target of
-// the same type, the counterpart of withoutSecrets.
-func (s *Service) keepSecrets(ctx context.Context, t *config.AlertTarget) error {
-	blankHeader := false
-	for _, v := range t.Headers {
-		blankHeader = blankHeader || v == ""
-	}
-	if t.Type == "email" || (t.URL != "" && !blankHeader) {
-		return nil
-	}
-	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(t.Key), alerttarget.SourceEQ(alerttarget.SourceAPI)).Only(ctx)
+// storedTarget returns an API-owned alert target as saved and its site, or
+// nil.
+func (s *Service) storedTarget(ctx context.Context, key string) (*config.AlertTarget, string, error) {
+	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil
+		return nil, "", nil
 	}
 	if err != nil {
-		return err
+		return nil, "", err
 	}
-	stored, err := decodeTarget(r)
+	t, err := decodeTarget(r)
 	if err != nil {
-		return err
+		return nil, "", err
 	}
-	if stored.Type != t.Type {
-		return nil
-	}
-	if t.URL == "" {
-		t.URL = stored.URL
-	}
-	for k, v := range t.Headers {
-		if v == "" {
-			t.Headers[k] = stored.Headers[k]
-		}
-	}
-	return nil
+	return &t, r.Site, nil
 }
 
 // checkTargets returns an error for each alert target e names that doesn't

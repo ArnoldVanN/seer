@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
@@ -242,6 +243,30 @@ func init() {
 	rollupDescMaintenance := rollupFields[6].Descriptor()
 	// rollup.DefaultMaintenance holds the default value on creation for the maintenance field.
 	rollup.DefaultMaintenance = rollupDescMaintenance.Default.(int64)
+	secretFields := schema.Secret{}.Fields()
+	_ = secretFields
+	// secretDescSite is the schema descriptor for site field.
+	secretDescSite := secretFields[0].Descriptor()
+	// secret.DefaultSite holds the default value on creation for the site field.
+	secret.DefaultSite = secretDescSite.Default.(string)
+	// secretDescName is the schema descriptor for name field.
+	secretDescName := secretFields[1].Descriptor()
+	// secret.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	secret.NameValidator = secretDescName.Validators[0].(func(string) error)
+	// secretDescPushToken is the schema descriptor for push_token field.
+	secretDescPushToken := secretFields[3].Descriptor()
+	// secret.DefaultPushToken holds the default value on creation for the push_token field.
+	secret.DefaultPushToken = secretDescPushToken.Default.(bool)
+	// secretDescCreatedAt is the schema descriptor for created_at field.
+	secretDescCreatedAt := secretFields[4].Descriptor()
+	// secret.DefaultCreatedAt holds the default value on creation for the created_at field.
+	secret.DefaultCreatedAt = secretDescCreatedAt.Default.(func() time.Time)
+	// secretDescUpdatedAt is the schema descriptor for updated_at field.
+	secretDescUpdatedAt := secretFields[5].Descriptor()
+	// secret.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	secret.DefaultUpdatedAt = secretDescUpdatedAt.Default.(func() time.Time)
+	// secret.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	secret.UpdateDefaultUpdatedAt = secretDescUpdatedAt.UpdateDefault.(func() time.Time)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescEmail is the schema descriptor for email field.

@@ -25,6 +25,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -41,6 +42,8 @@ type Service struct {
 	SMTP *config.SMTP
 	// The repository proposed changes go to. Nil without a gitops section.
 	GitOps *gitops.Repo
+	// Nil without SEER_SECRETS_KEY.
+	Secrets *secrets.Store
 	// Invalidated after site writes, so this replica serves them at once.
 	// Others pick them up within sites.DefaultTTL.
 	Sites *sites.Store
@@ -539,31 +542,32 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 
 	// A push endpoint without a token keeps its stored one, so a reconcile
 	// loop can send the same definition every pass, or gets a new one.
-	push := e.Type == "push" || (e.Type == "" && e.URL == "")
-	if push {
+	stored, storedSite, err := s.storedEndpoint(ctx, e.Key)
+	if err != nil {
+		return nil, err
+	}
+	if e.Type == "push" || (e.Type == "" && e.URL == "") {
 		e.Type = "push"
-		if e.Token == "" {
-			tok, err := s.storedToken(ctx, e.Key)
-			if err != nil {
+		if e.Token == "" && (stored == nil || stored.Token == "") {
+			if e.Token, err = newToken(); err != nil {
 				return nil, err
 			}
-			if tok == "" {
-				tok, err = newToken()
-				if err != nil {
-					return nil, err
-				}
-			}
-			e.Token = tok
 		}
 	}
+	check, writes, errs := s.endpointSecrets(ctx, &e, stored, storedSite, e.Site, false)
 	e.ApplyDefaults()
-	errs := e.Validate("endpoint")
+	check.ApplyDefaults()
+	errs = append(errs, check.Validate("endpoint")...)
 	missing, err := s.checkTargets(ctx, e)
 	if err != nil {
 		return nil, err
 	}
 	if errs = append(errs, missing...); len(errs) > 0 {
 		return nil, invalid(errs)
+	}
+	undo, err := s.writeSecrets(ctx, writes)
+	if err != nil {
+		return nil, err
 	}
 
 	spec, err := json.Marshal(e)
@@ -586,25 +590,37 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		err = guarded(create.OnConflict(sql.ConflictColumns(endpoint.FieldKey), sql.ResolveWithNewValues(), db.StampResume(), onlyAPI(endpoint.FieldSource)).Exec(ctx), "endpoint", e.Key)
 	}
 	if err != nil {
+		undo()
 		return nil, err
 	}
-	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(e)}), nil
+	// The response carries the token resolved, so a generated one can be
+	// copied.
+	out := e
+	s.showToken(ctx, e.Site, &out)
+	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(out)}), nil
 }
 
-// storedToken returns the token of an API-owned push endpoint, or "".
-func (s *Service) storedToken(ctx context.Context, key string) (string, error) {
+// showToken resolves e's push token, which the editor shows for the push
+// URL.
+func (s *Service) showToken(ctx context.Context, scope string, e *config.Endpoint) {
+	e.Token = s.Secrets.ShowToken(ctx, scope, e.Token)
+}
+
+// storedEndpoint returns an API-owned endpoint as saved and its site, or
+// nil.
+func (s *Service) storedEndpoint(ctx context.Context, key string) (*config.Endpoint, string, error) {
 	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return "", nil
+		return nil, "", nil
 	}
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 	var spec config.Endpoint
 	if err := json.Unmarshal(row.Spec, &spec); err != nil {
-		return "", fmt.Errorf("endpoint %s: decode spec: %w", key, err)
+		return nil, "", fmt.Errorf("endpoint %s: decode spec: %w", key, err)
 	}
-	return spec.Token, nil
+	return &spec, row.Site, nil
 }
 
 func newToken() (string, error) {
@@ -670,6 +686,8 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		if def := doc.Endpoint(req.Msg.Key); def != nil {
 			e := *def
 			e.ApplyDefaults()
+			redactEndpoint(&e)
+			s.showToken(ctx, "", &e)
 			if row != nil {
 				e.Paused = row.Paused
 			}
@@ -691,9 +709,12 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	if row.Source == endpoint.SourceAPI {
 		// A delete without purge only clears the column.
 		resp.Deleted = !row.Enabled && e.IsEnabled()
+		s.showToken(ctx, row.Site, &e)
 	} else {
-		// The config file's token may be read from a secret in its environment.
-		e.Token = ""
+		// The config files' credentials may be expanded from seer's
+		// environment.
+		redactEndpoint(&e)
+		s.showToken(ctx, "", &e)
 		if !row.Enabled {
 			off := false
 			e.Enabled = &off

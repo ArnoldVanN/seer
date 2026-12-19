@@ -1,6 +1,7 @@
 // Package config loads seer's YAML config, from one file or several merged
 // into one. ${VAR} references are expanded from the environment before
-// parsing, so secrets can stay out of the files.
+// parsing, so secrets can stay out of the files. ${secret:NAME} references
+// stay, for the secrets store to resolve when the value is used.
 package config
 
 import (
@@ -145,7 +146,8 @@ func (t AlertTarget) Validate(where string, smtp *SMTP) []error {
 	}
 	switch t.Type {
 	case "webhook", "slack", "discord":
-		if u, err := url.Parse(t.URL); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		// A secret's value is only known when the alert is sent.
+		if u, err := url.Parse(t.URL); !HasSecretRef(t.URL) && (err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "") {
 			errs = append(errs, fmt.Errorf("%s: url must be an http(s) URL", where))
 		}
 		if len(t.To) > 0 {
@@ -355,8 +357,13 @@ var Ranges = []string{"24h", "7d", "30d", "90d", "1y"}
 // Parse parses one config file's contents.
 func Parse(raw []byte) (*Config, error) { return ParseFiles(File{Data: raw}) }
 
+// implicit is what the config files get implicitly and keep when a
+// repository's file adds sites or dashboards, as they do when the editor
+// adds some.
+type implicit struct{ site, dashboard bool }
+
 // parse takes the config after env expansion and any merge.
-func parse(expanded []byte) (*Config, error) {
+func parse(expanded []byte, keep implicit) (*Config, error) {
 	var c Config
 	dec := yaml.NewDecoder(bytes.NewReader(expanded))
 	dec.KnownFields(true)
@@ -368,7 +375,7 @@ func parse(expanded []byte) (*Config, error) {
 	if errs := c.flattenSites(); len(errs) > 0 {
 		return nil, errors.Join(errs...)
 	}
-	c.applyDefaults()
+	c.applyDefaults(keep)
 	if err := c.validate(); err != nil {
 		return nil, err
 	}
@@ -389,7 +396,7 @@ func parse(expanded []byte) (*Config, error) {
 	return &c, nil
 }
 
-func (c *Config) applyDefaults() {
+func (c *Config) applyDefaults(keep implicit) {
 	if c.Storage.Type == "" {
 		c.Storage.Type = "postgres"
 	}
@@ -444,13 +451,13 @@ func (c *Config) applyDefaults() {
 	// With no dashboards configured, every top-level endpoint goes on one
 	// public page, which is what a Gatus user would expect. That includes
 	// endpoints made in the editor later, so it lists none by key.
-	if len(c.Dashboards) == 0 {
-		c.Dashboards = []Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", TopLevelEndpoints: true}}
+	if len(c.Dashboards) == 0 || keep.dashboard {
+		c.Dashboards = append([]Dashboard{{Key: "default", Title: c.UI.Title, Visibility: "public", TopLevelEndpoints: true}}, c.Dashboards...)
 	}
 	for i := range c.Dashboards {
 		c.Dashboards[i].ApplyDefaults()
 	}
-	c.applySiteDefaults()
+	c.applySiteDefaults(keep.site)
 }
 
 // ApplyDefaults fills in what an endpoint's definition may leave out.
@@ -458,7 +465,9 @@ func (e *Endpoint) ApplyDefaults() {
 	if e.Name == "" {
 		e.Name = e.Key
 	}
-	if e.Type == "" {
+	// A URL that starts with a reference hides its scheme until the check
+	// runs, so its type has to be set. Validate reports it.
+	if e.Type == "" && !strings.HasPrefix(e.URL, "${secret:") {
 		if e.URL == "" && e.Token != "" {
 			e.Type = "push"
 		} else {
@@ -619,22 +628,18 @@ func (e Endpoint) Validate(where string) []error {
 	}
 	switch e.Type {
 	case "http", "tcp", "icmp", "push", "ssh":
-	case "tls", "starttls":
-		if u, err := url.Parse(e.URL); err != nil || u.Port() == "" {
-			errs = append(errs, fmt.Errorf("%s: %s endpoints need a url with a port, like %s://host:465", where, e.Type, e.Type))
+	case "tls", "starttls", "websocket", "grpc":
+		if HasSecretRef(e.URL) {
+			// A secret's value is only known when the check runs.
+			break
 		}
-	case "websocket":
-		if !strings.HasPrefix(e.URL, "ws://") && !strings.HasPrefix(e.URL, "wss://") {
-			errs = append(errs, fmt.Errorf("%s: websocket endpoints need a ws:// or wss:// url", where))
-		}
-	case "grpc":
-		if u, err := url.Parse(e.URL); err != nil || (u.Scheme != "grpc" && u.Scheme != "grpcs") || u.Port() == "" {
-			errs = append(errs, fmt.Errorf("%s: grpc endpoints need a grpc:// or grpcs:// url with a port", where))
-		}
+		errs = append(errs, e.validateURL(where)...)
 	case "dns":
 		if e.DNS == nil || e.DNS.Name == "" {
 			errs = append(errs, fmt.Errorf("%s: dns.name is required for dns endpoints", where))
 		}
+	case "":
+		errs = append(errs, fmt.Errorf("%s: type is required when the url starts with a ${secret:NAME} reference", where))
 	default:
 		errs = append(errs, fmt.Errorf("%s: unknown type %q", where, e.Type))
 	}
@@ -651,6 +656,25 @@ func (e Endpoint) Validate(where string) []error {
 		}
 	}
 	errs = append(errs, ValidateLinks(where+": links", e.Links)...)
+	return errs
+}
+
+func (e Endpoint) validateURL(where string) []error {
+	var errs []error
+	switch e.Type {
+	case "tls", "starttls":
+		if u, err := url.Parse(e.URL); err != nil || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: %s endpoints need a url with a port, like %s://host:465", where, e.Type, e.Type))
+		}
+	case "websocket":
+		if !strings.HasPrefix(e.URL, "ws://") && !strings.HasPrefix(e.URL, "wss://") {
+			errs = append(errs, fmt.Errorf("%s: websocket endpoints need a ws:// or wss:// url", where))
+		}
+	case "grpc":
+		if u, err := url.Parse(e.URL); err != nil || (u.Scheme != "grpc" && u.Scheme != "grpcs") || u.Port() == "" {
+			errs = append(errs, fmt.Errorf("%s: grpc endpoints need a grpc:// or grpcs:// url with a port", where))
+		}
+	}
 	return errs
 }
 
@@ -714,7 +738,8 @@ const MinPushToken = 16
 
 func (e Endpoint) validatePush(where string) []error {
 	var errs []error
-	if len(e.Token) < MinPushToken {
+	// A secret token is checked when a ping is verified.
+	if len(e.Token) < MinPushToken && !HasSecretRef(e.Token) {
 		errs = append(errs, fmt.Errorf("%s: push endpoints need a token of at least %d characters; generate one with `openssl rand -hex 16`", where, MinPushToken))
 	}
 	if e.URL != "" {

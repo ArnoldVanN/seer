@@ -6,6 +6,7 @@ import { type FieldPath, FormProvider, useForm, useWatch } from "react-hook-form
 import { formFields, ReadOnly, Section } from "@/components/config-form"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { secretHint } from "@/lib/form-fields"
 import { TARGET_TYPES, type TargetFields, targetSchema } from "@/lib/target-form"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveTarget } from "./actions"
@@ -26,6 +27,8 @@ type Props = {
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
   propose?: boolean
+  // Seer has a secrets store.
+  secrets?: boolean
   // Keys of every site.
   sites: string[]
   // The host of the stored target's URL, which the API returns in place of
@@ -39,6 +42,7 @@ export function TargetForm({
   existing = false,
   readOnly = false,
   propose = false,
+  secrets = false,
   sites,
   urlHost,
   cancelHref,
@@ -106,9 +110,8 @@ export function TargetForm({
                       ? `${URL_HINTS[type]} The URL is hidden.`
                       : [
                           URL_HINTS[type],
-                          kept && "The stored URL is hidden. Leave it empty to keep it.",
-                          propose &&
-                            "In the repository, write it as ${VAR}, a variable in seer's environment that holds the URL.",
+                          kept && !initial.url && "The stored URL is hidden. Leave it empty to keep it.",
+                          secretHint("URL", secrets, propose),
                         ]
                           .filter(Boolean)
                           .join(" ")
@@ -128,7 +131,7 @@ export function TargetForm({
                         kept
                           ? "One per line, as Name: value. Stored values are hidden. A header without a value keeps its stored value."
                           : "One per line, as Name: value. Use them for the receiver's credentials.",
-                        propose && "In the repository, values are ${VAR} references to seer's environment.",
+                        secretHint("value", secrets, propose),
                       ]
                         .filter(Boolean)
                         .join(" ")}

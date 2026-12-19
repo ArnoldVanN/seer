@@ -186,14 +186,19 @@ func ValidHost(h string) bool {
 }
 
 // applySiteDefaults runs after dashboard defaults. Without sites, everything
-// is one implicit site on every hostname, using the top-level ui.
-func (c *Config) applySiteDefaults() {
+// is one implicit site on every hostname, using the top-level ui. With
+// keepImplicit, that site stays first and lists the dashboards no site owns.
+func (c *Config) applySiteDefaults(keepImplicit bool) {
 	all := make([]string, len(c.Dashboards))
+	var top []string
 	for i, d := range c.Dashboards {
 		all[i] = d.Key
+		if d.Site == "" {
+			top = append(top, d.Key)
+		}
 	}
-	if len(c.Sites) == 0 {
-		c.Sites = []Site{{Key: "default", Dashboards: all, TopLevelDashboards: true}}
+	if len(c.Sites) == 0 || keepImplicit {
+		c.Sites = append([]Site{{Key: "default", Dashboards: top, TopLevelDashboards: true}}, c.Sites...)
 	}
 	for i := range c.Sites {
 		s := &c.Sites[i]
