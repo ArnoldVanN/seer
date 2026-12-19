@@ -1,4 +1,4 @@
-import { Source } from "@seer/protos/admin"
+import { Source } from "@seer/protos/items"
 
 // Where a config row is defined: the editor's database rows, seer's file in
 // the GitOps repository, or the config files, which can only be edited there.

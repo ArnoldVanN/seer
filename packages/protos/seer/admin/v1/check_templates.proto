@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "seer/admin/v1/endpoints.proto";
+
+// Check settings a new endpoint can start from. Creating an endpoint copies
+// them, so editing the template later leaves existing endpoints alone. Seer
+// starts with a set of common checks.
+message CheckTemplate {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+  // The settings to copy. Its type is required. Its key, name, description,
+  // links, site, url, token, paused and disabled are ignored, since each
+  // endpoint sets its own.
+  Endpoint endpoint = 4;
+}
+
+message PutCheckTemplateRequest {
+  CheckTemplate template = 1;
+  // Fails with ALREADY_EXISTS instead of replacing a template with the same
+  // key.
+  bool create_only = 2;
+}
+
+message PutCheckTemplateResponse {
+  // As stored, without the ignored endpoint fields.
+  CheckTemplate template = 1;
+}
+
+message DeleteCheckTemplateRequest {
+  string key = 1;
+}
+
+message DeleteCheckTemplateResponse {}
+
+message ListCheckTemplatesRequest {}
+
+message ListCheckTemplatesResponse {
+  repeated CheckTemplate templates = 1;
+}
+
+message GetCheckTemplateRequest {
+  string key = 1;
+}
+
+message GetCheckTemplateResponse {
+  CheckTemplate template = 1;
+}

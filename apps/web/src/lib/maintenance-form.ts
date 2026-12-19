@@ -1,6 +1,6 @@
 import { create } from "@bufbuild/protobuf"
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt"
-import { type MaintenanceWindow, MaintenanceWindowSchema, OnceScheduleSchema, WeeklyScheduleSchema } from "@seer/protos/admin"
+import { type MaintenanceWindow, MaintenanceWindowSchema, OnceScheduleSchema, WeeklyScheduleSchema } from "@seer/protos/maintenance"
 import { z } from "zod"
 import { formatDuration, parseDuration } from "./endpoint-form"
 import { FieldError, keyField, REQUIRED, siteField } from "./form-fields"

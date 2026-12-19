@@ -8,8 +8,8 @@ import {
   DNSQuerySchema,
   type Endpoint,
   EndpointSchema,
-  type Item,
-} from "@seer/protos/admin"
+} from "@seer/protos/endpoints"
+import type { Item } from "@seer/protos/items"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { FieldError, keyField, lines, linksField, linksToText, parseLinks, parses, REQUIRED, siteField } from "./form-fields"

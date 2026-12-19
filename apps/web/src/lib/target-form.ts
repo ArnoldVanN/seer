@@ -5,7 +5,7 @@ import {
   ChatTargetSchema,
   EmailTargetSchema,
   WebhookTargetSchema,
-} from "@seer/protos/admin"
+} from "@seer/protos/alert-targets"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { parseHeaders } from "./endpoint-form"
