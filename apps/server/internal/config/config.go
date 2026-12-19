@@ -90,9 +90,9 @@ type Server struct {
 // anywhere.
 type Network struct {
 	// Refuses connections to loopback, private, link-local and other
-	// internal addresses, and the admin API refuses client.proxy,
-	// client.dnsResolver and client.tls. For a deployment whose admin API
-	// serves people who don't run its network.
+	// internal addresses, and the admin API and GitOps repositories can't
+	// set client.proxy, client.dnsResolver or client.tls. For a deployment
+	// whose admin API serves people who don't run its network.
 	Restricted bool `yaml:"restricted,omitempty"`
 	// Ranges connections may use anyway, such as a VPN range.
 	AllowCIDRs []string `yaml:"allowCIDRs,omitempty"`
@@ -106,6 +106,27 @@ func (n Network) Guard() (*netguard.Guard, error) {
 		return nil, nil
 	}
 	return netguard.New(n.AllowCIDRs, n.DenyCIDRs)
+}
+
+// RestrictedClient returns the client options of c that restricted mode
+// refuses outside the config files: a proxy, which connects to the target
+// in the check's place, a nameserver, which can answer for internal names,
+// and TLS files on seer's disk.
+func RestrictedClient(c *ClientOptions) []string {
+	if c == nil {
+		return nil
+	}
+	var fields []string
+	if c.Proxy != "" {
+		fields = append(fields, "client.proxy")
+	}
+	if c.DNSResolver != "" {
+		fields = append(fields, "client.dnsResolver")
+	}
+	if c.TLS != nil {
+		fields = append(fields, "client.tls")
+	}
+	return fields
 }
 
 type UI struct {

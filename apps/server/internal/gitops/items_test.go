@@ -105,3 +105,22 @@ dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
 		t.Errorf("dashboards = %+v, want the implicit dashboard first", cfg.Dashboards)
 	}
 }
+
+func TestEffectiveRestrictedClient(t *testing.T) {
+	repo := Content{Deployment, []byte(`endpoints: [{ key: e, url: "https://e", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128", dnsResolver: "udp://10.0.0.2:53" } }]`)}
+	open := []config.File{{Name: "seer.yaml", Data: []byte("server: {}\n")}}
+	if _, err := Effective(open, repo); err != nil {
+		t.Fatalf("without restricted mode: %v", err)
+	}
+	restricted := []config.File{{Name: "seer.yaml", Data: []byte(`
+server: { network: { restricted: true } }
+endpoints: [{ key: local, url: "https://l", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128" } }]
+`)}}
+	_, err := Effective(restricted, repo)
+	if err == nil || !strings.Contains(err.Error(), "client.proxy") || !strings.Contains(err.Error(), "client.dnsResolver") {
+		t.Fatalf("err = %v, want client.proxy and client.dnsResolver refused", err)
+	}
+	if strings.Contains(err.Error(), "local") {
+		t.Errorf("err = %v, want the config file's endpoint allowed", err)
+	}
+}

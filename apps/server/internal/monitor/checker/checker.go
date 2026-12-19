@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
@@ -27,6 +28,8 @@ type Outcome struct {
 // probe fills in what it observed. An error means the target couldn't be
 // reached at all, and conditions still run (e.g. "[CONNECTED] == false"). g
 // decides which addresses the probe may connect to.
+var errHostRefused = errors.New("host not found or address not allowed")
+
 type probe func(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error
 
 var probes = map[string]probe{
@@ -55,10 +58,12 @@ func Run(ctx context.Context, e *config.Endpoint, g *netguard.Guard) Outcome {
 
 	var cctx condition.Context
 	probeErr := p(ctx, e, g, &cctx)
-	if errors.Is(probeErr, netguard.ErrNotAllowed) {
-		// Without the address, so the status page reveals nothing about the
-		// network behind it.
-		probeErr = netguard.ErrNotAllowed
+	var dnsErr *net.DNSError
+	if g != nil && (errors.Is(probeErr, netguard.ErrNotAllowed) || errors.As(probeErr, &dnsErr)) {
+		// One message for both, without the address or nameserver, so the
+		// status page shows neither the network nor which internal names
+		// exist.
+		probeErr = errHostRefused
 	}
 	if cctx.ResponseTime == 0 {
 		cctx.ResponseTime = time.Since(start)

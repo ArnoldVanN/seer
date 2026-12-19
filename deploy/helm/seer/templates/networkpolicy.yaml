@@ -31,6 +31,9 @@ spec:
 {{- if not $egress.database }}
 {{- fail "networkPolicy.egress.database: list the NetworkPolicy peers where Postgres runs" }}
 {{- end }}
+{{- if not $egress.dns }}
+{{- fail "networkPolicy.egress.dns: list the NetworkPolicy peers of the cluster DNS. An empty list allows port 53 to every destination" }}
+{{- end }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

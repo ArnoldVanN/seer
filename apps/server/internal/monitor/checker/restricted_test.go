@@ -45,7 +45,7 @@ func TestRestricted(t *testing.T) {
 		{URL: "icmp://localhost"},
 		{URL: "http://[::ffff:127.0.0.1]:" + addr[strings.LastIndex(addr, ":")+1:]},
 	} {
-		if out := guarded(t, e, g, "[CONNECTED] == true"); out.Error != netguard.ErrNotAllowed.Error() {
+		if out := guarded(t, e, g, "[CONNECTED] == true"); out.Error != errHostRefused.Error() {
 			t.Errorf("%s: error %q", e.URL, out.Error)
 		}
 	}
@@ -65,7 +65,7 @@ func TestRestrictedRedirect(t *testing.T) {
 	}))
 	defer srv.Close()
 	g, _ := netguard.New([]string{"127.0.0.1/32"}, nil)
-	if out := guarded(t, config.Endpoint{URL: srv.URL}, g, "[STATUS] == 200"); out.Error != netguard.ErrNotAllowed.Error() {
+	if out := guarded(t, config.Endpoint{URL: srv.URL}, g, "[STATUS] == 200"); out.Error != errHostRefused.Error() {
 		t.Errorf("redirect: error %q", out.Error)
 	}
 }
@@ -90,7 +90,17 @@ func TestRestrictedRebinding(t *testing.T) {
 	defer ns.Shutdown()
 	g, _ := netguard.New([]string{"127.0.0.1/32"}, nil)
 	e := config.Endpoint{URL: "http://public.example:8080", Client: &config.ClientOptions{DNSResolver: "udp://" + pc.LocalAddr().String()}}
-	if out := guarded(t, e, g, "[STATUS] == 200"); out.Error != netguard.ErrNotAllowed.Error() {
+	if out := guarded(t, e, g, "[STATUS] == 200"); out.Error != errHostRefused.Error() {
 		t.Errorf("rebinding: error %q", out.Error)
+	}
+}
+
+// A lookup error names neither the nameserver nor whether the name exists.
+func TestRestrictedLookupError(t *testing.T) {
+	g, _ := netguard.New(nil, nil)
+	for _, url := range []string{"http://nope.invalid", "tcp://nope.invalid:80", "icmp://nope.invalid"} {
+		if out := guarded(t, config.Endpoint{URL: url}, g, "[CONNECTED] == true"); out.Error != errHostRefused.Error() {
+			t.Errorf("%s: error %q", url, out.Error)
+		}
 	}
 }

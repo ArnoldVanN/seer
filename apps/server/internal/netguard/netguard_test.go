@@ -40,6 +40,9 @@ func TestAllowed(t *testing.T) {
 		"::ffff:169.254.169.254": false,
 		"::127.0.0.1":            false, // IPv4-compatible
 		"64:ff9b::a00:1":         false, // NAT64 of 10.0.0.1
+		"2002:a9fe:a9fe::1":      false, // 6to4 of 169.254.169.254
+		"2001:0:4136:e378::1":    false, // Teredo
+		"2001:db9::1":            true,
 		"fc00::1":                false,
 		"fd12:3456::1":           false,
 		"fe80::1":                false,

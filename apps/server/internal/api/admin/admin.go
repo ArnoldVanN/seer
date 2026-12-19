@@ -606,27 +606,15 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	return connect.NewResponse(&adminv1.PutEndpointResponse{Endpoint: endpointToProto(out)}), nil
 }
 
-// restrictedClient refuses, in restricted network mode, the client options
-// that reach past the guard: a proxy, which connects to the target in the
-// check's place, a nameserver, which can answer for internal names, and
-// files on seer's disk.
+// restrictedClient refuses the client options restricted mode keeps to the
+// config files.
 func (s *Service) restrictedClient(e config.Endpoint) []error {
-	c := e.Client
-	if !s.Restricted || c == nil {
+	if !s.Restricted {
 		return nil
 	}
 	var errs []error
-	refuse := func(field string) {
-		errs = append(errs, fmt.Errorf("client.%s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", field))
-	}
-	if c.Proxy != "" {
-		refuse("proxy")
-	}
-	if c.DNSResolver != "" {
-		refuse("dnsResolver")
-	}
-	if c.TLS != nil {
-		refuse("tls")
+	for _, f := range config.RestrictedClient(e.Client) {
+		errs = append(errs, fmt.Errorf("%s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", f))
 	}
 	return errs
 }

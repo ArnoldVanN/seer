@@ -33,22 +33,25 @@ Checks and alert webhooks can't connect to:
 | `169.254.0.0/16`, `fe80::/10` | Link-local, with the cloud metadata service at `169.254.169.254` |
 | `100.64.0.0/10` | Carrier-grade NAT |
 | `0.0.0.0/8`, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` | Reserved |
+| `2002::/16`, `2001::/32` | 6to4 and Teredo, which embed an IPv4 address |
 | Multicast, IPv4-mapped and NAT64 forms of the above | |
 
 `allowCIDRs` wins over every range, `denyCIDRs` included.
 
 Seer checks the address after DNS resolution, on the IP each connection is
 about to use. A redirect to a refused address, or a hostname that resolves
-to one, fails the same way. A refused connection fails the check with
-`address not allowed`, which names no address, so the status page reveals
-nothing about the network. A proxy from seer's environment, such as
+to one, fails the same way. A refused connection and a failed DNS lookup
+both fail the check with `host not found or address not allowed`, which
+names no address or nameserver, so the status page shows neither the
+network nor which internal hostnames exist. A proxy from seer's environment, such as
 `HTTPS_PROXY`, isn't used for these checks, since it would connect in
 seer's place.
 
 The admin API also refuses an endpoint's or check template's
 `client.proxy`, `client.dnsResolver` and `client.tls`, since a proxy and a
 nameserver act on seer's behalf and `client.tls` reads files on seer's
-disk. Define endpoints that need them in the config files.
+disk. A GitOps repository's endpoints can't set them either. Define
+endpoints that need them in the config files.
 
 ## In Kubernetes
 

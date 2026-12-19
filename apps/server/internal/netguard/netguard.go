@@ -36,7 +36,9 @@ var denied = []netip.Prefix{
 	netip.MustParsePrefix("::/96"),         // IPv4-compatible
 	netip.MustParsePrefix("64:ff9b::/96"),  // NAT64, which embeds an IPv4 address
 	netip.MustParsePrefix("64:ff9b:1::/48"),
-	netip.MustParsePrefix("100::/64"), // discard
+	netip.MustParsePrefix("2002::/16"), // 6to4, which embeds an IPv4 address
+	netip.MustParsePrefix("2001::/32"), // Teredo, which embeds an IPv4 address
+	netip.MustParsePrefix("100::/64"),  // discard
 }
 
 // New returns a Guard that also denies deny and allows allow, which wins
@@ -104,7 +106,7 @@ func (g *Guard) Dialer() *net.Dialer {
 
 // Resolve returns an allowed address of host, for protocols that don't
 // connect through a dialer, such as ICMP. A host that is an IP is checked
-// as it is.
+// as it is. It prefers an IPv4 address, as pro-bing's own resolution does.
 func (g *Guard) Resolve(ctx context.Context, host string) (netip.Addr, error) {
 	if ip, err := netip.ParseAddr(host); err == nil {
 		if !g.Allowed(ip) {
@@ -125,6 +127,11 @@ func (g *Guard) Resolve(ctx context.Context, host string) (netip.Addr, error) {
 	}
 	if len(ips) == 0 {
 		return netip.Addr{}, fmt.Errorf("no addresses for %s", host)
+	}
+	for _, ip := range ips {
+		if ip.Unmap().Is4() {
+			return ip.Unmap(), nil
+		}
 	}
 	return ips[0].Unmap(), nil
 }
