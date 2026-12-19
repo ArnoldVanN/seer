@@ -11,14 +11,15 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // probeWebSocket opens ws:// or wss:// and, when the endpoint has a body,
 // sends it as a text message and reads one message back into [BODY].
 // Without a body it only checks the upgrade. [STATUS] is the handshake's
 // HTTP status, 101 when it worked.
-func probeWebSocket(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
-	t, err := httpTransport(e)
+func probeWebSocket(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
+	t, err := httpTransport(e, g)
 	if err != nil {
 		return err
 	}

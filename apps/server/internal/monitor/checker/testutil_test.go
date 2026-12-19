@@ -121,7 +121,7 @@ func run(e config.Endpoint, conds ...string) Outcome {
 		e.Timeout = config.Duration(5 * time.Second)
 	}
 	e.ApplyDefaults()
-	return Run(context.Background(), &e)
+	return runOpen(&e)
 }
 
 func wantUp(t *testing.T, o Outcome) {
@@ -148,3 +148,6 @@ func listen(t *testing.T) net.Listener {
 	t.Cleanup(func() { l.Close() })
 	return l
 }
+
+// runOpen runs a check without a guard, as for the config files' endpoints.
+func runOpen(e *config.Endpoint) Outcome { return Run(context.Background(), e, nil) }

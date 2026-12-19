@@ -2,9 +2,11 @@ package checker
 
 import (
 	"context"
+	"errors"
 	"net"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc"
@@ -18,6 +20,7 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // probeGRPC calls the standard gRPC health service (grpc.health.v1) at
@@ -26,7 +29,7 @@ import (
 // without one it asks about the whole server. [BODY] is
 // {"status":"SERVING"} or another status from the reply, and headers are
 // sent as request metadata.
-func probeGRPC(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeGRPC(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	u, err := url.Parse(e.URL)
 	if err != nil {
 		return err
@@ -43,7 +46,10 @@ func probeGRPC(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 		creds = credentials.NewTLS(cfg)
 	}
 
-	d := dialer(e)
+	d := dialer(e, g)
+	// gRPC reports a failed dial as a status, which doesn't wrap the dial's
+	// error.
+	var blocked atomic.Bool
 	opts := []grpc.DialOption{
 		grpc.WithTransportCredentials(creds),
 		grpc.WithUserAgent("seer/1.0"),
@@ -51,6 +57,9 @@ func probeGRPC(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 			conn, err := d.DialContext(ctx, "tcp", addr)
 			if err == nil {
 				setIP(out, conn)
+			}
+			if errors.Is(err, netguard.ErrNotAllowed) {
+				blocked.Store(true)
 			}
 			return conn, err
 		}),
@@ -79,6 +88,9 @@ func probeGRPC(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 	out.ResponseTime = time.Since(start)
 	if info, ok := p.AuthInfo.(credentials.TLSInfo); ok {
 		certExpiration(out, info.State)
+	}
+	if blocked.Load() {
+		return netguard.ErrNotAllowed
 	}
 	if err != nil {
 		// A status from the server means it answered, e.g. NotFound for an

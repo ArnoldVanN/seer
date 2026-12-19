@@ -457,3 +457,20 @@ endpoints: [{ key: a, site: nope, url: "https://a", conditions: ["[STATUS] == 20
 		t.Errorf("unknown site: %v", err)
 	}
 }
+
+func TestNetwork(t *testing.T) {
+	c, err := Parse([]byte("server:\n  network:\n    restricted: true\n    allowCIDRs: [10.8.0.0/16]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g, err := c.Server.Network.Guard(); g == nil || err != nil {
+		t.Errorf("guard = %v, %v", g, err)
+	}
+	if _, err := Parse([]byte("server:\n  network:\n    restricted: true\n    denyCIDRs: [10.0.0.0/33]\n")); err == nil || !strings.Contains(err.Error(), "denyCIDRs") {
+		t.Errorf("invalid CIDR: %v", err)
+	}
+	var open Network
+	if g, _ := open.Guard(); g != nil {
+		t.Error("guard without restricted mode")
+	}
+}

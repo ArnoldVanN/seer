@@ -10,12 +10,13 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // probeTLS handshakes with tls://host:port, or with starttls://host:port
 // after upgrading an SMTP session. [CONNECTED] means the handshake passed,
 // including certificate verification unless insecure is set.
-func probeTLS(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeTLS(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	addr := hostPort(e.URL)
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
@@ -26,7 +27,7 @@ func probeTLS(ctx context.Context, e *config.Endpoint, out *condition.Context) e
 		return err
 	}
 	start := time.Now()
-	conn, err := dialer(e).DialContext(ctx, "tcp", addr)
+	conn, err := dialer(e, g).DialContext(ctx, "tcp", addr)
 	if err != nil {
 		out.ResponseTime = time.Since(start)
 		return err

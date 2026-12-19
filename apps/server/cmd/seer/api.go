@@ -85,7 +85,7 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	// The admin API isn't scoped to a site, so it skips WithSite.
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
-	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore}
+	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore, Restricted: cfg.Server.Network.Restricted}
 	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor))
 	root.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
 	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))

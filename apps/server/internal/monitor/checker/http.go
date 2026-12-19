@@ -10,6 +10,7 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // Bodies past this are cut off; conditions only see the first part.
@@ -27,7 +28,7 @@ func newHTTPClient(t *http.Transport) *http.Client {
 	}
 }
 
-func probeHTTP(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeHTTP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	var body io.Reader
 	if e.Body != "" {
 		body = strings.NewReader(e.Body)
@@ -47,7 +48,7 @@ func probeHTTP(ctx context.Context, e *config.Endpoint, out *condition.Context) 
 
 	req = req.WithContext(traceIP(ctx, out))
 
-	t, err := httpTransport(e)
+	t, err := httpTransport(e, g)
 	if err != nil {
 		return err
 	}

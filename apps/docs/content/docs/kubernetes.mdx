@@ -136,6 +136,7 @@ routes it.
 | `podDisruptionBudget` | On by default, `maxUnavailable: 1`. |
 | `topologySpread.enabled` | Spread replicas across nodes and zones. On by default. |
 | `worker.privilegedIcmp` | Add `NET_RAW` when nodes don't allow unprivileged ping. |
+| `networkPolicy.egress.enabled` | Limit the server pods' egress to DNS, Postgres and public addresses. See [Restricted network](/docs/configuration/network#in-kubernetes). |
 | `customCss` | Mounted and served at `/custom.css`; see [Theming](/docs/theming). |
 | `image.server.tag` / `image.web.tag` | Default to the chart's `appVersion`. |
 

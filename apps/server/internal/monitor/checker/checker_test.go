@@ -1,7 +1,6 @@
 package checker
 
 import (
-	"context"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -21,7 +20,7 @@ func TestHTTP(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	ok := Run(context.Background(), &config.Endpoint{
+	ok := runOpen(&config.Endpoint{
 		Type: "http", Method: "GET", URL: srv.URL, Timeout: config.Duration(time.Second),
 		Conditions: []string{"[STATUS] == 200", "[BODY].status == UP", "[RESPONSE_TIME] < 1000"},
 	})
@@ -29,7 +28,7 @@ func TestHTTP(t *testing.T) {
 		t.Fatalf("expected success, got %+v", ok)
 	}
 
-	down := Run(context.Background(), &config.Endpoint{
+	down := runOpen(&config.Endpoint{
 		Type: "http", Method: "GET", URL: srv.URL + "/down", Timeout: config.Duration(time.Second),
 		Conditions: []string{"[STATUS] == 200"},
 	})
@@ -54,7 +53,7 @@ func TestTCP(t *testing.T) {
 	}()
 	addr := l.Addr().String()
 
-	up := Run(context.Background(), &config.Endpoint{
+	up := runOpen(&config.Endpoint{
 		Type: "tcp", URL: "tcp://" + addr, Timeout: config.Duration(time.Second),
 		Conditions: []string{"[CONNECTED] == true"},
 	})
@@ -63,7 +62,7 @@ func TestTCP(t *testing.T) {
 	}
 	l.Close()
 
-	down := Run(context.Background(), &config.Endpoint{
+	down := runOpen(&config.Endpoint{
 		Type: "tcp", URL: "tcp://" + addr, Timeout: config.Duration(time.Second),
 		Conditions: []string{"[CONNECTED] == true"},
 	})

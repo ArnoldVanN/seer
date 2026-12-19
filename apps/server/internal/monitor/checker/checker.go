@@ -10,6 +10,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // Outcome is a finished check, ready to be stored.
@@ -24,8 +25,9 @@ type Outcome struct {
 }
 
 // probe fills in what it observed. An error means the target couldn't be
-// reached at all; conditions still run (e.g. "[CONNECTED] == false").
-type probe func(ctx context.Context, e *config.Endpoint, out *condition.Context) error
+// reached at all, and conditions still run (e.g. "[CONNECTED] == false"). g
+// decides which addresses the probe may connect to.
+type probe func(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error
 
 var probes = map[string]probe{
 	"http":      probeHTTP,
@@ -39,7 +41,9 @@ var probes = map[string]probe{
 	"grpc":      probeGRPC,
 }
 
-func Run(ctx context.Context, e *config.Endpoint) Outcome {
+// Run checks e. With a Guard, the check only connects to the addresses it
+// allows. A nil Guard allows every address.
+func Run(ctx context.Context, e *config.Endpoint, g *netguard.Guard) Outcome {
 	start := time.Now()
 	p, ok := probes[e.Type]
 	if !ok {
@@ -50,7 +54,12 @@ func Run(ctx context.Context, e *config.Endpoint) Outcome {
 	defer cancel()
 
 	var cctx condition.Context
-	probeErr := p(ctx, e, &cctx)
+	probeErr := p(ctx, e, g, &cctx)
+	if errors.Is(probeErr, netguard.ErrNotAllowed) {
+		// Without the address, so the status page reveals nothing about the
+		// network behind it.
+		probeErr = netguard.ErrNotAllowed
+	}
 	if cctx.ResponseTime == 0 {
 		cctx.ResponseTime = time.Since(start)
 	}

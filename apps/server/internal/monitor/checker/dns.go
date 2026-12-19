@@ -10,11 +10,12 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // probeDNS queries the nameserver in the endpoint URL (dns://1.1.1.1) directly.
 // [BODY] is the first answer's value, [IP] the first A/AAAA answer.
-func probeDNS(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeDNS(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	server := withPort(hostPort(e.URL), "53")
 	qtype, ok := dns.StringToType[strings.ToUpper(e.DNS.Type)]
 	if !ok {
@@ -26,7 +27,7 @@ func probeDNS(ctx context.Context, e *config.Endpoint, out *condition.Context) e
 
 	m := new(dns.Msg)
 	m.SetQuestion(dns.Fqdn(e.DNS.Name), qtype)
-	c := new(dns.Client)
+	c := &dns.Client{Dialer: g.Dialer()}
 	start := time.Now()
 	resp, rtt, err := c.ExchangeContext(ctx, m, server)
 	if err != nil {

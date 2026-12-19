@@ -13,6 +13,7 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // errKexDone ends the handshake once the server has proven its host key,
@@ -24,14 +25,14 @@ var errKexDone = errors.New("ssh: key exchange done")
 // not just accepting connections. With client.ssh.hostKeys the server must
 // also present one of those keys. [BODY] is the server's version line, such
 // as "SSH-2.0-OpenSSH_9.6".
-func probeSSH(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
+func probeSSH(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	pinned, err := e.Client.HostKeys()
 	if err != nil {
 		return err
 	}
 	addr := withPort(hostPort(e.URL), "22")
 	start := time.Now()
-	conn, err := dialer(e).DialContext(ctx, "tcp", addr)
+	conn, err := dialer(e, g).DialContext(ctx, "tcp", addr)
 	if err != nil {
 		out.ResponseTime = time.Since(start)
 		return err

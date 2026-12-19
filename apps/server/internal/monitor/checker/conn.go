@@ -14,11 +14,13 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
-// dialer resolves hosts with the endpoint's client.dnsResolver, if it has one.
-func dialer(e *config.Endpoint) *net.Dialer {
-	d := &net.Dialer{}
+// dialer resolves hosts with the endpoint's client.dnsResolver, if it has
+// one, and only connects to the addresses g allows, the resolver's too.
+func dialer(e *config.Endpoint, g *netguard.Guard) *net.Dialer {
+	d := g.Dialer()
 	if c := e.Client; c != nil && c.DNSResolver != "" {
 		network, addr, err := c.Resolver()
 		if err != nil {
@@ -32,8 +34,7 @@ func dialer(e *config.Endpoint) *net.Dialer {
 				if network == "tcp" {
 					asked = "tcp"
 				}
-				var nd net.Dialer
-				return nd.DialContext(ctx, asked, addr)
+				return g.Dialer().DialContext(ctx, asked, addr)
 			},
 		}
 	}
@@ -73,7 +74,7 @@ func tlsConfig(e *config.Endpoint, serverName string) (*tls.Config, error) {
 // httpTransport is a fresh transport per check: keep-alives would hide
 // connection problems and skew response times. Close it with
 // CloseIdleConnections when done.
-func httpTransport(e *config.Endpoint) (*http.Transport, error) {
+func httpTransport(e *config.Endpoint, g *netguard.Guard) (*http.Transport, error) {
 	tc, err := tlsConfig(e, "")
 	if err != nil {
 		return nil, err
@@ -81,7 +82,12 @@ func httpTransport(e *config.Endpoint) (*http.Transport, error) {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.TLSClientConfig = tc
 	t.DisableKeepAlives = true
-	t.DialContext = dialer(e).DialContext
+	t.DialContext = dialer(e, g).DialContext
+	if g != nil {
+		// A proxy from seer's environment would connect to the target in
+		// the guard's place.
+		t.Proxy = nil
+	}
 	if c := e.Client; c != nil && c.Proxy != "" {
 		u, err := url.Parse(c.Proxy)
 		if err != nil {

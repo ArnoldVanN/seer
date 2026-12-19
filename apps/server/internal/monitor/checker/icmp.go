@@ -10,12 +10,23 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 )
 
 // probeICMP sends one echo. It uses unprivileged (UDP) ping unless
 // SEER_ICMP_PRIVILEGED=true, which needs CAP_NET_RAW.
-func probeICMP(ctx context.Context, e *config.Endpoint, out *condition.Context) error {
-	p, err := probing.NewPinger(hostPort(e.URL))
+func probeICMP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
+	host := hostPort(e.URL)
+	if g != nil {
+		// Pinged by the checked address, so a second lookup can't answer
+		// with another.
+		ip, err := g.Resolve(ctx, host)
+		if err != nil {
+			return err
+		}
+		host = ip.String()
+	}
+	p, err := probing.NewPinger(host)
 	if err != nil {
 		return err
 	}

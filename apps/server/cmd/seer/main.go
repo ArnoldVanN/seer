@@ -157,15 +157,19 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 		}
 	}
 
-	log.Info().Str("version", version).Bool("api", api).Bool("worker", worker).Msg("seer started")
+	log.Info().Str("version", version).Bool("api", api).Bool("worker", worker).Bool("restrictedNetwork", cfg.Server.Network.Restricted).Msg("seer started")
 	return g.Wait()
 }
 
 func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, sec *secrets.Store) *notify.Dispatcher {
+	// Validated when the config loaded.
+	guard, _ := cfg.Server.Network.Guard()
 	disp := notify.New(d, cfg.SMTP)
 	disp.Secrets = sec
+	disp.Guard = guard
 	w := scheduler.NewWorker(d, &scheduler.Recorder{DB: d, Notify: disp})
 	w.Secrets = sec
+	w.Guard = guard
 	g.Go(func() error { return w.Run(ctx) })
 	g.Go(func() error { disp.Run(ctx); return nil })
 	g.Go(func() error {

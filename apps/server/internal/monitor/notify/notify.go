@@ -19,6 +19,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 )
@@ -104,6 +105,10 @@ type Dispatcher struct {
 	db *db.DB
 	// Resolves the targets' ${secret:NAME} references.
 	Secrets *secrets.Store
+	// Limits the addresses webhooks of targets from outside the config
+	// files are sent to. Nil without restricted network mode. The smtp
+	// server is the config files', so email isn't limited.
+	Guard *netguard.Guard
 	// The server email targets send through, if any.
 	smtp *config.SMTP
 	// Replace how targets of a type are sent, for tests.
@@ -204,7 +209,7 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 	}
 
 	l := log.With().Str("target", key).Str("kind", string(ev.Kind)).Str("endpoint", ev.EndpointKey).Logger()
-	t, scope, err := d.target(ctx, key)
+	t, scope, guard, err := d.target(ctx, key)
 	if err != nil {
 		return false, err
 	}
@@ -215,11 +220,14 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 		}
 		return true, tx.Commit()
 	}
-	n, redact, sendErr := d.notifier(ctx, *t, scope)
+	n, redact, sendErr := d.notifier(ctx, *t, scope, guard)
 	if sendErr == nil {
 		sctx, cancel := context.WithTimeout(ctx, timeout)
 		sendErr = n.Notify(sctx, ev)
 		cancel()
+	}
+	if errors.Is(sendErr, netguard.ErrNotAllowed) {
+		sendErr = netguard.ErrNotAllowed
 	}
 	if sendErr != nil {
 		// An HTTP client error quotes the URL.
@@ -248,43 +256,50 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 
 // target loads an alert target as it is now, so a changed URL or address
 // applies to events already queued. Nil if it was deleted. scope is whose
-// secrets its references resolve against.
-func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarget, string, error) {
+// secrets its references resolve against, and guard limits the addresses
+// its webhook is sent to.
+func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarget, string, *netguard.Guard, error) {
 	row, err := d.db.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil, "", nil
+		return nil, "", nil, nil
 	}
 	if err != nil {
-		return nil, "", err
+		return nil, "", nil, err
 	}
 	var t config.AlertTarget
 	if err := json.Unmarshal(row.Spec, &t); err != nil {
-		return nil, "", fmt.Errorf("alert target %s: %w", key, err)
+		return nil, "", nil, fmt.Errorf("alert target %s: %w", key, err)
 	}
-	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Site), nil
+	guard := d.Guard
+	if row.Source == alerttarget.SourceConfig && row.Origin == "" {
+		// From seer's config files, which the operator writes.
+		guard = nil
+	}
+	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Site), guard, nil
 }
 
 // notifier sends to t with the secrets of scope resolved.
-func (d *Dispatcher) notifier(ctx context.Context, t config.AlertTarget, scope string) (Notifier, secrets.Redact, error) {
+func (d *Dispatcher) notifier(ctx context.Context, t config.AlertTarget, scope string, guard *netguard.Guard) (Notifier, secrets.Redact, error) {
 	redact, err := d.Secrets.ResolveTarget(ctx, scope, &t)
 	if err != nil {
 		return nil, redact, err
 	}
-	n, err := d.notifierFor(t)
+	n, err := d.notifierFor(t, guard)
 	return n, redact, err
 }
 
-func (d *Dispatcher) notifierFor(t config.AlertTarget) (Notifier, error) {
+func (d *Dispatcher) notifierFor(t config.AlertTarget, guard *netguard.Guard) (Notifier, error) {
 	if n, ok := d.overrides[t.Type]; ok {
 		return n, nil
 	}
+	client := httpClient(guard)
 	switch t.Type {
 	case "webhook":
-		return &webhook{method: cmp.Or(t.Method, "POST"), url: t.URL, headers: t.Headers}, nil
+		return &webhook{method: cmp.Or(t.Method, "POST"), url: t.URL, headers: t.Headers, client: client}, nil
 	case "slack":
-		return &slack{url: t.URL}, nil
+		return &slack{url: t.URL, client: client}, nil
 	case "discord":
-		return &discord{url: t.URL}, nil
+		return &discord{url: t.URL, client: client}, nil
 	case "email":
 		if d.smtp == nil {
 			return nil, errors.New("email target, but smtp isn't configured")
