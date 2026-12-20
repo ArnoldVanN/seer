@@ -49,14 +49,14 @@ func Load(ctx context.Context, c *ent.Client) (*Set, error) {
 	return s, nil
 }
 
-// Active reports whether a window covering the endpoint key is in progress
-// at at.
-func (s *Set) Active(key string, at time.Time) bool {
+// Active reports whether a window covering the endpoint with the canonical
+// ref is in progress at at.
+func (s *Set) Active(ref string, at time.Time) bool {
 	if s == nil {
 		return false
 	}
 	for _, w := range s.windows {
-		if w.def.Covers(key) && w.sched.Active(at) {
+		if w.def.Covers(ref) && w.sched.Active(at) {
 			return true
 		}
 	}
@@ -65,17 +65,20 @@ func (s *Set) Active(key string, at time.Time) bool {
 
 // Occurrence is one window's current or next occurrence.
 type Occurrence struct {
+	// The window's site, "" at the top level.
+	Site                    string
 	Key, Title, Description string
 	Start                   time.Time
 	// Zero while open-ended.
 	End time.Time
-	// The given endpoint keys it covers.
+	// The given endpoint refs it covers.
 	Endpoints []string
 }
 
-// Upcoming returns each window covering any of the endpoint keys that is in
-// progress at now or starts within ahead, soonest first.
-func (s *Set) Upcoming(keys []string, now time.Time, ahead time.Duration) []Occurrence {
+// Upcoming returns each window covering any of the endpoints with the
+// canonical refs that is in progress at now or starts within ahead, soonest
+// first.
+func (s *Set) Upcoming(refs []string, now time.Time, ahead time.Duration) []Occurrence {
 	if s == nil {
 		return nil
 	}
@@ -86,7 +89,7 @@ func (s *Set) Upcoming(keys []string, now time.Time, ahead time.Duration) []Occu
 			continue
 		}
 		var covered []string
-		for _, k := range keys {
+		for _, k := range refs {
 			if w.def.Covers(k) {
 				covered = append(covered, k)
 			}
@@ -95,7 +98,7 @@ func (s *Set) Upcoming(keys []string, now time.Time, ahead time.Duration) []Occu
 			continue
 		}
 		out = append(out, Occurrence{
-			Key: w.def.Key, Title: w.def.Title, Description: w.def.Description,
+			Site: w.def.Site, Key: w.def.Key, Title: w.def.Title, Description: w.def.Description,
 			Start: start, End: end, Endpoints: covered,
 		})
 	}

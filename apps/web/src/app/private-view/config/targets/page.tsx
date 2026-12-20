@@ -4,6 +4,7 @@ import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import {
   configBase,
   gitMode,
@@ -36,7 +37,7 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
   const api = adminClient(viewer)
   const [{ targets: items }, git] = await Promise.all([api.listAlertTargets({}), gitMode(viewer)])
   // Fetched one by one for where each sends to. There are only ever a few.
-  const targets = (await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ key: t.key }))))).flatMap(
+  const targets = (await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ site: t.site, key: t.key }))))).flatMap(
     (r) => (r?.target ? [{ ...r, target: r.target }] : []),
   )
   const notice = noticeFor(await searchParams)
@@ -69,7 +70,7 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
         <TargetTable
           rows={targets.map(({ target: t, urlHost, source, repo }) => ({
             key: t.key,
-            href: targetHref(base, t.key),
+            href: targetHref(base, refOf(t.site, t.key)),
             type: TARGET_TYPES.find((o) => o.value === t.kind.case)?.label ?? t.kind.case ?? "",
             sendsTo: describeTarget(t, urlHost),
             site: t.site,

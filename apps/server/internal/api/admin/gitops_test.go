@@ -287,7 +287,7 @@ sites:
 		t.Errorf("deployment's file:\n%s", f)
 	}
 
-	got, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "cron-acme"}))
+	got, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Site: "acme", Key: "cron-acme"}))
 	if err != nil || got.Msg.Repo != "acme/status" || got.Msg.ProposedIn.GetNumber() != 1 || got.Msg.Endpoint.Site != "acme" {
 		t.Fatalf("get from the site's pull request: %v, %v", got, err)
 	}
@@ -322,14 +322,8 @@ sites:
 		}
 	}
 
-	// Moving it to another site would leave the site's repository.
-	_, err = c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true,
-		Endpoint: &adminv1.Endpoint{Key: "cron-acme", Type: "push", Token: "${secret:ACME_PUSH}", Site: "beta"}}))
-	if err == nil || !strings.Contains(err.Error(), "only holds the site's items") {
-		t.Errorf("move to another site: %v", err)
-	}
 	// Deleting proposes in the site's repository.
-	del, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "cron-acme", Propose: true}))
+	del, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Site: "acme", Key: "cron-acme", Propose: true}))
 	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(status.File("seer/acme", "seer.yaml"), "cron-acme") {
 		t.Errorf("delete: %v, %v", del, err)
 	}

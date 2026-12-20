@@ -3,6 +3,7 @@ import { type Site, SiteGitOpsSchema, SiteSchema, SiteUISchema } from "@seer/pro
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { keyField, lines, linksField, linksToText, parseLinks, REQUIRED } from "./form-fields"
+import { canonicalRefs } from "./refs"
 
 const HOSTNAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/
 
@@ -128,13 +129,14 @@ export const emptySite: SiteFields = {
   repoToken: "",
 }
 
-export function siteToFields(s: Site): SiteFields {
+// dashboards holds every dashboard's canonical ref.
+export function siteToFields(s: Site, dashboards: Set<string>): SiteFields {
   const ui = s.ui ?? create(SiteUISchema)
   return {
     key: s.key,
     hosts: s.hosts.join("\n"),
     allDashboards: s.allDashboards,
-    dashboards: s.dashboards,
+    dashboards: canonicalRefs(s.key, s.dashboards, dashboards),
     private: s.private,
     allowedGroups: s.allowedGroups.join("\n"),
     title: ui.title,

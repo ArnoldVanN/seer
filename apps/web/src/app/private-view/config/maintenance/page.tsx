@@ -4,6 +4,7 @@ import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import {
   configBase,
   gitMode,
@@ -36,7 +37,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
   const api = adminClient(viewer)
   const [{ windows: items }, git] = await Promise.all([api.listMaintenanceWindows({}), gitMode(viewer)])
   // There are only ever a few windows, so each is fetched for its schedule.
-  const windows = (await Promise.all(items.map((w) => unlessDeleted(api.getMaintenanceWindow({ key: w.key }))))).filter(
+  const windows = (await Promise.all(items.map((w) => unlessDeleted(api.getMaintenanceWindow({ site: w.site, key: w.key }))))).filter(
     (w) => w !== undefined,
   )
   const now = new Date()
@@ -74,7 +75,7 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
                   {
                     key: w.key,
                     title: w.title,
-                    href: windowHref(base, w.key),
+                    href: windowHref(base, refOf(w.site, w.key)),
                     site: w.site,
                     schedule: describeSchedule(w),
                     endpoints: w.endpointKeys.length,

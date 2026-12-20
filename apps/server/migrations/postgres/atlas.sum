@@ -1,4 +1,4 @@
-h1:o57pVnZS8zU06DPnloXJRBH8i6TXIwGt5jtbaCRSu18=
+h1:+NTVO3540M5FdXkL+K/hW3KcDdPeB/rCiWpadPapTgA=
 20261028202337_baseline.sql h1:ybtZJTRy/qlR4GUet/ge3lxXwRrVa2oG5uatdc70nh8=
 20261029163053_add_notifications.sql h1:RoIVvmol2iWFh5i/IgXecpG2FJJf2AimtWzRpYOXS/s=
 20261103200239_add_sessions.sql h1:EUS2bDWkNhn2dSP7Ip09EtwkWoiJolEBi5w/QQ6zEbA=
@@ -16,3 +16,4 @@ h1:o57pVnZS8zU06DPnloXJRBH8i6TXIwGt5jtbaCRSu18=
 20261218203601_gitops_sources.sql h1:hBqXEB5gj7JBFCAbGL+Bshr+dPaBxaADHysFGqV/PKc=
 20261218215645_secrets.sql h1:sh0jgaNGtMVfg7cBNQOsVJsG44FhFrOZwY6wtVtR7Iw=
 20261219165921_site_gitops.sql h1:FVVErpZcidXttpT3CNW1GY2A2qPngKZqDRM8/HF8Gwc=
+20261219221449_site_scoped_keys.sql h1:YWOGQ0aZFzQItcedSBIYN6AWwrqcRp+cGkZGypLATck=

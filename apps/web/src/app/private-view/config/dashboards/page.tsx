@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Visibility } from "@seer/protos/common"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import {
   configBase,
   dashboardHref,
@@ -63,7 +64,7 @@ async function Dashboards({ searchParams }: PageProps<"/private-view/config/dash
         <DashboardTable
           rows={dashboards.map((d) => ({
             key: d.key,
-            href: dashboardHref(base, d.key),
+            href: dashboardHref(base, refOf(d.site, d.key)),
             title: d.name,
             site: d.site,
             visibility: d.visibility === Visibility.PRIVATE ? "Private" : "Public",

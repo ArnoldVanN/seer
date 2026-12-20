@@ -1,8 +1,9 @@
 import type { Item } from "@seer/protos/items"
 import type { KeyOption } from "@/components/config-form"
+import { refOf } from "@/lib/refs"
 
 export function dashboardOptions(dashboards: Item[]): KeyOption[] {
-  return dashboards.map((d) => ({ key: d.key, label: d.name, detail: d.site ? `site ${d.site}` : undefined }))
+  return dashboards.map((d) => ({ key: refOf(d.site, d.key), label: d.name, detail: d.site ? `site ${d.site}` : undefined }))
 }
 
 // Keys of the sites a dashboard or endpoint can belong to. The implicit site

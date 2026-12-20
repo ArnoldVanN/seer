@@ -22,7 +22,7 @@ type Notification struct {
 	ID int64 `json:"id,omitempty"`
 	// EndpointID holds the value of the "endpoint_id" field.
 	EndpointID int `json:"endpoint_id,omitempty"`
-	// Key of the alert target to send to.
+	// Canonical ref of the alert target to send to: its key, or site/key for a site's.
 	Target string `json:"target,omitempty"`
 	// Event holds the value of the "event" field.
 	Event jsontext.Value `json:"event,omitempty"`

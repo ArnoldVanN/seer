@@ -430,7 +430,10 @@ type DeleteAlertTargetRequest struct {
 	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Commits the change to the GitOps pull request instead of the database.
 	// FAILED_PRECONDITION when the config has no gitops section.
-	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	Propose bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,3,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -477,6 +480,13 @@ func (x *DeleteAlertTargetRequest) GetPropose() bool {
 		return x.Propose
 	}
 	return false
+}
+
+func (x *DeleteAlertTargetRequest) GetSite() string {
+	if x != nil {
+		return x.Site
+	}
+	return ""
 }
 
 type DeleteAlertTargetResponse struct {
@@ -605,8 +615,11 @@ func (x *ListAlertTargetsResponse) GetTargets() []*Item {
 }
 
 type GetAlertTargetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -644,6 +657,13 @@ func (*GetAlertTargetRequest) Descriptor() ([]byte, []int) {
 func (x *GetAlertTargetRequest) GetKey() string {
 	if x != nil {
 		return x.Key
+	}
+	return ""
+}
+
+func (x *GetAlertTargetRequest) GetSite() string {
+	if x != nil {
+		return x.Site
 	}
 	return ""
 }
@@ -766,18 +786,20 @@ const file_seer_admin_v1_alert_targets_proto_rawDesc = "" +
 	"\x16PutAlertTargetResponse\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12;\n" +
 	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
-	"proposedIn\"F\n" +
+	"proposedIn\"Z\n" +
 	"\x18DeleteAlertTargetRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
-	"\apropose\x18\x02 \x01(\bR\apropose\"X\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\x12\x12\n" +
+	"\x04site\x18\x03 \x01(\tR\x04site\"X\n" +
 	"\x19DeleteAlertTargetResponse\x12;\n" +
 	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
 	"proposedIn\"\x19\n" +
 	"\x17ListAlertTargetsRequest\"I\n" +
 	"\x18ListAlertTargetsResponse\x12-\n" +
-	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\")\n" +
+	"\atargets\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\atargets\"=\n" +
 	"\x15GetAlertTargetRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\xe7\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04site\x18\x02 \x01(\tR\x04site\"\xe7\x01\n" +
 	"\x16GetAlertTargetResponse\x122\n" +
 	"\x06target\x18\x01 \x01(\v2\x1a.seer.admin.v1.AlertTargetR\x06target\x12\x19\n" +
 	"\burl_host\x18\x02 \x01(\tR\aurlHost\x12-\n" +

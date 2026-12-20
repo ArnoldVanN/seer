@@ -4,6 +4,7 @@ import { type MaintenanceWindow, MaintenanceWindowSchema, OnceScheduleSchema, We
 import { z } from "zod"
 import { formatDuration, parseDuration } from "./endpoint-form"
 import { FieldError, keyField, REQUIRED, siteField } from "./form-fields"
+import { canonicalRefs } from "./refs"
 
 export const WEEKDAYS = [
   { value: "monday", label: "Mon" },
@@ -142,8 +143,9 @@ export function inZone(f: MaintenanceFields, tz: string): MaintenanceFields {
 
 // A one-off window's times are shown in UTC, until the form moves them to the
 // browser's timezone.
-export function maintenanceToFields(w: MaintenanceWindow): MaintenanceFields {
-  const base = { ...emptyMaintenance, key: w.key, title: w.title, description: w.description, site: w.site, endpoints: w.endpointKeys }
+// endpoints holds every endpoint's canonical ref.
+export function maintenanceToFields(w: MaintenanceWindow, endpoints: Set<string>): MaintenanceFields {
+  const base = { ...emptyMaintenance, key: w.key, title: w.title, description: w.description, site: w.site, endpoints: canonicalRefs(w.site, w.endpointKeys, endpoints) }
   if (w.schedule.case === "weekly") {
     const s = w.schedule.value
     return {

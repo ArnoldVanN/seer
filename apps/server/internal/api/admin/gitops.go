@@ -98,7 +98,7 @@ func gitHostError(err error) error {
 	return connect.NewError(connect.CodeUnavailable, fmt.Errorf("gitops: %w", err))
 }
 
-// rowFunc reports whether the database has a row with the key, whether the
+// rowFunc reports whether the database has a row with the ref, whether the
 // API created it, and the git source a config row comes from.
 type rowFunc func(context.Context) (exists, api bool, origin string, err error)
 
@@ -120,49 +120,54 @@ func siteRow(s *Service, key string) rowFunc {
 		func(r *ent.Site) bool { return r.Source == site.SourceAPI }, func(r *ent.Site) string { return r.Origin })
 }
 
-func dashboardRow(s *Service, key string) rowFunc {
-	return row(s.DB.Ent.Dashboard.Query().Where(dashboard.Key(key)).Only,
+func dashboardRow(s *Service, ref string) rowFunc {
+	on, key := config.ParseRef(ref)
+	return row(s.DB.Ent.Dashboard.Query().Where(dashboard.Site(on), dashboard.Key(key)).Only,
 		func(r *ent.Dashboard) bool { return r.Source == dashboard.SourceAPI }, func(r *ent.Dashboard) string { return r.Origin })
 }
 
-func endpointRow(s *Service, key string) rowFunc {
-	return row(s.DB.Ent.Endpoint.Query().Where(endpoint.Key(key)).Only,
+func endpointRow(s *Service, ref string) rowFunc {
+	on, key := config.ParseRef(ref)
+	return row(s.DB.Ent.Endpoint.Query().Where(endpoint.Site(on), endpoint.Key(key)).Only,
 		func(r *ent.Endpoint) bool { return r.Source == endpoint.SourceAPI }, func(r *ent.Endpoint) string { return r.Origin })
 }
 
-func maintenanceRow(s *Service, key string) rowFunc {
-	return row(s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(key)).Only,
+func maintenanceRow(s *Service, ref string) rowFunc {
+	on, key := config.ParseRef(ref)
+	return row(s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Site(on), maintenancewindow.Key(key)).Only,
 		func(r *ent.MaintenanceWindow) bool { return r.Source == maintenancewindow.SourceAPI },
 		func(r *ent.MaintenanceWindow) string { return r.Origin })
 }
 
-func targetRow(s *Service, key string) rowFunc {
-	return row(s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Only,
+func targetRow(s *Service, ref string) rowFunc {
+	on, key := config.ParseRef(ref)
+	return row(s.DB.Ent.AlertTarget.Query().Where(alerttarget.Site(on), alerttarget.Key(key)).Only,
 		func(r *ent.AlertTarget) bool { return r.Source == alerttarget.SourceAPI }, func(r *ent.AlertTarget) string { return r.Origin })
 }
 
-func (s *Service) rowOf(kind config.Kind, key string) rowFunc {
+// rowOf returns the row of kind with ref. A site's ref is its key.
+func (s *Service) rowOf(kind config.Kind, ref string) rowFunc {
 	switch kind {
 	case config.KindSite:
-		return siteRow(s, key)
+		return siteRow(s, ref)
 	case config.KindDashboard:
-		return dashboardRow(s, key)
+		return dashboardRow(s, ref)
 	case config.KindEndpoint:
-		return endpointRow(s, key)
+		return endpointRow(s, ref)
 	case config.KindMaintenance:
-		return maintenanceRow(s, key)
+		return maintenanceRow(s, ref)
 	default:
-		return targetRow(s, key)
+		return targetRow(s, ref)
 	}
 }
 
 var errTaken = errors.New("key taken")
 
-// repoFor returns the repository a put of kind with key on site goes to:
+// repoFor returns the repository a put of kind with ref on site goes to:
 // the one that defines it, also only in its pull request so far, or for a
 // new item the site's, or else the deployment's.
-func (s *Service) repoFor(ctx context.Context, kind config.Kind, key, site string) (*gitops.Repo, error) {
-	exists, _, origin, err := s.rowOf(kind, key)(ctx)
+func (s *Service) repoFor(ctx context.Context, kind config.Kind, ref, site string) (*gitops.Repo, error) {
+	exists, _, origin, err := s.rowOf(kind, ref)(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +178,7 @@ func (s *Service) repoFor(ctx context.Context, kind config.Kind, key, site strin
 		}
 	}
 	if !exists {
-		r, _, _ = s.pending(ctx, false, "", func(d *gitops.Doc) bool { return d.Has(kind, key) })
+		r, _, _ = s.pending(ctx, false, "", func(d *gitops.Doc) bool { return d.Has(kind, ref) })
 	}
 	if r == nil {
 		if r, err = s.GitOps.For(ctx, site); err != nil {
@@ -186,40 +191,40 @@ func (s *Service) repoFor(ctx context.Context, kind config.Kind, key, site strin
 	return r, nil
 }
 
-// propose commits change to seer's pull request in repo. A key that one of
+// propose commits change to seer's pull request in repo. A ref that one of
 // seer's config files defines, or that an API row has, can't move there
-// with a put. With createOnly, a key anything already uses is an error, as
+// with a put. With createOnly, a ref anything already uses is an error, as
 // in the database.
-func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Kind, key string, createOnly bool, change gitops.Change) (*adminv1.PullRequest, error) {
-	exists, api, origin, err := s.rowOf(kind, key)(ctx)
+func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Kind, ref string, createOnly bool, change gitops.Change) (*adminv1.PullRequest, error) {
+	exists, api, origin, err := s.rowOf(kind, ref)(ctx)
 	if err != nil {
 		return nil, err
 	}
 	taken := func() error {
-		return connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("%s with key %q already exists", kind, key))
+		return connect.NewError(connect.CodeAlreadyExists, fmt.Errorf("%s %q already exists", kind, ref))
 	}
 	switch {
-	case createOnly && (exists || s.GitOps.Elsewhere(kind, key)):
+	case createOnly && (exists || s.GitOps.Elsewhere(kind, ref)):
 		return nil, taken()
-	case s.GitOps.Elsewhere(kind, key):
-		return nil, configOwned(string(kind), key)
+	case s.GitOps.Elsewhere(kind, ref):
+		return nil, configOwned(string(kind), ref)
 	case api:
 		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			fmt.Errorf("%s %q is stored in the database, not in %s", kind, key, repo.Config().Repo))
+			fmt.Errorf("%s %q is stored in the database, not in %s", kind, ref, repo.Config().Repo))
 	case exists && origin != repo.Key():
 		return nil, connect.NewError(connect.CodeFailedPrecondition,
-			fmt.Errorf("%s %q is defined in another repository than %s", kind, key, repo.Config().Repo))
+			fmt.Errorf("%s %q is defined in another repository than %s", kind, ref, repo.Config().Repo))
 	}
 	if createOnly {
 		next := change
 		change = func(d *gitops.Doc) error {
-			if d.Has(kind, key) {
+			if d.Has(kind, ref) {
 				return errTaken
 			}
 			return next(d)
 		}
 	}
-	pr, err := repo.Propose(ctx, fmt.Sprintf("seer: update %s %s", kind, key), change)
+	pr, err := repo.Propose(ctx, fmt.Sprintf("seer: update %s %s", kind, ref), change)
 	if errors.Is(err, errTaken) {
 		return nil, taken()
 	}
@@ -232,8 +237,8 @@ func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Ki
 // proposeDelete removes the definition from seer's pull request in the
 // repository that defines it. handled is false when no repository's file
 // defines it, so the caller deletes the API row instead.
-func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, key string) (pr *adminv1.PullRequest, handled bool, err error) {
-	exists, _, origin, err := s.rowOf(kind, key)(ctx)
+func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, ref string) (pr *adminv1.PullRequest, handled bool, err error) {
+	exists, _, origin, err := s.rowOf(kind, ref)(ctx)
 	if err != nil {
 		return nil, false, err
 	}
@@ -258,10 +263,10 @@ func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, key strin
 		if err != nil {
 			return nil, false, gitHostError(err)
 		}
-		if !doc.Has(kind, key) {
+		if !doc.Has(kind, ref) {
 			continue
 		}
-		got, err := r.Propose(ctx, fmt.Sprintf("seer: delete %s %s", kind, key), gitops.Delete(kind, key))
+		got, err := r.Propose(ctx, fmt.Sprintf("seer: delete %s %s", kind, ref), gitops.Delete(kind, ref))
 		if err != nil {
 			return nil, true, gitHostError(err)
 		}
@@ -274,7 +279,8 @@ func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, key strin
 // holds what the editor set. A pasted or generated token, and a credential
 // header, is stored in the deployment's secrets, and the file references it.
 func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, createOnly bool) (*connect.Response[adminv1.PutEndpointResponse], error) {
-	repo, err := s.repoFor(ctx, config.KindEndpoint, e.Key, e.Site)
+	ref := config.Ref(e.Site, e.Key)
+	repo, err := s.repoFor(ctx, config.KindEndpoint, ref, e.Site)
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +294,7 @@ func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, create
 		if err != nil {
 			return nil, gitHostError(err)
 		}
-		stored = doc.Endpoint(e.Key)
+		stored = doc.Endpoint(ref)
 	}
 	if e.Type == "push" && e.Token == "" && (stored == nil || stored.Token == "") {
 		if e.Token, err = newToken(); err != nil {
@@ -304,7 +310,7 @@ func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, create
 	if err != nil {
 		return nil, err
 	}
-	pr, err := s.propose(ctx, repo, config.KindEndpoint, e.Key, createOnly, gitops.PutEndpoint(e))
+	pr, err := s.propose(ctx, repo, config.KindEndpoint, ref, createOnly, gitops.PutEndpoint(e))
 	if err != nil {
 		undo()
 		return nil, err
@@ -319,7 +325,8 @@ func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, create
 // deployment's secrets, and the file references it. Empty ones keep the
 // values seer's file has.
 func (s *Service) proposeTarget(ctx context.Context, t config.AlertTarget, createOnly bool) (*connect.Response[adminv1.PutAlertTargetResponse], error) {
-	repo, err := s.repoFor(ctx, config.KindAlertTarget, t.Key, t.Site)
+	ref := config.Ref(t.Site, t.Key)
+	repo, err := s.repoFor(ctx, config.KindAlertTarget, ref, t.Site)
 	if err != nil {
 		return nil, err
 	}
@@ -330,22 +337,17 @@ func (s *Service) proposeTarget(ctx context.Context, t config.AlertTarget, creat
 		if err != nil {
 			return nil, gitHostError(err)
 		}
-		stored = doc.AlertTarget(t.Key)
+		stored = doc.AlertTarget(ref)
 	}
 	check, writes, errs := s.targetSecrets(ctx, &t, stored, scope, scope, true)
 	if errs = append(errs, check.Validate("target", s.SMTP)...); len(errs) > 0 {
 		return nil, invalid(errs)
 	}
-	if t.Site != "" {
-		if err := s.checkNoOtherSites(ctx, t); err != nil {
-			return nil, err
-		}
-	}
 	undo, err := s.writeSecrets(ctx, writes)
 	if err != nil {
 		return nil, err
 	}
-	pr, err := s.propose(ctx, repo, config.KindAlertTarget, t.Key, createOnly, gitops.PutAlertTarget(t))
+	pr, err := s.propose(ctx, repo, config.KindAlertTarget, ref, createOnly, gitops.PutAlertTarget(t))
 	if err != nil {
 		undo()
 		return nil, err

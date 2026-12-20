@@ -54,8 +54,10 @@ sites:
           - target: oncall
 ```
 
-An alert naming a target that doesn't exist, or another site's target, is a
-config error. Target keys are unique across the top level and every site.
+An alert names a global target or one of its endpoint's site's targets by
+key. A target that doesn't exist, or belongs to another site, is a config
+error. Target keys are unique within a site, and a site's target can't reuse
+a global target's key.
 
 Targets can also be created in the [config editor](/docs/admin-api#config-editor) and
 through the [admin API](/docs/admin-api#alert-targets). Those are kept in the

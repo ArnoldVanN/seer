@@ -7,6 +7,11 @@ ui:
   description: Three replicas, one Postgres
   homeUrl: https://github.com/ArnoldVanN/seer
 
+# For alerts, uncomment this target and the alerts of the postgres endpoint,
+# and set SLACK_WEBHOOK_URL before running docker compose up.
+# alertTargets:
+#   - { key: slack, type: slack, url: "${SLACK_WEBHOOK_URL}" }
+
 dashboards:
   - key: status
     title: Status
@@ -46,7 +51,4 @@ endpoints:
     url: tcp://postgres:5432
     interval: 10s
     conditions: ["[CONNECTED] == true"]
-    alerts:
-      - type: slack
-        failureThreshold: 2
-        successThreshold: 1
+    # alerts: [{ target: slack, failureThreshold: 2, successThreshold: 1 }]

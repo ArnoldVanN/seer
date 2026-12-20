@@ -100,7 +100,9 @@ func (x *Secret) GetUsedBy() []*SecretUse {
 type SecretUse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// endpoint, alert_target, or site for the token of a site's repository.
-	Kind          string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	// The item's ref: its key at the top level, site/key on a site. A site's
+	// ref is its key.
 	Key           string `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

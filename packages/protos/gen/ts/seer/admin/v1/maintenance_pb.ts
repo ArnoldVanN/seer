@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/maintenance.proto.
  */
 export const file_seer_admin_v1_maintenance: GenFile = /*@__PURE__*/
-  fileDesc("Ch9zZWVyL2FkbWluL3YxL21haW50ZW5hbmNlLnByb3RvEg1zZWVyLmFkbWluLnYxItMBChFNYWludGVuYW5jZVdpbmRvdxILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEc2l0ZRgEIAEoCRIVCg1lbmRwb2ludF9rZXlzGAUgAygJEisKBG9uY2UYBiABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgHIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJ1ChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdxITCgtjcmVhdGVfb25seRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIIoEBChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3cSLwoLcHJvcG9zZWRfaW4YAiABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Ij4KHkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCCJSCh9EZWxldGVNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEi8KC3Byb3Bvc2VkX2luGAEgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCIfCh1MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVxdWVzdCJGCh5MaXN0TWFpbnRlbmFuY2VXaW5kb3dzUmVzcG9uc2USJAoHd2luZG93cxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIqChtHZXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSCwoDa2V5GAEgASgJIrYBChxHZXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3cSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDAoEcmVwbxgDIAEoCRIvCgtwcm9wb3NlZF9pbhgEIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3RiBnByb3RvMw", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_admin_v1_gitops, file_seer_admin_v1_items]);
+  fileDesc("Ch9zZWVyL2FkbWluL3YxL21haW50ZW5hbmNlLnByb3RvEg1zZWVyLmFkbWluLnYxItMBChFNYWludGVuYW5jZVdpbmRvdxILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSDAoEc2l0ZRgEIAEoCRIVCg1lbmRwb2ludF9rZXlzGAUgAygJEisKBG9uY2UYBiABKAsyGy5zZWVyLmFkbWluLnYxLk9uY2VTY2hlZHVsZUgAEi8KBndlZWtseRgHIAEoCzIdLnNlZXIuYWRtaW4udjEuV2Vla2x5U2NoZWR1bGVIAEIKCghzY2hlZHVsZSJiCgxPbmNlU2NoZWR1bGUSKQoFc3RhcnQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoOV2Vla2x5U2NoZWR1bGUSDAoEZGF5cxgBIAMoCRINCgVzdGFydBgCIAEoCRIrCghkdXJhdGlvbhgDIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhIQCgh0aW1lem9uZRgEIAEoCSJ1ChtQdXRNYWludGVuYW5jZVdpbmRvd1JlcXVlc3QSMAoGd2luZG93GAEgASgLMiAuc2Vlci5hZG1pbi52MS5NYWludGVuYW5jZVdpbmRvdxITCgtjcmVhdGVfb25seRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIIoEBChxQdXRNYWludGVuYW5jZVdpbmRvd1Jlc3BvbnNlEjAKBndpbmRvdxgBIAEoCzIgLnNlZXIuYWRtaW4udjEuTWFpbnRlbmFuY2VXaW5kb3cSLwoLcHJvcG9zZWRfaW4YAiABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0IkwKHkRlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCBIMCgRzaXRlGAMgASgJIlIKH0RlbGV0ZU1haW50ZW5hbmNlV2luZG93UmVzcG9uc2USLwoLcHJvcG9zZWRfaW4YASABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Ih8KHUxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXF1ZXN0IkYKHkxpc3RNYWludGVuYW5jZVdpbmRvd3NSZXNwb25zZRIkCgd3aW5kb3dzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIjgKG0dldE1haW50ZW5hbmNlV2luZG93UmVxdWVzdBILCgNrZXkYASABKAkSDAoEc2l0ZRgCIAEoCSK2AQocR2V0TWFpbnRlbmFuY2VXaW5kb3dSZXNwb25zZRIwCgZ3aW5kb3cYASABKAsyIC5zZWVyLmFkbWluLnYxLk1haW50ZW5hbmNlV2luZG93EiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlEgwKBHJlcG8YAyABKAkSLwoLcHJvcG9zZWRfaW4YBCABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0YgZwcm90bzM", [file_google_protobuf_duration, file_google_protobuf_timestamp, file_seer_admin_v1_gitops, file_seer_admin_v1_items]);
 
 /**
  * Planned maintenance for some endpoints. Their checks keep running, but
@@ -366,6 +366,14 @@ export type DeleteMaintenanceWindowRequest = Message<"seer.admin.v1.DeleteMainte
    * @generated from field: bool propose = 2;
    */
   propose: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 3;
+   */
+  site: string;
 };
 
 /**
@@ -384,6 +392,14 @@ export type DeleteMaintenanceWindowRequestJson = {
    * @generated from field: bool propose = 2;
    */
   propose?: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 3;
+   */
+  site?: string;
 };
 
 /**
@@ -478,6 +494,14 @@ export type GetMaintenanceWindowRequest = Message<"seer.admin.v1.GetMaintenanceW
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site: string;
 };
 
 /**
@@ -488,6 +512,14 @@ export type GetMaintenanceWindowRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site?: string;
 };
 
 /**

@@ -166,7 +166,7 @@ sites:
     dashboards: ["*"]
     alertTargets: [{ key: acme-chat, type: discord, url: https://discord.test/x }]
 endpoints:
-  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ target: nope }, { target: acme-chat }, {}] }
+  - { key: a, url: "https://a", conditions: ["[STATUS] == 200"], alerts: [{ target: nope }, { target: acme/acme-chat }, {}] }
 `))
 	if err == nil {
 		t.Fatal("expected validation errors")
@@ -177,7 +177,7 @@ endpoints:
 		"(chat): duplicate key",
 		`smtp: from "not an address"`,
 		`unknown alert target "nope"`,
-		`alert target "acme-chat" belongs to site acme`,
+		`alert target "acme/acme-chat" belongs to site acme`,
 		"alert target is required",
 	} {
 		if !strings.Contains(err.Error(), want) {
@@ -278,7 +278,7 @@ dashboards:
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := c.DashboardByKey("one").CustomCSS; got != ".inline{}\n.d{}" {
+	if got := c.DashboardByRef("one").CustomCSS; got != ".inline{}\n.d{}" {
 		t.Errorf("dashboard css = %q", got)
 	}
 	if _, err := Parse([]byte(`
@@ -334,7 +334,7 @@ sites:
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := c.SiteByKey("home").Dashboards; !slices.Equal(got, []string{"home", "infra"}) {
+	if got := c.SiteByKey("home").Dashboards; !slices.Equal(got, []string{"home/home", "infra"}) {
 		t.Errorf("home dashboards = %v", got)
 	}
 	owner := map[string]string{}
@@ -357,10 +357,13 @@ sites:
 		"section with an unknown endpoint": `
 endpoints: [{ key: db, url: "tcp://db:1", conditions: ["[CONNECTED] == true"] }]
 sites: [{ key: a, dashboards: [{ key: d, sections: [{ endpoints: [nope] }] }] }]`,
-		"duplicate key across sites": `
+		"duplicate key in a site": `
 sites:
-  - { key: a, endpoints: [{ key: x, url: "https://a", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: da, sections: [{ endpoints: [x] }] }] }
-  - { key: b, hosts: [b], endpoints: [{ key: x, url: "https://b", conditions: ["[STATUS] == 200"] }], dashboards: [{ key: db, sections: [{ endpoints: [x] }] }] }`,
+  - key: a
+    endpoints:
+      - { key: x, url: "https://a", conditions: ["[STATUS] == 200"] }
+      - { key: x, url: "https://b", conditions: ["[STATUS] == 200"] }
+    dashboards: [{ key: da, sections: [{ endpoints: [x] }] }]`,
 		"unknown field in a nested dashboard": `
 endpoints: [{ key: e, url: "https://a", conditions: ["[STATUS] == 200"] }]
 dashboards: [{ key: top, sections: [{ endpoints: [e] }] }]
@@ -390,7 +393,7 @@ dashboards:
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := c.DashboardByKey("one").Sections
+	got := c.DashboardByRef("one").Sections
 	if len(got) != 2 || got[0].Title != "Web" || !slices.Equal(got[0].Endpoints, []string{"cdn", "site"}) || got[1].Title != "" {
 		t.Errorf("sections = %+v", got)
 	}
@@ -437,7 +440,7 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [a] }] }]
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Endpoints[0].Site != "acme" || !slices.Equal(c.SiteByKey("acme").Dashboards, []string{"main"}) {
+	if c.Endpoints[0].Site != "acme" || !slices.Equal(c.SiteByKey("acme").Dashboards, []string{"acme/main"}) {
 		t.Errorf("endpoint site %q, site dashboards %v", c.Endpoints[0].Site, c.SiteByKey("acme").Dashboards)
 	}
 

@@ -59,19 +59,21 @@ func (s *Service) windows(ctx context.Context) *maintenance.Set {
 // upcomingWithin is how far ahead dashboards list maintenance.
 const upcomingWithin = 7 * 24 * time.Hour
 
-func notices(set *maintenance.Set, eps []*ent.Endpoint, now time.Time) []*commonv1.MaintenanceNotice {
-	keys := make([]string, len(eps))
+func notices(site *sites.Site, set *maintenance.Set, eps []*ent.Endpoint, now time.Time) []*commonv1.MaintenanceNotice {
+	refs := make([]string, len(eps))
 	for i, e := range eps {
-		keys[i] = e.Key
+		refs[i] = endpointRef(e)
 	}
 	var out []*commonv1.MaintenanceNotice
-	for _, o := range set.Upcoming(keys, now, upcomingWithin) {
+	for _, o := range set.Upcoming(refs, now, upcomingWithin) {
 		n := &commonv1.MaintenanceNotice{
-			Key:          o.Key,
-			Title:        o.Title,
-			Description:  o.Description,
-			Start:        timestamppb.New(o.Start),
-			EndpointKeys: o.Endpoints,
+			Key:         shown(site, config.Ref(o.Site, o.Key)),
+			Title:       o.Title,
+			Description: o.Description,
+			Start:       timestamppb.New(o.Start),
+		}
+		for _, r := range o.Endpoints {
+			n.EndpointKeys = append(n.EndpointKeys, shown(site, r))
 		}
 		if !o.End.IsZero() {
 			n.End = timestamppb.New(o.End)
@@ -100,7 +102,7 @@ var errNotFound = connect.NewError(connect.CodeNotFound, errors.New("not found")
 // the request's site, the caller must be allowed on the site if it's private,
 // and then the dashboard must be public or allowed for the caller.
 func (s *Service) canView(ctx context.Context, site *sites.Site, d *ent.Dashboard) bool {
-	if !slices.Contains(site.Dashboards, d.Key) {
+	if !slices.Contains(site.Dashboards, dashboardRef(d)) {
 		return false
 	}
 	if site.Private && !s.allowed(ctx, site.AllowedGroups) {
@@ -140,7 +142,7 @@ func (s *Service) visibleDashboards(ctx context.Context) ([]*ent.Dashboard, erro
 		return nil, err
 	}
 	order := site.Dashboards
-	all, err := s.DB.Ent.Dashboard.Query().Where(dashboard.KeyIn(order...)).All(ctx)
+	all, err := s.DB.Ent.Dashboard.Query().Where(dashboardsIn(order)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -151,36 +153,50 @@ func (s *Service) visibleDashboards(ctx context.Context) ([]*ent.Dashboard, erro
 		}
 	}
 	slices.SortFunc(out, func(a, b *ent.Dashboard) int {
-		return slices.Index(order, a.Key) - slices.Index(order, b.Key)
+		return slices.Index(order, dashboardRef(a)) - slices.Index(order, dashboardRef(b))
 	})
 	return out, nil
 }
 
-func (s *Service) dashboard(ctx context.Context, key string) (*ent.Dashboard, error) {
+// dashboard returns the dashboard ref names on the request's site.
+func (s *Service) dashboard(ctx context.Context, ref string) (*ent.Dashboard, error) {
 	site, err := s.siteFrom(ctx)
 	if err != nil {
 		return nil, err
 	}
-	d, err := s.DB.Ent.Dashboard.Query().Where(dashboard.Key(key)).Only(ctx)
-	if ent.IsNotFound(err) || (err == nil && !s.canView(ctx, site, d)) {
-		// Hidden dashboards look missing rather than forbidden.
-		return nil, errNotFound
+	refs := candidates(site, ref)
+	ds, err := s.DB.Ent.Dashboard.Query().Where(dashboardsIn(refs)).All(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return d, err
+	for _, r := range refs {
+		for _, d := range ds {
+			if dashboardRef(d) != r {
+				continue
+			}
+			if !s.canView(ctx, site, d) {
+				// Hidden dashboards look missing rather than forbidden.
+				return nil, errNotFound
+			}
+			return d, nil
+		}
+	}
+	return nil, errNotFound
 }
 
 // endpointsOf returns a dashboard's sections and its enabled endpoints by
-// key. Disabled and unknown keys in its sections have no endpoint.
+// canonical ref. Disabled and unknown refs in its sections have no
+// endpoint.
 func (s *Service) endpointsOf(ctx context.Context, d *ent.Dashboard) ([]schema.Section, map[string]*ent.Endpoint, error) {
 	q := s.DB.Ent.Endpoint.Query().Where(endpoint.Enabled(true))
 	if d.TopLevelEndpoints {
 		q = q.Where(endpoint.Site("")).Order(ent.Asc(endpoint.FieldName), ent.Asc(endpoint.FieldKey))
 	} else {
-		var keys []string
+		var refs []string
 		for _, sec := range d.Sections {
-			keys = append(keys, sec.Endpoints...)
+			refs = append(refs, sec.Endpoints...)
 		}
-		q = q.Where(endpoint.KeyIn(keys...))
+		q = q.Where(endpointsIn(refs))
 	}
 	eps, err := q.WithState().All(ctx)
 	if err != nil {
@@ -190,17 +206,21 @@ func (s *Service) endpointsOf(ctx context.Context, d *ent.Dashboard) ([]schema.S
 	if d.TopLevelEndpoints {
 		sections = []schema.Section{{}}
 		for _, e := range eps {
-			sections[0].Endpoints = append(sections[0].Endpoints, e.Key)
+			sections[0].Endpoints = append(sections[0].Endpoints, endpointRef(e))
 		}
 	}
 	byKey := make(map[string]*ent.Endpoint, len(eps))
 	for _, e := range eps {
-		byKey[e.Key] = e
+		byKey[endpointRef(e)] = e
 	}
 	return sections, byKey, nil
 }
 
 func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[commonv1.ListDashboardsRequest]) (*connect.Response[commonv1.ListDashboardsResponse], error) {
+	site, err := s.siteFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
 	ds, err := s.visibleDashboards(ctx)
 	if err != nil {
 		return nil, err
@@ -211,13 +231,17 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[commonv
 			continue
 		}
 		resp.Dashboards = append(resp.Dashboards, &commonv1.DashboardSummary{
-			Key: d.Key, Title: d.Title, Visibility: visibility(d.Visibility),
+			Key: shown(site, dashboardRef(d)), Title: d.Title, Visibility: visibility(d.Visibility),
 		})
 	}
 	return connect.NewResponse(resp), nil
 }
 
 func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv1.GetDashboardRequest]) (*connect.Response[commonv1.GetDashboardResponse], error) {
+	site, err := s.siteFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
 	d, err := s.dashboard(ctx, req.Msg.Key)
 	if err != nil {
 		return nil, err
@@ -235,7 +259,7 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 		}
 	}
 	out := &commonv1.Dashboard{
-		Key:          d.Key,
+		Key:          shown(site, dashboardRef(d)),
 		Title:        d.Title,
 		Visibility:   visibility(d.Visibility),
 		Description:  d.Description,
@@ -250,13 +274,13 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 		return nil, err
 	}
 	set, now := s.windows(ctx), time.Now()
-	out.Maintenance = notices(set, eps, now)
+	out.Maintenance = notices(site, set, eps, now)
 
 	for _, sec := range sections {
 		cur := &commonv1.Section{Title: sec.Title}
 		for _, k := range sec.Endpoints {
 			if e, ok := byKey[k]; ok {
-				cur.Endpoints = append(cur.Endpoints, s.toEndpoint(e, hist[e.ID], set, now))
+				cur.Endpoints = append(cur.Endpoints, s.toEndpoint(site, e, hist[e.ID], set, now))
 			}
 		}
 		// A section whose endpoints are all disabled or gone is left out.
@@ -273,20 +297,19 @@ func shows(d *ent.Dashboard, e *ent.Endpoint) bool {
 		return e.Site == ""
 	}
 	for _, sec := range d.Sections {
-		if slices.Contains(sec.Endpoints, e.Key) {
+		if slices.Contains(sec.Endpoints, endpointRef(e)) {
 			return true
 		}
 	}
 	return false
 }
 
-// visibleEndpoint finds an endpoint that is on at least one dashboard the
-// caller can see. Endpoints have no visibility of their own.
-func (s *Service) visibleEndpoint(ctx context.Context, key string) (*ent.Endpoint, error) {
-	e, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(key), endpoint.Enabled(true)).WithState().Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, errNotFound
-	}
+// visibleEndpoint finds the endpoint ref names on the request's site, if
+// it's on at least one dashboard the caller can see. Endpoints have no
+// visibility of their own.
+func (s *Service) visibleEndpoint(ctx context.Context, site *sites.Site, ref string) (*ent.Endpoint, error) {
+	refs := candidates(site, ref)
+	eps, err := s.DB.Ent.Endpoint.Query().Where(endpointsIn(refs), endpoint.Enabled(true)).WithState().All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -294,16 +317,28 @@ func (s *Service) visibleEndpoint(ctx context.Context, key string) (*ent.Endpoin
 	if err != nil {
 		return nil, err
 	}
-	for _, d := range ds {
-		if shows(d, e) {
-			return e, nil
+	for _, r := range refs {
+		for _, e := range eps {
+			if endpointRef(e) != r {
+				continue
+			}
+			for _, d := range ds {
+				if shows(d, e) {
+					return e, nil
+				}
+			}
+			return nil, errNotFound
 		}
 	}
 	return nil, errNotFound
 }
 
 func (s *Service) GetEndpointHistory(ctx context.Context, req *connect.Request[commonv1.GetEndpointHistoryRequest]) (*connect.Response[commonv1.GetEndpointHistoryResponse], error) {
-	e, err := s.visibleEndpoint(ctx, req.Msg.Key)
+	site, err := s.siteFrom(ctx)
+	if err != nil {
+		return nil, err
+	}
+	e, err := s.visibleEndpoint(ctx, site, req.Msg.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -321,8 +356,8 @@ func (s *Service) GetEndpointHistory(ctx context.Context, req *connect.Request[c
 	}
 	set, now := s.windows(ctx), time.Now()
 	resp := &commonv1.GetEndpointHistoryResponse{
-		Endpoint:    s.toEndpoint(e, hist[e.ID], set, now),
-		Maintenance: notices(set, []*ent.Endpoint{e}, now),
+		Endpoint:    s.toEndpoint(site, e, hist[e.ID], set, now),
+		Maintenance: notices(site, set, []*ent.Endpoint{e}, now),
 	}
 	for _, r := range recent {
 		resp.RecentResults = append(resp.RecentResults, &commonv1.Result{
@@ -376,7 +411,7 @@ func (s *Service) GetSiteConfig(ctx context.Context, _ *connect.Request[commonv1
 		return nil, err
 	}
 	hasPrivate, err := s.DB.Ent.Dashboard.Query().
-		Where(dashboard.KeyIn(cur.Dashboards...), dashboard.VisibilityEQ(dashboard.VisibilityPrivate)).
+		Where(dashboardsIn(cur.Dashboards), dashboard.VisibilityEQ(dashboard.VisibilityPrivate)).
 		Exist(ctx)
 	if err != nil {
 		return nil, err
@@ -407,6 +442,10 @@ const (
 )
 
 func (s *Service) WatchStatus(ctx context.Context, req *connect.Request[commonv1.WatchStatusRequest], stream *connect.ServerStream[commonv1.StatusEvent]) error {
+	site, err := s.siteFrom(ctx)
+	if err != nil {
+		return err
+	}
 	keysOf := func() (map[string]bool, error) {
 		d, err := s.dashboard(ctx, req.Msg.DashboardKey)
 		if err != nil {
@@ -462,7 +501,7 @@ func (s *Service) WatchStatus(ctx context.Context, req *connect.Request[commonv1
 			}
 			if err := stream.Send(&commonv1.StatusEvent{Event: &commonv1.StatusEvent_EndpointUpdate{
 				EndpointUpdate: &commonv1.EndpointUpdate{
-					Key:            u.Key,
+					Key:            shown(site, u.Key),
 					Status:         status(u.Status),
 					CheckedAt:      timestamppb.New(u.CheckedAt),
 					ResponseTimeMs: u.ResponseTimeMs,
@@ -590,9 +629,9 @@ func (s *Service) history(ctx context.Context, eps []*ent.Endpoint, r commonv1.H
 	return out, rows.Err()
 }
 
-func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket, set *maintenance.Set, now time.Time) *commonv1.Endpoint {
+func (s *Service) toEndpoint(site *sites.Site, e *ent.Endpoint, hist []*commonv1.HistoryBucket, set *maintenance.Set, now time.Time) *commonv1.Endpoint {
 	out := &commonv1.Endpoint{
-		Key:     e.Key,
+		Key:     shown(site, endpointRef(e)),
 		Name:    e.Name,
 		Status:  commonv1.Status_STATUS_UNKNOWN,
 		History: hist,
@@ -616,7 +655,7 @@ func (s *Service) toEndpoint(e *ent.Endpoint, hist []*commonv1.HistoryBucket, se
 	switch {
 	case e.Paused:
 		out.Status = commonv1.Status_STATUS_PAUSED
-	case set.Active(e.Key, now):
+	case set.Active(endpointRef(e), now):
 		out.Status = commonv1.Status_STATUS_MAINTENANCE
 	}
 	var checks, ok int64

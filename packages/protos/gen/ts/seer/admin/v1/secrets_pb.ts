@@ -103,6 +103,9 @@ export type SecretUse = Message<"seer.admin.v1.SecretUse"> & {
   kind: string;
 
   /**
+   * The item's ref: its key at the top level, site/key on a site. A site's
+   * ref is its key.
+   *
    * @generated from field: string key = 2;
    */
   key: string;
@@ -120,6 +123,9 @@ export type SecretUseJson = {
   kind?: string;
 
   /**
+   * The item's ref: its key at the top level, site/key on a site. A site's
+   * ref is its key.
+   *
    * @generated from field: string key = 2;
    */
   key?: string;

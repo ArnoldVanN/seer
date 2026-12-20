@@ -4,6 +4,7 @@ import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import { configBase, endpointHref, gitMode, newEndpointHref, proposedNotice, requireEditor } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { ConfigNav } from "./ConfigNav"
@@ -55,7 +56,7 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
         <EndpointTable
           rows={endpoints.map((e) => ({
             key: e.key,
-            href: endpointHref(base, e.key),
+            href: endpointHref(base, refOf(e.site, e.key)),
             name: e.name,
             site: e.site,
             type: e.type,

@@ -18,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/endpoints.proto.
  */
 export const file_seer_admin_v1_endpoints: GenFile = /*@__PURE__*/
-  fileDesc("Ch1zZWVyL2FkbWluL3YxL2VuZHBvaW50cy5wcm90bxINc2Vlci5hZG1pbi52MSKXBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSIwoFbGlua3MYBCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBSABKAkSCwoDdXJsGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCSABKAgSDgoGbWV0aG9kGAogASgJEjUKB2hlYWRlcnMYCyADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GAwgASgJEhAKCGluc2VjdXJlGA0gASgIEiQKA2RucxgOIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YDyABKAkSKAoFZ3JhY2UYECABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgRIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgSIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgTIAEoBRIkCgZhbGVydHMYFCADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFSABKAkSDgoGcGF1c2VkGBYgASgIEiwKBmNsaWVudBgXIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIpYBCgVBbGVydBIOCgZ0YXJnZXQYASABKAkSGQoRZmFpbHVyZV90aHJlc2hvbGQYAiABKAUSGQoRc3VjY2Vzc190aHJlc2hvbGQYAyABKAUSHQoQc2VuZF9vbl9yZXNvbHZlZBgEIAEoCEgAiAEBEhMKC2Rlc2NyaXB0aW9uGAUgASgJQhMKEV9zZW5kX29uX3Jlc29sdmVkImUKElB1dEVuZHBvaW50UmVxdWVzdBIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJxChNQdXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiRAoVRGVsZXRlRW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCRINCgVwdXJnZRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIIkkKFkRlbGV0ZUVuZHBvaW50UmVzcG9uc2USLwoLcHJvcG9zZWRfaW4YASABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0IhYKFExpc3RFbmRwb2ludHNSZXF1ZXN0Ij8KFUxpc3RFbmRwb2ludHNSZXNwb25zZRImCgllbmRwb2ludHMYASADKAsyEy5zZWVyLmFkbWluLnYxLkl0ZW0iIQoSR2V0RW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCSK3AQoTR2V0RW5kcG9pbnRSZXNwb25zZRIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USDwoHZGVsZXRlZBgDIAEoCBIMCgRyZXBvGAQgASgJEi8KC3Byb3Bvc2VkX2luGAUgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdGIGcHJvdG8z", [file_google_protobuf_duration, file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
+  fileDesc("Ch1zZWVyL2FkbWluL3YxL2VuZHBvaW50cy5wcm90bxINc2Vlci5hZG1pbi52MSKXBQoIRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSIwoFbGlua3MYBCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEgwKBHR5cGUYBSABKAkSCwoDdXJsGAYgASgJEisKCGludGVydmFsGAcgASgLMhkuZ29vZ2xlLnByb3RvYnVmLkR1cmF0aW9uEioKB3RpbWVvdXQYCCABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEAoIZGlzYWJsZWQYCSABKAgSDgoGbWV0aG9kGAogASgJEjUKB2hlYWRlcnMYCyADKAsyJC5zZWVyLmFkbWluLnYxLkVuZHBvaW50LkhlYWRlcnNFbnRyeRIMCgRib2R5GAwgASgJEhAKCGluc2VjdXJlGA0gASgIEiQKA2RucxgOIAEoCzIXLnNlZXIuYWRtaW4udjEuRE5TUXVlcnkSDQoFdG9rZW4YDyABKAkSKAoFZ3JhY2UYECABKAsyGS5nb29nbGUucHJvdG9idWYuRHVyYXRpb24SEgoKY29uZGl0aW9ucxgRIAMoCRIZChFmYWlsdXJlX3RocmVzaG9sZBgSIAEoBRIZChFzdWNjZXNzX3RocmVzaG9sZBgTIAEoBRIkCgZhbGVydHMYFCADKAsyFC5zZWVyLmFkbWluLnYxLkFsZXJ0EgwKBHNpdGUYFSABKAkSDgoGcGF1c2VkGBYgASgIEiwKBmNsaWVudBgXIAEoCzIcLnNlZXIuYWRtaW4udjEuQ2xpZW50T3B0aW9ucxouCgxIZWFkZXJzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoNQ2xpZW50T3B0aW9ucxINCgVwcm94eRgBIAEoCRIUCgxkbnNfcmVzb2x2ZXIYAiABKAkSJQoDdGxzGAMgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRUTFMSJQoDc3NoGAQgASgLMhguc2Vlci5hZG1pbi52MS5DbGllbnRTU0giHgoJQ2xpZW50U1NIEhEKCWhvc3Rfa2V5cxgBIAMoCSJBCglDbGllbnRUTFMSEQoJY2VydF9maWxlGAEgASgJEhAKCGtleV9maWxlGAIgASgJEg8KB2NhX2ZpbGUYAyABKAkiJgoIRE5TUXVlcnkSDAoEbmFtZRgBIAEoCRIMCgR0eXBlGAIgASgJIpYBCgVBbGVydBIOCgZ0YXJnZXQYASABKAkSGQoRZmFpbHVyZV90aHJlc2hvbGQYAiABKAUSGQoRc3VjY2Vzc190aHJlc2hvbGQYAyABKAUSHQoQc2VuZF9vbl9yZXNvbHZlZBgEIAEoCEgAiAEBEhMKC2Rlc2NyaXB0aW9uGAUgASgJQhMKEV9zZW5kX29uX3Jlc29sdmVkImUKElB1dEVuZHBvaW50UmVxdWVzdBIpCghlbmRwb2ludBgBIAEoCzIXLnNlZXIuYWRtaW4udjEuRW5kcG9pbnQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJxChNQdXRFbmRwb2ludFJlc3BvbnNlEikKCGVuZHBvaW50GAEgASgLMhcuc2Vlci5hZG1pbi52MS5FbmRwb2ludBIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiUgoVRGVsZXRlRW5kcG9pbnRSZXF1ZXN0EgsKA2tleRgBIAEoCRINCgVwdXJnZRgCIAEoCBIPCgdwcm9wb3NlGAMgASgIEgwKBHNpdGUYBCABKAkiSQoWRGVsZXRlRW5kcG9pbnRSZXNwb25zZRIvCgtwcm9wb3NlZF9pbhgBIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiFgoUTGlzdEVuZHBvaW50c1JlcXVlc3QiPwoVTGlzdEVuZHBvaW50c1Jlc3BvbnNlEiYKCWVuZHBvaW50cxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIvChJHZXRFbmRwb2ludFJlcXVlc3QSCwoDa2V5GAEgASgJEgwKBHNpdGUYAiABKAkitwEKE0dldEVuZHBvaW50UmVzcG9uc2USKQoIZW5kcG9pbnQYASABKAsyFy5zZWVyLmFkbWluLnYxLkVuZHBvaW50EiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlEg8KB2RlbGV0ZWQYAyABKAgSDAoEcmVwbxgEIAEoCRIvCgtwcm9wb3NlZF9pbhgFIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3RiBnByb3RvMw", [file_google_protobuf_duration, file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
 
 /**
  * @generated from message seer.admin.v1.Endpoint
@@ -730,6 +730,14 @@ export type DeleteEndpointRequest = Message<"seer.admin.v1.DeleteEndpointRequest
    * @generated from field: bool propose = 3;
    */
   propose: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 4;
+   */
+  site: string;
 };
 
 /**
@@ -756,6 +764,14 @@ export type DeleteEndpointRequestJson = {
    * @generated from field: bool propose = 3;
    */
   propose?: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 4;
+   */
+  site?: string;
 };
 
 /**
@@ -850,6 +866,14 @@ export type GetEndpointRequest = Message<"seer.admin.v1.GetEndpointRequest"> & {
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site: string;
 };
 
 /**
@@ -860,6 +884,14 @@ export type GetEndpointRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site?: string;
 };
 
 /**

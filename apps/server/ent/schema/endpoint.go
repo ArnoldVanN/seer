@@ -7,6 +7,7 @@ import (
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // Endpoint is a check synced from the config file. The full definition lives
@@ -17,7 +18,7 @@ type Endpoint struct {
 
 func (Endpoint) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("key").Unique().NotEmpty(),
+		field.String("key").NotEmpty(),
 		field.String("name"),
 		field.String("type"),
 		field.Int("interval_seconds").Positive(),
@@ -48,4 +49,8 @@ func (Endpoint) Edges() []ent.Edge {
 		edge.To("notifications", Notification.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
+}
+
+func (Endpoint) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("site", "key").Unique()}
 }

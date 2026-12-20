@@ -46,7 +46,7 @@ sites:
 		SetVisibility(dashboard.VisibilityPublic).SetPosition(0).SetSite("studio").
 		SetSource(dashboard.SourceAPI).ExecX(ctx)
 	d.Ent.Site.Create().SetKey("studio").SetPosition(1000).SetHosts([]string{"status.game.test"}).
-		SetDashboards([]string{"studio"}).SetUI([]byte(`{"title":"Game"}`)).SetSource(site.SourceAPI).ExecX(ctx)
+		SetDashboards([]string{"studio/studio"}).SetUI([]byte(`{"title":"Game"}`)).SetSource(site.SourceAPI).ExecX(ctx)
 	// API dashboards the sites' lists omit: one naming a config site, one
 	// naming the API site, and one at the top level.
 	d.Ent.Dashboard.Create().SetKey("studio-extra").SetTitle("Studio extra").
@@ -73,7 +73,7 @@ sites:
 	if s.Key != "second" || s.UI.Title != "Second" || s.UI.HomeURL != "https://base" {
 		t.Errorf("second = %+v, want its own title over the base ui", s)
 	}
-	if !slices.Equal(s.Dashboards, []string{"two", "extra"}) {
+	if !slices.Equal(s.Dashboards, []string{"two", "second/extra"}) {
 		t.Errorf("second lists %v, want its own list, then the dashboard naming it", s.Dashboards)
 	}
 	if s.UI.CustomCSS != ".base{}\n.site{}" {
@@ -91,7 +91,7 @@ sites:
 	if s := get("status.game.test"); s.Key != "studio" || s.UI.Title != "Game" || s.UI.HomeURL != "https://base" {
 		t.Errorf("API site = %+v, want studio with the base ui merged in", s)
 	}
-	if s := get("status.game.test"); !slices.Equal(s.Dashboards, []string{"studio", "studio-extra"}) {
+	if s := get("status.game.test"); !slices.Equal(s.Dashboards, []string{"studio/studio", "studio/studio-extra"}) {
 		t.Errorf("API site lists %v, want its own list, then the dashboard naming it", s.Dashboards)
 	}
 	if s := get("admin.test"); len(s.Dashboards) != 6 {

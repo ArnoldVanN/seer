@@ -28,7 +28,7 @@ type Site struct {
 	Hosts         []string
 	Private       bool
 	AllowedGroups []string
-	// Dashboard keys in tab order.
+	// Canonical refs of the dashboards, in tab order.
 	Dashboards []string
 	UI         config.UI
 }
@@ -175,8 +175,8 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 	all := make([]string, len(dashboards))
 	bySite := map[string][]string{}
 	for i, d := range dashboards {
-		all[i] = d.Key
-		bySite[d.Site] = append(bySite[d.Site], d.Key)
+		all[i] = config.Ref(d.Site, d.Key)
+		bySite[d.Site] = append(bySite[d.Site], all[i])
 	}
 
 	snap := &snapshot{byKey: map[string]*Site{}, byHost: map[string]*Site{}}

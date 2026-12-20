@@ -4,6 +4,7 @@ import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import type { FieldPath } from "react-hook-form"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import { type DashboardFields, dashboardSchema, fieldsToDashboard } from "@/lib/dashboard-form"
 import {
   afterEditHref,
@@ -65,22 +66,23 @@ export async function saveDashboard(
   }
   if (opts.inline) return {}
   invalidateAfterEdit()
-  redirect(afterEditHref(dashboardsHref(configBase()), "saved", parsed.data.key, proposedIn))
+  redirect(afterEditHref(dashboardsHref(configBase()), "saved", refOf(parsed.data.site, parsed.data.key), proposedIn))
 }
 
 export type DeleteState = { error?: string }
 
 export async function deleteDashboard(_: DeleteState, form: FormData): Promise<DeleteState> {
+  const site = String(form.get("site") ?? "")
   const key = String(form.get("key"))
   const propose = form.get("propose") === "true"
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
   let proposedIn
   try {
-    proposedIn = (await adminClient(viewer).deleteDashboard({ key, propose })).proposedIn
+    proposedIn = (await adminClient(viewer).deleteDashboard({ site, key, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(dashboardsHref(configBase()), "deleted", key, proposedIn))
+  redirect(afterEditHref(dashboardsHref(configBase()), "deleted", refOf(site, key), proposedIn))
 }

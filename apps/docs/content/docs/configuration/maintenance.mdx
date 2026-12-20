@@ -38,7 +38,7 @@ maintenance, so you can see when it came back.
 | `key` | Stable id. |
 | `title` | Shown on dashboards. Defaults to "Scheduled maintenance". |
 | `description` | Shown under the title. |
-| `endpoints` | Required. Endpoint keys covered, from anywhere. |
+| `endpoints` | Required. The endpoints covered, by [ref](/docs/configuration/sites#keys-and-refs). |
 | `start` | One-off: a date and time with an offset, e.g. `2026-12-10T22:00:00Z`. Weekly: a time of day, `HH:MM`. |
 | `end` | One-off only, instead of `duration`. |
 | `duration` | Required for weekly windows, up to `168h`. A one-off window without `end` or `duration` stays open until it's removed. |

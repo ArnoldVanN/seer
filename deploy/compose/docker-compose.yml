@@ -18,6 +18,8 @@ x-seer-env: &seer-env
   # unreadable.
   SEER_SECRETS_KEY: ${SEER_SECRETS_KEY:-}
   SEER_ALLOW_WEAK_SECRETS: ${SEER_ALLOW_WEAK_SECRETS:-true}
+  # For the alert target commented out in seer.yaml.
+  SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
 
 services:
   postgres:

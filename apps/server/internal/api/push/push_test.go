@@ -29,6 +29,10 @@ endpoints:
   - { key: off, interval: 1h, token: ` + token + `, enabled: false }
   - { key: held, interval: 1h, token: ` + token + `, paused: true }
   - { key: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
+sites:
+  - key: acme
+    endpoints: [{ key: nightly, interval: 1h, token: ` + token + ` }]
+    dashboards: [{ key: main, sections: [{ endpoints: [nightly] }] }]
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +67,9 @@ endpoints:
 		{"bad status", "POST", "/push/backup?status=meh", token, http.StatusBadRequest},
 		{"bad duration", "POST", "/push/backup?duration=soon", token, http.StatusBadRequest},
 		{"method", "DELETE", "/push/backup", token, http.StatusMethodNotAllowed},
+		{"site endpoint", "POST", "/push/acme/nightly", token, http.StatusOK},
+		{"site endpoint without its site", "POST", "/push/nightly", token, http.StatusNotFound},
+		{"ref with too many parts", "POST", "/push/acme/nightly/x", token, http.StatusNotFound},
 	} {
 		if got := do(tc.method, tc.target, tc.auth); got != tc.want {
 			t.Errorf("%s: status %d, want %d", tc.name, got, tc.want)

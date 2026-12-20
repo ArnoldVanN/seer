@@ -138,7 +138,8 @@ export function EndpointForm({
                   name="site"
                   label="Site"
                   sites={sites}
-                  hint="Its alert titles and metrics name the site."
+                  hint={`Its alert titles and metrics name the site.${existing ? " Can't change once created." : ""}`}
+                  disabled={existing}
                   create={(p) => <NewSiteDialog {...p} />}
                 />
                 <TextField name="description" label="Description" optional wide />

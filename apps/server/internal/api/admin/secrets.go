@@ -145,14 +145,14 @@ func (s *Service) secretUses(ctx context.Context, strict *string) (map[useKey][]
 		return nil, err
 	}
 	for _, e := range eps {
-		add("endpoint", e.Key, secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site), e.Spec)
+		add("endpoint", config.Ref(e.Site, e.Key), secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site), e.Spec)
 	}
 	ts, err := s.DB.Ent.AlertTarget.Query().Order(ent.Asc(alerttarget.FieldKey)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, t := range ts {
-		add("alert_target", t.Key, secrets.Scope(t.Source == alerttarget.SourceAPI, t.Origin, t.Site), t.Spec)
+		add("alert_target", config.Ref(t.Site, t.Key), secrets.Scope(t.Source == alerttarget.SourceAPI, t.Origin, t.Site), t.Spec)
 	}
 	sts, err := s.DB.Ent.Site.Query().Where(site.GitopsNotNil()).Order(ent.Asc(site.FieldKey)).All(ctx)
 	if err != nil {
@@ -180,7 +180,7 @@ func (s *Service) secretUses(ctx context.Context, strict *string) (map[useKey][]
 			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading seer's file failed, listing secret uses without it")
 			continue
 		}
-		keys := doc.Keys()
+		keys := doc.Refs()
 		for _, k := range keys[config.KindEndpoint] {
 			if spec, err := json.Marshal(doc.Endpoint(k)); err == nil {
 				add("endpoint", k, r.Site(), spec)

@@ -15,8 +15,9 @@ import (
 )
 
 // Site is a status page on its own hostnames, with its own branding and set
-// of dashboards. One deployment can serve several; endpoints are shared, so
-// an endpoint shown on two sites is still checked once.
+// of dashboards. One deployment can serve several. Its items' keys are its
+// own, and seer's config files can share an item between sites by naming it
+// as site/key. An endpoint shown on two sites is still checked once.
 type Site struct {
 	Key   string   `yaml:"key,omitempty"`
 	Hosts []string `yaml:"hosts,omitempty"`
@@ -24,7 +25,7 @@ type Site struct {
 	// top-level CSS rather than replacing it.
 	UI UI `yaml:"ui,omitempty"`
 	// The site's dashboards, in tab order: definitions owned by this site, or
-	// keys of dashboards defined elsewhere ("*" for every dashboard). Public
+	// refs of dashboards defined elsewhere ("*" for every dashboard). Public
 	// ones are on the site's root, private ones under the private path prefix.
 	DashboardEntries []SiteDashboard `yaml:"dashboards,omitempty"`
 	// Endpoints owned by this site. Their alerts and metrics name it.
@@ -34,7 +35,7 @@ type Site struct {
 	// Alert targets only this site's endpoints may use.
 	AlertTargets []AlertTarget `yaml:"alertTargets,omitempty"`
 
-	// Resolved dashboard keys, in order.
+	// Canonical refs of the dashboards, in order.
 	Dashboards []string `yaml:"-"`
 	// Set by dashboards: ["*"]. Config sync stores the site that way, so it
 	// also lists dashboards created through the API.
@@ -196,7 +197,7 @@ func (c *Config) applySiteDefaults(keepImplicit bool) {
 	all := make([]string, len(c.Dashboards))
 	var top []string
 	for i, d := range c.Dashboards {
-		all[i] = d.Key
+		all[i] = Ref(d.Site, d.Key)
 		if d.Site == "" {
 			top = append(top, d.Key)
 		}
@@ -295,7 +296,7 @@ func readCSS(ui UI, where string) (string, error) {
 	return css, nil
 }
 
-func (c *Config) validateSites(dashboards map[string]bool, apiSites []string) []error {
+func (c *Config) validateSites(apiSites []string) []error {
 	var errs []error
 	keys := map[string]bool{}
 	hosts := map[string]string{}
@@ -332,10 +333,8 @@ func (c *Config) validateSites(dashboards map[string]bool, apiSites []string) []
 			errs = append(errs, fmt.Errorf("%s: allowedGroups needs private: true", where))
 		}
 		errs = append(errs, s.GitOps.Validate(fmt.Sprintf("sites.%s.gitops", s.Key))...)
+		// resolveRefs checked these.
 		for _, d := range s.Dashboards {
-			if !dashboards[d] {
-				errs = append(errs, fmt.Errorf("%s: unknown dashboard %q", where, d))
-			}
 			onSite[d] = true
 		}
 	}
@@ -358,8 +357,8 @@ func (c *Config) validateSites(dashboards map[string]bool, apiSites []string) []
 	}
 	for _, d := range c.Dashboards {
 		// A dashboard of a site from the admin API is on that site.
-		if !onSite[d.Key] && !slices.Contains(apiSites, d.Site) {
-			errs = append(errs, fmt.Errorf("dashboard %q isn't on any site", d.Key))
+		if !onSite[Ref(d.Site, d.Key)] && !slices.Contains(apiSites, d.Site) {
+			errs = append(errs, fmt.Errorf("dashboard %q isn't on any site", Ref(d.Site, d.Key)))
 		}
 	}
 	return errs

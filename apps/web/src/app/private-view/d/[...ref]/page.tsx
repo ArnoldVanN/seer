@@ -6,8 +6,9 @@ import { privateBase } from "@/lib/routing"
 import { requireViewer } from "@/lib/session"
 import { parseRange } from "@/lib/types"
 import { privateView } from "@/lib/views"
+import { refFromSegments, refPath } from "@/lib/refs"
 
-export default function Page(props: PageProps<"/private-view/d/[key]">) {
+export default function Page(props: PageProps<"/private-view/d/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <PrivateDashboard {...props} />
@@ -15,8 +16,8 @@ export default function Page(props: PageProps<"/private-view/d/[key]">) {
   )
 }
 
-async function PrivateDashboard({ params, searchParams }: PageProps<"/private-view/d/[key]">) {
-  const { key } = await params
+async function PrivateDashboard({ params, searchParams }: PageProps<"/private-view/d/[...ref]">) {
+  const key = refFromSegments((await params).ref)
   const base = privateBase()
   const viewer = await requireViewer(`${base}/d/${key}`)
   const range = parseRange((await searchParams).range)
@@ -27,7 +28,7 @@ async function PrivateDashboard({ params, searchParams }: PageProps<"/private-vi
   // A public dashboard belongs to the public view, so old links to it under
   // the prefix keep working.
   if (canSwitch && dashboard.visibility === "public") {
-    redirect(`/d/${encodeURIComponent(key)}${range ? `?range=${range}` : ""}`)
+    redirect(`/d/${refPath(key)}${range ? `?range=${range}` : ""}`)
   }
   return (
     <DashboardPage

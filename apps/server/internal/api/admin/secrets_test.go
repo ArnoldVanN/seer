@@ -78,18 +78,13 @@ func TestEditorSecrets(t *testing.T) {
 		t.Errorf("ping with the reference: %d", code)
 	}
 
-	// Moving the endpoint to a site moves its secret into the site's.
-	put(&adminv1.Endpoint{Key: "cron", Type: "push", Site: "acme"})
-	if v, err := sec.Resolve(ctx, "acme", spec("cron").Token); err != nil || v != tok {
-		t.Errorf("moved token = %q, %v", v, err)
-	}
 	// A failed save restores the secret it replaced.
 	_, err = s.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{CreateOnly: true,
-		Endpoint: &adminv1.Endpoint{Key: "cron", Type: "push", Site: "acme", Token: "ffffffffffffffffffff"}}))
+		Endpoint: &adminv1.Endpoint{Key: "cron", Type: "push", Token: "ffffffffffffffffffff"}}))
 	if connect.CodeOf(err) != connect.CodeAlreadyExists {
 		t.Fatalf("create-only on a taken key: %v", err)
 	}
-	if v, err := sec.Resolve(ctx, "acme", "${secret:CRON_TOKEN}"); err != nil || v != tok {
+	if v, err := sec.Resolve(ctx, "", "${secret:CRON_TOKEN}"); err != nil || v != tok {
 		t.Errorf("token after a failed save = %q, %v", v, err)
 	}
 	// A token that references another secret isn't shown resolved.
@@ -118,19 +113,12 @@ func TestEditorSecrets(t *testing.T) {
 	} else if b, _ := sec.Resolve(ctx, "", h["X_Api_Key"]); b != "second-value" {
 		t.Errorf("X_Api_Key = %q", b)
 	}
-	// Moving an endpoint whose form sends its header's reference back moves
-	// the secret too.
-	put(&adminv1.Endpoint{Key: "mv", Url: "https://mv.test", Conditions: []string{"[STATUS] == 200"}, Headers: map[string]string{"Authorization": "Bearer mv-secret"}})
-	put(&adminv1.Endpoint{Key: "mv", Url: "https://mv.test", Conditions: []string{"[STATUS] == 200"}, Site: "acme", Headers: spec("mv").Headers})
-	if v, err := sec.Resolve(ctx, "acme", spec("mv").Headers["Authorization"]); err != nil || v != "Bearer mv-secret" {
-		t.Errorf("moved header = %q, %v", v, err)
-	}
-	for _, k := range []string{"twin", "mv"} {
+	for _, k := range []string{"twin"} {
 		if _, err := s.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: k, Purge: true})); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for _, n := range []struct{ site, name string }{{"", "TWIN_X_API_KEY"}, {"", "TWIN_X_API_KEY_2"}, {"", "MV_AUTHORIZATION"}, {"acme", "MV_AUTHORIZATION"}} {
+	for _, n := range []struct{ site, name string }{{"", "TWIN_X_API_KEY"}, {"", "TWIN_X_API_KEY_2"}} {
 		if _, err := sec.Delete(ctx, n.site, n.name); err != nil {
 			t.Fatal(err)
 		}
@@ -178,7 +166,7 @@ func TestEditorSecrets(t *testing.T) {
 			uses = append(uses, x.Site+"/"+x.Name+" "+u.Kind+" "+u.Key)
 		}
 	}
-	want := "/OPS_URL alert_target ops,/WEB_AUTHORIZATION endpoint web,acme/CRON_TOKEN endpoint cron"
+	want := "/CRON_TOKEN endpoint cron,/OPS_URL alert_target ops,/WEB_AUTHORIZATION endpoint web"
 	if strings.Join(uses, ",") != want {
 		t.Errorf("uses = %v, want %s", uses, want)
 	}

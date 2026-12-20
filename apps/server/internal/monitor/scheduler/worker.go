@@ -53,7 +53,6 @@ type runner struct {
 	cancel context.CancelFunc
 	done   chan struct{}
 	hash   [32]byte
-	site   string
 }
 
 func NewWorker(d *db.DB, rec *Recorder) *Worker {
@@ -118,10 +117,12 @@ func (w *Worker) tick(ctx context.Context) error {
 		return err
 	}
 
+	// By ref, since keys are only unique within a site.
 	owned := map[string]*ent.Endpoint{}
 	for _, e := range eps {
-		if cluster.Owner(e.Key, live) == w.ID {
-			owned[e.Key] = e
+		ref := config.Ref(e.Site, e.Key)
+		if cluster.Owner(ref, live) == w.ID {
+			owned[ref] = e
 		}
 	}
 	w.reconcile(ctx, owned)
@@ -140,10 +141,9 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 		r.cancel()
 		<-r.done
 		delete(w.running, key)
-		// A restarted endpoint reports under its new site, so the series
-		// labeled with the old one would otherwise stay exported.
-		if !ok || e.Site != r.site {
-			forgetMetrics(key, r.site)
+		if !ok {
+			site, k := config.ParseRef(key)
+			forgetMetrics(k, site)
 		}
 		if !ok {
 			log.Debug().Str("endpoint", key).Msg("released endpoint")
@@ -166,7 +166,7 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 			guard = nil
 		}
 		rctx, cancel := context.WithCancel(ctx)
-		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e), site: spec.Site}
+		r := &runner{cancel: cancel, done: make(chan struct{}), hash: runHash(e)}
 		w.running[key] = r
 		go func() {
 			defer close(r.done)
@@ -182,10 +182,9 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 func runHash(e *ent.Endpoint) [32]byte {
 	h := sha256.New()
 	h.Write(e.Spec)
-	// The site isn't in the spec, and it labels the endpoint's metrics. The
-	// source and origin decide whose secrets the spec's references resolve
-	// in, and whether the guard applies.
-	h.Write([]byte("\x00" + e.Site + "\x00" + string(e.Source) + "\x00" + e.Origin))
+	// The source and origin decide whose secrets the spec's references
+	// resolve in, and whether the guard applies.
+	h.Write([]byte("\x00" + string(e.Source) + "\x00" + e.Origin))
 	if e.ResumedAt != nil {
 		h.Write([]byte(e.ResumedAt.UTC().Format(time.RFC3339Nano)))
 	}
@@ -214,7 +213,7 @@ func (w *Worker) runEndpoint(ctx context.Context, e *ent.Endpoint, spec *config.
 		return
 	}
 	interval := spec.Interval.D().Milliseconds()
-	offset := cluster.Offset(spec.Key, interval)
+	offset := cluster.Offset(config.Ref(spec.Site, spec.Key), interval)
 	slotOf := func(t time.Time) int64 { return (t.UnixMilli() - offset) / interval }
 	slotStart := func(s int64) time.Time { return time.UnixMilli(s*interval + offset) }
 

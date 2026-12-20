@@ -106,14 +106,15 @@ deployment's, with these differences:
 
 - The file holds only the site's items, without `site`. It can't define
   sites, or items of other sites. Its maintenance windows and dashboards
-  can only name the site's own endpoints.
+  can only name the site's own endpoints, by key.
 - `prBranch` defaults to `seer/<site>`, so a site can share the deployment's
   repository with another file. Two repositories can't share a file or a
   pull request branch, and a repository's pull request branch can't be the
   branch another repository reads. Seer resets the pull request branch when
   it opens a new pull request.
-- A key that another site's repository already defines is rejected, and the
-  site keeps its last valid file.
+- Keys only need to be unique within the site, so another site can use
+  the same keys. A key that a top-level item of the same kind has is
+  rejected, and the site keeps its last valid file.
 - Its items' `${secret:NAME}` references resolve in the site's
   [secrets](/docs/configuration/secrets), and so does the token of a site
   from the admin API. A pasted token is stored there as

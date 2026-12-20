@@ -60,7 +60,7 @@ dashboards:
 	if len(c.Server.CORSOrigins) != 2 {
 		t.Errorf("corsOrigins = %v, want both files' origins", c.Server.CORSOrigins)
 	}
-	if c.DashboardByKey("all") == nil || c.Storage.DSN != "postgres://x" {
+	if c.DashboardByRef("all") == nil || c.Storage.DSN != "postgres://x" {
 		t.Errorf("dashboards or storage lost: %+v %+v", c.Dashboards, c.Storage)
 	}
 	if !strings.Contains(string(c.Raw), "key: db") {

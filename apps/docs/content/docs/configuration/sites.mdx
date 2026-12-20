@@ -16,13 +16,13 @@ sites:
     hosts: [status.example.com]
     ui: { title: Example status }
     endpoints:
-      - { key: example-web, url: https://example.com, conditions: ["[STATUS] == 200"] }
-      - { key: example-api, url: https://api.example.com/health, conditions: ["[STATUS] == 200"] }
+      - { key: web, url: https://example.com, conditions: ["[STATUS] == 200"] }
+      - { key: api, url: https://api.example.com/health, conditions: ["[STATUS] == 200"] }
     dashboards:
-      - key: example
+      - key: main
         sections:
-          - { title: Website, endpoints: [example-web] }
-          - { title: API, endpoints: [example-api] }
+          - { title: Website, endpoints: [web] }
+          - { title: API, endpoints: [api] }
       - infra                      # defined at the top level, shared
   - key: acme
     hosts: [status.acme.com]
@@ -31,9 +31,9 @@ sites:
       homeUrl: https://acme.com
       customCss: ":root { --seer-accent: #0d9488; }"
     endpoints:
-      - { key: acme-web, url: https://acme.com, conditions: ["[STATUS] == 200"] }
+      - { key: web, url: https://acme.com, conditions: ["[STATUS] == 200"] }   # acme's own web
     dashboards:
-      - { key: acme, sections: [{ title: Website, endpoints: [acme-web] }] }
+      - { key: main, sections: [{ title: Website, endpoints: [web] }] }
       - infra
 
 # Shared by several sites.
@@ -45,7 +45,7 @@ dashboards:
 
 | Key | |
 |---|---|
-| `key` | Stable id. |
+| `key` | Stable id, unique across sites. |
 | `hosts` | Hostnames this site answers on. Required for every site but the first. |
 | `ui` | Overrides the top-level [`ui`](/docs/configuration#ui) field by field. `customCss` and `customCssFile` are added after the top-level CSS instead of replacing it. |
 | `endpoints` | [Endpoints](/docs/configuration/endpoints) that belong to this site. Their alert titles, webhook payloads and metrics name the site. |
@@ -71,15 +71,36 @@ list sets the tab order, and dashboards that belong to the site but aren't in
 the list come after it. `["*"]` shows every dashboard. To keep a dashboard off
 the tabs, mark it `unlisted`.
 
-## Sharing endpoints and dashboards
+## Keys and refs
 
-A dashboard's [sections](/docs/configuration/dashboards#sections) list
-endpoints by key, so a dashboard can show endpoints from any site or the top
-level. A dashboard shows the same endpoints wherever it's listed, so sharing a
-whole dashboard (like `infra` above) is the other way to share.
+The keys of endpoints, dashboards, maintenance windows and alert targets are
+unique within a site, so two sites can each have an endpoint `web`, as
+above. Top-level items are shared with every site, so a site's item can't
+reuse the key of a top-level item of the same kind.
 
-Keys must be unique across the whole file, since they identify endpoints and
-dashboards in the database and in URLs.
+Items name other items by ref:
+
+| Ref | Names |
+|---|---|
+| `web` | In a site's item, the site's own `web`, or the top-level `web` if the site has none. In a top-level item, the top-level `web`. |
+| `acme/web` | Site `acme`'s `web`, from any site or the top level. |
+
+Refs are used in dashboard [sections](/docs/configuration/dashboards#sections),
+maintenance windows' `endpoints`, alerts' `target` and sites' `dashboards`. A
+`site/key` ref to another site works in seer's config files and the
+deployment's [GitOps](/docs/configuration/gitops) repository. A site's own
+repository, and the items of sites created through the admin API or the
+config editor, can only name the site's own items and top-level items.
+
+A dashboard shows the same endpoints wherever it's listed, so sharing a whole
+dashboard (like `infra` above) is the other way to share endpoints.
+
+Pages take refs too. `/d/<ref>`, `/e/<ref>` and [`/badge/<ref>`](/docs/badges)
+look a bare key up on the hostname's site first, then at the top level, so
+`https://status.acme.com/e/web` is acme's `web`. A site that lists another
+site's dashboard links to it as `/d/example/main`. Push pings don't depend on
+the hostname, so a site's [push endpoint](/docs/push) is pinged at
+`/push/<site>/<key>`.
 
 ## One sign-in for everything
 
