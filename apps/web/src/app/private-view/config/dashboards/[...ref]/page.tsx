@@ -47,7 +47,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
   return (
     <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
-        <h1 className="text-2xl font-semibold">{got.dashboard.title || key}</h1>
+        <h1 className="text-2xl font-semibold wrap-anywhere">{got.dashboard.title || key}</h1>
         {fromConfig && (
           <Alert variant="destructive">
             <LockIcon />

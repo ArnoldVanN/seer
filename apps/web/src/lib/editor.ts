@@ -42,6 +42,12 @@ export const windowHref = (base: string, ref: string) => `${maintenanceHref(base
 
 export const newWindowHref = (base: string) => `${maintenanceHref(base)}/${NEW}`
 
+export const incidentsHref = (base: string) => `${base}/incidents`
+
+export const editIncidentHref = (base: string, id: string) => `${incidentsHref(base)}/${id}`
+
+export const newIncidentHref = (base: string) => `${incidentsHref(base)}/${NEW}`
+
 export const targetsHref = (base: string) => `${base}/targets`
 
 export const targetHref = (base: string, ref: string) => `${targetsHref(base)}/${refPath(ref)}`
@@ -54,6 +60,7 @@ export const secretsHref = (base: string) => `${base}/secrets`
 // list them.
 export const CONFIG_SECTIONS = [
   { id: "endpoints", label: "Endpoints", href: (base: string) => base },
+  { id: "incidents", label: "Incidents", href: incidentsHref },
   { id: "dashboards", label: "Dashboards", href: dashboardsHref },
   { id: "sites", label: "Sites", href: sitesHref },
   { id: "templates", label: "Check templates", href: templatesHref },

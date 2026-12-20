@@ -2,9 +2,10 @@ import { ExternalLink } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import type { EndpointView, MaintenanceView, Range, ResultView } from "@/lib/types"
+import type { EndpointView, IncidentView, MaintenanceView, Range, ResultView } from "@/lib/types"
 import { formatUptime } from "./format"
 import { HistoryBars } from "./HistoryBars"
+import { IncidentBanners } from "./IncidentBanners"
 import { MaintenanceNotices } from "./MaintenanceNotices"
 import { RangePicker } from "./RangePicker"
 import { RecentChecks } from "./RecentChecks"
@@ -14,6 +15,8 @@ export function EndpointDetail({
   endpoint: e,
   recent,
   maintenance,
+  incidents,
+  linkBase,
   asOf,
   range,
   backHref,
@@ -22,6 +25,9 @@ export function EndpointDetail({
   endpoint: EndpointView
   recent: ResultView[]
   maintenance: MaintenanceView[]
+  incidents: IncidentView[]
+  // The private path prefix in the private view, empty in the public one.
+  linkBase: string
   // When the data was read, to tell running maintenance from upcoming.
   asOf: number
   range: Range
@@ -48,12 +54,12 @@ export function EndpointDetail({
           ← Back
         </Link>
         <div className="seer-toolbar mt-3 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="seer-dashboard-title flex items-center gap-2.5 text-2xl font-semibold">
+          <h1 className="seer-dashboard-title flex items-center gap-2.5 text-2xl font-semibold wrap-anywhere">
             <span className="seer-status-dot" data-status={e.status} /> {e.name}
           </h1>
           <RangePicker current={range} base={pagePath} />
         </div>
-        {e.description && <p className="seer-endpoint-description mt-2 text-sm text-muted-foreground">{e.description}</p>}
+        {e.description && <p className="seer-endpoint-description mt-2 text-sm wrap-anywhere text-muted-foreground">{e.description}</p>}
         {e.links.length > 0 && (
           <nav className="seer-endpoint-links mt-3 flex flex-wrap gap-2" aria-label="Links">
             {e.links.map((l) => (
@@ -68,6 +74,7 @@ export function EndpointDetail({
         )}
       </div>
 
+      <IncidentBanners incidents={incidents} linkBase={linkBase} now={asOf} />
       <MaintenanceNotices notices={maintenance} now={asOf} />
 
       <dl className="seer-stats grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -192,6 +192,42 @@
   .seer-overall[data-state="maintenance"] {
     @apply bg-maintenance;
   }
+
+  /* Incident banners and status labels by the incident's status. An
+     announcement has none until it's ended. */
+  .seer-incident {
+    @apply border-border bg-muted/50;
+  }
+  .seer-incident[data-status="investigating"],
+  .seer-incident[data-status="identified"] {
+    @apply border-down/40 bg-down/10;
+  }
+  .seer-incident[data-status="monitoring"] {
+    @apply border-partial/40 bg-partial/10;
+  }
+  .seer-incident-icon {
+    @apply text-muted-foreground;
+  }
+  .seer-incident[data-status="investigating"] .seer-incident-icon,
+  .seer-incident[data-status="identified"] .seer-incident-icon {
+    @apply text-down;
+  }
+  .seer-incident[data-status="monitoring"] .seer-incident-icon {
+    @apply text-partial;
+  }
+  .seer-incident-status {
+    @apply text-muted-foreground;
+  }
+  .seer-incident-status[data-status="investigating"],
+  .seer-incident-status[data-status="identified"] {
+    @apply text-down;
+  }
+  .seer-incident-status[data-status="monitoring"] {
+    @apply text-partial;
+  }
+  .seer-incident-status[data-status="resolved"] {
+    @apply text-up;
+  }
 }
 
 @keyframes seer-highlight {

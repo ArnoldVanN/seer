@@ -22,6 +22,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
@@ -29,6 +30,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 
@@ -54,6 +56,8 @@ type Client struct {
 	EndpointState *EndpointStateClient
 	// GitSource is the client for interacting with the GitSource builders.
 	GitSource *GitSourceClient
+	// Incident is the client for interacting with the Incident builders.
+	Incident *IncidentClient
 	// MaintenanceWindow is the client for interacting with the MaintenanceWindow builders.
 	MaintenanceWindow *MaintenanceWindowClient
 	// Notification is the client for interacting with the Notification builders.
@@ -68,6 +72,8 @@ type Client struct {
 	Session *SessionClient
 	// Site is the client for interacting with the Site builders.
 	Site *SiteClient
+	// StatusUpdate is the client for interacting with the StatusUpdate builders.
+	StatusUpdate *StatusUpdateClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// Worker is the client for interacting with the Worker builders.
@@ -90,6 +96,7 @@ func (c *Client) init() {
 	c.Endpoint = NewEndpointClient(c.config)
 	c.EndpointState = NewEndpointStateClient(c.config)
 	c.GitSource = NewGitSourceClient(c.config)
+	c.Incident = NewIncidentClient(c.config)
 	c.MaintenanceWindow = NewMaintenanceWindowClient(c.config)
 	c.Notification = NewNotificationClient(c.config)
 	c.Result = NewResultClient(c.config)
@@ -97,6 +104,7 @@ func (c *Client) init() {
 	c.Secret = NewSecretClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.Site = NewSiteClient(c.config)
+	c.StatusUpdate = NewStatusUpdateClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.Worker = NewWorkerClient(c.config)
 }
@@ -198,6 +206,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Endpoint:          NewEndpointClient(cfg),
 		EndpointState:     NewEndpointStateClient(cfg),
 		GitSource:         NewGitSourceClient(cfg),
+		Incident:          NewIncidentClient(cfg),
 		MaintenanceWindow: NewMaintenanceWindowClient(cfg),
 		Notification:      NewNotificationClient(cfg),
 		Result:            NewResultClient(cfg),
@@ -205,6 +214,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Secret:            NewSecretClient(cfg),
 		Session:           NewSessionClient(cfg),
 		Site:              NewSiteClient(cfg),
+		StatusUpdate:      NewStatusUpdateClient(cfg),
 		User:              NewUserClient(cfg),
 		Worker:            NewWorkerClient(cfg),
 	}, nil
@@ -233,6 +243,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Endpoint:          NewEndpointClient(cfg),
 		EndpointState:     NewEndpointStateClient(cfg),
 		GitSource:         NewGitSourceClient(cfg),
+		Incident:          NewIncidentClient(cfg),
 		MaintenanceWindow: NewMaintenanceWindowClient(cfg),
 		Notification:      NewNotificationClient(cfg),
 		Result:            NewResultClient(cfg),
@@ -240,6 +251,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Secret:            NewSecretClient(cfg),
 		Session:           NewSessionClient(cfg),
 		Site:              NewSiteClient(cfg),
+		StatusUpdate:      NewStatusUpdateClient(cfg),
 		User:              NewUserClient(cfg),
 		Worker:            NewWorkerClient(cfg),
 	}, nil
@@ -272,8 +284,9 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
-		c.EndpointState, c.GitSource, c.MaintenanceWindow, c.Notification, c.Result,
-		c.Rollup, c.Secret, c.Session, c.Site, c.User, c.Worker,
+		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
+		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.User,
+		c.Worker,
 	} {
 		n.Use(hooks...)
 	}
@@ -284,8 +297,9 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
-		c.EndpointState, c.GitSource, c.MaintenanceWindow, c.Notification, c.Result,
-		c.Rollup, c.Secret, c.Session, c.Site, c.User, c.Worker,
+		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
+		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.User,
+		c.Worker,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -308,6 +322,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.EndpointState.mutate(ctx, m)
 	case *GitSourceMutation:
 		return c.GitSource.mutate(ctx, m)
+	case *IncidentMutation:
+		return c.Incident.mutate(ctx, m)
 	case *MaintenanceWindowMutation:
 		return c.MaintenanceWindow.mutate(ctx, m)
 	case *NotificationMutation:
@@ -322,6 +338,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Session.mutate(ctx, m)
 	case *SiteMutation:
 		return c.Site.mutate(ctx, m)
+	case *StatusUpdateMutation:
+		return c.StatusUpdate.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *WorkerMutation:
@@ -1342,6 +1360,155 @@ func (c *GitSourceClient) mutate(ctx context.Context, m *GitSourceMutation) (Val
 	}
 }
 
+// IncidentClient is a client for the Incident schema.
+type IncidentClient struct {
+	config
+}
+
+// NewIncidentClient returns a client for the Incident from the given config.
+func NewIncidentClient(c config) *IncidentClient {
+	return &IncidentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `incident.Hooks(f(g(h())))`.
+func (c *IncidentClient) Use(hooks ...Hook) {
+	c.hooks.Incident = append(c.hooks.Incident, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `incident.Intercept(f(g(h())))`.
+func (c *IncidentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Incident = append(c.inters.Incident, interceptors...)
+}
+
+// Create returns a builder for creating a Incident entity.
+func (c *IncidentClient) Create() *IncidentCreate {
+	mutation := newIncidentMutation(c.config, OpCreate)
+	return &IncidentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Incident entities.
+func (c *IncidentClient) CreateBulk(builders ...*IncidentCreate) *IncidentCreateBulk {
+	return &IncidentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IncidentClient) MapCreateBulk(slice any, setFunc func(*IncidentCreate, int)) *IncidentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IncidentCreateBulk{err: fmt.Errorf("calling to IncidentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IncidentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IncidentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Incident.
+func (c *IncidentClient) Update() *IncidentUpdate {
+	mutation := newIncidentMutation(c.config, OpUpdate)
+	return &IncidentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IncidentClient) UpdateOne(_m *Incident) *IncidentUpdateOne {
+	mutation := newIncidentMutation(c.config, OpUpdateOne, withIncident(_m))
+	return &IncidentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IncidentClient) UpdateOneID(id int) *IncidentUpdateOne {
+	mutation := newIncidentMutation(c.config, OpUpdateOne, withIncidentID(id))
+	return &IncidentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Incident.
+func (c *IncidentClient) Delete() *IncidentDelete {
+	mutation := newIncidentMutation(c.config, OpDelete)
+	return &IncidentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IncidentClient) DeleteOne(_m *Incident) *IncidentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IncidentClient) DeleteOneID(id int) *IncidentDeleteOne {
+	builder := c.Delete().Where(incident.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &IncidentDeleteOne{builder}
+}
+
+// Query returns a query builder for Incident.
+func (c *IncidentClient) Query() *IncidentQuery {
+	return &IncidentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIncident},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Incident entity by its id.
+func (c *IncidentClient) Get(ctx context.Context, id int) (*Incident, error) {
+	return c.Query().Where(incident.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IncidentClient) GetX(ctx context.Context, id int) *Incident {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUpdates queries the updates edge of a Incident.
+func (c *IncidentClient) QueryUpdates(_m *Incident) *StatusUpdateQuery {
+	query := (&StatusUpdateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(incident.Table, incident.FieldID, id),
+			sqlgraph.To(statusupdate.Table, statusupdate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, incident.UpdatesTable, incident.UpdatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IncidentClient) Hooks() []Hook {
+	return c.hooks.Incident
+}
+
+// Interceptors returns the client interceptors.
+func (c *IncidentClient) Interceptors() []Interceptor {
+	return c.inters.Incident
+}
+
+func (c *IncidentClient) mutate(ctx context.Context, m *IncidentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IncidentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IncidentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IncidentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IncidentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Incident mutation op: %q", m.Op())
+	}
+}
+
 // MaintenanceWindowClient is a client for the MaintenanceWindow schema.
 type MaintenanceWindowClient struct {
 	config
@@ -2321,6 +2488,155 @@ func (c *SiteClient) mutate(ctx context.Context, m *SiteMutation) (Value, error)
 	}
 }
 
+// StatusUpdateClient is a client for the StatusUpdate schema.
+type StatusUpdateClient struct {
+	config
+}
+
+// NewStatusUpdateClient returns a client for the StatusUpdate from the given config.
+func NewStatusUpdateClient(c config) *StatusUpdateClient {
+	return &StatusUpdateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `statusupdate.Hooks(f(g(h())))`.
+func (c *StatusUpdateClient) Use(hooks ...Hook) {
+	c.hooks.StatusUpdate = append(c.hooks.StatusUpdate, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `statusupdate.Intercept(f(g(h())))`.
+func (c *StatusUpdateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.StatusUpdate = append(c.inters.StatusUpdate, interceptors...)
+}
+
+// Create returns a builder for creating a StatusUpdate entity.
+func (c *StatusUpdateClient) Create() *StatusUpdateCreate {
+	mutation := newStatusUpdateMutation(c.config, OpCreate)
+	return &StatusUpdateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of StatusUpdate entities.
+func (c *StatusUpdateClient) CreateBulk(builders ...*StatusUpdateCreate) *StatusUpdateCreateBulk {
+	return &StatusUpdateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *StatusUpdateClient) MapCreateBulk(slice any, setFunc func(*StatusUpdateCreate, int)) *StatusUpdateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &StatusUpdateCreateBulk{err: fmt.Errorf("calling to StatusUpdateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*StatusUpdateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &StatusUpdateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for StatusUpdate.
+func (c *StatusUpdateClient) Update() *StatusUpdateUpdate {
+	mutation := newStatusUpdateMutation(c.config, OpUpdate)
+	return &StatusUpdateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *StatusUpdateClient) UpdateOne(_m *StatusUpdate) *StatusUpdateUpdateOne {
+	mutation := newStatusUpdateMutation(c.config, OpUpdateOne, withStatusUpdate(_m))
+	return &StatusUpdateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *StatusUpdateClient) UpdateOneID(id int) *StatusUpdateUpdateOne {
+	mutation := newStatusUpdateMutation(c.config, OpUpdateOne, withStatusUpdateID(id))
+	return &StatusUpdateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for StatusUpdate.
+func (c *StatusUpdateClient) Delete() *StatusUpdateDelete {
+	mutation := newStatusUpdateMutation(c.config, OpDelete)
+	return &StatusUpdateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *StatusUpdateClient) DeleteOne(_m *StatusUpdate) *StatusUpdateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *StatusUpdateClient) DeleteOneID(id int) *StatusUpdateDeleteOne {
+	builder := c.Delete().Where(statusupdate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &StatusUpdateDeleteOne{builder}
+}
+
+// Query returns a query builder for StatusUpdate.
+func (c *StatusUpdateClient) Query() *StatusUpdateQuery {
+	return &StatusUpdateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeStatusUpdate},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a StatusUpdate entity by its id.
+func (c *StatusUpdateClient) Get(ctx context.Context, id int) (*StatusUpdate, error) {
+	return c.Query().Where(statusupdate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *StatusUpdateClient) GetX(ctx context.Context, id int) *StatusUpdate {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryIncident queries the incident edge of a StatusUpdate.
+func (c *StatusUpdateClient) QueryIncident(_m *StatusUpdate) *IncidentQuery {
+	query := (&IncidentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(statusupdate.Table, statusupdate.FieldID, id),
+			sqlgraph.To(incident.Table, incident.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, statusupdate.IncidentTable, statusupdate.IncidentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *StatusUpdateClient) Hooks() []Hook {
+	return c.hooks.StatusUpdate
+}
+
+// Interceptors returns the client interceptors.
+func (c *StatusUpdateClient) Interceptors() []Interceptor {
+	return c.inters.StatusUpdate
+}
+
+func (c *StatusUpdateClient) mutate(ctx context.Context, m *StatusUpdateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&StatusUpdateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&StatusUpdateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&StatusUpdateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&StatusUpdateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown StatusUpdate mutation op: %q", m.Op())
+	}
+}
+
 // UserClient is a client for the User schema.
 type UserClient struct {
 	config
@@ -2591,13 +2907,13 @@ func (c *WorkerClient) mutate(ctx context.Context, m *WorkerMutation) (Value, er
 type (
 	hooks struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
-		GitSource, MaintenanceWindow, Notification, Result, Rollup, Secret, Session,
-		Site, User, Worker []ent.Hook
+		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
+		Session, Site, StatusUpdate, User, Worker []ent.Hook
 	}
 	inters struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
-		GitSource, MaintenanceWindow, Notification, Result, Rollup, Secret, Session,
-		Site, User, Worker []ent.Interceptor
+		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
+		Session, Site, StatusUpdate, User, Worker []ent.Interceptor
 	}
 )
 

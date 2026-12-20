@@ -89,6 +89,7 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor))
 	root.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
 	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
+	root.Handle(adminv1connect.NewIncidentServiceHandler(admin.IncidentService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewUserServiceHandler(
 		&admin.UserService{Users: people, Sessions: sessionStore},

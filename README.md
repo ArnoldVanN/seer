@@ -24,6 +24,10 @@ can run as many as you want:
   an alert never fires twice.
 - **Alerts** to webhooks, Slack, Discord and email, queued in Postgres so a
   worker dying mid-send doesn't lose one.
+- **Incidents and announcements** posted from the config editor or the admin
+  API, with a timeline of status updates (Investigating, Identified,
+  Monitoring, Resolved). Open ones are shown as banners on the site's status
+  pages, and every site has its own incident history.
 - **Maintenance windows**, one-off or weekly, from the config file or the
   admin API. Checks keep running but don't count as downtime or alert.
 - **Public and private dashboards** from one deployment. Private ones are
@@ -150,7 +154,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 ## To do
 
-- [ ] Incidents and announcements: status updates written by hand (Investigating, Identified, Monitoring, Resolved) with a timeline and the affected endpoints, banners on the status page and a history page per site
 - [ ] Subscribers: users of a status page subscribe to incident updates by email (double opt-in), RSS/Atom or webhook
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode

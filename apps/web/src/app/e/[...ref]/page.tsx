@@ -18,12 +18,14 @@ async function PublicEndpoint({ params, searchParams }: PageProps<"/e/[...ref]">
   await connection()
   const key = refFromSegments((await params).ref)
   const range = parseRange((await searchParams).range) ?? DEFAULT_RANGE
-  const { endpoint, recent, maintenance, asOf } = await getPublicEndpoint(key, range)
+  const { endpoint, recent, maintenance, incidents, asOf } = await getPublicEndpoint(key, range)
   return (
     <EndpointDetail
       endpoint={endpoint}
       recent={recent}
       maintenance={maintenance}
+      incidents={incidents}
+      linkBase=""
       asOf={asOf}
       range={range}
       backHref="/"

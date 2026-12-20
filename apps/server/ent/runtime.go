@@ -12,6 +12,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
@@ -20,6 +21,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 )
 
@@ -189,6 +191,30 @@ func init() {
 	gitsource.DefaultUpdatedAt = gitsourceDescUpdatedAt.Default.(func() time.Time)
 	// gitsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	gitsource.UpdateDefaultUpdatedAt = gitsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	incidentFields := schema.Incident{}.Fields()
+	_ = incidentFields
+	// incidentDescSite is the schema descriptor for site field.
+	incidentDescSite := incidentFields[0].Descriptor()
+	// incident.SiteValidator is a validator for the "site" field. It is called by the builders before save.
+	incident.SiteValidator = incidentDescSite.Validators[0].(func(string) error)
+	// incidentDescTitle is the schema descriptor for title field.
+	incidentDescTitle := incidentFields[2].Descriptor()
+	// incident.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	incident.TitleValidator = incidentDescTitle.Validators[0].(func(string) error)
+	// incidentDescStatus is the schema descriptor for status field.
+	incidentDescStatus := incidentFields[4].Descriptor()
+	// incident.DefaultStatus holds the default value on creation for the status field.
+	incident.DefaultStatus = incidentDescStatus.Default.(string)
+	// incidentDescStartedAt is the schema descriptor for started_at field.
+	incidentDescStartedAt := incidentFields[5].Descriptor()
+	// incident.DefaultStartedAt holds the default value on creation for the started_at field.
+	incident.DefaultStartedAt = incidentDescStartedAt.Default.(func() time.Time)
+	// incidentDescUpdatedAt is the schema descriptor for updated_at field.
+	incidentDescUpdatedAt := incidentFields[8].Descriptor()
+	// incident.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	incident.DefaultUpdatedAt = incidentDescUpdatedAt.Default.(func() time.Time)
+	// incident.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	incident.UpdateDefaultUpdatedAt = incidentDescUpdatedAt.UpdateDefault.(func() time.Time)
 	maintenancewindowFields := schema.MaintenanceWindow{}.Fields()
 	_ = maintenancewindowFields
 	// maintenancewindowDescKey is the schema descriptor for key field.
@@ -319,6 +345,16 @@ func init() {
 	siteDescOrigin := siteFields[10].Descriptor()
 	// site.DefaultOrigin holds the default value on creation for the origin field.
 	site.DefaultOrigin = siteDescOrigin.Default.(string)
+	statusupdateFields := schema.StatusUpdate{}.Fields()
+	_ = statusupdateFields
+	// statusupdateDescStatus is the schema descriptor for status field.
+	statusupdateDescStatus := statusupdateFields[1].Descriptor()
+	// statusupdate.DefaultStatus holds the default value on creation for the status field.
+	statusupdate.DefaultStatus = statusupdateDescStatus.Default.(string)
+	// statusupdateDescPostedAt is the schema descriptor for posted_at field.
+	statusupdateDescPostedAt := statusupdateFields[3].Descriptor()
+	// statusupdate.DefaultPostedAt holds the default value on creation for the posted_at field.
+	statusupdate.DefaultPostedAt = statusupdateDescPostedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescEmail is the schema descriptor for email field.

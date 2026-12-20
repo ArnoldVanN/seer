@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "google/protobuf/timestamp.proto";
+import "seer/common/v1/common.proto";
+
+// Posts incidents and announcements, and their status updates, on a site's
+// status pages. They're stored only in the database, never in the config
+// file or a GitOps repository. Served on the private port next to
+// AdminService, with the same access.
+service IncidentService {
+  rpc ListIncidents(ListIncidentsRequest) returns (ListIncidentsResponse);
+  // NOT_FOUND for an unknown ID.
+  rpc GetIncident(GetIncidentRequest) returns (GetIncidentResponse);
+  // Creates the incident with its first status update.
+  rpc CreateIncident(CreateIncidentRequest) returns (CreateIncidentResponse);
+  // Replaces the incident's title, affected endpoints and times. Its
+  // updates are changed with the calls below.
+  rpc EditIncident(EditIncidentRequest) returns (EditIncidentResponse);
+  // Deletes the incident and its updates. Deleting a missing ID is not an
+  // error.
+  rpc DeleteIncident(DeleteIncidentRequest) returns (DeleteIncidentResponse);
+  // Adds an update. Its status becomes the incident's: RESOLVED resolves
+  // the incident, and any other status opens it again.
+  rpc PostStatusUpdate(PostStatusUpdateRequest) returns (PostStatusUpdateResponse);
+  // Replaces an update's status, message and time. The incident takes the
+  // status of its latest update.
+  rpc EditStatusUpdate(EditStatusUpdateRequest) returns (EditStatusUpdateResponse);
+  // FAILED_PRECONDITION for an incident's only update. Deleting a missing ID
+  // is not an error.
+  rpc DeleteStatusUpdate(DeleteStatusUpdateRequest) returns (DeleteStatusUpdateResponse);
+}
+
+message Incident {
+  int64 id = 1;
+  // Key of the site that shows it. Other sites never do.
+  string site = 2;
+  seer.common.v1.IncidentKind kind = 3;
+  string title = 4;
+  // The latest update's status.
+  seer.common.v1.IncidentStatus status = 5;
+  google.protobuf.Timestamp started_at = 6;
+  // Set once it's resolved, or ended.
+  google.protobuf.Timestamp resolved_at = 7;
+  // Announcements only: when they stop being shown, unless an update ends
+  // them sooner.
+  google.protobuf.Timestamp ends_at = 8;
+  // Affected endpoints, by key, or site/key for another site's. Dashboards
+  // that show none of them don't show the incident, and an incident without
+  // endpoints is shown on every dashboard of the site.
+  repeated string endpoint_keys = 9;
+  // Newest first.
+  repeated seer.common.v1.StatusUpdate updates = 10;
+}
+
+message ListIncidentsRequest {
+  // Only this site's. Empty lists every site's.
+  string site = 1;
+  // Only incidents that aren't resolved and announcements that haven't
+  // ended.
+  bool open_only = 2;
+  // Up to 100. 0 means 20.
+  int32 page_size = 3;
+  // From the previous response, to read the next page.
+  string page_token = 4;
+}
+
+message ListIncidentsResponse {
+  // Newest first.
+  repeated Incident incidents = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message GetIncidentRequest {
+  int64 id = 1;
+}
+
+message GetIncidentResponse {
+  Incident incident = 1;
+}
+
+message CreateIncidentRequest {
+  string site = 1;
+  seer.common.v1.IncidentKind kind = 2;
+  string title = 3;
+  repeated string endpoint_keys = 4;
+  // The first update's status. Required for an incident, and unspecified
+  // for an announcement.
+  seer.common.v1.IncidentStatus status = 5;
+  // The first update's message.
+  string message = 6;
+  // Unset is now. Only an announcement may start in the future, which
+  // schedules it.
+  google.protobuf.Timestamp started_at = 7;
+  // Announcements only.
+  google.protobuf.Timestamp ends_at = 8;
+}
+
+message CreateIncidentResponse {
+  Incident incident = 1;
+}
+
+message EditIncidentRequest {
+  int64 id = 1;
+  string title = 2;
+  repeated string endpoint_keys = 3;
+  // Unset keeps the current start. It can't be after the incident was
+  // resolved or ended, or for an incident, after its first update.
+  google.protobuf.Timestamp started_at = 4;
+  // Announcements only. Unset removes the end.
+  google.protobuf.Timestamp ends_at = 5;
+}
+
+message EditIncidentResponse {
+  Incident incident = 1;
+}
+
+message DeleteIncidentRequest {
+  int64 id = 1;
+}
+
+message DeleteIncidentResponse {}
+
+message PostStatusUpdateRequest {
+  int64 incident_id = 1;
+  // Required for an incident. An announcement's update is unspecified, or
+  // RESOLVED to end it.
+  seer.common.v1.IncidentStatus status = 2;
+  string message = 3;
+  // Unset is now. It can't be in the future, or before the incident's latest
+  // update.
+  google.protobuf.Timestamp posted_at = 4;
+}
+
+message PostStatusUpdateResponse {
+  Incident incident = 1;
+}
+
+message EditStatusUpdateRequest {
+  int64 id = 1;
+  seer.common.v1.IncidentStatus status = 2;
+  string message = 3;
+  // Unset keeps the current time. An incident's update can't move before
+  // the incident started.
+  google.protobuf.Timestamp posted_at = 4;
+}
+
+message EditStatusUpdateResponse {
+  Incident incident = 1;
+}
+
+message DeleteStatusUpdateRequest {
+  int64 id = 1;
+}
+
+message DeleteStatusUpdateResponse {
+  // Unset when the update was already gone.
+  Incident incident = 1;
+}

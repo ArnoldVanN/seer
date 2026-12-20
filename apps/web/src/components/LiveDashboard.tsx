@@ -9,15 +9,19 @@ import { ChevronRight, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { toStatus } from "@/lib/convert"
+import { incidentHref, isOpen } from "@/lib/incidents"
 import { cn } from "@/lib/utils"
-import type { DashboardView, EndpointView, Status } from "@/lib/types"
+import type { DashboardView, EndpointView, IncidentView, Status } from "@/lib/types"
 import { formatAgo, formatUptime } from "./format"
 import { HistoryBars } from "./HistoryBars"
+import { IncidentBanners } from "./IncidentBanners"
 import { MaintenanceNotices } from "./MaintenanceNotices"
 
 type Props = {
@@ -25,7 +29,7 @@ type Props = {
   scope: "public" | "private"
   linkBase: string
   range: string
-  // Rendered below the status banner and maintenance notices. The controls
+  // Rendered below the status banner, incidents and maintenance notices. The controls
   // join the search and status filter when those are shown, and sit beside
   // the heading otherwise.
   tabs: ReactNode
@@ -244,6 +248,11 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
     const t = setTimeout(() => setHighlight(null), HIGHLIGHT_MS)
     return () => clearTimeout(t)
   }, [highlight])
+  const incidentOf = new Map<string, IncidentView>()
+  for (const i of dash.incidents) {
+    if (i.kind !== "incident" || (now !== null && !isOpen(i, now))) continue
+    for (const e of i.endpoints) if (!incidentOf.has(e.key)) incidentOf.set(e.key, i)
+  }
   const counts = {
     down: all.filter((e) => matchesFilter(e, "down")).length,
     unstable: all.filter((e) => matchesFilter(e, "unstable")).length,
@@ -257,6 +266,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
         onReveal={reveal}
         onShowDown={toolbar ? () => setFilter("down") : undefined}
       />
+      <IncidentBanners incidents={dash.incidents} linkBase={linkBase} now={now} endpoints={all} onSelect={reveal} />
       <MaintenanceNotices notices={dash.maintenance} endpoints={all} now={now} onSelect={reveal} />
       {tabs}
       {!toolbar && (
@@ -268,28 +278,32 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
       {toolbar && heading && <div className="mb-4">{heading}</div>}
       {toolbar && (
         <div className="seer-filters mb-6 flex flex-wrap items-center gap-2">
-          <div className="relative min-w-full flex-1 sm:min-w-48">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
+          <InputGroup className="seer-search min-w-full flex-1 sm:w-auto sm:min-w-48">
+            <InputGroupAddon>
+              <Search />
+            </InputGroupAddon>
+            <InputGroupInput
               type="search"
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
               placeholder="Search endpoints"
               aria-label="Search endpoints"
               // Hides the browser's own clear button, which ignores the theme.
-              className="seer-search pr-8 pl-8 [&::-webkit-search-cancel-button]:appearance-none"
+              className="[&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
-                className="seer-search-clear absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X className="size-3.5" />
-              </button>
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  size="icon-xs"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="seer-search-clear"
+                >
+                  <X />
+                </InputGroupButton>
+              </InputGroupAddon>
             )}
-          </div>
+          </InputGroup>
           <ToggleGroup
             type="single"
             size="sm"
@@ -311,35 +325,33 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
         // Filtering shows every match, even inside collapsed sections.
         const open = !s.title || filtering || !collapsed.has(s.title)
         return (
-          <section key={s.i} className="seer-section mb-6" data-section={s.title} data-collapsed={!open}>
-            {s.title && (
-              <SectionHeader
-                title={s.title}
-                endpoints={s.endpoints}
-                open={open}
-                disabled={filtering}
-                onToggle={() => toggleSection(s.title)}
-              />
-            )}
-            {open && (
-              <Card className="py-0">
-                <ul className="seer-endpoints divide-y">
-                  {s.shown.map((e) => (
-                    <EndpointRow
-                      key={highlight?.key === e.key ? `${e.key}:${highlight.n}` : e.key}
-                      e={e}
-                      now={now}
-                      href={`${linkBase}/e/${e.key}?range=${range}`}
-                      highlighted={highlight?.key === e.key}
-                    />
-                  ))}
-                </ul>
-              </Card>
-            )}
-          </section>
+          <Collapsible key={s.i} open={open} onOpenChange={() => toggleSection(s.title)} disabled={filtering} asChild>
+            <section className="seer-section mb-6" data-section={s.title} data-collapsed={!open}>
+              {s.title && <SectionHeader title={s.title} endpoints={s.endpoints} open={open} />}
+              <CollapsibleContent>
+                <Card className="py-0">
+                  <ul className="seer-endpoints divide-y">
+                    {s.shown.map((e) => (
+                      <EndpointRow
+                        key={highlight?.key === e.key ? `${e.key}:${highlight.n}` : e.key}
+                        e={e}
+                        now={now}
+                        href={`${linkBase}/e/${e.key}?range=${range}`}
+                        incident={incidentOf.get(e.key)}
+                        linkBase={linkBase}
+                        highlighted={highlight?.key === e.key}
+                      />
+                    ))}
+                  </ul>
+                </Card>
+              </CollapsibleContent>
+            </section>
+          </Collapsible>
         )
       })}
-      {all.length === 0 && <p className="seer-empty py-12 text-center text-muted-foreground">No endpoints on this dashboard yet.</p>}
+      {all.length === 0 && (
+        <p className="seer-empty py-12 text-center text-muted-foreground">No endpoints on this dashboard yet.</p>
+      )}
       {all.length > 0 && sections.length === 0 && (
         <div className="seer-empty flex flex-col items-center gap-3 py-12 text-muted-foreground">
           No endpoints match.
@@ -361,19 +373,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
 
 // Section title that collapses the section. While collapsed it still shows
 // how many endpoints are up, so a hidden outage isn't missed.
-function SectionHeader({
-  title,
-  endpoints,
-  open,
-  disabled,
-  onToggle,
-}: {
-  title: string
-  endpoints: EndpointView[]
-  open: boolean
-  disabled: boolean
-  onToggle: () => void
-}) {
+function SectionHeader({ title, endpoints, open }: { title: string; endpoints: EndpointView[]; open: boolean }) {
   const down = endpoints.filter((e) => e.status === "down").length
   const up = endpoints.filter((e) => e.status === "up").length
   const paused = endpoints.filter((e) => e.status === "paused").length
@@ -390,24 +390,18 @@ function SectionHeader({
             ? "up"
             : "unknown"
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={disabled}
-      aria-expanded={open}
-      className="seer-section-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground"
-    >
-      <ChevronRight className={cn("size-3.5 transition-transform", open && "rotate-90")} />
-      <span>{title}</span>
+    <CollapsibleTrigger className="seer-section-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground">
+      <ChevronRight className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-90")} />
+      <span className="min-w-0 wrap-anywhere">{title}</span>
       {!open && (
-        <span className="ml-auto flex items-center gap-2 tracking-normal normal-case">
+        <span className="ml-auto flex shrink-0 items-center gap-2 tracking-normal whitespace-nowrap normal-case">
           <span className="seer-status-dot" data-status={status} />
           {status === "paused"
             ? "paused"
             : `${up}/${counted} up${maintenance > 0 ? ` · ${maintenance} in maintenance` : ""}`}
         </span>
       )}
-    </button>
+    </CollapsibleTrigger>
   )
 }
 
@@ -494,7 +488,10 @@ function OverallStatus({
     )
   }
   return (
-    <div className="seer-overall mb-6 flex items-center justify-between rounded-xl px-5 py-4 font-semibold" data-state={state}>
+    <div
+      className="seer-overall mb-6 flex items-center justify-between rounded-xl px-5 py-4 font-semibold"
+      data-state={state}
+    >
       <span className="seer-overall-text">{text}</span>
       <span
         className="seer-live flex items-center gap-1.5 text-xs font-medium opacity-90"
@@ -538,7 +535,7 @@ function OverallButton({ onClick, children }: { onClick: () => void; children: R
     <button
       type="button"
       onClick={onClick}
-      className="seer-overall-link underline decoration-current/40 underline-offset-4 hover:decoration-current"
+      className="seer-overall-link wrap-anywhere underline decoration-current/40 underline-offset-4 hover:decoration-current"
     >
       {children}
     </button>
@@ -549,11 +546,16 @@ function EndpointRow({
   e,
   now,
   href,
+  incident,
+  linkBase,
   highlighted,
 }: {
   e: EndpointView
   now: number | null
   href: string
+  // The newest open incident that affects it.
+  incident?: IncidentView
+  linkBase: string
   highlighted: boolean
 }) {
   const checks = e.history.reduce((n, b) => n + b.checks, 0)
@@ -566,10 +568,17 @@ function EndpointRow({
     >
       <div className="seer-endpoint-head mb-2 flex items-center gap-2.5">
         <span className="seer-status-dot" data-status={e.status} aria-label={e.status} />
-        <Link href={href} className="seer-endpoint-name font-medium hover:underline">
+        <Link href={href} className="seer-endpoint-name min-w-0 font-medium wrap-anywhere hover:underline">
           {e.name}
         </Link>
-        <span className="seer-endpoint-meta ml-auto hidden text-xs text-muted-foreground sm:inline">
+        {incident && (
+          <Badge asChild variant="destructive" className="seer-endpoint-incident">
+            <Link href={incidentHref(linkBase, incident.id)} title={incident.title}>
+              Incident
+            </Link>
+          </Badge>
+        )}
+        <span className="seer-endpoint-meta ml-auto hidden shrink-0 text-xs whitespace-nowrap text-muted-foreground sm:inline">
           {(e.status === "up" || e.status === "down") && <span>{e.lastResponseTimeMs} ms · </span>}
           {now !== null && <span>{formatAgo(e.lastCheckedAt, now)}</span>}
         </span>
@@ -578,7 +587,9 @@ function EndpointRow({
         </span>
       </div>
       {e.description && (
-        <p className="seer-endpoint-description -mt-1 mb-2 text-xs text-muted-foreground">{e.description}</p>
+        <p className="seer-endpoint-description -mt-1 mb-2 text-xs wrap-anywhere text-muted-foreground">
+          {e.description}
+        </p>
       )}
       <HistoryBars history={e.history} />
     </li>

@@ -111,6 +111,66 @@ message Dashboard {
   // Maintenance in progress or starting within a week that covers any of
   // the dashboard's endpoints, soonest first.
   repeated MaintenanceNotice maintenance = 8;
+  // Open incidents and announcements of the site that affect any of the
+  // dashboard's endpoints or name no endpoints, newest first.
+  repeated Incident incidents = 9;
+}
+
+enum IncidentKind {
+  INCIDENT_KIND_UNSPECIFIED = 0;
+  // Something is wrong. Its updates move it through the statuses below.
+  INCIDENT_KIND_INCIDENT = 1;
+  // A notice for the site's visitors, e.g. about a change. Its updates
+  // have no status, except RESOLVED on the update that ends it.
+  INCIDENT_KIND_ANNOUNCEMENT = 2;
+}
+
+enum IncidentStatus {
+  INCIDENT_STATUS_UNSPECIFIED = 0;
+  INCIDENT_STATUS_INVESTIGATING = 1;
+  INCIDENT_STATUS_IDENTIFIED = 2;
+  INCIDENT_STATUS_MONITORING = 3;
+  // Resolves an incident, or ends an announcement.
+  INCIDENT_STATUS_RESOLVED = 4;
+}
+
+// One entry of an incident's timeline.
+message StatusUpdate {
+  int64 id = 1;
+  // The incident's status from this update on.
+  IncidentStatus status = 2;
+  string message = 3;
+  google.protobuf.Timestamp posted_at = 4;
+}
+
+message AffectedEndpoint {
+  // A ref, as in Endpoint.key.
+  string key = 1;
+  string name = 2;
+  // False while the endpoint is disabled. Its page isn't served then.
+  bool enabled = 3;
+}
+
+// An incident or announcement posted by hand on a site. Status pages show it
+// while it's open: from started_at until it's resolved, or for an
+// announcement, until ends_at.
+message Incident {
+  int64 id = 1;
+  IncidentKind kind = 2;
+  string title = 3;
+  // The latest update's status.
+  IncidentStatus status = 4;
+  google.protobuf.Timestamp started_at = 5;
+  // Set once it's resolved, or ended.
+  google.protobuf.Timestamp resolved_at = 6;
+  // Announcements only: when they stop being shown, unless an update ends
+  // them sooner.
+  google.protobuf.Timestamp ends_at = 7;
+  // The affected endpoints the caller can see. An incident whose endpoints
+  // are all hidden from the caller isn't returned at all.
+  repeated AffectedEndpoint endpoints = 8;
+  // Newest first.
+  repeated StatusUpdate updates = 9;
 }
 
 // One occurrence of a maintenance window.
@@ -162,6 +222,30 @@ message GetEndpointHistoryResponse {
   repeated Result recent_results = 2;
   // Like Dashboard.maintenance, for this endpoint.
   repeated MaintenanceNotice maintenance = 3;
+  // Open incidents that affect this endpoint, newest first.
+  repeated Incident incidents = 4;
+}
+
+message ListIncidentsRequest {
+  // Up to 100. 0 means 20.
+  int32 page_size = 1;
+  // From the previous response, to read the next page.
+  string page_token = 2;
+}
+
+message ListIncidentsResponse {
+  // The site's incidents and announcements that have started, newest first.
+  repeated Incident incidents = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message GetIncidentRequest {
+  int64 id = 1;
+}
+
+message GetIncidentResponse {
+  Incident incident = 1;
 }
 
 message WatchStatusRequest {

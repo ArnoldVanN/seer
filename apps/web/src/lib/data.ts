@@ -4,7 +4,7 @@ import { cacheLife } from "next/cache"
 import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { publicClient, privateClient } from "./api"
-import { toDashboard, toEndpoint, toLinks, toMaintenance, toRange, toResult, toSummary } from "./convert"
+import { toDashboard, toEndpoint, toIncident, toLinks, toMaintenance, toRange, toResult, toSummary } from "./convert"
 import type { Viewer } from "./session"
 import type { Range, SiteView } from "./types"
 
@@ -111,12 +111,51 @@ async function cachedPublicEndpoint(site: string, key: string, range: Range) {
       endpoint: toEndpoint(res.endpoint!),
       recent: res.recentResults.map(toResult),
       maintenance: res.maintenance.map(toMaintenance),
+      incidents: res.incidents.map(toIncident),
       // When this was read, to tell running maintenance from upcoming.
       asOf: Date.now(),
     }
   } catch (err) {
     orNotFound(err)
   }
+}
+
+export async function listPublicIncidents(pageToken: string) {
+  return cachedPublicIncidents(await siteKey(), pageToken)
+}
+
+async function cachedPublicIncidents(site: string, pageToken: string) {
+  "use cache"
+  cacheLife(publicLife)
+  try {
+    const res = await publicClient({ key: site }).listIncidents({ pageToken })
+    return { incidents: res.incidents.map(toIncident), nextPageToken: res.nextPageToken }
+  } catch (err) {
+    badToken(err)
+  }
+}
+
+// id is from the URL. Anything but an ID is not found.
+export async function getPublicIncident(id: string) {
+  if (!/^\d{1,18}$/.test(id)) notFound()
+  return cachedPublicIncident(await siteKey(), id)
+}
+
+async function cachedPublicIncident(site: string, id: string) {
+  "use cache"
+  cacheLife(publicLife)
+  try {
+    const { incident } = await publicClient({ key: site }).getIncident({ id: BigInt(id) })
+    return toIncident(incident!)
+  } catch (err) {
+    orNotFound(err)
+  }
+}
+
+// A page token edited by hand is as missing as an unknown page.
+function badToken(err: unknown): never {
+  if (err instanceof ConnectError && err.code === Code.InvalidArgument) notFound()
+  throw err
 }
 
 // For badges: null instead of notFound(), since route handlers answer with an
@@ -162,9 +201,29 @@ export async function getPrivateEndpoint(viewer: Viewer, key: string, range: Ran
       endpoint: toEndpoint(res.endpoint!),
       recent: res.recentResults.map(toResult),
       maintenance: res.maintenance.map(toMaintenance),
+      incidents: res.incidents.map(toIncident),
       // When this was read, to tell running maintenance from upcoming.
       asOf: Date.now(),
     }
+  } catch (err) {
+    orNotFound(err)
+  }
+}
+
+export async function listPrivateIncidents(viewer: Viewer, pageToken: string) {
+  try {
+    const res = await privateClient(viewer, { key: await siteKey() }).listIncidents({ pageToken })
+    return { incidents: res.incidents.map(toIncident), nextPageToken: res.nextPageToken }
+  } catch (err) {
+    badToken(err)
+  }
+}
+
+export async function getPrivateIncident(viewer: Viewer, id: string) {
+  if (!/^\d{1,18}$/.test(id)) notFound()
+  try {
+    const { incident } = await privateClient(viewer, { key: await siteKey() }).getIncident({ id: BigInt(id) })
+    return toIncident(incident!)
   } catch (err) {
     orNotFound(err)
   }

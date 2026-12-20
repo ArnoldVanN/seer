@@ -275,6 +275,9 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[commonv
 	}
 	set, now := s.windows(ctx), time.Now()
 	out.Maintenance = notices(site, set, eps, now)
+	if out.Incidents, err = s.openIncidents(ctx, site, onDashboard(d), now); err != nil {
+		return nil, err
+	}
 
 	for _, sec := range sections {
 		cur := &commonv1.Section{Title: sec.Title}
@@ -358,6 +361,10 @@ func (s *Service) GetEndpointHistory(ctx context.Context, req *connect.Request[c
 	resp := &commonv1.GetEndpointHistoryResponse{
 		Endpoint:    s.toEndpoint(site, e, hist[e.ID], set, now),
 		Maintenance: notices(site, set, []*ent.Endpoint{e}, now),
+	}
+	ref := endpointRef(e)
+	if resp.Incidents, err = s.openIncidents(ctx, site, func(r string) bool { return r == ref }, now); err != nil {
+		return nil, err
 	}
 	for _, r := range recent {
 		resp.RecentResults = append(resp.RecentResults, &commonv1.Result{

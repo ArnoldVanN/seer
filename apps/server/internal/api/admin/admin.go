@@ -23,6 +23,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
@@ -181,21 +182,36 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 				}
 			}
 		}
-		create := s.DB.Ent.Site.Create().
-			SetKey(st.Key).
-			SetPosition(apiPosition).
-			SetHosts(st.Hosts).
-			SetDashboards(st.Dashboards).
-			SetAllDashboards(st.AllDashboards).
-			SetPrivate(st.Private).
-			SetAllowedGroups(st.AllowedGroups).
-			SetUI(ui).
-			SetGitops(repo).
-			SetSource(site.SourceAPI)
-		if m.CreateOnly {
-			return created(create.Exec(ctx), "a site", st.Key)
-		}
-		return guarded(create.OnConflict(sql.ConflictColumns(site.FieldKey), sql.ResolveWithNewValues(), onlyAPI(site.FieldSource)).Exec(ctx), "site", st.Key)
+		return s.tx(ctx, func(tx *ent.Tx) error {
+			existed, err := tx.Site.Query().Where(site.Key(st.Key)).Exist(ctx)
+			if err != nil {
+				return err
+			}
+			create := tx.Site.Create().
+				SetKey(st.Key).
+				SetPosition(apiPosition).
+				SetHosts(st.Hosts).
+				SetDashboards(st.Dashboards).
+				SetAllDashboards(st.AllDashboards).
+				SetPrivate(st.Private).
+				SetAllowedGroups(st.AllowedGroups).
+				SetUI(ui).
+				SetGitops(repo).
+				SetSource(site.SourceAPI)
+			if m.CreateOnly {
+				err = created(create.Exec(ctx), "a site", st.Key)
+			} else {
+				err = guarded(create.OnConflict(sql.ConflictColumns(site.FieldKey), sql.ResolveWithNewValues(), onlyAPI(site.FieldSource)).Exec(ctx), "site", st.Key)
+			}
+			if err != nil || existed {
+				return err
+			}
+			// Config sync keeps the incidents of a removed config site with
+			// this key, for when the config adds it back. This is a new
+			// site, which must not show them.
+			_, err = tx.Incident.Delete().Where(incident.Site(st.Key)).Exec(ctx)
+			return err
+		})
 	})
 	if err != nil {
 		return nil, err
@@ -362,17 +378,24 @@ func (s *Service) DeleteSite(ctx context.Context, req *connect.Request[adminv1.D
 		return nil, connect.NewError(connect.CodeFailedPrecondition, fmt.Errorf("site %q still has items in %s: %s. Remove them there first",
 			key, s.GitOps.Deployment().Config().Repo, strings.Join(used, ", ")))
 	}
-	n, err := s.DB.Ent.Site.Delete().Where(site.Key(key), site.SourceEQ(site.SourceAPI)).Exec(ctx)
+	var n int
+	err = s.tx(ctx, func(tx *ent.Tx) error {
+		if n, err = tx.Site.Delete().Where(site.Key(key), site.SourceEQ(site.SourceAPI)).Exec(ctx); err != nil || n == 0 {
+			return err
+		}
+		// The next config sync removes what the repository defined.
+		if _, err := tx.GitSource.Delete().Where(gitsource.Key(config.SiteSource(key))).Exec(ctx); err != nil {
+			return err
+		}
+		// A later site with the same key must not show them.
+		_, err := tx.Incident.Delete().Where(incident.Site(key)).Exec(ctx)
+		return err
+	})
 	if err != nil {
 		return nil, err
 	}
 	if n == 0 {
 		if err := s.checkNotConfig(ctx, s.DB.Ent.Site.Query().Where(site.Key(key)).Exist, "site", key); err != nil {
-			return nil, err
-		}
-	} else {
-		// The next config sync removes what the repository defined.
-		if _, err := s.DB.Ent.GitSource.Delete().Where(gitsource.Key(config.SiteSource(key))).Exec(ctx); err != nil {
 			return nil, err
 		}
 	}

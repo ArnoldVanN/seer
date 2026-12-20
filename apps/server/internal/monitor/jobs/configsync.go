@@ -361,6 +361,9 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			return fmt.Errorf("upsert site %s: %w", st.Key, err)
 		}
 	}
+	// The incidents of a site removed from the config are kept, so adding the
+	// site back restores its history. The admin API deletes them when it
+	// creates a site with the same key.
 	_, err := tx.Site.Delete().
 		Where(site.SourceEQ(site.SourceConfig), site.KeyNotIn(skeys...)).
 		Exec(ctx)
