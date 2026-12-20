@@ -90,7 +90,8 @@ export function TargetForm({
               name="site"
               label="Site"
               sites={sites}
-              hint="Only this site's endpoints can send alerts to the target. Without a site, every endpoint can."
+              hint={`Only this site's endpoints can send alerts to the target. Without a site, every endpoint can.${existing ? " Can't change once created." : ""}`}
+              disabled={existing}
               create={(p) => <NewSiteDialog {...p} />}
             />
             <SelectField name="type" label="Type" options={TARGET_TYPES} />

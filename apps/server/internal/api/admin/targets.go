@@ -6,14 +6,12 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"slices"
 
 	"connectrpc.com/connect"
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
@@ -36,7 +34,7 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 		}
 		return s.proposeTarget(ctx, t, req.Msg.CreateOnly)
 	}
-	stored, storedSite, err := s.storedTarget(ctx, t.Key)
+	stored, storedSite, err := s.storedTarget(ctx, t.Site, t.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -46,10 +44,8 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
-	if !req.Msg.CreateOnly && t.Site != "" {
-		if err := s.checkNoOtherSites(ctx, t); err != nil {
-			return nil, err
-		}
+	if err := s.checkReserved(ctx, config.KindAlertTarget, t.Site, t.Key); err != nil {
+		return nil, err
 	}
 	undo, err := s.writeSecrets(ctx, writes)
 	if err != nil {
@@ -65,10 +61,11 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 		SetSpec(spec).
 		SetSite(t.Site).
 		SetSource(alerttarget.SourceAPI)
+	ref := config.Ref(t.Site, t.Key)
 	if req.Msg.CreateOnly {
-		err = created(create.Exec(ctx), "an alert target", t.Key)
+		err = created(create.Exec(ctx), "an alert target", ref)
 	} else {
-		err = guarded(create.OnConflict(sql.ConflictColumns(alerttarget.FieldKey), sql.ResolveWithNewValues(), onlyAPI(alerttarget.FieldSource)).Exec(ctx), "alert target", t.Key)
+		err = guarded(create.OnConflict(sql.ConflictColumns(alerttarget.FieldSite, alerttarget.FieldKey), sql.ResolveWithNewValues(), onlyAPI(alerttarget.FieldSource)).Exec(ctx), "alert target", ref)
 	}
 	if err != nil {
 		undo()
@@ -77,59 +74,22 @@ func (s *Service) PutAlertTarget(ctx context.Context, req *connect.Request[admin
 	return connect.NewResponse(&adminv1.PutAlertTargetResponse{Target: targetToProto(withoutSecrets(t))}), nil
 }
 
-// checkNoOtherSites fails when an enabled endpoint outside t's site, or a
-// check template, sends to t, since t's site would no longer allow it.
-// Enabling an endpoint checks its targets again.
-func (s *Service) checkNoOtherSites(ctx context.Context, t config.AlertTarget) error {
-	sendsTo := func(spec []byte) (bool, error) {
-		var e config.Endpoint
-		if err := json.Unmarshal(spec, &e); err != nil {
-			return false, err
-		}
-		return slices.ContainsFunc(e.Alerts, func(a config.Alert) bool { return a.Target == t.Key }), nil
-	}
-	eps, err := s.DB.Ent.Endpoint.Query().Where(endpoint.SiteNEQ(t.Site), endpoint.Enabled(true)).All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, e := range eps {
-		if ok, err := sendsTo(e.Spec); err != nil {
-			return fmt.Errorf("endpoint %s: decode spec: %w", e.Key, err)
-		} else if ok {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("endpoint %q sends alerts to %q and isn't on site %s", e.Key, t.Key, t.Site))
-		}
-	}
-	tmpls, err := s.DB.Ent.CheckTemplate.Query().All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, c := range tmpls {
-		if ok, err := sendsTo(c.Spec); err != nil {
-			return fmt.Errorf("check template %s: decode spec: %w", c.Key, err)
-		} else if ok {
-			return connect.NewError(connect.CodeFailedPrecondition,
-				fmt.Errorf("check template %q sends alerts to %q, and templates can only use global targets", c.Key, t.Key))
-		}
-	}
-	return nil
-}
-
 func (s *Service) DeleteAlertTarget(ctx context.Context, req *connect.Request[adminv1.DeleteAlertTargetRequest]) (*connect.Response[adminv1.DeleteAlertTargetResponse], error) {
-	key := req.Msg.Key
+	on, key := req.Msg.Site, req.Msg.Key
+	ref := config.Ref(on, key)
 	if req.Msg.Propose {
-		if pr, ok, err := s.proposeDelete(ctx, config.KindAlertTarget, key); err != nil || ok {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindAlertTarget, ref); err != nil || ok {
 			return connect.NewResponse(&adminv1.DeleteAlertTargetResponse{ProposedIn: pr}), err
 		}
 	}
 	n, err := s.DB.Ent.AlertTarget.Delete().
-		Where(alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).
+		Where(alerttarget.Site(on), alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).
 		Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if n == 0 {
-		if err := s.checkNotConfig(ctx, s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Exist, "alert target", key); err != nil {
+		if err := s.checkNotConfig(ctx, s.DB.Ent.AlertTarget.Query().Where(alerttarget.Site(on), alerttarget.Key(key)).Exist, "alert target", ref); err != nil {
 			return nil, err
 		}
 	}
@@ -158,7 +118,8 @@ func (s *Service) ListAlertTargets(ctx context.Context, _ *connect.Request[admin
 }
 
 func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[adminv1.GetAlertTargetRequest]) (*connect.Response[adminv1.GetAlertTargetResponse], error) {
-	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(req.Msg.Key)).Only(ctx)
+	ref := config.Ref(req.Msg.Site, req.Msg.Key)
+	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Site(req.Msg.Site), alerttarget.Key(req.Msg.Key)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
@@ -166,9 +127,9 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 	if r != nil {
 		origin = r.Origin
 	}
-	has := func(d *gitops.Doc) bool { return d.AlertTarget(req.Msg.Key) != nil }
+	has := func(d *gitops.Doc) bool { return d.AlertTarget(ref) != nil }
 	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
-		if def := doc.AlertTarget(req.Msg.Key); def != nil {
+		if def := doc.AlertTarget(ref); def != nil {
 			resp := &adminv1.GetAlertTargetResponse{
 				Target: targetToProto(withoutSecrets(*def)), Source: source("config"), Repo: repo.Config().Repo, ProposedIn: pr,
 			}
@@ -177,7 +138,7 @@ func (s *Service) GetAlertTarget(ctx context.Context, req *connect.Request[admin
 		}
 	}
 	if r == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no alert target %q", req.Msg.Key))
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no alert target %q", ref))
 	}
 	t, err := decodeTarget(r)
 	if err != nil {
@@ -234,8 +195,8 @@ func withoutSecrets(t config.AlertTarget) config.AlertTarget {
 
 // storedTarget returns an API-owned alert target as saved and its site, or
 // nil.
-func (s *Service) storedTarget(ctx context.Context, key string) (*config.AlertTarget, string, error) {
-	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).Only(ctx)
+func (s *Service) storedTarget(ctx context.Context, on, key string) (*config.AlertTarget, string, error) {
+	r, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.Site(on), alerttarget.Key(key), alerttarget.SourceEQ(alerttarget.SourceAPI)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, "", nil
 	}
@@ -249,30 +210,33 @@ func (s *Service) storedTarget(ctx context.Context, key string) (*config.AlertTa
 	return &t, r.Site, nil
 }
 
-// checkTargets returns an error for each alert target e names that doesn't
-// exist or that e's site may not use.
-func (s *Service) checkTargets(ctx context.Context, e config.Endpoint) ([]error, error) {
-	var want []string
-	for _, a := range e.Alerts {
-		if a.Target != "" && !slices.Contains(want, a.Target) {
-			want = append(want, a.Target)
-		}
-	}
-	if len(want) == 0 {
-		return nil, nil
-	}
-	rows, err := s.DB.Ent.AlertTarget.Query().Where(alerttarget.KeyIn(want...)).All(ctx)
-	if err != nil {
-		return nil, err
-	}
+// checkTargets rewrites the alert targets e names to canonical refs, and
+// returns an error for each that doesn't exist or that e's site may not
+// use.
+func (s *Service) checkTargets(ctx context.Context, e *config.Endpoint) ([]error, error) {
 	var errs []error
-	for _, k := range want {
-		i := slices.IndexFunc(rows, func(r *ent.AlertTarget) bool { return r.Key == k })
+	for i := range e.Alerts {
+		a := &e.Alerts[i]
+		if a.Target == "" {
+			continue
+		}
+		refs, rerrs := s.resolveRefs(ctx, config.KindAlertTarget, e.Site, "alerts", []string{a.Target})
+		if len(rerrs) > 0 {
+			errs = append(errs, rerrs...)
+			continue
+		}
+		ok, err := s.exists(ctx, config.KindAlertTarget, refs[0])
+		if err != nil {
+			return nil, err
+		}
+		on, _ := config.ParseRef(refs[0])
 		switch {
-		case i < 0:
-			errs = append(errs, fmt.Errorf("unknown alert target %q", k))
-		case !(config.AlertTarget{Site: rows[i].Site}).UsableFrom(e.Site):
-			errs = append(errs, fmt.Errorf("alert target %q belongs to site %s", k, rows[i].Site))
+		case !ok:
+			errs = append(errs, fmt.Errorf("unknown alert target %q", a.Target))
+		case !(config.AlertTarget{Site: on}).UsableFrom(e.Site):
+			errs = append(errs, fmt.Errorf("alert target %q belongs to site %s", a.Target, on))
+		default:
+			a.Target = refs[0]
 		}
 	}
 	return errs, nil

@@ -4,8 +4,9 @@ import { DashboardPage, DashboardSkeleton } from "@/components/DashboardPage"
 import { getPublicDashboard, listPublicDashboards } from "@/lib/data"
 import { parseRange } from "@/lib/types"
 import { publicViewSwitch } from "@/lib/views"
+import { refFromSegments } from "@/lib/refs"
 
-export default function Page(props: PageProps<"/d/[key]">) {
+export default function Page(props: PageProps<"/d/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <PublicDashboard {...props} />
@@ -13,9 +14,9 @@ export default function Page(props: PageProps<"/d/[key]">) {
   )
 }
 
-async function PublicDashboard({ params, searchParams }: PageProps<"/d/[key]">) {
+async function PublicDashboard({ params, searchParams }: PageProps<"/d/[...ref]">) {
   await connection()
-  const { key } = await params
+  const key = refFromSegments((await params).ref)
   const range = parseRange((await searchParams).range)
   const [dashboards, dashboard, view] = await Promise.all([
     listPublicDashboards(),

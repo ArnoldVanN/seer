@@ -53,8 +53,9 @@ func New(d *db.DB, rec *scheduler.Recorder) *Handler {
 	return &Handler{DB: d, Recorder: rec, buckets: map[string]*bucket{}}
 }
 
-// ServeHTTP handles GET or POST /push/{key}, with the token as a bearer
-// token or ?token=. Optional query parameters:
+// ServeHTTP handles GET or POST /push/{ref}, with the token as a bearer
+// token or ?token=. The ref is the endpoint's key at the top level, or
+// site/key for a site's endpoint. Optional query parameters:
 //
 //	status    up (default) or down
 //	msg       shown as the result's error, e.g. why the job failed
@@ -119,11 +120,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // lookup reads the endpoint from the DB, like workers do, so the token
 // matches the synced config even while replicas roll over to a new one.
 func (h *Handler) lookup(r *http.Request, key string) (*ent.Endpoint, *config.Endpoint, bool) {
-	if key == "" || strings.Contains(key, "/") {
+	if !config.ValidRef(key) {
 		return nil, nil, false
 	}
+	site, k := config.ParseRef(key)
 	e, err := h.DB.Ent.Endpoint.Query().
-		Where(endpoint.Key(key), endpoint.Enabled(true), endpoint.Type("push")).
+		Where(endpoint.Site(site), endpoint.Key(k), endpoint.Enabled(true), endpoint.Type("push")).
 		Only(r.Context())
 	if err != nil {
 		if !ent.IsNotFound(err) {

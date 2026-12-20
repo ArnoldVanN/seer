@@ -49,9 +49,9 @@ func Effective(local []config.File, apiSites []string, sources ...Content) (*con
 		if err != nil {
 			return nil, fmt.Errorf("gitops %s: %w", s.Key, err)
 		}
-		for kind, keys := range doc.Keys() {
-			for _, k := range keys {
-				origin[config.OriginKey(kind, k)] = s.Key
+		for kind, refs := range doc.Refs() {
+			for _, r := range refs {
+				origin[config.OriginKey(kind, r)] = s.Key
 			}
 		}
 		data := s.Data
@@ -75,12 +75,12 @@ func Effective(local []config.File, apiSites []string, sources ...Content) (*con
 	if cfg.Server.Network.Restricted {
 		var errs []error
 		for _, e := range cfg.Endpoints {
-			src := origin[config.OriginKey(config.KindEndpoint, e.Key)]
+			src := origin[config.OriginKey(config.KindEndpoint, config.Ref(e.Site, e.Key))]
 			if src == "" {
 				continue
 			}
 			for _, f := range config.RestrictedClient(e.Client) {
-				errs = append(errs, fmt.Errorf("gitops %s: endpoint %s: %s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", src, e.Key, f))
+				errs = append(errs, fmt.Errorf("gitops %s: endpoint %s: %s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", src, config.Ref(e.Site, e.Key), f))
 			}
 		}
 		if len(errs) > 0 {
@@ -91,33 +91,29 @@ func Effective(local []config.File, apiSites []string, sources ...Content) (*con
 }
 
 // ownEndpoints rejects maintenance windows and dashboards from a site's
-// repository that name endpoints of other sites, or top-level ones. A window
-// would silence their alerts and uptime, and a dashboard would show them on
-// the site's pages.
+// repository that name endpoints of other sites, or top-level ones, and
+// endpoints that send alerts to another site's targets. A window would
+// silence their alerts and uptime, and a dashboard would show them on the
+// site's pages. References are canonical refs by now.
 func ownEndpoints(cfg *config.Config, origin map[string]string) error {
-	siteOf := map[string]string{}
-	for _, e := range cfg.Endpoints {
-		siteOf[e.Key] = e.Site
-	}
 	var errs []error
-	check := func(kind config.Kind, key string, endpoints []string) {
-		src := origin[config.OriginKey(kind, key)]
-		site := config.SourceSite(src)
-		if site == "" {
+	check := func(kind config.Kind, x config.Kind, site, key string, refs []string) {
+		src := origin[config.OriginKey(kind, config.Ref(site, key))]
+		if config.SourceSite(src) == "" {
 			return
 		}
-		for _, k := range endpoints {
-			if siteOf[k] != site {
-				errs = append(errs, fmt.Errorf("gitops %s: %s %s: endpoint %q isn't one of site %s's endpoints", src, kind, key, k, site))
+		for _, r := range refs {
+			if s, _ := config.ParseRef(r); s != site {
+				errs = append(errs, fmt.Errorf("gitops %s: %s %s: %s %q isn't one of site %s's %ss", src, kind, key, x, r, site, x))
 			}
 		}
 	}
 	for _, m := range cfg.Maintenance {
-		check(config.KindMaintenance, m.Key, m.Endpoints)
+		check(config.KindMaintenance, config.KindEndpoint, m.Site, m.Key, m.Endpoints)
 	}
 	for _, d := range cfg.Dashboards {
 		for _, sec := range d.Sections {
-			check(config.KindDashboard, d.Key, sec.Endpoints)
+			check(config.KindDashboard, config.KindEndpoint, d.Site, d.Key, sec.Endpoints)
 		}
 	}
 	return errors.Join(errs...)
@@ -257,9 +253,9 @@ func New(d *db.DB, cfg *config.Config, sec *secrets.Store) *Repos {
 			rs.tokens[s.Key] = s.GitOps.Token
 		}
 	}
-	for kind, keys := range configKeys(cfg) {
-		for _, k := range keys {
-			rs.elsewhere[config.OriginKey(kind, k)] = true
+	for kind, refs := range configRefs(cfg) {
+		for _, r := range refs {
+			rs.elsewhere[config.OriginKey(kind, r)] = true
 		}
 	}
 	if cfg.GitOps != nil {
@@ -290,10 +286,10 @@ func (rs *Repos) Deployment() *Repo {
 	return rs.deployment
 }
 
-// Elsewhere reports whether seer's config files define kind with key, so it
+// Elsewhere reports whether seer's config files define kind with ref, so it
 // can only change there.
-func (rs *Repos) Elsewhere(kind config.Kind, key string) bool {
-	return rs != nil && rs.elsewhere[config.OriginKey(kind, key)]
+func (rs *Repos) Elsewhere(kind config.Kind, ref string) bool {
+	return rs != nil && rs.elsewhere[config.OriginKey(kind, ref)]
 }
 
 // Site returns the repository of site, or nil when it has none.
@@ -428,24 +424,24 @@ type pendingState struct {
 // changes outside seer, such as a merge or a commit pushed to its branch.
 const pendingTTL = 5 * time.Second
 
-func configKeys(cfg *config.Config) map[config.Kind][]string {
+func configRefs(cfg *config.Config) map[config.Kind][]string {
 	out := map[config.Kind][]string{}
 	for _, x := range cfg.Sites {
 		out[config.KindSite] = append(out[config.KindSite], x.Key)
 	}
 	for _, x := range cfg.Dashboards {
 		if !x.TopLevelEndpoints {
-			out[config.KindDashboard] = append(out[config.KindDashboard], x.Key)
+			out[config.KindDashboard] = append(out[config.KindDashboard], config.Ref(x.Site, x.Key))
 		}
 	}
 	for _, x := range cfg.Endpoints {
-		out[config.KindEndpoint] = append(out[config.KindEndpoint], x.Key)
+		out[config.KindEndpoint] = append(out[config.KindEndpoint], config.Ref(x.Site, x.Key))
 	}
 	for _, x := range cfg.Maintenance {
-		out[config.KindMaintenance] = append(out[config.KindMaintenance], x.Key)
+		out[config.KindMaintenance] = append(out[config.KindMaintenance], config.Ref(x.Site, x.Key))
 	}
 	for _, x := range cfg.AlertTargets {
-		out[config.KindAlertTarget] = append(out[config.KindAlertTarget], x.Key)
+		out[config.KindAlertTarget] = append(out[config.KindAlertTarget], config.Ref(x.Site, x.Key))
 	}
 	return out
 }
@@ -759,8 +755,9 @@ func envRefs(s string) []string {
 }
 
 // SiteUsed returns the items of the deployment repository's applied file
-// that are on site. Deleting a site from the admin API while the file has
-// items on it would make config sync leave out the whole file.
+// that are on site or name one of its items. Deleting a site from the admin
+// API while the file has those would make config sync leave out the whole
+// file.
 func (rs *Repos) SiteUsed(ctx context.Context, site string) ([]string, error) {
 	r := rs.Deployment()
 	if r == nil {
@@ -775,22 +772,40 @@ func (rs *Repos) SiteUsed(ctx context.Context, site string) ([]string, error) {
 		return nil, err
 	}
 	var out []string
-	add := func(kind config.Kind, key, on string) {
-		if on == site {
-			out = append(out, fmt.Sprintf("%s %s", kind, key))
+	add := func(kind config.Kind, on, key string, refs ...string) {
+		named := slices.ContainsFunc(refs, func(r string) bool { s, _ := config.ParseRef(r); return s == site })
+		if on == site || named {
+			out = append(out, fmt.Sprintf("%s %s", kind, config.Ref(on, key)))
 		}
 	}
 	for _, x := range doc.Dashboards {
-		add(config.KindDashboard, x.Key, x.Site)
+		var refs []string
+		for _, sec := range x.Sections {
+			refs = append(refs, sec.Endpoints...)
+		}
+		add(config.KindDashboard, x.Site, x.Key, refs...)
 	}
 	for _, x := range doc.Endpoints {
-		add(config.KindEndpoint, x.Key, x.Site)
+		var refs []string
+		for _, a := range x.Alerts {
+			refs = append(refs, a.Target)
+		}
+		add(config.KindEndpoint, x.Site, x.Key, refs...)
 	}
 	for _, x := range doc.Maintenance {
-		add(config.KindMaintenance, x.Key, x.Site)
+		add(config.KindMaintenance, x.Site, x.Key, x.Endpoints...)
 	}
 	for _, x := range doc.AlertTargets {
-		add(config.KindAlertTarget, x.Key, x.Site)
+		add(config.KindAlertTarget, x.Site, x.Key)
+	}
+	for _, s := range doc.Sites {
+		var refs []string
+		for _, e := range s.DashboardEntries {
+			if e.Def == nil {
+				refs = append(refs, e.Key)
+			}
+		}
+		add(config.KindSite, "", s.Key, refs...)
 	}
 	return out, nil
 }

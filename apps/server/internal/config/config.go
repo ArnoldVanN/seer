@@ -283,7 +283,8 @@ type Dashboard struct {
 	TopLevelEndpoints bool `yaml:"-" json:"topLevelEndpoints,omitempty"`
 }
 
-func (c *Config) DashboardByKey(key string) *Dashboard { return c.dashboardIndex[key] }
+// DashboardByRef returns the dashboard with the canonical ref, or nil.
+func (c *Config) DashboardByRef(ref string) *Dashboard { return c.dashboardIndex[ref] }
 
 type Endpoint struct {
 	Key  string `yaml:"key,omitempty" json:"key"`
@@ -436,7 +437,7 @@ func parse(expanded []byte, keep implicit) (*Config, error) {
 
 	c.dashboardIndex = make(map[string]*Dashboard, len(c.Dashboards))
 	for i := range c.Dashboards {
-		c.dashboardIndex[c.Dashboards[i].Key] = &c.Dashboards[i]
+		c.dashboardIndex[Ref(c.Dashboards[i].Site, c.Dashboards[i].Key)] = &c.Dashboards[i]
 	}
 
 	h, err := c.definitionHash()
@@ -604,10 +605,10 @@ func (c *Config) validate(apiSites []string) error {
 	keys := map[string]bool{}
 	for i, e := range c.Endpoints {
 		where := e.where(i)
-		if keys[e.Key] {
+		if keys[Ref(e.Site, e.Key)] {
 			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
-		keys[e.Key] = true
+		keys[Ref(e.Site, e.Key)] = true
 		errs = append(errs, e.Validate(where)...)
 	}
 	for i, k := range c.Server.AdminAPIKeys {
@@ -627,34 +628,24 @@ func (c *Config) validate(apiSites []string) error {
 	dkeys := map[string]bool{}
 	for i, d := range c.Dashboards {
 		where := d.where(i)
-		if dkeys[d.Key] {
+		if dkeys[Ref(d.Site, d.Key)] {
 			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
-		dkeys[d.Key] = true
+		dkeys[Ref(d.Site, d.Key)] = true
 		errs = append(errs, d.Validate(where)...)
-		for j, sec := range d.Sections {
-			for _, k := range sec.Endpoints {
-				if !keys[k] {
-					errs = append(errs, fmt.Errorf("%s: sections[%d]: unknown endpoint %q", where, j, k))
-				}
-			}
-		}
 	}
 	mkeys := map[string]bool{}
 	for i, m := range c.Maintenance {
 		where := m.where(i)
-		if mkeys[m.Key] {
+		if mkeys[Ref(m.Site, m.Key)] {
 			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
-		mkeys[m.Key] = true
+		mkeys[Ref(m.Site, m.Key)] = true
 		errs = append(errs, m.Validate(where)...)
-		for _, k := range m.Endpoints {
-			if !keys[k] {
-				errs = append(errs, fmt.Errorf("%s: unknown endpoint %q", where, k))
-			}
-		}
 	}
-	errs = append(errs, c.validateSites(dkeys, apiSites)...)
+	errs = append(errs, c.reserved()...)
+	errs = append(errs, c.resolveRefs()...)
+	errs = append(errs, c.validateSites(apiSites)...)
 	return errors.Join(errs...)
 }
 
@@ -706,7 +697,7 @@ func (e Endpoint) Validate(where string) []error {
 		switch {
 		case a.Target == "":
 			errs = append(errs, fmt.Errorf("%s: alert target is required", where))
-		case !ValidKey(a.Target):
+		case !ValidRef(a.Target):
 			errs = append(errs, fmt.Errorf("%s: invalid alert target %q", where, a.Target))
 		}
 	}
@@ -772,7 +763,8 @@ const (
 	KindAlertTarget Kind = "alert target"
 )
 
-func OriginKey(kind Kind, key string) string { return string(kind) + "/" + key }
+// OriginKey keys Config.Origin by the definition's kind and canonical ref.
+func OriginKey(kind Kind, ref string) string { return string(kind) + ":" + ref }
 
 // SetOrigin sets Origin and updates Hash, since config sync stores it.
 func (c *Config) SetOrigin(o map[string]string) error {
@@ -783,7 +775,7 @@ func (c *Config) SetOrigin(o map[string]string) error {
 }
 
 // OriginOf returns where the definition comes from, empty for Files.
-func (c *Config) OriginOf(kind Kind, key string) string { return c.Origin[OriginKey(kind, key)] }
+func (c *Config) OriginOf(kind Kind, ref string) string { return c.Origin[OriginKey(kind, ref)] }
 
 // MinAdminKey keeps admin API keys out of guessing range.
 const MinAdminKey = 32
@@ -798,7 +790,7 @@ func (e Endpoint) validatePush(where string) []error {
 		errs = append(errs, fmt.Errorf("%s: push endpoints need a token of at least %d characters; generate one with `openssl rand -hex 16`", where, MinPushToken))
 	}
 	if e.URL != "" {
-		errs = append(errs, fmt.Errorf("%s: push endpoints have no url; they're pinged at /push/%s", where, e.Key))
+		errs = append(errs, fmt.Errorf("%s: push endpoints have no url. They're pinged at /push/%s", where, Ref(e.Site, e.Key)))
 	}
 	if len(e.Conditions) > 0 {
 		errs = append(errs, fmt.Errorf("%s: push endpoints have no conditions; a ping reports up or down itself", where))
@@ -823,30 +815,18 @@ func (m *SMTP) validate() []error {
 	return errs
 }
 
-// validateTargets checks the alert targets, and that each endpoint's alerts
-// name a target its site may use.
+// validateTargets checks the alert targets. resolveRefs checks the targets
+// endpoints' alerts name.
 func (c *Config) validateTargets() []error {
 	var errs []error
-	targets := map[string]AlertTarget{}
+	targets := map[string]bool{}
 	for i, t := range c.AlertTargets {
 		where := t.where(i)
-		if _, dup := targets[t.Key]; dup {
+		if targets[Ref(t.Site, t.Key)] {
 			errs = append(errs, fmt.Errorf("%s: duplicate key", where))
 		}
-		targets[t.Key] = t
+		targets[Ref(t.Site, t.Key)] = true
 		errs = append(errs, t.Validate(where, c.SMTP)...)
-	}
-	for i, e := range c.Endpoints {
-		for _, a := range e.Alerts {
-			t, ok := targets[a.Target]
-			switch {
-			case a.Target == "":
-			case !ok:
-				errs = append(errs, fmt.Errorf("%s: unknown alert target %q", e.where(i), a.Target))
-			case !t.UsableFrom(e.Site):
-				errs = append(errs, fmt.Errorf("%s: alert target %q belongs to site %s", e.where(i), a.Target, t.Site))
-			}
-		}
 	}
 	return errs
 }

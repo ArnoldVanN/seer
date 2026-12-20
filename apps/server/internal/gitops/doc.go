@@ -2,6 +2,7 @@ package gitops
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -209,33 +210,41 @@ func (d *Doc) encodeNew() ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// Keys lists the definitions d holds, nested ones included, by kind.
-func (d *Doc) Keys() map[config.Kind][]string {
+// Refs lists the refs of the definitions d holds, nested ones included, by
+// kind. A site's ref is its key.
+func (d *Doc) Refs() map[config.Kind][]string {
 	out := map[config.Kind][]string{}
-	add := func(k config.Kind, key string) { out[k] = append(out[k], key) }
-	endpoints, maintenance, targets := d.Endpoints, d.Maintenance, d.AlertTargets
+	add := func(k config.Kind, site, key string) {
+		out[k] = append(out[k], config.Ref(cmp.Or(d.site, site), key))
+	}
 	for _, x := range d.Dashboards {
-		add(config.KindDashboard, x.Key)
+		add(config.KindDashboard, x.Site, x.Key)
+	}
+	for _, x := range d.Endpoints {
+		add(config.KindEndpoint, x.Site, x.Key)
+	}
+	for _, x := range d.Maintenance {
+		add(config.KindMaintenance, x.Site, x.Key)
+	}
+	for _, x := range d.AlertTargets {
+		add(config.KindAlertTarget, x.Site, x.Key)
 	}
 	for _, s := range d.Sites {
-		add(config.KindSite, s.Key)
-		endpoints = append(endpoints, s.Endpoints...)
-		maintenance = append(maintenance, s.Maintenance...)
-		targets = append(targets, s.AlertTargets...)
+		add(config.KindSite, "", s.Key)
+		for _, x := range s.Endpoints {
+			add(config.KindEndpoint, s.Key, x.Key)
+		}
+		for _, x := range s.Maintenance {
+			add(config.KindMaintenance, s.Key, x.Key)
+		}
+		for _, x := range s.AlertTargets {
+			add(config.KindAlertTarget, s.Key, x.Key)
+		}
 		for _, x := range s.DashboardEntries {
 			if x.Def != nil {
-				add(config.KindDashboard, x.Def.Key)
+				add(config.KindDashboard, s.Key, x.Def.Key)
 			}
 		}
-	}
-	for _, x := range endpoints {
-		add(config.KindEndpoint, x.Key)
-	}
-	for _, x := range maintenance {
-		add(config.KindMaintenance, x.Key)
-	}
-	for _, x := range targets {
-		add(config.KindAlertTarget, x.Key)
 	}
 	return out
 }

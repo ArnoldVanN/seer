@@ -5,8 +5,9 @@ import { getPrivateEndpoint } from "@/lib/data"
 import { privateBase } from "@/lib/routing"
 import { requireViewer } from "@/lib/session"
 import { DEFAULT_RANGE, parseRange } from "@/lib/types"
+import { refFromSegments } from "@/lib/refs"
 
-export default function Page(props: PageProps<"/private-view/e/[key]">) {
+export default function Page(props: PageProps<"/private-view/e/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <PrivateEndpoint {...props} />
@@ -14,8 +15,8 @@ export default function Page(props: PageProps<"/private-view/e/[key]">) {
   )
 }
 
-async function PrivateEndpoint({ params, searchParams }: PageProps<"/private-view/e/[key]">) {
-  const { key } = await params
+async function PrivateEndpoint({ params, searchParams }: PageProps<"/private-view/e/[...ref]">) {
+  const key = refFromSegments((await params).ref)
   const base = privateBase()
   const viewer = await requireViewer(`${base}/e/${key}`)
   const range = parseRange((await searchParams).range) ?? DEFAULT_RANGE

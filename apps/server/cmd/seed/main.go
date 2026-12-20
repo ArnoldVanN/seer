@@ -85,7 +85,7 @@ func main() {
 	}
 	seedUsers(ctx, d)
 
-	ep, err := d.Ent.Endpoint.Query().Where(endpoint.Key(key)).Only(ctx)
+	ep, err := d.Ent.Endpoint.Query().Where(endpoint.Site(""), endpoint.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
 		log.Printf("no %q endpoint in %s; nothing to seed", key, *configPath)
 		return

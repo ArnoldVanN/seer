@@ -5,6 +5,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // AlertTarget is a named place to send alerts, from the config file or the
@@ -15,7 +16,7 @@ type AlertTarget struct {
 
 func (AlertTarget) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("key").Unique().NotEmpty(),
+		field.String("key").NotEmpty(),
 		field.Bytes("spec").Comment("JSON-encoded config.AlertTarget"),
 		field.String("site").Default("").
 			Comment("Key of the site whose endpoints may use it, empty for every endpoint."),
@@ -25,4 +26,8 @@ func (AlertTarget) Fields() []ent.Field {
 			Comment("Config rows: the git source that defines it, empty for seer's config files."),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
+}
+
+func (AlertTarget) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("site", "key").Unique()}
 }

@@ -327,7 +327,10 @@ type DeleteDashboardRequest struct {
 	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Commits the change to the GitOps pull request instead of the database.
 	// FAILED_PRECONDITION when the config has no gitops section.
-	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	Propose bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,3,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -374,6 +377,13 @@ func (x *DeleteDashboardRequest) GetPropose() bool {
 		return x.Propose
 	}
 	return false
+}
+
+func (x *DeleteDashboardRequest) GetSite() string {
+	if x != nil {
+		return x.Site
+	}
+	return ""
 }
 
 type DeleteDashboardResponse struct {
@@ -502,8 +512,11 @@ func (x *ListDashboardsResponse) GetDashboards() []*Item {
 }
 
 type GetDashboardRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -541,6 +554,13 @@ func (*GetDashboardRequest) Descriptor() ([]byte, []int) {
 func (x *GetDashboardRequest) GetKey() string {
 	if x != nil {
 		return x.Key
+	}
+	return ""
+}
+
+func (x *GetDashboardRequest) GetSite() string {
+	if x != nil {
+		return x.Site
 	}
 	return ""
 }
@@ -659,10 +679,11 @@ const file_seer_admin_v1_dashboards_proto_rawDesc = "" +
 	"\x14PutDashboardResponse\x126\n" +
 	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\x12;\n" +
 	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
-	"proposedIn\"D\n" +
+	"proposedIn\"X\n" +
 	"\x16DeleteDashboardRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
-	"\apropose\x18\x02 \x01(\bR\apropose\"V\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\x12\x12\n" +
+	"\x04site\x18\x03 \x01(\tR\x04site\"V\n" +
 	"\x17DeleteDashboardResponse\x12;\n" +
 	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
 	"proposedIn\"\x17\n" +
@@ -670,9 +691,10 @@ const file_seer_admin_v1_dashboards_proto_rawDesc = "" +
 	"\x16ListDashboardsResponse\x123\n" +
 	"\n" +
 	"dashboards\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\n" +
-	"dashboards\"'\n" +
+	"dashboards\";\n" +
 	"\x13GetDashboardRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\xea\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04site\x18\x02 \x01(\tR\x04site\"\xea\x01\n" +
 	"\x14GetDashboardResponse\x126\n" +
 	"\tdashboard\x18\x01 \x01(\v2\x18.seer.admin.v1.DashboardR\tdashboard\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x1a\n" +

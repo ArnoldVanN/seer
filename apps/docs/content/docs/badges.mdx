@@ -8,8 +8,14 @@ each site's hostname:
 
 | Path | Shows |
 | --- | --- |
-| `/badge/<endpoint>` | Current status: `up`, `down`, `unknown`, `paused` or `maintenance`, labeled with the endpoint's name |
-| `/badge/<endpoint>/uptime` | Uptime over a range, e.g. `99.982%` |
+| `/badge/<ref>` | Current status: `up`, `down`, `unknown`, `paused` or `maintenance`, labeled with the endpoint's name |
+| `/badge/<ref>/uptime` | Uptime over a range, e.g. `99.982%` |
+
+`<ref>` is the endpoint's key on its site's hostname, or `site/key` on
+another site's hostname that shows the endpoint. See
+[keys and refs](/docs/configuration/sites#keys-and-refs). A last segment of
+`uptime` or `json` always names the badge, so the status badge of a site's
+endpoint with key `uptime` is at `/badge/uptime` on the site's hostname.
 
 ```md
 ![API](https://status.example.com/badge/api)
@@ -27,7 +33,7 @@ in the range the badge says `no data`.
 
 ### JSON
 
-`/badge/<endpoint>/json` returns the same data as JSON, for sites that draw
+`/badge/<ref>/json` returns the same data as JSON, for sites that draw
 their own status UI. It's served with `Access-Control-Allow-Origin: *`, so a
 browser on any origin can fetch it.
 

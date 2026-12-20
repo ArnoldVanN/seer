@@ -46,7 +46,7 @@ func (r *recordingNotifier) snapshot() map[string][]notify.Kind {
 // testDispatcher sends to the alert target "test" through n.
 func testDispatcher(t *testing.T, d *db.DB, n notify.Notifier) *notify.Dispatcher {
 	err := d.Ent.AlertTarget.Create().SetKey("test").SetSpec([]byte(`{"type":"test"}`)).
-		OnConflictColumns(alerttarget.FieldKey).Ignore().Exec(context.Background())
+		OnConflictColumns(alerttarget.FieldSite, alerttarget.FieldKey).Ignore().Exec(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}

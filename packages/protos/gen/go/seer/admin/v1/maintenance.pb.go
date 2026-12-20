@@ -400,7 +400,10 @@ type DeleteMaintenanceWindowRequest struct {
 	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	// Commits the change to the GitOps pull request instead of the database.
 	// FAILED_PRECONDITION when the config has no gitops section.
-	Propose       bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	Propose bool `protobuf:"varint,2,opt,name=propose,proto3" json:"propose,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,3,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -447,6 +450,13 @@ func (x *DeleteMaintenanceWindowRequest) GetPropose() bool {
 		return x.Propose
 	}
 	return false
+}
+
+func (x *DeleteMaintenanceWindowRequest) GetSite() string {
+	if x != nil {
+		return x.Site
+	}
+	return ""
 }
 
 type DeleteMaintenanceWindowResponse struct {
@@ -575,8 +585,11 @@ func (x *ListMaintenanceWindowsResponse) GetWindows() []*Item {
 }
 
 type GetMaintenanceWindowRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -614,6 +627,13 @@ func (*GetMaintenanceWindowRequest) Descriptor() ([]byte, []int) {
 func (x *GetMaintenanceWindowRequest) GetKey() string {
 	if x != nil {
 		return x.Key
+	}
+	return ""
+}
+
+func (x *GetMaintenanceWindowRequest) GetSite() string {
+	if x != nil {
+		return x.Site
 	}
 	return ""
 }
@@ -721,18 +741,20 @@ const file_seer_admin_v1_maintenance_proto_rawDesc = "" +
 	"\x1cPutMaintenanceWindowResponse\x128\n" +
 	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12;\n" +
 	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
-	"proposedIn\"L\n" +
+	"proposedIn\"`\n" +
 	"\x1eDeleteMaintenanceWindowRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x18\n" +
-	"\apropose\x18\x02 \x01(\bR\apropose\"^\n" +
+	"\apropose\x18\x02 \x01(\bR\apropose\x12\x12\n" +
+	"\x04site\x18\x03 \x01(\tR\x04site\"^\n" +
 	"\x1fDeleteMaintenanceWindowResponse\x12;\n" +
 	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
 	"proposedIn\"\x1f\n" +
 	"\x1dListMaintenanceWindowsRequest\"O\n" +
 	"\x1eListMaintenanceWindowsResponse\x12-\n" +
-	"\awindows\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\awindows\"/\n" +
+	"\awindows\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\awindows\"C\n" +
 	"\x1bGetMaintenanceWindowRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\xd8\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04site\x18\x02 \x01(\tR\x04site\"\xd8\x01\n" +
 	"\x1cGetMaintenanceWindowResponse\x128\n" +
 	"\x06window\x18\x01 \x01(\v2 .seer.admin.v1.MaintenanceWindowR\x06window\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x12\n" +

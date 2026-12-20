@@ -6,6 +6,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, gitRepos, maintenanceHref, requireEditor, windowHref } from "@/lib/editor"
+import { parseRef, refOf, refSet } from "@/lib/refs"
 import { rowOrigin } from "@/lib/row-origin"
 import { maintenanceToFields } from "@/lib/maintenance-form"
 import { templateOption } from "@/lib/template-form"
@@ -16,7 +17,7 @@ import { siteKeys } from "../../sites/options"
 import { DeleteWindow } from "../DeleteWindow"
 import { MaintenanceForm } from "../MaintenanceForm"
 
-export default function Page(props: PageProps<"/private-view/config/maintenance/[key]">) {
+export default function Page(props: PageProps<"/private-view/config/maintenance/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <EditWindow {...props} />
@@ -24,14 +25,14 @@ export default function Page(props: PageProps<"/private-view/config/maintenance/
   )
 }
 
-async function EditWindow({ params }: PageProps<"/private-view/config/maintenance/[key]">) {
-  const { key } = await params
+async function EditWindow({ params }: PageProps<"/private-view/config/maintenance/[...ref]">) {
+  const { site, key } = parseRef((await params).ref) ?? notFound()
   const base = configBase()
-  const viewer = await requireEditor(windowHref(base, key))
+  const viewer = await requireEditor(windowHref(base, refOf(site, key)))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
   const [got, { endpoints }, { sites }, { templates }, repos] = await Promise.all([
-    api.getMaintenanceWindow({ key }).catch((err) => {
+    api.getMaintenanceWindow({ site, key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
@@ -61,7 +62,7 @@ async function EditWindow({ params }: PageProps<"/private-view/config/maintenanc
         )}
         <MaintenanceForm
           key={freshFormKey()}
-          initial={maintenanceToFields(got.window)}
+          initial={maintenanceToFields(got.window, refSet(endpoints))}
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
@@ -71,7 +72,7 @@ async function EditWindow({ params }: PageProps<"/private-view/config/maintenanc
           templates={templates.map(templateOption)}
           cancelHref={maintenanceHref(base)}
         />
-        {!fromConfig && <DeleteWindow windowKey={key} propose={origin === "repo"} />}
+        {!fromConfig && <DeleteWindow site={site} windowKey={key} propose={origin === "repo"} />}
       </div>
     </GitModeProvider>
   )

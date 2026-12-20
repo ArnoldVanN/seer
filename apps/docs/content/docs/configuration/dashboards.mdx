@@ -23,11 +23,11 @@ dashboards:
 
 | Key | |
 |---|---|
-| `key` | Stable id, used in URLs (`/d/<key>`). |
+| `key` | Stable id, used in URLs (`/d/<key>`). Unique within its [site](/docs/configuration/sites#keys-and-refs). |
 | `title` | |
 | `description` | Shown under the title. |
 | `visibility` | `public` or `private`. |
-| `sections` | The dashboard's parts, in order. Each has an optional `title` and the `endpoints` it shows, by key, in order. |
+| `sections` | The dashboard's parts, in order. Each has an optional `title` and the `endpoints` it shows, by [ref](/docs/configuration/sites#keys-and-refs), in order. |
 | `defaultRange` | History range shown when the URL doesn't pick one: `24h`, `7d`, `30d`, `90d` (default) or `1y`. |
 | `customCss` / `customCssFile` | CSS for this dashboard's page, after the site's. It stays loaded after navigating to another page, so scope rules with `[data-dashboard="<key>"]`. |
 | `allowedGroups` | Private only: auth groups that may view it. Empty means any signed-in user (see [Authentication](/docs/authentication)). |
@@ -40,8 +40,9 @@ the admin API.
 
 ## Sections
 
-A section lists endpoints by key, from anywhere in the config, including other
-[sites](/docs/configuration/sites). An endpoint can be on any number of
+A section lists endpoints by [ref](/docs/configuration/sites#keys-and-refs):
+a key for the dashboard's site's own endpoints and top-level ones, or
+`site/key` for another site's. An endpoint can be on any number of
 dashboards, but on only one section of each. Visitors can collapse a titled
 section, and the dashboard remembers it for them. A section without a title
 has no header and can't be collapsed.

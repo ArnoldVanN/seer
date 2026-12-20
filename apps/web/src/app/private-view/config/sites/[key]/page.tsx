@@ -1,4 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect"
+import { refSet } from "@/lib/refs"
 import { GitBranchIcon, LockIcon } from "lucide-react"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
@@ -60,7 +61,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
         <GitBanner git={repos.sites[key] ?? null} />
         <SiteForm
           key={freshFormKey()}
-          initial={siteToFields(got.site)}
+          initial={siteToFields(got.site, refSet(dashboards))}
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}

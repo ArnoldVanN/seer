@@ -102,7 +102,8 @@ export function DashboardForm({
               name="site"
               label="Site"
               sites={sites}
-              hint="The site shows it, after the dashboards the site lists."
+              hint={`The site shows it, after the dashboards the site lists.${existing ? " Can't change once created." : ""}`}
+              disabled={existing}
               create={(p) => <NewSiteDialog {...p} />}
             />
             <SelectField name="defaultRange" label="Default history range" options={RANGE_OPTIONS} />

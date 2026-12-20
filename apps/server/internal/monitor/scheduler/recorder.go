@@ -65,7 +65,7 @@ func (r *Recorder) Record(ctx context.Context, endpointID int, spec *config.Endp
 		return false, nil
 	}
 
-	inMaintenance := r.windows(ctx).Active(spec.Key, out.CheckedAt)
+	inMaintenance := r.windows(ctx).Active(config.Ref(spec.Site, spec.Key), out.CheckedAt)
 
 	_, err = r.DB.Ent.Result.Create().
 		SetEndpointID(endpointID).
@@ -96,7 +96,7 @@ func (r *Recorder) Record(ctx context.Context, endpointID int, spec *config.Endp
 		return true, err
 	}
 	if err := events.Publish(ctx, r.DB.SQL, events.Update{
-		Key:            spec.Key,
+		Key:            config.Ref(spec.Site, spec.Key),
 		Status:         status,
 		Success:        out.Success,
 		CheckedAt:      out.CheckedAt,

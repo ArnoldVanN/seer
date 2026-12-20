@@ -3,6 +3,7 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
+import { canonicalRefs, refOf, refSet } from "@/lib/refs"
 import {
   afterEditHref,
   configBase,
@@ -45,8 +46,8 @@ export async function saveWindow(
     // window may cover endpoints that are only in the pull request.
     if (!opts.propose) {
       const { endpoints } = await api.listEndpoints({})
-      const known = new Set(endpoints.map((e) => e.key))
-      const unknown = window.endpointKeys.filter((k) => !known.has(k))
+      const known = refSet(endpoints)
+      const unknown = canonicalRefs(window.site, window.endpointKeys, known).filter((k) => !known.has(k))
       if (unknown.length) return { fieldErrors: { endpoints: `No endpoint with key ${unknown.join(", ")}` } }
     }
     proposedIn = (await api.putMaintenanceWindow({ window, createOnly: opts.create, propose: opts.propose })).proposedIn
@@ -57,22 +58,23 @@ export async function saveWindow(
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(maintenanceHref(configBase()), "saved", window.key, proposedIn))
+  redirect(afterEditHref(maintenanceHref(configBase()), "saved", refOf(window.site, window.key), proposedIn))
 }
 
 export type DeleteState = { error?: string }
 
 export async function deleteWindow(_: DeleteState, form: FormData): Promise<DeleteState> {
+  const site = String(form.get("site") ?? "")
   const key = String(form.get("key"))
   const propose = form.get("propose") === "true"
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
   let proposedIn
   try {
-    proposedIn = (await adminClient(viewer).deleteMaintenanceWindow({ key, propose })).proposedIn
+    proposedIn = (await adminClient(viewer).deleteMaintenanceWindow({ site, key, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(maintenanceHref(configBase()), "deleted", key, proposedIn))
+  redirect(afterEditHref(maintenanceHref(configBase()), "deleted", refOf(site, key), proposedIn))
 }

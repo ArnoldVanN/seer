@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -341,7 +342,7 @@ maintenance:
 			t.Errorf("history range = %v, want 30d", dash.Msg.Dashboard.HistoryRange)
 		}
 
-		req, _ := http.NewRequest("POST", srv.URL+push.Path+"aq-1-eu?status=down&msg=empty+buffer", nil)
+		req, _ := http.NewRequest("POST", srv.URL+push.Path+"aq-1/aq-1-eu?status=down&msg=empty+buffer", nil)
 		req.Header.Set("Authorization", "Bearer "+tok)
 		resp, err := http.DefaultClient.Do(req)
 		if err != nil {
@@ -353,7 +354,7 @@ maintenance:
 		}
 
 		// Delete keeps history and a later put restores the endpoint. Purge deletes it.
-		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-1-eu"})); err != nil {
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Site: "aq-1", Key: "aq-1-eu"})); err != nil {
 			t.Fatal(err)
 		}
 		if d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).OnlyX(ctx).Enabled {
@@ -367,7 +368,7 @@ maintenance:
 		if !d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).OnlyX(ctx).Enabled {
 			t.Error("put didn't restore the endpoint")
 		}
-		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-1-eu", Purge: true})); err != nil {
+		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Site: "aq-1", Key: "aq-1-eu", Purge: true})); err != nil {
 			t.Fatal(err)
 		}
 		if d.Ent.Endpoint.Query().Where(endpoint.Key("aq-1-eu")).ExistX(ctx) {
@@ -434,27 +435,35 @@ maintenance:
 			t.Errorf("targets = %v, %v, want %v", items, err, want)
 		}
 
-		// aq-2-eu sends to aq-2-slack, so it can only move to site aq-2.
-		moveSlack := func(site string) error {
+		// A site can't reuse a top-level key, and its own targets are its
+		// endpoints' first choice.
+		siteTarget := func(site, key string) error {
 			_, err := c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{
-				Key: "aq-2-slack", Site: site, Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{}},
+				Key: key, Site: site, Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: "https://hooks.slack.test/y"}},
 			}}))
 			return err
 		}
-		if err := moveSlack("aq-3"); code(err) != connect.CodeFailedPrecondition {
-			t.Errorf("site that strands an endpoint: %v, want failed precondition", err)
+		if err := siteTarget("aq-3", "aq-2-slack"); code(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "can't reuse top-level keys") {
+			t.Errorf("a top-level target's key on a site: %v, want invalid argument", err)
 		}
-		if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "aq-2-eu"})); err != nil {
+		if err := siteTarget("aq-2", "page"); err != nil {
 			t.Fatal(err)
 		}
-		if err := moveSlack("aq-3"); err != nil {
-			t.Errorf("site that only a deleted endpoint conflicts with: %v", err)
+		if err := siteTarget("aq-3", "page"); err != nil {
+			t.Errorf("another site's key: %v", err)
 		}
-		if err := moveSlack("aq-2"); err != nil {
-			t.Errorf("endpoint's own site: %v", err)
-		}
-		if err := withAlert(&adminv1.Alert{Target: "aq-2-slack"}); err != nil {
+		if err := withAlert(&adminv1.Alert{Target: "page"}); err != nil {
 			t.Errorf("own site's target: %v", err)
+		}
+		ep, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Site: "aq-2", Key: "aq-2-eu"}))
+		if err != nil || ep.Msg.Endpoint.Alerts[0].Target != "page" {
+			t.Errorf("endpoint's target = %v, %v, want its site's page", ep, err)
+		}
+		if spec := string(d.Ent.Endpoint.Query().Where(endpoint.Key("aq-2-eu")).OnlyX(ctx).Spec); !strings.Contains(spec, `"target":"aq-2/page"`) {
+			t.Errorf("stored spec %s, want the target's canonical ref", spec)
+		}
+		if err := withAlert(&adminv1.Alert{Target: "aq-3/page"}); code(err) != connect.CodeInvalidArgument {
+			t.Errorf("another site's target by ref: %v, want invalid argument", err)
 		}
 
 		_, err = c.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{Target: &adminv1.AlertTarget{

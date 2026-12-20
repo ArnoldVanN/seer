@@ -15,10 +15,11 @@ import (
 // neither to stay open until it's removed) or weekly (every lists weekdays,
 // start is a time of day and duration is required).
 type Maintenance struct {
-	Key         string   `yaml:"key,omitempty" json:"key"`
-	Title       string   `yaml:"title,omitempty" json:"title,omitempty"`
-	Description string   `yaml:"description,omitempty" json:"description,omitempty"`
-	Endpoints   []string `yaml:"endpoints,omitempty" json:"endpoints,omitempty"`
+	Key         string `yaml:"key,omitempty" json:"key"`
+	Title       string `yaml:"title,omitempty" json:"title,omitempty"`
+	Description string `yaml:"description,omitempty" json:"description,omitempty"`
+	// Refs of the endpoints it covers. Canonical once the config is parsed.
+	Endpoints []string `yaml:"endpoints,omitempty" json:"endpoints,omitempty"`
 
 	// RFC 3339 for a one-off window, HH:MM for a weekly one.
 	Start    string   `yaml:"start,omitempty" json:"start"`
@@ -161,9 +162,10 @@ func (s Schedule) Active(t time.Time) bool {
 	return ok && !start.After(t)
 }
 
-// Covers reports whether the window applies to the endpoint key.
-func (m Maintenance) Covers(key string) bool {
-	return slices.Contains(m.Endpoints, key)
+// Covers reports whether the window applies to the endpoint with the
+// canonical ref.
+func (m Maintenance) Covers(ref string) bool {
+	return slices.Contains(m.Endpoints, ref)
 }
 
 // Validate checks a window on its own. What it references is checked by the

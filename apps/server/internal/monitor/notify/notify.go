@@ -33,7 +33,7 @@ const (
 
 type Event struct {
 	Kind Kind `json:"kind"`
-	// Key of the alert target it's sent to.
+	// Canonical ref of the alert target it's sent to.
 	Target       string `json:"target"`
 	EndpointKey  string `json:"endpointKey"`
 	EndpointName string `json:"endpointName"`
@@ -258,8 +258,9 @@ func (d *Dispatcher) sendNext(ctx context.Context) (bool, error) {
 // applies to events already queued. Nil if it was deleted. scope is whose
 // secrets its references resolve against, and guard limits the addresses
 // its webhook is sent to.
-func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarget, string, *netguard.Guard, error) {
-	row, err := d.db.Ent.AlertTarget.Query().Where(alerttarget.Key(key)).Only(ctx)
+func (d *Dispatcher) target(ctx context.Context, ref string) (*config.AlertTarget, string, *netguard.Guard, error) {
+	site, key := config.ParseRef(ref)
+	row, err := d.db.Ent.AlertTarget.Query().Where(alerttarget.Site(site), alerttarget.Key(key)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, "", nil, nil
 	}
@@ -268,7 +269,7 @@ func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarge
 	}
 	var t config.AlertTarget
 	if err := json.Unmarshal(row.Spec, &t); err != nil {
-		return nil, "", nil, fmt.Errorf("alert target %s: %w", key, err)
+		return nil, "", nil, fmt.Errorf("alert target %s: %w", ref, err)
 	}
 	guard := d.Guard
 	if row.Source == alerttarget.SourceConfig && row.Origin == "" {

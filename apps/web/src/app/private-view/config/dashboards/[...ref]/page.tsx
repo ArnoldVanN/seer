@@ -8,6 +8,7 @@ import { adminClient } from "@/lib/api"
 import { dashboardToFields } from "@/lib/dashboard-form"
 import { templateOption } from "@/lib/template-form"
 import { configBase, dashboardHref, dashboardsHref, freshFormKey, gitRepos, requireEditor } from "@/lib/editor"
+import { parseRef, refOf, refSet } from "@/lib/refs"
 import { rowOrigin } from "@/lib/row-origin"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
@@ -16,7 +17,7 @@ import { DeleteDashboard } from "../DeleteDashboard"
 import { endpointOptions } from "../endpoint-options"
 import { siteKeys } from "../../sites/options"
 
-export default function Page(props: PageProps<"/private-view/config/dashboards/[key]">) {
+export default function Page(props: PageProps<"/private-view/config/dashboards/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <EditDashboard {...props} />
@@ -24,14 +25,14 @@ export default function Page(props: PageProps<"/private-view/config/dashboards/[
   )
 }
 
-async function EditDashboard({ params }: PageProps<"/private-view/config/dashboards/[key]">) {
-  const { key } = await params
+async function EditDashboard({ params }: PageProps<"/private-view/config/dashboards/[...ref]">) {
+  const { site, key } = parseRef((await params).ref) ?? notFound()
   const base = configBase()
-  const viewer = await requireEditor(dashboardHref(base, key))
+  const viewer = await requireEditor(dashboardHref(base, refOf(site, key)))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
   const [got, { endpoints }, { sites }, { templates }, repos] = await Promise.all([
-    api.getDashboard({ key }).catch((err) => {
+    api.getDashboard({ site, key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
@@ -61,7 +62,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
         )}
         <DashboardForm
           key={freshFormKey()}
-          initial={dashboardToFields(got.dashboard)}
+          initial={dashboardToFields(got.dashboard, refSet(endpoints))}
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
@@ -72,7 +73,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
           templates={templates.map(templateOption)}
           cancelHref={dashboardsHref(base)}
         />
-        {!fromConfig && <DeleteDashboard dashboardKey={key} propose={origin === "repo"} />}
+        {!fromConfig && <DeleteDashboard site={site} dashboardKey={key} propose={origin === "repo"} />}
       </div>
     </GitModeProvider>
   )

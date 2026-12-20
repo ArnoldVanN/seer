@@ -3,6 +3,7 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import {
   afterEditHref,
   configBase,
@@ -48,22 +49,23 @@ export async function saveTarget(
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(targetsHref(configBase()), "saved", target.key, proposedIn))
+  redirect(afterEditHref(targetsHref(configBase()), "saved", refOf(target.site, target.key), proposedIn))
 }
 
 export type DeleteState = { error?: string }
 
 export async function deleteTarget(_: DeleteState, form: FormData): Promise<DeleteState> {
+  const site = String(form.get("site") ?? "")
   const key = String(form.get("key"))
   const propose = form.get("propose") === "true"
   const viewer = await currentEditor()
   if (!viewer) return { error: NO_EDIT_ACCESS }
   let proposedIn
   try {
-    proposedIn = (await adminClient(viewer).deleteAlertTarget({ key, propose })).proposedIn
+    proposedIn = (await adminClient(viewer).deleteAlertTarget({ site, key, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(targetsHref(configBase()), "deleted", key, proposedIn))
+  redirect(afterEditHref(targetsHref(configBase()), "deleted", refOf(site, key), proposedIn))
 }

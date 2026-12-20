@@ -6,6 +6,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
 import { configBase, endpointHref, freshFormKey, gitRepos, requireEditor, secretsEnabled } from "@/lib/editor"
+import { parseRef, refOf } from "@/lib/refs"
 import { rowOrigin } from "@/lib/row-origin"
 import { endpointToFields, targetOptions } from "@/lib/endpoint-form"
 import { DeleteEndpoint } from "../../DeleteEndpoint"
@@ -14,7 +15,7 @@ import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
 import { siteKeys } from "../../sites/options"
 
-export default function Page(props: PageProps<"/private-view/config/endpoints/[key]">) {
+export default function Page(props: PageProps<"/private-view/config/endpoints/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <EditEndpoint {...props} />
@@ -22,14 +23,14 @@ export default function Page(props: PageProps<"/private-view/config/endpoints/[k
   )
 }
 
-async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoints/[key]">) {
-  const { key } = await params
+async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoints/[...ref]">) {
+  const { site, key } = parseRef((await params).ref) ?? notFound()
   const base = configBase()
-  const viewer = await requireEditor(endpointHref(base, key))
+  const viewer = await requireEditor(endpointHref(base, refOf(site, key)))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
   const [got, { targets }, { sites }, repos, secrets] = await Promise.all([
-    api.getEndpoint({ key }).catch((err) => {
+    api.getEndpoint({ site, key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
@@ -75,7 +76,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
           sites={siteKeys(sites)}
           cancelHref={base}
         />
-        {!fromConfig && !got.deleted && <DeleteEndpoint endpointKey={key} propose={origin === "repo"} />}
+        {!fromConfig && !got.deleted && <DeleteEndpoint site={site} endpointKey={key} propose={origin === "repo"} />}
       </div>
     </GitModeProvider>
   )

@@ -700,7 +700,10 @@ type DeleteEndpointRequest struct {
 	Purge bool `protobuf:"varint,2,opt,name=purge,proto3" json:"purge,omitempty"`
 	// Commits the change to the GitOps pull request instead of the database.
 	// FAILED_PRECONDITION when the config has no gitops section.
-	Propose       bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
+	Propose bool `protobuf:"varint,3,opt,name=propose,proto3" json:"propose,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,4,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -754,6 +757,13 @@ func (x *DeleteEndpointRequest) GetPropose() bool {
 		return x.Propose
 	}
 	return false
+}
+
+func (x *DeleteEndpointRequest) GetSite() string {
+	if x != nil {
+		return x.Site
+	}
+	return ""
 }
 
 type DeleteEndpointResponse struct {
@@ -882,8 +892,11 @@ func (x *ListEndpointsResponse) GetEndpoints() []*Item {
 }
 
 type GetEndpointRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// The site the item belongs to, empty at the top level. Keys are unique
+	// within a site.
+	Site          string `protobuf:"bytes,2,opt,name=site,proto3" json:"site,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -921,6 +934,13 @@ func (*GetEndpointRequest) Descriptor() ([]byte, []int) {
 func (x *GetEndpointRequest) GetKey() string {
 	if x != nil {
 		return x.Key
+	}
+	return ""
+}
+
+func (x *GetEndpointRequest) GetSite() string {
+	if x != nil {
+		return x.Site
 	}
 	return ""
 }
@@ -1072,19 +1092,21 @@ const file_seer_admin_v1_endpoints_proto_rawDesc = "" +
 	"\x13PutEndpointResponse\x123\n" +
 	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\x12;\n" +
 	"\vproposed_in\x18\x02 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
-	"proposedIn\"Y\n" +
+	"proposedIn\"m\n" +
 	"\x15DeleteEndpointRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05purge\x18\x02 \x01(\bR\x05purge\x12\x18\n" +
-	"\apropose\x18\x03 \x01(\bR\apropose\"U\n" +
+	"\apropose\x18\x03 \x01(\bR\apropose\x12\x12\n" +
+	"\x04site\x18\x04 \x01(\tR\x04site\"U\n" +
 	"\x16DeleteEndpointResponse\x12;\n" +
 	"\vproposed_in\x18\x01 \x01(\v2\x1a.seer.admin.v1.PullRequestR\n" +
 	"proposedIn\"\x16\n" +
 	"\x14ListEndpointsRequest\"J\n" +
 	"\x15ListEndpointsResponse\x121\n" +
-	"\tendpoints\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\tendpoints\"&\n" +
+	"\tendpoints\x18\x01 \x03(\v2\x13.seer.admin.v1.ItemR\tendpoints\":\n" +
 	"\x12GetEndpointRequest\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\"\xe4\x01\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04site\x18\x02 \x01(\tR\x04site\"\xe4\x01\n" +
 	"\x13GetEndpointResponse\x123\n" +
 	"\bendpoint\x18\x01 \x01(\v2\x17.seer.admin.v1.EndpointR\bendpoint\x12-\n" +
 	"\x06source\x18\x02 \x01(\x0e2\x15.seer.admin.v1.SourceR\x06source\x12\x18\n" +

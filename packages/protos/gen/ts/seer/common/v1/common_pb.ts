@@ -153,6 +153,10 @@ export const LinkSchema: GenMessage<Link, {jsonType: LinkJson}> = /*@__PURE__*/
  */
 export type Endpoint = Message<"seer.common.v1.Endpoint"> & {
   /**
+   * The endpoint's ref as the request's site names it: its key when it's the
+   * site's own or a top-level endpoint, site/key for another site's. Keys of
+   * dashboards and maintenance windows below are refs in the same way.
+   *
    * @generated from field: string key = 1;
    */
   key: string;
@@ -205,6 +209,10 @@ export type Endpoint = Message<"seer.common.v1.Endpoint"> & {
  */
 export type EndpointJson = {
   /**
+   * The endpoint's ref as the request's site names it: its key when it's the
+   * site's own or a top-level endpoint, site/key for another site's. Keys of
+   * dashboards and maintenance windows below are refs in the same way.
+   *
    * @generated from field: string key = 1;
    */
   key?: string;
@@ -498,7 +506,7 @@ export type MaintenanceNotice = Message<"seer.common.v1.MaintenanceNotice"> & {
   end?: Timestamp | undefined;
 
   /**
-   * Keys of the endpoints it covers, among those in the response.
+   * Refs of the endpoints it covers, among those in the response.
    *
    * @generated from field: repeated string endpoint_keys = 6;
    */
@@ -539,7 +547,7 @@ export type MaintenanceNoticeJson = {
   end?: TimestampJson;
 
   /**
-   * Keys of the endpoints it covers, among those in the response.
+   * Refs of the endpoints it covers, among those in the response.
    *
    * @generated from field: repeated string endpoint_keys = 6;
    */
@@ -675,6 +683,8 @@ export const ListDashboardsResponseSchema: GenMessage<ListDashboardsResponse, {j
  */
 export type GetDashboardRequest = Message<"seer.common.v1.GetDashboardRequest"> & {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string key = 1;
    */
   key: string;
@@ -690,6 +700,8 @@ export type GetDashboardRequest = Message<"seer.common.v1.GetDashboardRequest"> 
  */
 export type GetDashboardRequestJson = {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string key = 1;
    */
   key?: string;
@@ -739,6 +751,8 @@ export const GetDashboardResponseSchema: GenMessage<GetDashboardResponse, {jsonT
  */
 export type GetEndpointHistoryRequest = Message<"seer.common.v1.GetEndpointHistoryRequest"> & {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string key = 1;
    */
   key: string;
@@ -754,6 +768,8 @@ export type GetEndpointHistoryRequest = Message<"seer.common.v1.GetEndpointHisto
  */
 export type GetEndpointHistoryRequestJson = {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string key = 1;
    */
   key?: string;
@@ -831,6 +847,8 @@ export const GetEndpointHistoryResponseSchema: GenMessage<GetEndpointHistoryResp
  */
 export type WatchStatusRequest = Message<"seer.common.v1.WatchStatusRequest"> & {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string dashboard_key = 1;
    */
   dashboardKey: string;
@@ -841,6 +859,8 @@ export type WatchStatusRequest = Message<"seer.common.v1.WatchStatusRequest"> & 
  */
 export type WatchStatusRequestJson = {
   /**
+   * A ref, as in Endpoint.key.
+   *
    * @generated from field: string dashboard_key = 1;
    */
   dashboardKey?: string;

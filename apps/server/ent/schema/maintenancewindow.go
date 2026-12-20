@@ -5,6 +5,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // MaintenanceWindow is a planned window from the config file or the admin
@@ -16,7 +17,7 @@ type MaintenanceWindow struct {
 
 func (MaintenanceWindow) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("key").Unique().NotEmpty(),
+		field.String("key").NotEmpty(),
 		field.Bytes("spec").Comment("JSON-encoded config.Maintenance"),
 		field.String("site").Default("").
 			Comment("Key of the site that defines it, empty at the top level."),
@@ -26,4 +27,8 @@ func (MaintenanceWindow) Fields() []ent.Field {
 			Comment("Config rows: the git source that defines it, empty for seer's config files."),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
+}
+
+func (MaintenanceWindow) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("site", "key").Unique()}
 }

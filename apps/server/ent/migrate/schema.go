@@ -11,7 +11,7 @@ var (
 	// AlertTargetsColumns holds the columns for the "alert_targets" table.
 	AlertTargetsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "key", Type: field.TypeString},
 		{Name: "spec", Type: field.TypeBytes},
 		{Name: "site", Type: field.TypeString, Default: ""},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
@@ -23,6 +23,13 @@ var (
 		Name:       "alert_targets",
 		Columns:    AlertTargetsColumns,
 		PrimaryKey: []*schema.Column{AlertTargetsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "alerttarget_site_key",
+				Unique:  true,
+				Columns: []*schema.Column{AlertTargetsColumns[3], AlertTargetsColumns[1]},
+			},
+		},
 	}
 	// CheckTemplatesColumns holds the columns for the "check_templates" table.
 	CheckTemplatesColumns = []*schema.Column{
@@ -56,7 +63,7 @@ var (
 	// DashboardsColumns holds the columns for the "dashboards" table.
 	DashboardsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "key", Type: field.TypeString},
 		{Name: "title", Type: field.TypeString},
 		{Name: "visibility", Type: field.TypeEnum, Enums: []string{"public", "private"}},
 		{Name: "position", Type: field.TypeInt},
@@ -76,11 +83,18 @@ var (
 		Name:       "dashboards",
 		Columns:    DashboardsColumns,
 		PrimaryKey: []*schema.Column{DashboardsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dashboard_site_key",
+				Unique:  true,
+				Columns: []*schema.Column{DashboardsColumns[8], DashboardsColumns[1]},
+			},
+		},
 	}
 	// EndpointsColumns holds the columns for the "endpoints" table.
 	EndpointsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "key", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString},
 		{Name: "type", Type: field.TypeString},
 		{Name: "interval_seconds", Type: field.TypeInt},
@@ -98,6 +112,13 @@ var (
 		Name:       "endpoints",
 		Columns:    EndpointsColumns,
 		PrimaryKey: []*schema.Column{EndpointsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "endpoint_site_key",
+				Unique:  true,
+				Columns: []*schema.Column{EndpointsColumns[9], EndpointsColumns[1]},
+			},
+		},
 	}
 	// EndpointStatesColumns holds the columns for the "endpoint_states" table.
 	EndpointStatesColumns = []*schema.Column{
@@ -151,7 +172,7 @@ var (
 	// MaintenanceWindowsColumns holds the columns for the "maintenance_windows" table.
 	MaintenanceWindowsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "key", Type: field.TypeString, Unique: true},
+		{Name: "key", Type: field.TypeString},
 		{Name: "spec", Type: field.TypeBytes},
 		{Name: "site", Type: field.TypeString, Default: ""},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
@@ -163,6 +184,13 @@ var (
 		Name:       "maintenance_windows",
 		Columns:    MaintenanceWindowsColumns,
 		PrimaryKey: []*schema.Column{MaintenanceWindowsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "maintenancewindow_site_key",
+				Unique:  true,
+				Columns: []*schema.Column{MaintenanceWindowsColumns[3], MaintenanceWindowsColumns[1]},
+			},
+		},
 	}
 	// NotificationsColumns holds the columns for the "notifications" table.
 	NotificationsColumns = []*schema.Column{

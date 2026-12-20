@@ -6,6 +6,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
 import { configBase, freshFormKey, gitRepos, requireEditor, secretsEnabled, targetHref, targetsHref } from "@/lib/editor"
+import { parseRef, refOf } from "@/lib/refs"
 import { rowOrigin } from "@/lib/row-origin"
 import { targetToFields } from "@/lib/target-form"
 import { GitModeProvider } from "../../git-mode"
@@ -14,7 +15,7 @@ import { siteKeys } from "../../sites/options"
 import { DeleteTarget } from "../DeleteTarget"
 import { TargetForm } from "../TargetForm"
 
-export default function Page(props: PageProps<"/private-view/config/targets/[key]">) {
+export default function Page(props: PageProps<"/private-view/config/targets/[...ref]">) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
       <EditTarget {...props} />
@@ -22,14 +23,14 @@ export default function Page(props: PageProps<"/private-view/config/targets/[key
   )
 }
 
-async function EditTarget({ params }: PageProps<"/private-view/config/targets/[key]">) {
-  const { key } = await params
+async function EditTarget({ params }: PageProps<"/private-view/config/targets/[...ref]">) {
+  const { site, key } = parseRef((await params).ref) ?? notFound()
   const base = configBase()
-  const viewer = await requireEditor(targetHref(base, key))
+  const viewer = await requireEditor(targetHref(base, refOf(site, key)))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
   const [{ target, urlHost, source, repo }, { sites }, repos, secrets] = await Promise.all([
-    api.getAlertTarget({ key }).catch((err) => {
+    api.getAlertTarget({ site, key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
     }),
@@ -68,7 +69,7 @@ async function EditTarget({ params }: PageProps<"/private-view/config/targets/[k
           urlHost={urlHost}
           cancelHref={targetsHref(base)}
         />
-        {!fromConfig && <DeleteTarget targetKey={key} propose={origin === "repo"} />}
+        {!fromConfig && <DeleteTarget site={site} targetKey={key} propose={origin === "repo"} />}
       </div>
     </GitModeProvider>
   )

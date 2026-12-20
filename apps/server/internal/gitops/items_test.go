@@ -1,6 +1,7 @@
 package gitops
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,10 +31,10 @@ func TestNestedItems(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if e := doc.Endpoint("api"); e == nil || e.Site != "acme" {
+	if e := doc.Endpoint("acme/api"); e == nil || e.Site != "acme" {
 		t.Fatalf("nested endpoint = %+v", e)
 	}
-	if x := doc.Dashboard("main"); x == nil || x.Site != "acme" {
+	if x := doc.Dashboard("acme/main"); x == nil || x.Site != "acme" {
 		t.Fatalf("inline dashboard = %+v", x)
 	}
 
@@ -57,16 +58,19 @@ func TestNestedItems(t *testing.T) {
 		t.Errorf("site dashboards after edit = %+v", s.DashboardEntries)
 	}
 
-	// Moving a nested endpoint to another site makes it a top-level one.
+	// The same key on another site is another endpoint.
 	if err := PutEndpoint(config.Endpoint{Key: "api", Site: "shop", URL: "https://api.test", Conditions: []string{"[STATUS] == 200"}})(doc); err != nil {
 		t.Fatal(err)
 	}
-	if len(doc.Sites[0].Endpoints) != 0 || len(doc.Endpoints) != 1 || doc.Endpoints[0].Site != "shop" {
-		t.Errorf("moved endpoint: nested %v, top %+v", doc.Sites[0].Endpoints, doc.Endpoints)
+	if len(doc.Sites[0].Endpoints) != 1 || len(doc.Endpoints) != 1 || doc.Endpoints[0].Site != "shop" {
+		t.Errorf("shop's endpoint: nested %v, top %+v", doc.Sites[0].Endpoints, doc.Endpoints)
+	}
+	if !doc.Has(config.KindEndpoint, "shop/api") || !doc.Has(config.KindEndpoint, "acme/api") || doc.Has(config.KindEndpoint, "api") {
+		t.Errorf("refs = %v", doc.Refs())
 	}
 
 	for _, kind := range []config.Kind{config.KindMaintenance, config.KindDashboard} {
-		key := map[config.Kind]string{config.KindMaintenance: "m", config.KindDashboard: "main"}[kind]
+		key := map[config.Kind]string{config.KindMaintenance: "acme/m", config.KindDashboard: "acme/main"}[kind]
 		if err := Delete(kind, key)(doc); err != nil {
 			t.Fatal(err)
 		}
@@ -142,9 +146,9 @@ endpoints: [{ key: acme-api, url: "https://a", conditions: ["[STATUS] == 200"] }
 `
 	for name, file := range map[string]string{
 		"own":                 own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [acme-api] }]`,
-		"maintenance of beta": own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [beta-api] }]`,
+		"maintenance of beta": own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [beta/beta-api] }]`,
 		"maintenance of top":  own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [top] }]`,
-		"dashboard with beta": own + `dashboards: [{ key: board, sections: [{ endpoints: [acme-api, beta-api] }] }]`,
+		"dashboard with beta": own + `dashboards: [{ key: board, sections: [{ endpoints: [acme-api, beta/beta-api] }] }]`,
 	} {
 		_, err := Effective(local, nil, Content{config.SiteSource("acme"), []byte(file)})
 		if name == "own" {
@@ -156,5 +160,37 @@ endpoints: [{ key: acme-api, url: "https://a", conditions: ["[STATUS] == 200"] }
 		if err == nil || !strings.Contains(err.Error(), "isn't one of site acme's endpoints") {
 			t.Errorf("%s: err = %v, want the other site's endpoint refused", name, err)
 		}
+	}
+}
+
+// Refs to the item's own site's items are written as bare keys.
+func TestPutRelativeRefs(t *testing.T) {
+	doc, err := Decode([]byte(nested))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := PutDashboard(config.Dashboard{Key: "board", Site: "acme", Sections: []config.Section{{Endpoints: []string{"acme/api", "top", "beta/x"}}}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.Dashboard("acme/board").Sections[0].Endpoints; !slices.Equal(got, []string{"api", "top", "beta/x"}) {
+		t.Errorf("sections = %v", got)
+	}
+	if err := PutMaintenance(config.Maintenance{Key: "m2", Site: "acme", Endpoints: []string{"acme/api"}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if got := doc.MaintenanceWindow("acme/m2").Endpoints; !slices.Equal(got, []string{"api"}) {
+		t.Errorf("maintenance endpoints = %v", got)
+	}
+	if err := PutEndpoint(config.Endpoint{Key: "api", Site: "acme", URL: "https://api.test", Alerts: []config.Alert{{Target: "acme/page"}, {Target: "hook"}}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if a := doc.Endpoint("acme/api").Alerts; a[0].Target != "page" || a[1].Target != "hook" {
+		t.Errorf("alerts = %+v", a)
+	}
+	if err := PutSite(config.Site{Key: "acme", DashboardEntries: []config.SiteDashboard{{Key: "acme/main"}, {Key: "other"}}})(doc); err != nil {
+		t.Fatal(err)
+	}
+	if e := doc.Sites[0].DashboardEntries; len(e) != 2 || e[0].Def == nil || e[0].Def.Key != "main" || e[1].Key != "other" {
+		t.Errorf("site dashboards = %+v", e)
 	}
 }

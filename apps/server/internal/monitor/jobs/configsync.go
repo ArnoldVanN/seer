@@ -119,9 +119,10 @@ func fromRepos(ctx context.Context, d *db.DB) (bool, error) {
 func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 	// Every upsert only overwrites a config row. On a key the write API owns
 	// it updates nothing, and ent reports that as sql.ErrNoRows.
-	keys := make([]string, 0, len(cfg.Endpoints))
+	keys := map[string]bool{}
 	for _, e := range cfg.Endpoints {
-		keys = append(keys, e.Key)
+		ref := config.Ref(e.Site, e.Key)
+		keys[ref] = true
 		spec, err := json.Marshal(e)
 		if err != nil {
 			return err
@@ -135,35 +136,43 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetPaused(e.Paused).
 			SetSpec(spec).
 			SetSite(e.Site).
-			SetOrigin(cfg.OriginOf(config.KindEndpoint, e.Key)).
+			SetOrigin(cfg.OriginOf(config.KindEndpoint, ref)).
 			SetSource(endpoint.SourceConfig).
 			OnConflict(
-				sql.ConflictColumns(endpoint.FieldKey),
+				sql.ConflictColumns(endpoint.FieldSite, endpoint.FieldKey),
 				sql.ResolveWithNewValues(),
 				db.StampResume(),
 				sql.UpdateWhere(sql.EQ(endpoint.FieldSource, endpoint.SourceConfig.String())),
 			).
 			Exec(ctx)
 		if errors.Is(err, stdsql.ErrNoRows) {
-			log.Warn().Str("endpoint", e.Key).Msg("endpoint key is owned by the API; skipping the config's version")
+			log.Warn().Str("endpoint", ref).Msg("endpoint key is owned by the API, skipping the config's version")
 			continue
 		}
 		if err != nil {
-			return fmt.Errorf("upsert endpoint %s: %w", e.Key, err)
+			return fmt.Errorf("upsert endpoint %s: %w", ref, err)
 		}
 	}
 	// Endpoints removed from the config are disabled rather than deleted so
 	// their history survives a typo or a temporary removal.
-	if _, err := tx.Endpoint.Update().
-		Where(endpoint.SourceEQ(endpoint.SourceConfig), endpoint.KeyNotIn(keys...)).
-		SetEnabled(false).
-		Save(ctx); err != nil {
+	rows, err := tx.Endpoint.Query().Where(endpoint.SourceEQ(endpoint.SourceConfig)).Select(endpoint.FieldID, endpoint.FieldSite, endpoint.FieldKey).All(ctx)
+	if err != nil {
+		return err
+	}
+	var gone []int
+	for _, r := range rows {
+		if !keys[config.Ref(r.Site, r.Key)] {
+			gone = append(gone, r.ID)
+		}
+	}
+	if _, err := tx.Endpoint.Update().Where(endpoint.IDIn(gone...)).SetEnabled(false).Save(ctx); err != nil {
 		return err
 	}
 
-	dkeys := make([]string, 0, len(cfg.Dashboards))
+	dkeys := map[string]bool{}
 	for i, dsh := range cfg.Dashboards {
-		dkeys = append(dkeys, dsh.Key)
+		ref := config.Ref(dsh.Site, dsh.Key)
+		dkeys[ref] = true
 		err := tx.Dashboard.Create().
 			SetKey(dsh.Key).
 			SetTitle(dsh.Title).
@@ -177,25 +186,33 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetDefaultRange(dsh.DefaultRange).
 			SetCustomCSS(dsh.CustomCSS).
 			SetUnlisted(dsh.Unlisted).
-			SetOrigin(cfg.OriginOf(config.KindDashboard, dsh.Key)).
+			SetOrigin(cfg.OriginOf(config.KindDashboard, ref)).
 			SetSource(dashboard.SourceConfig).
 			OnConflict(
-				sql.ConflictColumns(dashboard.FieldKey),
+				sql.ConflictColumns(dashboard.FieldSite, dashboard.FieldKey),
 				sql.ResolveWithNewValues(),
 				sql.UpdateWhere(sql.EQ(dashboard.FieldSource, dashboard.SourceConfig.String())),
 			).
 			Exec(ctx)
 		if errors.Is(err, stdsql.ErrNoRows) {
-			log.Warn().Str("dashboard", dsh.Key).Msg("dashboard key is owned by the API; skipping the config's version")
+			log.Warn().Str("dashboard", ref).Msg("dashboard key is owned by the API, skipping the config's version")
 			continue
 		}
 		if err != nil {
-			return fmt.Errorf("upsert dashboard %s: %w", dsh.Key, err)
+			return fmt.Errorf("upsert dashboard %s: %w", ref, err)
 		}
 	}
-	if _, err := tx.Dashboard.Delete().
-		Where(dashboard.SourceEQ(dashboard.SourceConfig), dashboard.KeyNotIn(dkeys...)).
-		Exec(ctx); err != nil {
+	drows, err := tx.Dashboard.Query().Where(dashboard.SourceEQ(dashboard.SourceConfig)).Select(dashboard.FieldID, dashboard.FieldSite, dashboard.FieldKey).All(ctx)
+	if err != nil {
+		return err
+	}
+	var dgone []int
+	for _, r := range drows {
+		if !dkeys[config.Ref(r.Site, r.Key)] {
+			dgone = append(dgone, r.ID)
+		}
+	}
+	if _, err := tx.Dashboard.Delete().Where(dashboard.IDIn(dgone...)).Exec(ctx); err != nil {
 		return err
 	}
 	if err := applyMaintenance(ctx, tx, cfg); err != nil {
@@ -208,9 +225,10 @@ func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 }
 
 func applyMaintenance(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
-	mkeys := make([]string, 0, len(cfg.Maintenance))
+	mkeys := map[string]bool{}
 	for _, m := range cfg.Maintenance {
-		mkeys = append(mkeys, m.Key)
+		ref := config.Ref(m.Site, m.Key)
+		mkeys[ref] = true
 		spec, err := json.Marshal(m)
 		if err != nil {
 			return err
@@ -219,32 +237,41 @@ func applyMaintenance(ctx context.Context, tx *ent.Tx, cfg *config.Config) error
 			SetKey(m.Key).
 			SetSpec(spec).
 			SetSite(m.Site).
-			SetOrigin(cfg.OriginOf(config.KindMaintenance, m.Key)).
+			SetOrigin(cfg.OriginOf(config.KindMaintenance, ref)).
 			SetSource(maintenancewindow.SourceConfig).
 			OnConflict(
-				sql.ConflictColumns(maintenancewindow.FieldKey),
+				sql.ConflictColumns(maintenancewindow.FieldSite, maintenancewindow.FieldKey),
 				sql.ResolveWithNewValues(),
 				sql.UpdateWhere(sql.EQ(maintenancewindow.FieldSource, maintenancewindow.SourceConfig.String())),
 			).
 			Exec(ctx)
 		if errors.Is(err, stdsql.ErrNoRows) {
-			log.Warn().Str("maintenance", m.Key).Msg("maintenance key is owned by the API; skipping the config's version")
+			log.Warn().Str("maintenance", ref).Msg("maintenance key is owned by the API, skipping the config's version")
 			continue
 		}
 		if err != nil {
-			return fmt.Errorf("upsert maintenance %s: %w", m.Key, err)
+			return fmt.Errorf("upsert maintenance %s: %w", ref, err)
 		}
 	}
-	_, err := tx.MaintenanceWindow.Delete().
-		Where(maintenancewindow.SourceEQ(maintenancewindow.SourceConfig), maintenancewindow.KeyNotIn(mkeys...)).
-		Exec(ctx)
+	rows, err := tx.MaintenanceWindow.Query().Where(maintenancewindow.SourceEQ(maintenancewindow.SourceConfig)).Select(maintenancewindow.FieldID, maintenancewindow.FieldSite, maintenancewindow.FieldKey).All(ctx)
+	if err != nil {
+		return err
+	}
+	var gone []int
+	for _, r := range rows {
+		if !mkeys[config.Ref(r.Site, r.Key)] {
+			gone = append(gone, r.ID)
+		}
+	}
+	_, err = tx.MaintenanceWindow.Delete().Where(maintenancewindow.IDIn(gone...)).Exec(ctx)
 	return err
 }
 
 func applyTargets(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
-	keys := make([]string, 0, len(cfg.AlertTargets))
+	keys := map[string]bool{}
 	for _, t := range cfg.AlertTargets {
-		keys = append(keys, t.Key)
+		ref := config.Ref(t.Site, t.Key)
+		keys[ref] = true
 		spec, err := json.Marshal(t)
 		if err != nil {
 			return err
@@ -253,25 +280,33 @@ func applyTargets(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetKey(t.Key).
 			SetSpec(spec).
 			SetSite(t.Site).
-			SetOrigin(cfg.OriginOf(config.KindAlertTarget, t.Key)).
+			SetOrigin(cfg.OriginOf(config.KindAlertTarget, ref)).
 			SetSource(alerttarget.SourceConfig).
 			OnConflict(
-				sql.ConflictColumns(alerttarget.FieldKey),
+				sql.ConflictColumns(alerttarget.FieldSite, alerttarget.FieldKey),
 				sql.ResolveWithNewValues(),
 				sql.UpdateWhere(sql.EQ(alerttarget.FieldSource, alerttarget.SourceConfig.String())),
 			).
 			Exec(ctx)
 		if errors.Is(err, stdsql.ErrNoRows) {
-			log.Warn().Str("target", t.Key).Msg("alert target key is owned by the API, skipping the config's version")
+			log.Warn().Str("target", ref).Msg("alert target key is owned by the API, skipping the config's version")
 			continue
 		}
 		if err != nil {
-			return fmt.Errorf("upsert alert target %s: %w", t.Key, err)
+			return fmt.Errorf("upsert alert target %s: %w", ref, err)
 		}
 	}
-	_, err := tx.AlertTarget.Delete().
-		Where(alerttarget.SourceEQ(alerttarget.SourceConfig), alerttarget.KeyNotIn(keys...)).
-		Exec(ctx)
+	rows, err := tx.AlertTarget.Query().Where(alerttarget.SourceEQ(alerttarget.SourceConfig)).Select(alerttarget.FieldID, alerttarget.FieldSite, alerttarget.FieldKey).All(ctx)
+	if err != nil {
+		return err
+	}
+	var gone []int
+	for _, r := range rows {
+		if !keys[config.Ref(r.Site, r.Key)] {
+			gone = append(gone, r.ID)
+		}
+	}
+	_, err = tx.AlertTarget.Delete().Where(alerttarget.IDIn(gone...)).Exec(ctx)
 	return err
 }
 

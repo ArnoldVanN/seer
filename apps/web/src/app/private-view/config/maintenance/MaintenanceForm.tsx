@@ -116,7 +116,8 @@ export function MaintenanceForm({
               name="site"
               label="Site"
               sites={sites}
-              hint="Groups the window with a site. It covers its endpoints on every dashboard that shows them."
+              hint={`Groups the window with a site. It covers its endpoints on every dashboard that shows them.${existing ? " Can't change once created." : ""}`}
+              disabled={existing}
               create={(p) => <NewSiteDialog {...p} />}
             />
             <KeyListField

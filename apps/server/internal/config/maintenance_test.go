@@ -143,7 +143,7 @@ sites:
 		t.Fatalf("maintenance = %+v, want one window on site main", cfg.Maintenance)
 	}
 	m := cfg.Maintenance[0]
-	if !m.Covers("web") || !m.Covers("api") || m.Covers("other") {
+	if !m.Covers("main/web") || !m.Covers("api") || m.Covers("web") || m.Covers("other") {
 		t.Error("Covers should match the listed keys only")
 	}
 

@@ -3,6 +3,7 @@ package schema
 import (
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 type Dashboard struct {
@@ -11,7 +12,7 @@ type Dashboard struct {
 
 func (Dashboard) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("key").Unique().NotEmpty(),
+		field.String("key").NotEmpty(),
 		field.String("title"),
 		field.Enum("visibility").Values("public", "private"),
 		field.Int("position"),
@@ -41,4 +42,8 @@ func (Dashboard) Fields() []ent.Field {
 type Section struct {
 	Title     string   `json:"title,omitempty"`
 	Endpoints []string `json:"endpoints"`
+}
+
+func (Dashboard) Indexes() []ent.Index {
+	return []ent.Index{index.Fields("site", "key").Unique()}
 }

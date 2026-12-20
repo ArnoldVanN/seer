@@ -153,6 +153,10 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 		}
 		return connect.NewResponse(&adminv1.PutSiteResponse{Site: siteToProto(st, own), ProposedIn: pr}), nil
 	}
+	var errs []error
+	if st.Dashboards, errs = s.resolveRefs(ctx, config.KindDashboard, st.Key, "dashboards", st.Dashboards); len(errs) > 0 {
+		return nil, invalid(errs)
+	}
 	ui, err := json.Marshal(own)
 	if err != nil {
 		return nil, err
@@ -310,7 +314,7 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 	return &adminv1.Site{
 		Key:           st.Key,
 		Hosts:         st.Hosts,
-		Dashboards:    st.Dashboards,
+		Dashboards:    relative(st.Key, st.Dashboards),
 		AllDashboards: st.AllDashboards,
 		Private:       st.Private,
 		AllowedGroups: st.AllowedGroups,
@@ -494,24 +498,35 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 	}
 	for i, sec := range d.Sections {
 		for _, k := range sec.Endpoints {
-			if !config.ValidKey(k) {
-				errs = append(errs, fmt.Errorf("sections[%d].endpoint_keys: invalid key %q", i, k))
+			if !config.ValidRef(k) {
+				errs = append(errs, fmt.Errorf("sections[%d].endpoint_keys: invalid endpoint %q: use a key, or site/key for another site's", i, k))
 			}
 		}
 	}
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
+	ref := config.Ref(d.Site, d.Key)
 	if req.Msg.Propose {
-		repo, err := s.repoFor(ctx, config.KindDashboard, d.Key, d.Site)
+		repo, err := s.repoFor(ctx, config.KindDashboard, ref, d.Site)
 		if err != nil {
 			return nil, err
 		}
-		pr, err := s.propose(ctx, repo, config.KindDashboard, d.Key, req.Msg.CreateOnly, gitops.PutDashboard(given))
+		pr, err := s.propose(ctx, repo, config.KindDashboard, ref, req.Msg.CreateOnly, gitops.PutDashboard(given))
 		if err != nil {
 			return nil, err
 		}
 		return connect.NewResponse(&adminv1.PutDashboardResponse{Dashboard: dashboardToProto(d), ProposedIn: pr}), nil
+	}
+	if err := s.checkReserved(ctx, config.KindDashboard, d.Site, d.Key); err != nil {
+		return nil, err
+	}
+	for i := range d.Sections {
+		sec := &d.Sections[i]
+		var errs []error
+		if sec.Endpoints, errs = s.resolveRefs(ctx, config.KindEndpoint, d.Site, fmt.Sprintf("sections[%d]", i), sec.Endpoints); len(errs) > 0 {
+			return nil, invalid(errs)
+		}
 	}
 	create := s.DB.Ent.Dashboard.Create().
 		SetKey(d.Key).
@@ -528,9 +543,9 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 		SetSource(dashboard.SourceAPI)
 	var err error
 	if req.Msg.CreateOnly {
-		err = created(create.Exec(ctx), "a dashboard", d.Key)
+		err = created(create.Exec(ctx), "a dashboard", ref)
 	} else {
-		err = guarded(create.OnConflict(sql.ConflictColumns(dashboard.FieldKey), sql.ResolveWithNewValues(), onlyAPI(dashboard.FieldSource)).Exec(ctx), "dashboard", d.Key)
+		err = guarded(create.OnConflict(sql.ConflictColumns(dashboard.FieldSite, dashboard.FieldKey), sql.ResolveWithNewValues(), onlyAPI(dashboard.FieldSource)).Exec(ctx), "dashboard", ref)
 	}
 	if err != nil {
 		return nil, err
@@ -542,13 +557,14 @@ func (s *Service) PutDashboard(ctx context.Context, req *connect.Request[adminv1
 	return connect.NewResponse(&adminv1.PutDashboardResponse{Dashboard: dashboardToProto(d)}), nil
 }
 
+// dashboardToProto names the endpoints of d's sections as d's site does.
 func dashboardToProto(d config.Dashboard) *adminv1.Dashboard {
 	return &adminv1.Dashboard{
 		Key:           d.Key,
 		Title:         d.Title,
 		Description:   d.Description,
 		Visibility:    visibilityToProto(d.Visibility),
-		Sections:      sectionsToProto(d.Sections),
+		Sections:      sectionsToProto(d.Site, d.Sections),
 		AllowedGroups: d.AllowedGroups,
 		DefaultRange:  rangeToProto(d.DefaultRange),
 		CustomCss:     d.CustomCSS,
@@ -565,27 +581,37 @@ func sectionsFromProto(in []*adminv1.DashboardSection) []config.Section {
 	return out
 }
 
-func sectionsToProto(in []config.Section) []*adminv1.DashboardSection {
+func sectionsToProto(on string, in []config.Section) []*adminv1.DashboardSection {
 	out := make([]*adminv1.DashboardSection, len(in))
 	for i, sec := range in {
-		out[i] = &adminv1.DashboardSection{Title: sec.Title, EndpointKeys: sec.Endpoints}
+		out[i] = &adminv1.DashboardSection{Title: sec.Title, EndpointKeys: relative(on, sec.Endpoints)}
+	}
+	return out
+}
+
+// relative returns refs as an item of site on names them.
+func relative(on string, refs []string) []string {
+	out := make([]string, len(refs))
+	for i, r := range refs {
+		out[i] = config.Relative(on, r)
 	}
 	return out
 }
 
 func (s *Service) DeleteDashboard(ctx context.Context, req *connect.Request[adminv1.DeleteDashboardRequest]) (*connect.Response[adminv1.DeleteDashboardResponse], error) {
-	key := req.Msg.Key
+	on, key := req.Msg.Site, req.Msg.Key
+	ref := config.Ref(on, key)
 	if req.Msg.Propose {
-		if pr, ok, err := s.proposeDelete(ctx, config.KindDashboard, key); err != nil || ok {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindDashboard, ref); err != nil || ok {
 			return connect.NewResponse(&adminv1.DeleteDashboardResponse{ProposedIn: pr}), err
 		}
 	}
-	n, err := s.DB.Ent.Dashboard.Delete().Where(dashboard.Key(key), dashboard.SourceEQ(dashboard.SourceAPI)).Exec(ctx)
+	n, err := s.DB.Ent.Dashboard.Delete().Where(dashboard.Site(on), dashboard.Key(key), dashboard.SourceEQ(dashboard.SourceAPI)).Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if n == 0 {
-		if err := s.checkNotConfig(ctx, s.DB.Ent.Dashboard.Query().Where(dashboard.Key(key)).Exist, "dashboard", key); err != nil {
+		if err := s.checkNotConfig(ctx, s.DB.Ent.Dashboard.Query().Where(dashboard.Site(on), dashboard.Key(key)).Exist, "dashboard", ref); err != nil {
 			return nil, err
 		}
 	}
@@ -620,7 +646,8 @@ func (s *Service) ListDashboards(ctx context.Context, _ *connect.Request[adminv1
 }
 
 func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1.GetDashboardRequest]) (*connect.Response[adminv1.GetDashboardResponse], error) {
-	r, err := s.DB.Ent.Dashboard.Query().Where(dashboard.Key(req.Msg.Key)).Only(ctx)
+	ref := config.Ref(req.Msg.Site, req.Msg.Key)
+	r, err := s.DB.Ent.Dashboard.Query().Where(dashboard.Site(req.Msg.Site), dashboard.Key(req.Msg.Key)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
@@ -628,9 +655,9 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1
 	if r != nil {
 		origin = r.Origin
 	}
-	has := func(d *gitops.Doc) bool { return d.Dashboard(req.Msg.Key) != nil }
+	has := func(d *gitops.Doc) bool { return d.Dashboard(ref) != nil }
 	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
-		if def := doc.Dashboard(req.Msg.Key); def != nil {
+		if def := doc.Dashboard(ref); def != nil {
 			d := *def
 			d.ApplyDefaults()
 			return connect.NewResponse(&adminv1.GetDashboardResponse{
@@ -639,7 +666,7 @@ func (s *Service) GetDashboard(ctx context.Context, req *connect.Request[adminv1
 		}
 	}
 	if r == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no dashboard %q", req.Msg.Key))
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no dashboard %q", ref))
 	}
 	return connect.NewResponse(&adminv1.GetDashboardResponse{
 		Source:   source(string(r.Source)),
@@ -680,7 +707,7 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 
 	// A push endpoint without a token keeps its stored one, so a reconcile
 	// loop can send the same definition every pass, or gets a new one.
-	stored, storedSite, err := s.storedEndpoint(ctx, e.Key)
+	stored, storedSite, err := s.storedEndpoint(ctx, e.Site, e.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -696,12 +723,15 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	e.ApplyDefaults()
 	check.ApplyDefaults()
 	errs = append(errs, check.Validate("endpoint")...)
-	missing, err := s.checkTargets(ctx, e)
+	missing, err := s.checkTargets(ctx, &e)
 	if err != nil {
 		return nil, err
 	}
 	if errs = append(errs, missing...); len(errs) > 0 {
 		return nil, invalid(errs)
+	}
+	if err := s.checkReserved(ctx, config.KindEndpoint, e.Site, e.Key); err != nil {
+		return nil, err
 	}
 	undo, err := s.writeSecrets(ctx, writes)
 	if err != nil {
@@ -722,10 +752,11 @@ func (s *Service) PutEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		SetSpec(spec).
 		SetSite(e.Site).
 		SetSource(endpoint.SourceAPI)
+	ref := config.Ref(e.Site, e.Key)
 	if req.Msg.CreateOnly {
-		err = created(create.Exec(ctx), "an endpoint", e.Key)
+		err = created(create.Exec(ctx), "an endpoint", ref)
 	} else {
-		err = guarded(create.OnConflict(sql.ConflictColumns(endpoint.FieldKey), sql.ResolveWithNewValues(), db.StampResume(), onlyAPI(endpoint.FieldSource)).Exec(ctx), "endpoint", e.Key)
+		err = guarded(create.OnConflict(sql.ConflictColumns(endpoint.FieldSite, endpoint.FieldKey), sql.ResolveWithNewValues(), db.StampResume(), onlyAPI(endpoint.FieldSource)).Exec(ctx), "endpoint", ref)
 	}
 	if err != nil {
 		undo()
@@ -759,8 +790,8 @@ func (s *Service) showToken(ctx context.Context, scope string, e *config.Endpoin
 
 // storedEndpoint returns an API-owned endpoint as saved and its site, or
 // nil.
-func (s *Service) storedEndpoint(ctx context.Context, key string) (*config.Endpoint, string, error) {
-	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).Only(ctx)
+func (s *Service) storedEndpoint(ctx context.Context, on, key string) (*config.Endpoint, string, error) {
+	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Site(on), endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, "", nil
 	}
@@ -783,24 +814,25 @@ func newToken() (string, error) {
 }
 
 func (s *Service) DeleteEndpoint(ctx context.Context, req *connect.Request[adminv1.DeleteEndpointRequest]) (*connect.Response[adminv1.DeleteEndpointResponse], error) {
-	key := req.Msg.Key
+	on, key := req.Msg.Site, req.Msg.Key
+	ref := config.Ref(on, key)
 	if req.Msg.Propose {
-		if pr, ok, err := s.proposeDelete(ctx, config.KindEndpoint, key); err != nil || ok {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindEndpoint, ref); err != nil || ok {
 			return connect.NewResponse(&adminv1.DeleteEndpointResponse{ProposedIn: pr}), err
 		}
 	}
 	var n int
 	var err error
 	if req.Msg.Purge {
-		n, err = s.DB.Ent.Endpoint.Delete().Where(endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).Exec(ctx)
+		n, err = s.DB.Ent.Endpoint.Delete().Where(endpoint.Site(on), endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).Exec(ctx)
 	} else {
-		n, err = s.DB.Ent.Endpoint.Update().Where(endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).SetEnabled(false).Save(ctx)
+		n, err = s.DB.Ent.Endpoint.Update().Where(endpoint.Site(on), endpoint.Key(key), endpoint.SourceEQ(endpoint.SourceAPI)).SetEnabled(false).Save(ctx)
 	}
 	if err != nil {
 		return nil, err
 	}
 	if n == 0 {
-		if err := s.checkNotConfig(ctx, s.DB.Ent.Endpoint.Query().Where(endpoint.Key(key)).Exist, "endpoint", key); err != nil {
+		if err := s.checkNotConfig(ctx, s.DB.Ent.Endpoint.Query().Where(endpoint.Site(on), endpoint.Key(key)).Exist, "endpoint", ref); err != nil {
 			return nil, err
 		}
 	}
@@ -833,7 +865,8 @@ func (s *Service) ListEndpoints(ctx context.Context, _ *connect.Request[adminv1.
 }
 
 func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.GetEndpointRequest]) (*connect.Response[adminv1.GetEndpointResponse], error) {
-	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Key(req.Msg.Key)).Only(ctx)
+	ref := config.Ref(req.Msg.Site, req.Msg.Key)
+	row, err := s.DB.Ent.Endpoint.Query().Where(endpoint.Site(req.Msg.Site), endpoint.Key(req.Msg.Key)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
@@ -841,9 +874,9 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 	if row != nil {
 		origin = row.Origin
 	}
-	has := func(d *gitops.Doc) bool { return d.Endpoint(req.Msg.Key) != nil }
+	has := func(d *gitops.Doc) bool { return d.Endpoint(ref) != nil }
 	if repo, pr, doc := s.pending(ctx, row != nil, origin, has); doc != nil {
-		if def := doc.Endpoint(req.Msg.Key); def != nil {
+		if def := doc.Endpoint(ref); def != nil {
 			e := *def
 			e.ApplyDefaults()
 			redactEndpoint(&e)
@@ -857,7 +890,7 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		}
 	}
 	if row == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no endpoint %q", req.Msg.Key))
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no endpoint %q", ref))
 	}
 	var e config.Endpoint
 	if err := json.Unmarshal(row.Spec, &e); err != nil {

@@ -402,7 +402,10 @@ func (x *Link) GetUrl() string {
 }
 
 type Endpoint struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The endpoint's ref as the request's site names it: its key when it's the
+	// site's own or a top-level endpoint, site/key for another site's. Keys of
+	// dashboards and maintenance windows below are refs in the same way.
 	Key                string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Status             Status                 `protobuf:"varint,3,opt,name=status,proto3,enum=seer.common.v1.Status" json:"status,omitempty"`
@@ -738,7 +741,7 @@ type MaintenanceNotice struct {
 	Start       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=start,proto3" json:"start,omitempty"`
 	// Unset while the window has no planned end.
 	End *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=end,proto3" json:"end,omitempty"`
-	// Keys of the endpoints it covers, among those in the response.
+	// Refs of the endpoints it covers, among those in the response.
 	EndpointKeys  []string `protobuf:"bytes,6,rep,name=endpoint_keys,json=endpointKeys,proto3" json:"endpoint_keys,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -974,9 +977,10 @@ func (x *ListDashboardsResponse) GetDashboards() []*DashboardSummary {
 }
 
 type GetDashboardRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	HistoryRange  HistoryRange           `protobuf:"varint,2,opt,name=history_range,json=historyRange,proto3,enum=seer.common.v1.HistoryRange" json:"history_range,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A ref, as in Endpoint.key.
+	Key           string       `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	HistoryRange  HistoryRange `protobuf:"varint,2,opt,name=history_range,json=historyRange,proto3,enum=seer.common.v1.HistoryRange" json:"history_range,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1070,9 +1074,10 @@ func (x *GetDashboardResponse) GetDashboard() *Dashboard {
 }
 
 type GetEndpointHistoryRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	HistoryRange  HistoryRange           `protobuf:"varint,2,opt,name=history_range,json=historyRange,proto3,enum=seer.common.v1.HistoryRange" json:"history_range,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A ref, as in Endpoint.key.
+	Key           string       `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	HistoryRange  HistoryRange `protobuf:"varint,2,opt,name=history_range,json=historyRange,proto3,enum=seer.common.v1.HistoryRange" json:"history_range,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1184,8 +1189,9 @@ func (x *GetEndpointHistoryResponse) GetMaintenance() []*MaintenanceNotice {
 }
 
 type WatchStatusRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	DashboardKey  string                 `protobuf:"bytes,1,opt,name=dashboard_key,json=dashboardKey,proto3" json:"dashboard_key,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A ref, as in Endpoint.key.
+	DashboardKey  string `protobuf:"bytes,1,opt,name=dashboard_key,json=dashboardKey,proto3" json:"dashboard_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }

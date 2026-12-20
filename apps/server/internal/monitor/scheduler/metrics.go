@@ -34,5 +34,5 @@ func init() {
 func forgetMetrics(key, site string) {
 	endpointUp.DeleteLabelValues(key, site)
 	endpointResponse.DeleteLabelValues(key, site)
-	checksTotal.DeletePartialMatch(prometheus.Labels{"key": key})
+	checksTotal.DeletePartialMatch(prometheus.Labels{"key": key, "site": site})
 }

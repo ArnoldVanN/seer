@@ -97,7 +97,7 @@ func endpointToProto(e config.Endpoint) *adminv1.Endpoint {
 	}
 	for _, a := range e.Alerts {
 		out.Alerts = append(out.Alerts, &adminv1.Alert{
-			Target:           a.Target,
+			Target:           config.Relative(e.Site, a.Target),
 			FailureThreshold: int32(a.FailureThreshold),
 			SuccessThreshold: int32(a.SuccessThreshold),
 			SendOnResolved:   a.SendOnResolved,

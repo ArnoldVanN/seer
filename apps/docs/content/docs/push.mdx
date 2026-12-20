@@ -32,8 +32,9 @@ alerts, [badges](/docs/badges)) works as for any endpoint.
 
 ## Pinging
 
-Send a `GET` or `POST` to `/push/<key>` on any site's hostname, with the token
-as a bearer token or as `?token=`:
+Send a `GET` or `POST` to `/push/<key>` on any site's hostname, or to
+`/push/<site>/<key>` for a site's endpoint, with the token as a bearer token
+or as `?token=`:
 
 ```sh
 curl -fsS -X POST -H "Authorization: Bearer $TOKEN" \

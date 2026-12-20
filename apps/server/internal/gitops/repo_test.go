@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
@@ -65,7 +66,7 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 		t.Fatalf("second change: %+v, %v", pr, err)
 	}
 	var inv *gitops.InvalidError
-	bad := config.Endpoint{Key: "bad", URL: "https://bad.test", Conditions: []string{"[STATUS] == 200"}, Alerts: []config.Alert{{Target: "acme-hook"}}}
+	bad := config.Endpoint{Key: "bad", URL: "https://bad.test", Conditions: []string{"[STATUS] == 200"}, Alerts: []config.Alert{{Target: "acme/acme-hook"}}}
 	if _, err := repo.Propose(ctx, "bad", gitops.PutEndpoint(bad)); !errors.As(err, &inv) || !strings.Contains(err.Error(), "belongs to site acme") {
 		t.Errorf("top-level endpoint sending to a site's target: %v, want an invalid change", err)
 	}
@@ -85,15 +86,15 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(eff.Endpoints) != 2 || eff.OriginOf(config.KindEndpoint, "api") != gitops.Deployment || eff.OriginOf(config.KindEndpoint, "web") != "" {
-		t.Errorf("effective endpoints %v, origin of api %q", eff.Endpoints, eff.OriginOf(config.KindEndpoint, "api"))
+	if len(eff.Endpoints) != 2 || eff.OriginOf(config.KindEndpoint, "acme/api") != gitops.Deployment || eff.OriginOf(config.KindEndpoint, "web") != "" {
+		t.Errorf("effective endpoints %v, origin of api %q", eff.Endpoints, eff.OriginOf(config.KindEndpoint, "acme/api"))
 	}
 	if eff.Hash == cfg.Hash {
 		t.Error("effective config has the local config's hash")
 	}
 
 	// After the merge, the next change opens a new pull request from main.
-	if pr, err = repo.Propose(ctx, "drop api", gitops.Delete(config.KindEndpoint, "api")); err != nil || pr.Number != 2 {
+	if pr, err = repo.Propose(ctx, "drop api", gitops.Delete(config.KindEndpoint, "acme/api")); err != nil || pr.Number != 2 {
 		t.Fatalf("change after merge: %+v, %v", pr, err)
 	}
 	if f := gh.File("seer/editor", path); strings.Contains(f, "key: api") || !strings.Contains(f, "acme-hook") {
@@ -211,8 +212,8 @@ sites:
 		t.Fatal(err)
 	}
 	api := eff.Endpoints[1]
-	if api.Key != "api" || api.Site != "acme" || eff.OriginOf(config.KindEndpoint, "api") != config.SiteSource("acme") || eff.AlertTargets[0].Site != "acme" {
-		t.Errorf("site file's items: %+v, origin %q, targets %+v", api, eff.OriginOf(config.KindEndpoint, "api"), eff.AlertTargets)
+	if api.Key != "api" || api.Site != "acme" || eff.OriginOf(config.KindEndpoint, "acme/api") != config.SiteSource("acme") || eff.AlertTargets[0].Site != "acme" {
+		t.Errorf("site file's items: %+v, origin %q, targets %+v", api, eff.OriginOf(config.KindEndpoint, "acme/api"), eff.AlertTargets)
 	}
 
 	// The site is implied, so proposals leave it out of the file.
@@ -235,7 +236,7 @@ sites:
 	for file, want := range map[string]string{
 		"sites: [{ key: beta, hosts: [beta.test] }]\n":                                          "can't define sites",
 		"endpoints: [{ key: x, site: beta, url: https://x.test }]\n":                            "only holds site acme's items",
-		"endpoints: [{ key: web, url: https://web.test, conditions: [\"[STATUS] == 200\"] }]\n": "duplicate key",
+		"endpoints: [{ key: web, url: https://web.test, conditions: [\"[STATUS] == 200\"] }]\n": "can't reuse top-level keys",
 	} {
 		gh.Push("main", "seer.yaml", file)
 		if changed, err := repo.Pull(ctx); err != nil || changed {
@@ -283,9 +284,8 @@ dashboards: [{ key: main, site: acme }]
 	}
 }
 
-// A site's file can't define a key another site's applied file has, which
-// would make config sync leave out the other site's whole file.
-func TestSiteRepoDuplicateKey(t *testing.T) {
+// Two sites' repositories can use the same keys.
+func TestSiteRepoSameKey(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
 	api := "endpoints: [{ key: api, url: https://api.test, conditions: [\"[STATUS] == 200\"] }]\n"
@@ -320,19 +320,22 @@ dashboards: [{ key: a, site: alpha }, { key: b, site: beta }]
 	pull("beta")
 
 	alpha.Push("main", "seer.yaml", api)
-	if _, changed := pull("alpha"); changed {
-		t.Error("alpha's file with beta's key was applied")
-	}
-	row := d.Ent.GitSource.Query().Where(gitsource.Key(config.SiteSource("alpha"))).OnlyX(ctx)
-	if !strings.Contains(row.Error, "duplicate key") || !strings.Contains(string(row.Content), "key: web") {
-		t.Errorf("alpha: error %q, content %s", row.Error, row.Content)
+	if _, changed := pull("alpha"); !changed {
+		row := d.Ent.GitSource.Query().Where(gitsource.Key(config.SiteSource("alpha"))).OnlyX(ctx)
+		t.Fatalf("alpha's file with beta's key wasn't applied: %s", row.Error)
 	}
 	eff, err := gitops.Build(ctx, d, cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if eff.OriginOf(config.KindEndpoint, "api") != config.SiteSource("beta") || eff.OriginOf(config.KindEndpoint, "web") != config.SiteSource("alpha") {
-		t.Errorf("origins: api %q, web %q", eff.OriginOf(config.KindEndpoint, "api"), eff.OriginOf(config.KindEndpoint, "web"))
+	if eff.OriginOf(config.KindEndpoint, "alpha/api") != config.SiteSource("alpha") || eff.OriginOf(config.KindEndpoint, "beta/api") != config.SiteSource("beta") {
+		t.Errorf("origins: alpha/api %q, beta/api %q", eff.OriginOf(config.KindEndpoint, "alpha/api"), eff.OriginOf(config.KindEndpoint, "beta/api"))
+	}
+	if err := jobs.SyncConfig(ctx, d, eff, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	if n := d.Ent.Endpoint.Query().Where(endpoint.Key("api")).CountX(ctx); n != 2 {
+		t.Errorf("%d endpoint rows with key api, want one per site", n)
 	}
 }
 

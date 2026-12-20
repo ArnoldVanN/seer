@@ -17,6 +17,7 @@ import (
 const channel = "seer_results"
 
 type Update struct {
+	// The endpoint's canonical ref.
 	Key            string    `json:"k"`
 	Status         string    `json:"s"`
 	Success        bool      `json:"ok"`

@@ -2,6 +2,7 @@ import "server-only"
 import { Code, ConnectError } from "@connectrpc/connect"
 import { revalidatePath } from "next/cache"
 import { gitOpsClient, secretClient } from "./api"
+import { refPath } from "./refs"
 import { privateBase } from "./routing"
 import { canEditConfig } from "./roles"
 import { requireViewerWith, type Viewer, viewerWith } from "./session"
@@ -13,13 +14,13 @@ export const configBase = () => `${privateBase()}/config`
 // treats folders starting with _ as private.
 const NEW = "_new"
 
-export const endpointHref = (base: string, key: string) => `${base}/endpoints/${encodeURIComponent(key)}`
+export const endpointHref = (base: string, ref: string) => `${base}/endpoints/${refPath(ref)}`
 
 export const newEndpointHref = (base: string) => `${base}/endpoints/${NEW}`
 
 export const dashboardsHref = (base: string) => `${base}/dashboards`
 
-export const dashboardHref = (base: string, key: string) => `${dashboardsHref(base)}/${encodeURIComponent(key)}`
+export const dashboardHref = (base: string, ref: string) => `${dashboardsHref(base)}/${refPath(ref)}`
 
 export const newDashboardHref = (base: string) => `${dashboardsHref(base)}/${NEW}`
 
@@ -37,13 +38,13 @@ export const newTemplateHref = (base: string) => `${templatesHref(base)}/${NEW}`
 
 export const maintenanceHref = (base: string) => `${base}/maintenance`
 
-export const windowHref = (base: string, key: string) => `${maintenanceHref(base)}/${encodeURIComponent(key)}`
+export const windowHref = (base: string, ref: string) => `${maintenanceHref(base)}/${refPath(ref)}`
 
 export const newWindowHref = (base: string) => `${maintenanceHref(base)}/${NEW}`
 
 export const targetsHref = (base: string) => `${base}/targets`
 
-export const targetHref = (base: string, key: string) => `${targetsHref(base)}/${encodeURIComponent(key)}`
+export const targetHref = (base: string, ref: string) => `${targetsHref(base)}/${refPath(ref)}`
 
 export const newTargetHref = (base: string) => `${targetsHref(base)}/${NEW}`
 

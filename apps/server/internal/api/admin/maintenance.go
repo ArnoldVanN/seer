@@ -33,23 +33,30 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 		errs = append(errs, fmt.Errorf("site: invalid key %q", m.Site))
 	}
 	for _, k := range m.Endpoints {
-		if !config.ValidKey(k) {
-			errs = append(errs, fmt.Errorf("endpoint_keys: invalid key %q", k))
+		if !config.ValidRef(k) {
+			errs = append(errs, fmt.Errorf("endpoint_keys: invalid endpoint %q: use a key, or site/key for another site's", k))
 		}
 	}
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
+	ref := config.Ref(m.Site, m.Key)
 	if req.Msg.Propose {
-		repo, err := s.repoFor(ctx, config.KindMaintenance, m.Key, m.Site)
+		repo, err := s.repoFor(ctx, config.KindMaintenance, ref, m.Site)
 		if err != nil {
 			return nil, err
 		}
-		pr, err := s.propose(ctx, repo, config.KindMaintenance, m.Key, req.Msg.CreateOnly, gitops.PutMaintenance(m))
+		pr, err := s.propose(ctx, repo, config.KindMaintenance, ref, req.Msg.CreateOnly, gitops.PutMaintenance(m))
 		if err != nil {
 			return nil, err
 		}
 		return connect.NewResponse(&adminv1.PutMaintenanceWindowResponse{Window: maintenanceToProto(m), ProposedIn: pr}), nil
+	}
+	if err := s.checkReserved(ctx, config.KindMaintenance, m.Site, m.Key); err != nil {
+		return nil, err
+	}
+	if m.Endpoints, errs = s.resolveRefs(ctx, config.KindEndpoint, m.Site, "endpoint_keys", m.Endpoints); len(errs) > 0 {
+		return nil, invalid(errs)
 	}
 	spec, err := json.Marshal(m)
 	if err != nil {
@@ -61,9 +68,9 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 		SetSite(m.Site).
 		SetSource(maintenancewindow.SourceAPI)
 	if req.Msg.CreateOnly {
-		err = created(create.Exec(ctx), "a maintenance window", m.Key)
+		err = created(create.Exec(ctx), "a maintenance window", ref)
 	} else {
-		err = guarded(create.OnConflict(sql.ConflictColumns(maintenancewindow.FieldKey), sql.ResolveWithNewValues(), onlyAPI(maintenancewindow.FieldSource)).Exec(ctx), "maintenance window", m.Key)
+		err = guarded(create.OnConflict(sql.ConflictColumns(maintenancewindow.FieldSite, maintenancewindow.FieldKey), sql.ResolveWithNewValues(), onlyAPI(maintenancewindow.FieldSource)).Exec(ctx), "maintenance window", ref)
 	}
 	if err != nil {
 		return nil, err
@@ -72,20 +79,21 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 }
 
 func (s *Service) DeleteMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.DeleteMaintenanceWindowRequest]) (*connect.Response[adminv1.DeleteMaintenanceWindowResponse], error) {
-	key := req.Msg.Key
+	on, key := req.Msg.Site, req.Msg.Key
+	ref := config.Ref(on, key)
 	if req.Msg.Propose {
-		if pr, ok, err := s.proposeDelete(ctx, config.KindMaintenance, key); err != nil || ok {
+		if pr, ok, err := s.proposeDelete(ctx, config.KindMaintenance, ref); err != nil || ok {
 			return connect.NewResponse(&adminv1.DeleteMaintenanceWindowResponse{ProposedIn: pr}), err
 		}
 	}
 	n, err := s.DB.Ent.MaintenanceWindow.Delete().
-		Where(maintenancewindow.Key(key), maintenancewindow.SourceEQ(maintenancewindow.SourceAPI)).
+		Where(maintenancewindow.Site(on), maintenancewindow.Key(key), maintenancewindow.SourceEQ(maintenancewindow.SourceAPI)).
 		Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
 	if n == 0 {
-		if err := s.checkNotConfig(ctx, s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(key)).Exist, "maintenance window", key); err != nil {
+		if err := s.checkNotConfig(ctx, s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Site(on), maintenancewindow.Key(key)).Exist, "maintenance window", ref); err != nil {
 			return nil, err
 		}
 	}
@@ -114,7 +122,8 @@ func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request
 }
 
 func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request[adminv1.GetMaintenanceWindowRequest]) (*connect.Response[adminv1.GetMaintenanceWindowResponse], error) {
-	r, err := s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(req.Msg.Key)).Only(ctx)
+	ref := config.Ref(req.Msg.Site, req.Msg.Key)
+	r, err := s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Site(req.Msg.Site), maintenancewindow.Key(req.Msg.Key)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
@@ -122,16 +131,16 @@ func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request
 	if r != nil {
 		origin = r.Origin
 	}
-	has := func(d *gitops.Doc) bool { return d.MaintenanceWindow(req.Msg.Key) != nil }
+	has := func(d *gitops.Doc) bool { return d.MaintenanceWindow(ref) != nil }
 	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
-		if def := doc.MaintenanceWindow(req.Msg.Key); def != nil {
+		if def := doc.MaintenanceWindow(ref); def != nil {
 			return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
 				Window: maintenanceToProto(*def), Source: source("config"), Repo: repo.Config().Repo, ProposedIn: pr,
 			}), nil
 		}
 	}
 	if r == nil {
-		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no maintenance window %q", req.Msg.Key))
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no maintenance window %q", ref))
 	}
 	var m config.Maintenance
 	if err := json.Unmarshal(r.Spec, &m); err != nil {
@@ -182,7 +191,7 @@ func maintenanceToProto(m config.Maintenance) *adminv1.MaintenanceWindow {
 		Title:        m.Title,
 		Description:  m.Description,
 		Site:         m.Site,
-		EndpointKeys: m.Endpoints,
+		EndpointKeys: relative(m.Site, m.Endpoints),
 	}
 	if len(m.Every) > 0 {
 		days := m.Every

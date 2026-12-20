@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/dashboards.proto.
  */
 export const file_seer_admin_v1_dashboards: GenFile = /*@__PURE__*/
-  fileDesc("Ch5zZWVyL2FkbWluL3YxL2Rhc2hib2FyZHMucHJvdG8SDXNlZXIuYWRtaW4udjEiOAoQRGFzaGJvYXJkU2VjdGlvbhINCgV0aXRsZRgBIAEoCRIVCg1lbmRwb2ludF9rZXlzGAIgAygJIqACCglEYXNoYm9hcmQSCwoDa2V5GAEgASgJEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEi4KCnZpc2liaWxpdHkYBCABKA4yGi5zZWVyLmNvbW1vbi52MS5WaXNpYmlsaXR5EjEKCHNlY3Rpb25zGAUgAygLMh8uc2Vlci5hZG1pbi52MS5EYXNoYm9hcmRTZWN0aW9uEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEjMKDWRlZmF1bHRfcmFuZ2UYByABKA4yHC5zZWVyLmNvbW1vbi52MS5IaXN0b3J5UmFuZ2USEgoKY3VzdG9tX2NzcxgIIAEoCRIMCgRzaXRlGAkgASgJEhAKCHVubGlzdGVkGAogASgIImgKE1B1dERhc2hib2FyZFJlcXVlc3QSKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJ0ChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiNgoWRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCCJKChdEZWxldGVEYXNoYm9hcmRSZXNwb25zZRIvCgtwcm9wb3NlZF9pbhgBIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiFwoVTGlzdERhc2hib2FyZHNSZXF1ZXN0IkEKFkxpc3REYXNoYm9hcmRzUmVzcG9uc2USJwoKZGFzaGJvYXJkcxgBIAMoCzITLnNlZXIuYWRtaW4udjEuSXRlbSIiChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCSK7AQoUR2V0RGFzaGJvYXJkUmVzcG9uc2USKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSJQoGc291cmNlGAIgASgOMhUuc2Vlci5hZG1pbi52MS5Tb3VyY2USEAoIaW1wbGljaXQYAyABKAgSDAoEcmVwbxgEIAEoCRIvCgtwcm9wb3NlZF9pbhgFIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3RiBnByb3RvMw", [file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
+  fileDesc("Ch5zZWVyL2FkbWluL3YxL2Rhc2hib2FyZHMucHJvdG8SDXNlZXIuYWRtaW4udjEiOAoQRGFzaGJvYXJkU2VjdGlvbhINCgV0aXRsZRgBIAEoCRIVCg1lbmRwb2ludF9rZXlzGAIgAygJIqACCglEYXNoYm9hcmQSCwoDa2V5GAEgASgJEg0KBXRpdGxlGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEi4KCnZpc2liaWxpdHkYBCABKA4yGi5zZWVyLmNvbW1vbi52MS5WaXNpYmlsaXR5EjEKCHNlY3Rpb25zGAUgAygLMh8uc2Vlci5hZG1pbi52MS5EYXNoYm9hcmRTZWN0aW9uEhYKDmFsbG93ZWRfZ3JvdXBzGAYgAygJEjMKDWRlZmF1bHRfcmFuZ2UYByABKA4yHC5zZWVyLmNvbW1vbi52MS5IaXN0b3J5UmFuZ2USEgoKY3VzdG9tX2NzcxgIIAEoCRIMCgRzaXRlGAkgASgJEhAKCHVubGlzdGVkGAogASgIImgKE1B1dERhc2hib2FyZFJlcXVlc3QSKwoJZGFzaGJvYXJkGAEgASgLMhguc2Vlci5hZG1pbi52MS5EYXNoYm9hcmQSEwoLY3JlYXRlX29ubHkYAiABKAgSDwoHcHJvcG9zZRgDIAEoCCJ0ChRQdXREYXNoYm9hcmRSZXNwb25zZRIrCglkYXNoYm9hcmQYASABKAsyGC5zZWVyLmFkbWluLnYxLkRhc2hib2FyZBIvCgtwcm9wb3NlZF9pbhgCIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QiRAoWRGVsZXRlRGFzaGJvYXJkUmVxdWVzdBILCgNrZXkYASABKAkSDwoHcHJvcG9zZRgCIAEoCBIMCgRzaXRlGAMgASgJIkoKF0RlbGV0ZURhc2hib2FyZFJlc3BvbnNlEi8KC3Byb3Bvc2VkX2luGAEgASgLMhouc2Vlci5hZG1pbi52MS5QdWxsUmVxdWVzdCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiQQoWTGlzdERhc2hib2FyZHNSZXNwb25zZRInCgpkYXNoYm9hcmRzGAEgAygLMhMuc2Vlci5hZG1pbi52MS5JdGVtIjAKE0dldERhc2hib2FyZFJlcXVlc3QSCwoDa2V5GAEgASgJEgwKBHNpdGUYAiABKAkiuwEKFEdldERhc2hib2FyZFJlc3BvbnNlEisKCWRhc2hib2FyZBgBIAEoCzIYLnNlZXIuYWRtaW4udjEuRGFzaGJvYXJkEiUKBnNvdXJjZRgCIAEoDjIVLnNlZXIuYWRtaW4udjEuU291cmNlEhAKCGltcGxpY2l0GAMgASgIEgwKBHJlcG8YBCABKAkSLwoLcHJvcG9zZWRfaW4YBSABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0YgZwcm90bzM", [file_seer_admin_v1_gitops, file_seer_admin_v1_items, file_seer_common_v1_common]);
 
 /**
  * A titled part of a dashboard.
@@ -338,6 +338,14 @@ export type DeleteDashboardRequest = Message<"seer.admin.v1.DeleteDashboardReque
    * @generated from field: bool propose = 2;
    */
   propose: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 3;
+   */
+  site: string;
 };
 
 /**
@@ -356,6 +364,14 @@ export type DeleteDashboardRequestJson = {
    * @generated from field: bool propose = 2;
    */
   propose?: boolean;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 3;
+   */
+  site?: string;
 };
 
 /**
@@ -450,6 +466,14 @@ export type GetDashboardRequest = Message<"seer.admin.v1.GetDashboardRequest"> &
    * @generated from field: string key = 1;
    */
   key: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site: string;
 };
 
 /**
@@ -460,6 +484,14 @@ export type GetDashboardRequestJson = {
    * @generated from field: string key = 1;
    */
   key?: string;
+
+  /**
+   * The site the item belongs to, empty at the top level. Keys are unique
+   * within a site.
+   *
+   * @generated from field: string site = 2;
+   */
+  site?: string;
 };
 
 /**

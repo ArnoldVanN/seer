@@ -78,6 +78,7 @@ type SiteFieldProps<T extends FieldValues> = {
   hint?: string
   sites: string[]
   create?: (p: CreateDialogProps) => React.ReactNode
+  disabled?: boolean
 }
 
 // A key the list field can add, such as a dashboard or an endpoint.
@@ -385,7 +386,7 @@ const TOP_LEVEL = "_top"
 // is hidden and the value stays on the top level. With create, the select
 // ends with an item that opens the create dialog, and the created site is
 // selected.
-function SiteField({ name, label, hint, sites: given, create }: SiteFieldProps<FieldValues>) {
+function SiteField({ name, label, hint, sites: given, create, disabled }: SiteFieldProps<FieldValues>) {
   const { control } = useFormContext()
   const id = useId()
   const [creating, setCreating] = useState(false)
@@ -409,6 +410,7 @@ function SiteField({ name, label, hint, sites: given, create }: SiteFieldProps<F
               <span className="font-normal text-muted-foreground">(optional)</span>
             </FieldLabel>
             <Select
+              disabled={disabled}
               value={value || TOP_LEVEL}
               onValueChange={(v) => (v === CREATE ? setCreating(true) : field.onChange(v === TOP_LEVEL ? "" : v))}
             >

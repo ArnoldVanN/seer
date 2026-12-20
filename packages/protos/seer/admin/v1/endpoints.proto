@@ -123,6 +123,9 @@ message DeleteEndpointRequest {
   // Commits the change to the GitOps pull request instead of the database.
   // FAILED_PRECONDITION when the config has no gitops section.
   bool propose = 3;
+  // The site the item belongs to, empty at the top level. Keys are unique
+  // within a site.
+  string site = 4;
 }
 
 message DeleteEndpointResponse {
@@ -138,6 +141,9 @@ message ListEndpointsResponse {
 
 message GetEndpointRequest {
   string key = 1;
+  // The site the item belongs to, empty at the top level. Keys are unique
+  // within a site.
+  string site = 2;
 }
 
 message GetEndpointResponse {

@@ -37,16 +37,24 @@ file or to the API:
 - The API never changes rows from the config file. Writing to one of their
   keys fails with `FAILED_PRECONDITION`.
 
-Both can run side by side. Prefix the keys your service creates, for example
-`acme-<customer>-<fleet>`, so they never clash with the config's. If they do,
-the API's row stays and config sync logs a warning.
+Both can run side by side. Keys are unique within a
+[site](/docs/configuration/sites#keys-and-refs), so the items of a site your
+service creates can't clash with another site's. A site's item can't use the
+key of a top-level item of its kind, and a top-level item can't use a key a
+site's item has. Both fail with `INVALID_ARGUMENT`. If the config file later
+adds a clashing key, the API's row stays and config sync logs a warning.
+
+Items name other items by ref: a key for the site's own items and top-level
+ones, or `site/key` for another site's. An item of a site from the API can
+only name its own site's items and top-level ones. Refs are stored resolved,
+and the calls return refs to the item's own site's items as bare keys.
 
 ## Calls
 
 | Call | |
 |---|---|
 | `PutSite`, `PutDashboard`, `PutEndpoint`, `PutAlertTarget`, `PutMaintenanceWindow`, `PutCheckTemplate` | Create or replace. Idempotent, so a reconcile loop can send the same definition every pass. With `create_only`, a taken key fails with `ALREADY_EXISTS` instead of replacing the row. |
-| `DeleteSite`, `DeleteDashboard`, `DeleteAlertTarget`, `DeleteMaintenanceWindow`, `DeleteCheckTemplate` | Remove. A missing key is not an error. |
+| `DeleteSite`, `DeleteDashboard`, `DeleteAlertTarget`, `DeleteMaintenanceWindow`, `DeleteCheckTemplate` | Remove. A missing key is not an error. Deletes and gets of dashboards, endpoints, alert targets and maintenance windows take the item's `site` with its `key`, empty at the top level. |
 | `DeleteEndpoint` | Disables the endpoint and keeps its history. A later put restores it. `purge: true` deletes it with its history. |
 | `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows` | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type and site. |
 | `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow` | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. A push endpoint's token is resolved from its [secret](/docs/configuration/secrets), and a config file push endpoint omits a token written in plain text. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. `${secret:NAME}` references are returned as they are. |
@@ -106,19 +114,19 @@ with `FAILED_PRECONDITION`.
 
 `PutEndpoint` without a `url` creates a [push endpoint](/docs/push). Leave
 `token` empty and Seer generates one and returns it in the response. Later
-puts without a token keep it. Store it and send pings to `/push/<key>` on the
-public port.
+puts without a token keep it. Store it and send pings to `/push/<site>/<key>`
+on the public port, or `/push/<key>` for a top-level endpoint.
 
 ```go
 resp, err := admin.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{
 	Endpoint: &adminv1.Endpoint{
-		Key:      "acme-42-eu",
+		Key:      "eu",
 		Name:     "EU servers",
 		Site:     "acme-42",
 		Interval: durationpb.New(time.Minute),
 	},
 }))
-token := resp.Msg.Endpoint.Token
+token := resp.Msg.Endpoint.Token // pinged at /push/acme-42/eu
 ```
 
 A dashboard shows the endpoint once one of its sections lists it:
@@ -126,10 +134,10 @@ A dashboard shows the endpoint once one of its sections lists it:
 ```go
 admin.PutDashboard(ctx, connect.NewRequest(&adminv1.PutDashboardRequest{
 	Dashboard: &adminv1.Dashboard{
-		Key:  "acme-42",
+		Key:  "main",
 		Site: "acme-42",
 		Sections: []*adminv1.DashboardSection{
-			{Title: "Servers", EndpointKeys: []string{"acme-42-eu", "acme-42-us"}},
+			{Title: "Servers", EndpointKeys: []string{"eu", "us"}},
 		},
 	},
 }))
@@ -149,13 +157,13 @@ Create the target, then name it in an endpoint's alert:
 ```go
 admin.PutAlertTarget(ctx, connect.NewRequest(&adminv1.PutAlertTargetRequest{
 	Target: &adminv1.AlertTarget{
-		Key:  "acme-42-slack",
+		Key:  "slack",
 		Site: "acme-42",
 		Kind: &adminv1.AlertTarget_Slack{Slack: &adminv1.ChatTarget{WebhookUrl: slackURL}},
 	},
 }))
 // In PutEndpoint:
-Alerts: []*adminv1.Alert{{Target: "acme-42-slack", FailureThreshold: 2}},
+Alerts: []*adminv1.Alert{{Target: "slack", FailureThreshold: 2}},
 ```
 
 A target must exist when an endpoint naming it is put, and be global or
@@ -175,9 +183,10 @@ or delete it when the incident is over:
 ```go
 admin.PutMaintenanceWindow(ctx, connect.NewRequest(&adminv1.PutMaintenanceWindowRequest{
 	Window: &adminv1.MaintenanceWindow{
-		Key:          "acme-platform-outage",
+		Key:          "outage",
+		Site:         "acme-42",
 		Title:        "Platform maintenance",
-		EndpointKeys: []string{"acme-42-eu", "acme-42-us"},
+		EndpointKeys: []string{"eu", "us"},
 		Schedule: &adminv1.MaintenanceWindow_Once{Once: &adminv1.OnceSchedule{
 			Start: timestamppb.Now(),
 		}},

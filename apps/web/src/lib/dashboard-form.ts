@@ -6,6 +6,7 @@ import { z } from "zod"
 import { fromRange, toRange } from "./convert"
 import { keyField, lines, siteField } from "./form-fields"
 import { RANGES, type Range } from "./types"
+import { canonicalRefs } from "./refs"
 
 // The config editor's dashboard form, as plain strings and booleans like the
 // endpoint form. Text list fields are one entry per line.
@@ -57,14 +58,15 @@ export const emptyDashboard: DashboardFields = {
   unlisted: false,
 }
 
-export function dashboardToFields(d: Dashboard): DashboardFields {
+// endpoints holds every endpoint's canonical ref.
+export function dashboardToFields(d: Dashboard, endpoints: Set<string>): DashboardFields {
   return {
     key: d.key,
     title: d.title,
     description: d.description,
     site: d.site,
     visibility: d.visibility === Visibility.PRIVATE ? "private" : "public",
-    sections: d.sections.map((s) => ({ title: s.title, endpoints: s.endpointKeys })),
+    sections: d.sections.map((s) => ({ title: s.title, endpoints: canonicalRefs(d.site, s.endpointKeys, endpoints) })),
     allowedGroups: d.allowedGroups.join("\n"),
     defaultRange: fromRange(d.defaultRange),
     customCss: d.customCss,

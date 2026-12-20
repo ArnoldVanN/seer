@@ -3,6 +3,7 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
+import { refOf } from "@/lib/refs"
 import {
   afterEditHref,
   configBase,
@@ -48,7 +49,7 @@ export async function saveEndpoint(
   }
   if (opts.inline) return {}
   invalidateAfterEdit()
-  redirect(afterEditHref(configBase(), "saved", parsed.data.key, proposedIn))
+  redirect(afterEditHref(configBase(), "saved", refOf(parsed.data.site, parsed.data.key), proposedIn))
 }
 
 export type DeleteState = { error?: string }
@@ -56,6 +57,7 @@ export type DeleteState = { error?: string }
 // Without purge the endpoint is disabled and keeps its history, and saving
 // it again restores it.
 export async function deleteEndpoint(_: DeleteState, form: FormData): Promise<DeleteState> {
+  const site = String(form.get("site") ?? "")
   const key = String(form.get("key"))
   const purge = form.get("purge") === "on"
   const propose = form.get("propose") === "true"
@@ -63,10 +65,10 @@ export async function deleteEndpoint(_: DeleteState, form: FormData): Promise<De
   if (!viewer) return { error: NO_EDIT_ACCESS }
   let proposedIn
   try {
-    proposedIn = (await adminClient(viewer).deleteEndpoint({ key, purge, propose })).proposedIn
+    proposedIn = (await adminClient(viewer).deleteEndpoint({ site, key, purge, propose })).proposedIn
   } catch (err) {
     return { error: editorError(err) }
   }
   invalidateAfterEdit()
-  redirect(afterEditHref(configBase(), purge ? "deleted" : "disabled", key, proposedIn))
+  redirect(afterEditHref(configBase(), purge ? "deleted" : "disabled", refOf(site, key), proposedIn))
 }
