@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ArnoldVanN/seer/compare/v0.2.0...v0.3.0) - 2026-12-20
+
+### ⚠ Breaking Changes
+
+- site-scoped keys ([#61](https://github.com/ArnoldVanN/seer/pull/61)) ([038abb4](https://github.com/ArnoldVanN/seer/commit/038abb4aa114756a6c3bc7d0d42b35eab9e460d1))
+  > a site's push endpoint is pinged at /push/<site>/<key>. Admin API gets and deletes of dashboards, endpoints, alert targets and maintenance windows take the item's site with its key.
+- alert targets replace alerting providers ([#56](https://github.com/ArnoldVanN/seer/pull/56)) ([808f87a](https://github.com/ArnoldVanN/seer/commit/808f87a570422b52f028ac58218071b7aecf50e9))
+  > alerting is replaced by alertTargets and smtp, and an alert's type is replaced by target. The admin proto renumbers the Alert and AlertTarget fields. Webhook payloads no longer include alertType.
+
+### Features
+
+- incidents and announcements ([#62](https://github.com/ArnoldVanN/seer/pull/62)) ([a748825](https://github.com/ArnoldVanN/seer/commit/a748825c27c2a0196799af3a2ce04c0b1ac46bd3))
+- site repositories for GitOps ([#60](https://github.com/ArnoldVanN/seer/pull/60)) ([479f610](https://github.com/ArnoldVanN/seer/commit/479f6103f5dd06ca795afe6060fbbe63b341a6ae))
+- restricted network mode against SSRF ([#59](https://github.com/ArnoldVanN/seer/pull/59)) ([24f6070](https://github.com/ArnoldVanN/seer/commit/24f6070263ba6eb3f2bd2f4273d7f80fce24708b))
+- GitOps sync and encrypted secrets for the config editor ([#58](https://github.com/ArnoldVanN/seer/pull/58)) ([04decc1](https://github.com/ArnoldVanN/seer/commit/04decc120a70d9e9f609cc043d92a3ec454c59d1))
+
 ## [v0.2.0](https://github.com/ArnoldVanN/seer/compare/v0.1.10...v0.2.0) - 2026-12-18
 
 ### ⚠ Breaking Changes
