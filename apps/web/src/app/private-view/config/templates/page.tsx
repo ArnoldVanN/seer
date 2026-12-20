@@ -59,7 +59,7 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
           <TableBody>
             {templates.map((t) => (
               <TableRow key={t.key}>
-                <TableCell>
+                <TableCell className="min-w-48 whitespace-normal wrap-anywhere">
                   <Link href={templateHref(base, t.key)} className="font-medium hover:underline">
                     {t.name || t.key}
                   </Link>

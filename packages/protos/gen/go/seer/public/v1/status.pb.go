@@ -25,12 +25,14 @@ var File_seer_public_v1_status_proto protoreflect.FileDescriptor
 
 const file_seer_public_v1_status_proto_rawDesc = "" +
 	"\n" +
-	"\x1bseer/public/v1/status.proto\x12\x0eseer.public.v1\x1a\x1bseer/common/v1/common.proto2\xfc\x03\n" +
+	"\x1bseer/public/v1/status.proto\x12\x0eseer.public.v1\x1a\x1bseer/common/v1/common.proto2\xbc\x05\n" +
 	"\rStatusService\x12a\n" +
 	"\rGetSiteConfig\x12$.seer.common.v1.GetSiteConfigRequest\x1a%.seer.common.v1.GetSiteConfigResponse\"\x03\x90\x02\x01\x12d\n" +
 	"\x0eListDashboards\x12%.seer.common.v1.ListDashboardsRequest\x1a&.seer.common.v1.ListDashboardsResponse\"\x03\x90\x02\x01\x12^\n" +
 	"\fGetDashboard\x12#.seer.common.v1.GetDashboardRequest\x1a$.seer.common.v1.GetDashboardResponse\"\x03\x90\x02\x01\x12p\n" +
-	"\x12GetEndpointHistory\x12).seer.common.v1.GetEndpointHistoryRequest\x1a*.seer.common.v1.GetEndpointHistoryResponse\"\x03\x90\x02\x01\x12P\n" +
+	"\x12GetEndpointHistory\x12).seer.common.v1.GetEndpointHistoryRequest\x1a*.seer.common.v1.GetEndpointHistoryResponse\"\x03\x90\x02\x01\x12a\n" +
+	"\rListIncidents\x12$.seer.common.v1.ListIncidentsRequest\x1a%.seer.common.v1.ListIncidentsResponse\"\x03\x90\x02\x01\x12[\n" +
+	"\vGetIncident\x12\".seer.common.v1.GetIncidentRequest\x1a#.seer.common.v1.GetIncidentResponse\"\x03\x90\x02\x01\x12P\n" +
 	"\vWatchStatus\x12\".seer.common.v1.WatchStatusRequest\x1a\x1b.seer.common.v1.StatusEvent0\x01B\xc8\x01\n" +
 	"\x12com.seer.public.v1B\vStatusProtoP\x01ZIgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1;publicv1\xa2\x02\x03SPX\xaa\x02\x0eSeer.Public.V1\xca\x02\x0fSeer\\Public_\\V1\xe2\x02\x1bSeer\\Public_\\V1\\GPBMetadata\xea\x02\x10Seer::Public::V1b\x06proto3"
 
@@ -39,29 +41,37 @@ var file_seer_public_v1_status_proto_goTypes = []any{
 	(*v1.ListDashboardsRequest)(nil),      // 1: seer.common.v1.ListDashboardsRequest
 	(*v1.GetDashboardRequest)(nil),        // 2: seer.common.v1.GetDashboardRequest
 	(*v1.GetEndpointHistoryRequest)(nil),  // 3: seer.common.v1.GetEndpointHistoryRequest
-	(*v1.WatchStatusRequest)(nil),         // 4: seer.common.v1.WatchStatusRequest
-	(*v1.GetSiteConfigResponse)(nil),      // 5: seer.common.v1.GetSiteConfigResponse
-	(*v1.ListDashboardsResponse)(nil),     // 6: seer.common.v1.ListDashboardsResponse
-	(*v1.GetDashboardResponse)(nil),       // 7: seer.common.v1.GetDashboardResponse
-	(*v1.GetEndpointHistoryResponse)(nil), // 8: seer.common.v1.GetEndpointHistoryResponse
-	(*v1.StatusEvent)(nil),                // 9: seer.common.v1.StatusEvent
+	(*v1.ListIncidentsRequest)(nil),       // 4: seer.common.v1.ListIncidentsRequest
+	(*v1.GetIncidentRequest)(nil),         // 5: seer.common.v1.GetIncidentRequest
+	(*v1.WatchStatusRequest)(nil),         // 6: seer.common.v1.WatchStatusRequest
+	(*v1.GetSiteConfigResponse)(nil),      // 7: seer.common.v1.GetSiteConfigResponse
+	(*v1.ListDashboardsResponse)(nil),     // 8: seer.common.v1.ListDashboardsResponse
+	(*v1.GetDashboardResponse)(nil),       // 9: seer.common.v1.GetDashboardResponse
+	(*v1.GetEndpointHistoryResponse)(nil), // 10: seer.common.v1.GetEndpointHistoryResponse
+	(*v1.ListIncidentsResponse)(nil),      // 11: seer.common.v1.ListIncidentsResponse
+	(*v1.GetIncidentResponse)(nil),        // 12: seer.common.v1.GetIncidentResponse
+	(*v1.StatusEvent)(nil),                // 13: seer.common.v1.StatusEvent
 }
 var file_seer_public_v1_status_proto_depIdxs = []int32{
-	0, // 0: seer.public.v1.StatusService.GetSiteConfig:input_type -> seer.common.v1.GetSiteConfigRequest
-	1, // 1: seer.public.v1.StatusService.ListDashboards:input_type -> seer.common.v1.ListDashboardsRequest
-	2, // 2: seer.public.v1.StatusService.GetDashboard:input_type -> seer.common.v1.GetDashboardRequest
-	3, // 3: seer.public.v1.StatusService.GetEndpointHistory:input_type -> seer.common.v1.GetEndpointHistoryRequest
-	4, // 4: seer.public.v1.StatusService.WatchStatus:input_type -> seer.common.v1.WatchStatusRequest
-	5, // 5: seer.public.v1.StatusService.GetSiteConfig:output_type -> seer.common.v1.GetSiteConfigResponse
-	6, // 6: seer.public.v1.StatusService.ListDashboards:output_type -> seer.common.v1.ListDashboardsResponse
-	7, // 7: seer.public.v1.StatusService.GetDashboard:output_type -> seer.common.v1.GetDashboardResponse
-	8, // 8: seer.public.v1.StatusService.GetEndpointHistory:output_type -> seer.common.v1.GetEndpointHistoryResponse
-	9, // 9: seer.public.v1.StatusService.WatchStatus:output_type -> seer.common.v1.StatusEvent
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: seer.public.v1.StatusService.GetSiteConfig:input_type -> seer.common.v1.GetSiteConfigRequest
+	1,  // 1: seer.public.v1.StatusService.ListDashboards:input_type -> seer.common.v1.ListDashboardsRequest
+	2,  // 2: seer.public.v1.StatusService.GetDashboard:input_type -> seer.common.v1.GetDashboardRequest
+	3,  // 3: seer.public.v1.StatusService.GetEndpointHistory:input_type -> seer.common.v1.GetEndpointHistoryRequest
+	4,  // 4: seer.public.v1.StatusService.ListIncidents:input_type -> seer.common.v1.ListIncidentsRequest
+	5,  // 5: seer.public.v1.StatusService.GetIncident:input_type -> seer.common.v1.GetIncidentRequest
+	6,  // 6: seer.public.v1.StatusService.WatchStatus:input_type -> seer.common.v1.WatchStatusRequest
+	7,  // 7: seer.public.v1.StatusService.GetSiteConfig:output_type -> seer.common.v1.GetSiteConfigResponse
+	8,  // 8: seer.public.v1.StatusService.ListDashboards:output_type -> seer.common.v1.ListDashboardsResponse
+	9,  // 9: seer.public.v1.StatusService.GetDashboard:output_type -> seer.common.v1.GetDashboardResponse
+	10, // 10: seer.public.v1.StatusService.GetEndpointHistory:output_type -> seer.common.v1.GetEndpointHistoryResponse
+	11, // 11: seer.public.v1.StatusService.ListIncidents:output_type -> seer.common.v1.ListIncidentsResponse
+	12, // 12: seer.public.v1.StatusService.GetIncident:output_type -> seer.common.v1.GetIncidentResponse
+	13, // 13: seer.public.v1.StatusService.WatchStatus:output_type -> seer.common.v1.StatusEvent
+	7,  // [7:14] is the sub-list for method output_type
+	0,  // [0:7] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_seer_public_v1_status_proto_init() }

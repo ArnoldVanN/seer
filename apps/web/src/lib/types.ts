@@ -42,6 +42,33 @@ export type DashboardView = {
   // The dashboard's own CSS from config, if any.
   customCss: string
   maintenance: MaintenanceView[]
+  incidents: IncidentView[]
+}
+
+export const INCIDENT_STATUSES = ["investigating", "identified", "monitoring", "resolved"] as const
+export type IncidentStatus = (typeof INCIDENT_STATUSES)[number]
+
+export type StatusUpdateView = {
+  id: string
+  // Null on an announcement's updates, except the one that ends it.
+  status: IncidentStatus | null
+  message: string
+  postedAt: string
+}
+
+// An incident or announcement, as a status page shows it.
+export type IncidentView = {
+  id: string
+  kind: "incident" | "announcement"
+  title: string
+  status: IncidentStatus | null
+  startedAt: string
+  resolvedAt: string | null
+  endsAt: string | null
+  // The affected endpoints the viewer can see.
+  endpoints: { key: string; name: string; enabled: boolean }[]
+  // Newest first.
+  updates: StatusUpdateView[]
 }
 
 // One occurrence of a maintenance window, in progress or upcoming.

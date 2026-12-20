@@ -254,6 +254,114 @@ func (HistoryRange) EnumDescriptor() ([]byte, []int) {
 	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{3}
 }
 
+type IncidentKind int32
+
+const (
+	IncidentKind_INCIDENT_KIND_UNSPECIFIED IncidentKind = 0
+	// Something is wrong. Its updates move it through the statuses below.
+	IncidentKind_INCIDENT_KIND_INCIDENT IncidentKind = 1
+	// A notice for the site's visitors, e.g. about a change. Its updates
+	// have no status, except RESOLVED on the update that ends it.
+	IncidentKind_INCIDENT_KIND_ANNOUNCEMENT IncidentKind = 2
+)
+
+// Enum value maps for IncidentKind.
+var (
+	IncidentKind_name = map[int32]string{
+		0: "INCIDENT_KIND_UNSPECIFIED",
+		1: "INCIDENT_KIND_INCIDENT",
+		2: "INCIDENT_KIND_ANNOUNCEMENT",
+	}
+	IncidentKind_value = map[string]int32{
+		"INCIDENT_KIND_UNSPECIFIED":  0,
+		"INCIDENT_KIND_INCIDENT":     1,
+		"INCIDENT_KIND_ANNOUNCEMENT": 2,
+	}
+)
+
+func (x IncidentKind) Enum() *IncidentKind {
+	p := new(IncidentKind)
+	*p = x
+	return p
+}
+
+func (x IncidentKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (IncidentKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_seer_common_v1_common_proto_enumTypes[4].Descriptor()
+}
+
+func (IncidentKind) Type() protoreflect.EnumType {
+	return &file_seer_common_v1_common_proto_enumTypes[4]
+}
+
+func (x IncidentKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use IncidentKind.Descriptor instead.
+func (IncidentKind) EnumDescriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{4}
+}
+
+type IncidentStatus int32
+
+const (
+	IncidentStatus_INCIDENT_STATUS_UNSPECIFIED   IncidentStatus = 0
+	IncidentStatus_INCIDENT_STATUS_INVESTIGATING IncidentStatus = 1
+	IncidentStatus_INCIDENT_STATUS_IDENTIFIED    IncidentStatus = 2
+	IncidentStatus_INCIDENT_STATUS_MONITORING    IncidentStatus = 3
+	// Resolves an incident, or ends an announcement.
+	IncidentStatus_INCIDENT_STATUS_RESOLVED IncidentStatus = 4
+)
+
+// Enum value maps for IncidentStatus.
+var (
+	IncidentStatus_name = map[int32]string{
+		0: "INCIDENT_STATUS_UNSPECIFIED",
+		1: "INCIDENT_STATUS_INVESTIGATING",
+		2: "INCIDENT_STATUS_IDENTIFIED",
+		3: "INCIDENT_STATUS_MONITORING",
+		4: "INCIDENT_STATUS_RESOLVED",
+	}
+	IncidentStatus_value = map[string]int32{
+		"INCIDENT_STATUS_UNSPECIFIED":   0,
+		"INCIDENT_STATUS_INVESTIGATING": 1,
+		"INCIDENT_STATUS_IDENTIFIED":    2,
+		"INCIDENT_STATUS_MONITORING":    3,
+		"INCIDENT_STATUS_RESOLVED":      4,
+	}
+)
+
+func (x IncidentStatus) Enum() *IncidentStatus {
+	p := new(IncidentStatus)
+	*p = x
+	return p
+}
+
+func (x IncidentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (IncidentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_seer_common_v1_common_proto_enumTypes[5].Descriptor()
+}
+
+func (IncidentStatus) Type() protoreflect.EnumType {
+	return &file_seer_common_v1_common_proto_enumTypes[5]
+}
+
+func (x IncidentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use IncidentStatus.Descriptor instead.
+func (IncidentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{5}
+}
+
 type HistoryBucket struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Start     *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"`
@@ -641,7 +749,10 @@ type Dashboard struct {
 	HistoryRange HistoryRange `protobuf:"varint,7,opt,name=history_range,json=historyRange,proto3,enum=seer.common.v1.HistoryRange" json:"history_range,omitempty"`
 	// Maintenance in progress or starting within a week that covers any of
 	// the dashboard's endpoints, soonest first.
-	Maintenance   []*MaintenanceNotice `protobuf:"bytes,8,rep,name=maintenance,proto3" json:"maintenance,omitempty"`
+	Maintenance []*MaintenanceNotice `protobuf:"bytes,8,rep,name=maintenance,proto3" json:"maintenance,omitempty"`
+	// Open incidents and announcements of the site that affect any of the
+	// dashboard's endpoints or name no endpoints, newest first.
+	Incidents     []*Incident `protobuf:"bytes,9,rep,name=incidents,proto3" json:"incidents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -732,6 +843,263 @@ func (x *Dashboard) GetMaintenance() []*MaintenanceNotice {
 	return nil
 }
 
+func (x *Dashboard) GetIncidents() []*Incident {
+	if x != nil {
+		return x.Incidents
+	}
+	return nil
+}
+
+// One entry of an incident's timeline.
+type StatusUpdate struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// The incident's status from this update on.
+	Status        IncidentStatus         `protobuf:"varint,2,opt,name=status,proto3,enum=seer.common.v1.IncidentStatus" json:"status,omitempty"`
+	Message       string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
+	PostedAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=posted_at,json=postedAt,proto3" json:"posted_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StatusUpdate) Reset() {
+	*x = StatusUpdate{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StatusUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StatusUpdate) ProtoMessage() {}
+
+func (x *StatusUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StatusUpdate.ProtoReflect.Descriptor instead.
+func (*StatusUpdate) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *StatusUpdate) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *StatusUpdate) GetStatus() IncidentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return IncidentStatus_INCIDENT_STATUS_UNSPECIFIED
+}
+
+func (x *StatusUpdate) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *StatusUpdate) GetPostedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PostedAt
+	}
+	return nil
+}
+
+type AffectedEndpoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A ref, as in Endpoint.key.
+	Key  string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// False while the endpoint is disabled. Its page isn't served then.
+	Enabled       bool `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AffectedEndpoint) Reset() {
+	*x = AffectedEndpoint{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AffectedEndpoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AffectedEndpoint) ProtoMessage() {}
+
+func (x *AffectedEndpoint) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AffectedEndpoint.ProtoReflect.Descriptor instead.
+func (*AffectedEndpoint) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *AffectedEndpoint) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *AffectedEndpoint) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AffectedEndpoint) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+// An incident or announcement posted by hand on a site. Status pages show it
+// while it's open: from started_at until it's resolved, or for an
+// announcement, until ends_at.
+type Incident struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind  IncidentKind           `protobuf:"varint,2,opt,name=kind,proto3,enum=seer.common.v1.IncidentKind" json:"kind,omitempty"`
+	Title string                 `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
+	// The latest update's status.
+	Status    IncidentStatus         `protobuf:"varint,4,opt,name=status,proto3,enum=seer.common.v1.IncidentStatus" json:"status,omitempty"`
+	StartedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	// Set once it's resolved, or ended.
+	ResolvedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=resolved_at,json=resolvedAt,proto3" json:"resolved_at,omitempty"`
+	// Announcements only: when they stop being shown, unless an update ends
+	// them sooner.
+	EndsAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	// The affected endpoints the caller can see. An incident whose endpoints
+	// are all hidden from the caller isn't returned at all.
+	Endpoints []*AffectedEndpoint `protobuf:"bytes,8,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+	// Newest first.
+	Updates       []*StatusUpdate `protobuf:"bytes,9,rep,name=updates,proto3" json:"updates,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Incident) Reset() {
+	*x = Incident{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Incident) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Incident) ProtoMessage() {}
+
+func (x *Incident) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Incident.ProtoReflect.Descriptor instead.
+func (*Incident) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *Incident) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *Incident) GetKind() IncidentKind {
+	if x != nil {
+		return x.Kind
+	}
+	return IncidentKind_INCIDENT_KIND_UNSPECIFIED
+}
+
+func (x *Incident) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *Incident) GetStatus() IncidentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return IncidentStatus_INCIDENT_STATUS_UNSPECIFIED
+}
+
+func (x *Incident) GetStartedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartedAt
+	}
+	return nil
+}
+
+func (x *Incident) GetResolvedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ResolvedAt
+	}
+	return nil
+}
+
+func (x *Incident) GetEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndsAt
+	}
+	return nil
+}
+
+func (x *Incident) GetEndpoints() []*AffectedEndpoint {
+	if x != nil {
+		return x.Endpoints
+	}
+	return nil
+}
+
+func (x *Incident) GetUpdates() []*StatusUpdate {
+	if x != nil {
+		return x.Updates
+	}
+	return nil
+}
+
 // One occurrence of a maintenance window.
 type MaintenanceNotice struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -749,7 +1117,7 @@ type MaintenanceNotice struct {
 
 func (x *MaintenanceNotice) Reset() {
 	*x = MaintenanceNotice{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[6]
+	mi := &file_seer_common_v1_common_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -761,7 +1129,7 @@ func (x *MaintenanceNotice) String() string {
 func (*MaintenanceNotice) ProtoMessage() {}
 
 func (x *MaintenanceNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[6]
+	mi := &file_seer_common_v1_common_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -774,7 +1142,7 @@ func (x *MaintenanceNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MaintenanceNotice.ProtoReflect.Descriptor instead.
 func (*MaintenanceNotice) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{6}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *MaintenanceNotice) GetKey() string {
@@ -833,7 +1201,7 @@ type Result struct {
 
 func (x *Result) Reset() {
 	*x = Result{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[7]
+	mi := &file_seer_common_v1_common_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -845,7 +1213,7 @@ func (x *Result) String() string {
 func (*Result) ProtoMessage() {}
 
 func (x *Result) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[7]
+	mi := &file_seer_common_v1_common_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -858,7 +1226,7 @@ func (x *Result) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Result.ProtoReflect.Descriptor instead.
 func (*Result) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{7}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Result) GetCheckedAt() *timestamppb.Timestamp {
@@ -904,7 +1272,7 @@ type ListDashboardsRequest struct {
 
 func (x *ListDashboardsRequest) Reset() {
 	*x = ListDashboardsRequest{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[8]
+	mi := &file_seer_common_v1_common_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -916,7 +1284,7 @@ func (x *ListDashboardsRequest) String() string {
 func (*ListDashboardsRequest) ProtoMessage() {}
 
 func (x *ListDashboardsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[8]
+	mi := &file_seer_common_v1_common_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -929,7 +1297,7 @@ func (x *ListDashboardsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDashboardsRequest.ProtoReflect.Descriptor instead.
 func (*ListDashboardsRequest) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{8}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{11}
 }
 
 type ListDashboardsResponse struct {
@@ -941,7 +1309,7 @@ type ListDashboardsResponse struct {
 
 func (x *ListDashboardsResponse) Reset() {
 	*x = ListDashboardsResponse{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[9]
+	mi := &file_seer_common_v1_common_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +1321,7 @@ func (x *ListDashboardsResponse) String() string {
 func (*ListDashboardsResponse) ProtoMessage() {}
 
 func (x *ListDashboardsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[9]
+	mi := &file_seer_common_v1_common_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -966,7 +1334,7 @@ func (x *ListDashboardsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDashboardsResponse.ProtoReflect.Descriptor instead.
 func (*ListDashboardsResponse) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{9}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListDashboardsResponse) GetDashboards() []*DashboardSummary {
@@ -987,7 +1355,7 @@ type GetDashboardRequest struct {
 
 func (x *GetDashboardRequest) Reset() {
 	*x = GetDashboardRequest{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[10]
+	mi := &file_seer_common_v1_common_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -999,7 +1367,7 @@ func (x *GetDashboardRequest) String() string {
 func (*GetDashboardRequest) ProtoMessage() {}
 
 func (x *GetDashboardRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[10]
+	mi := &file_seer_common_v1_common_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1012,7 +1380,7 @@ func (x *GetDashboardRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDashboardRequest.ProtoReflect.Descriptor instead.
 func (*GetDashboardRequest) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{10}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetDashboardRequest) GetKey() string {
@@ -1038,7 +1406,7 @@ type GetDashboardResponse struct {
 
 func (x *GetDashboardResponse) Reset() {
 	*x = GetDashboardResponse{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[11]
+	mi := &file_seer_common_v1_common_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1050,7 +1418,7 @@ func (x *GetDashboardResponse) String() string {
 func (*GetDashboardResponse) ProtoMessage() {}
 
 func (x *GetDashboardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[11]
+	mi := &file_seer_common_v1_common_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1063,7 +1431,7 @@ func (x *GetDashboardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDashboardResponse.ProtoReflect.Descriptor instead.
 func (*GetDashboardResponse) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{11}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetDashboardResponse) GetDashboard() *Dashboard {
@@ -1084,7 +1452,7 @@ type GetEndpointHistoryRequest struct {
 
 func (x *GetEndpointHistoryRequest) Reset() {
 	*x = GetEndpointHistoryRequest{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[12]
+	mi := &file_seer_common_v1_common_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1096,7 +1464,7 @@ func (x *GetEndpointHistoryRequest) String() string {
 func (*GetEndpointHistoryRequest) ProtoMessage() {}
 
 func (x *GetEndpointHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[12]
+	mi := &file_seer_common_v1_common_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1109,7 +1477,7 @@ func (x *GetEndpointHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEndpointHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetEndpointHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{12}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetEndpointHistoryRequest) GetKey() string {
@@ -1132,14 +1500,16 @@ type GetEndpointHistoryResponse struct {
 	// Most recent raw results, newest first.
 	RecentResults []*Result `protobuf:"bytes,2,rep,name=recent_results,json=recentResults,proto3" json:"recent_results,omitempty"`
 	// Like Dashboard.maintenance, for this endpoint.
-	Maintenance   []*MaintenanceNotice `protobuf:"bytes,3,rep,name=maintenance,proto3" json:"maintenance,omitempty"`
+	Maintenance []*MaintenanceNotice `protobuf:"bytes,3,rep,name=maintenance,proto3" json:"maintenance,omitempty"`
+	// Open incidents that affect this endpoint, newest first.
+	Incidents     []*Incident `protobuf:"bytes,4,rep,name=incidents,proto3" json:"incidents,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetEndpointHistoryResponse) Reset() {
 	*x = GetEndpointHistoryResponse{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[13]
+	mi := &file_seer_common_v1_common_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1151,7 +1521,7 @@ func (x *GetEndpointHistoryResponse) String() string {
 func (*GetEndpointHistoryResponse) ProtoMessage() {}
 
 func (x *GetEndpointHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[13]
+	mi := &file_seer_common_v1_common_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1164,7 +1534,7 @@ func (x *GetEndpointHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetEndpointHistoryResponse.ProtoReflect.Descriptor instead.
 func (*GetEndpointHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{13}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetEndpointHistoryResponse) GetEndpoint() *Endpoint {
@@ -1188,6 +1558,209 @@ func (x *GetEndpointHistoryResponse) GetMaintenance() []*MaintenanceNotice {
 	return nil
 }
 
+func (x *GetEndpointHistoryResponse) GetIncidents() []*Incident {
+	if x != nil {
+		return x.Incidents
+	}
+	return nil
+}
+
+type ListIncidentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Up to 100. 0 means 20.
+	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// From the previous response, to read the next page.
+	PageToken     string `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListIncidentsRequest) Reset() {
+	*x = ListIncidentsRequest{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListIncidentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListIncidentsRequest) ProtoMessage() {}
+
+func (x *ListIncidentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListIncidentsRequest.ProtoReflect.Descriptor instead.
+func (*ListIncidentsRequest) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ListIncidentsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListIncidentsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListIncidentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The site's incidents and announcements that have started, newest first.
+	Incidents []*Incident `protobuf:"bytes,1,rep,name=incidents,proto3" json:"incidents,omitempty"`
+	// Empty on the last page.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListIncidentsResponse) Reset() {
+	*x = ListIncidentsResponse{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListIncidentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListIncidentsResponse) ProtoMessage() {}
+
+func (x *ListIncidentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListIncidentsResponse.ProtoReflect.Descriptor instead.
+func (*ListIncidentsResponse) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ListIncidentsResponse) GetIncidents() []*Incident {
+	if x != nil {
+		return x.Incidents
+	}
+	return nil
+}
+
+func (x *ListIncidentsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type GetIncidentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetIncidentRequest) Reset() {
+	*x = GetIncidentRequest{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetIncidentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetIncidentRequest) ProtoMessage() {}
+
+func (x *GetIncidentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetIncidentRequest.ProtoReflect.Descriptor instead.
+func (*GetIncidentRequest) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetIncidentRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type GetIncidentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Incident      *Incident              `protobuf:"bytes,1,opt,name=incident,proto3" json:"incident,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetIncidentResponse) Reset() {
+	*x = GetIncidentResponse{}
+	mi := &file_seer_common_v1_common_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetIncidentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetIncidentResponse) ProtoMessage() {}
+
+func (x *GetIncidentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_common_v1_common_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetIncidentResponse.ProtoReflect.Descriptor instead.
+func (*GetIncidentResponse) Descriptor() ([]byte, []int) {
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetIncidentResponse) GetIncident() *Incident {
+	if x != nil {
+		return x.Incident
+	}
+	return nil
+}
+
 type WatchStatusRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A ref, as in Endpoint.key.
@@ -1198,7 +1771,7 @@ type WatchStatusRequest struct {
 
 func (x *WatchStatusRequest) Reset() {
 	*x = WatchStatusRequest{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[14]
+	mi := &file_seer_common_v1_common_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1210,7 +1783,7 @@ func (x *WatchStatusRequest) String() string {
 func (*WatchStatusRequest) ProtoMessage() {}
 
 func (x *WatchStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[14]
+	mi := &file_seer_common_v1_common_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1223,7 +1796,7 @@ func (x *WatchStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchStatusRequest.ProtoReflect.Descriptor instead.
 func (*WatchStatusRequest) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{14}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *WatchStatusRequest) GetDashboardKey() string {
@@ -1246,7 +1819,7 @@ type EndpointUpdate struct {
 
 func (x *EndpointUpdate) Reset() {
 	*x = EndpointUpdate{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[15]
+	mi := &file_seer_common_v1_common_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1831,7 @@ func (x *EndpointUpdate) String() string {
 func (*EndpointUpdate) ProtoMessage() {}
 
 func (x *EndpointUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[15]
+	mi := &file_seer_common_v1_common_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1844,7 @@ func (x *EndpointUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EndpointUpdate.ProtoReflect.Descriptor instead.
 func (*EndpointUpdate) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{15}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *EndpointUpdate) GetKey() string {
@@ -1318,7 +1891,7 @@ type Heartbeat struct {
 
 func (x *Heartbeat) Reset() {
 	*x = Heartbeat{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[16]
+	mi := &file_seer_common_v1_common_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1330,7 +1903,7 @@ func (x *Heartbeat) String() string {
 func (*Heartbeat) ProtoMessage() {}
 
 func (x *Heartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[16]
+	mi := &file_seer_common_v1_common_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1343,7 +1916,7 @@ func (x *Heartbeat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Heartbeat.ProtoReflect.Descriptor instead.
 func (*Heartbeat) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{16}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Heartbeat) GetAt() *timestamppb.Timestamp {
@@ -1366,7 +1939,7 @@ type StatusEvent struct {
 
 func (x *StatusEvent) Reset() {
 	*x = StatusEvent{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[17]
+	mi := &file_seer_common_v1_common_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1951,7 @@ func (x *StatusEvent) String() string {
 func (*StatusEvent) ProtoMessage() {}
 
 func (x *StatusEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[17]
+	mi := &file_seer_common_v1_common_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1964,7 @@ func (x *StatusEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatusEvent.ProtoReflect.Descriptor instead.
 func (*StatusEvent) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{17}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *StatusEvent) GetEvent() isStatusEvent_Event {
@@ -1466,7 +2039,7 @@ type SiteConfig struct {
 
 func (x *SiteConfig) Reset() {
 	*x = SiteConfig{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[18]
+	mi := &file_seer_common_v1_common_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1478,7 +2051,7 @@ func (x *SiteConfig) String() string {
 func (*SiteConfig) ProtoMessage() {}
 
 func (x *SiteConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[18]
+	mi := &file_seer_common_v1_common_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1491,7 +2064,7 @@ func (x *SiteConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteConfig.ProtoReflect.Descriptor instead.
 func (*SiteConfig) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{18}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SiteConfig) GetTitle() string {
@@ -1593,7 +2166,7 @@ type GetSiteConfigRequest struct {
 
 func (x *GetSiteConfigRequest) Reset() {
 	*x = GetSiteConfigRequest{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[19]
+	mi := &file_seer_common_v1_common_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1605,7 +2178,7 @@ func (x *GetSiteConfigRequest) String() string {
 func (*GetSiteConfigRequest) ProtoMessage() {}
 
 func (x *GetSiteConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[19]
+	mi := &file_seer_common_v1_common_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1618,7 +2191,7 @@ func (x *GetSiteConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteConfigRequest) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{19}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{26}
 }
 
 type GetSiteConfigResponse struct {
@@ -1630,7 +2203,7 @@ type GetSiteConfigResponse struct {
 
 func (x *GetSiteConfigResponse) Reset() {
 	*x = GetSiteConfigResponse{}
-	mi := &file_seer_common_v1_common_proto_msgTypes[20]
+	mi := &file_seer_common_v1_common_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1642,7 +2215,7 @@ func (x *GetSiteConfigResponse) String() string {
 func (*GetSiteConfigResponse) ProtoMessage() {}
 
 func (x *GetSiteConfigResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_common_v1_common_proto_msgTypes[20]
+	mi := &file_seer_common_v1_common_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1655,7 +2228,7 @@ func (x *GetSiteConfigResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteConfigResponse.ProtoReflect.Descriptor instead.
 func (*GetSiteConfigResponse) Descriptor() ([]byte, []int) {
-	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{20}
+	return file_seer_common_v1_common_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetSiteConfigResponse) GetSite() *SiteConfig {
@@ -1699,7 +2272,7 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12:\n" +
 	"\n" +
 	"visibility\x18\x03 \x01(\x0e2\x1a.seer.common.v1.VisibilityR\n" +
-	"visibility\"\xed\x02\n" +
+	"visibility\"\xa5\x03\n" +
 	"\tDashboard\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12:\n" +
@@ -1711,7 +2284,29 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"custom_css\x18\x05 \x01(\tR\tcustomCss\x12 \n" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\x12A\n" +
 	"\rhistory_range\x18\a \x01(\x0e2\x1c.seer.common.v1.HistoryRangeR\fhistoryRange\x12C\n" +
-	"\vmaintenance\x18\b \x03(\v2!.seer.common.v1.MaintenanceNoticeR\vmaintenance\"\xe2\x01\n" +
+	"\vmaintenance\x18\b \x03(\v2!.seer.common.v1.MaintenanceNoticeR\vmaintenance\x126\n" +
+	"\tincidents\x18\t \x03(\v2\x18.seer.common.v1.IncidentR\tincidents\"\xa9\x01\n" +
+	"\fStatusUpdate\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x126\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x1e.seer.common.v1.IncidentStatusR\x06status\x12\x18\n" +
+	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
+	"\tposted_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bpostedAt\"R\n" +
+	"\x10AffectedEndpoint\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
+	"\aenabled\x18\x03 \x01(\bR\aenabled\"\xbf\x03\n" +
+	"\bIncident\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x120\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x1c.seer.common.v1.IncidentKindR\x04kind\x12\x14\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x126\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x1e.seer.common.v1.IncidentStatusR\x06status\x129\n" +
+	"\n" +
+	"started_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12;\n" +
+	"\vresolved_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"resolvedAt\x123\n" +
+	"\aends_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x12>\n" +
+	"\tendpoints\x18\b \x03(\v2 .seer.common.v1.AffectedEndpointR\tendpoints\x126\n" +
+	"\aupdates\x18\t \x03(\v2\x1c.seer.common.v1.StatusUpdateR\aupdates\"\xe2\x01\n" +
 	"\x11MaintenanceNotice\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12 \n" +
@@ -1738,11 +2333,23 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\tdashboard\x18\x01 \x01(\v2\x19.seer.common.v1.DashboardR\tdashboard\"p\n" +
 	"\x19GetEndpointHistoryRequest\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12A\n" +
-	"\rhistory_range\x18\x02 \x01(\x0e2\x1c.seer.common.v1.HistoryRangeR\fhistoryRange\"\xd6\x01\n" +
+	"\rhistory_range\x18\x02 \x01(\x0e2\x1c.seer.common.v1.HistoryRangeR\fhistoryRange\"\x8e\x02\n" +
 	"\x1aGetEndpointHistoryResponse\x124\n" +
 	"\bendpoint\x18\x01 \x01(\v2\x18.seer.common.v1.EndpointR\bendpoint\x12=\n" +
 	"\x0erecent_results\x18\x02 \x03(\v2\x16.seer.common.v1.ResultR\rrecentResults\x12C\n" +
-	"\vmaintenance\x18\x03 \x03(\v2!.seer.common.v1.MaintenanceNoticeR\vmaintenance\"9\n" +
+	"\vmaintenance\x18\x03 \x03(\v2!.seer.common.v1.MaintenanceNoticeR\vmaintenance\x126\n" +
+	"\tincidents\x18\x04 \x03(\v2\x18.seer.common.v1.IncidentR\tincidents\"R\n" +
+	"\x14ListIncidentsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\"w\n" +
+	"\x15ListIncidentsResponse\x126\n" +
+	"\tincidents\x18\x01 \x03(\v2\x18.seer.common.v1.IncidentR\tincidents\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"$\n" +
+	"\x12GetIncidentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"K\n" +
+	"\x13GetIncidentResponse\x124\n" +
+	"\bincident\x18\x01 \x01(\v2\x18.seer.common.v1.IncidentR\bincident\"9\n" +
 	"\x12WatchStatusRequest\x12#\n" +
 	"\rdashboard_key\x18\x01 \x01(\tR\fdashboardKey\"\xd1\x01\n" +
 	"\x0eEndpointUpdate\x12\x10\n" +
@@ -1804,7 +2411,17 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\x10HISTORY_RANGE_7D\x10\x02\x12\x15\n" +
 	"\x11HISTORY_RANGE_30D\x10\x03\x12\x15\n" +
 	"\x11HISTORY_RANGE_90D\x10\x04\x12\x14\n" +
-	"\x10HISTORY_RANGE_1Y\x10\x05B\xc6\x01\n" +
+	"\x10HISTORY_RANGE_1Y\x10\x05*i\n" +
+	"\fIncidentKind\x12\x1d\n" +
+	"\x19INCIDENT_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16INCIDENT_KIND_INCIDENT\x10\x01\x12\x1e\n" +
+	"\x1aINCIDENT_KIND_ANNOUNCEMENT\x10\x02*\xb2\x01\n" +
+	"\x0eIncidentStatus\x12\x1f\n" +
+	"\x1bINCIDENT_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dINCIDENT_STATUS_INVESTIGATING\x10\x01\x12\x1e\n" +
+	"\x1aINCIDENT_STATUS_IDENTIFIED\x10\x02\x12\x1e\n" +
+	"\x1aINCIDENT_STATUS_MONITORING\x10\x03\x12\x1c\n" +
+	"\x18INCIDENT_STATUS_RESOLVED\x10\x04B\xc6\x01\n" +
 	"\x12com.seer.common.v1B\vCommonProtoP\x01ZIgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1;commonv1\xa2\x02\x03SCX\xaa\x02\x0eSeer.Common.V1\xca\x02\x0eSeer\\Common\\V1\xe2\x02\x1aSeer\\Common\\V1\\GPBMetadata\xea\x02\x10Seer::Common::V1b\x06proto3"
 
 var (
@@ -1819,70 +2436,92 @@ func file_seer_common_v1_common_proto_rawDescGZIP() []byte {
 	return file_seer_common_v1_common_proto_rawDescData
 }
 
-var file_seer_common_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_seer_common_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_seer_common_v1_common_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_seer_common_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_seer_common_v1_common_proto_goTypes = []any{
 	(Status)(0),                        // 0: seer.common.v1.Status
 	(Role)(0),                          // 1: seer.common.v1.Role
 	(Visibility)(0),                    // 2: seer.common.v1.Visibility
 	(HistoryRange)(0),                  // 3: seer.common.v1.HistoryRange
-	(*HistoryBucket)(nil),              // 4: seer.common.v1.HistoryBucket
-	(*Link)(nil),                       // 5: seer.common.v1.Link
-	(*Endpoint)(nil),                   // 6: seer.common.v1.Endpoint
-	(*Section)(nil),                    // 7: seer.common.v1.Section
-	(*DashboardSummary)(nil),           // 8: seer.common.v1.DashboardSummary
-	(*Dashboard)(nil),                  // 9: seer.common.v1.Dashboard
-	(*MaintenanceNotice)(nil),          // 10: seer.common.v1.MaintenanceNotice
-	(*Result)(nil),                     // 11: seer.common.v1.Result
-	(*ListDashboardsRequest)(nil),      // 12: seer.common.v1.ListDashboardsRequest
-	(*ListDashboardsResponse)(nil),     // 13: seer.common.v1.ListDashboardsResponse
-	(*GetDashboardRequest)(nil),        // 14: seer.common.v1.GetDashboardRequest
-	(*GetDashboardResponse)(nil),       // 15: seer.common.v1.GetDashboardResponse
-	(*GetEndpointHistoryRequest)(nil),  // 16: seer.common.v1.GetEndpointHistoryRequest
-	(*GetEndpointHistoryResponse)(nil), // 17: seer.common.v1.GetEndpointHistoryResponse
-	(*WatchStatusRequest)(nil),         // 18: seer.common.v1.WatchStatusRequest
-	(*EndpointUpdate)(nil),             // 19: seer.common.v1.EndpointUpdate
-	(*Heartbeat)(nil),                  // 20: seer.common.v1.Heartbeat
-	(*StatusEvent)(nil),                // 21: seer.common.v1.StatusEvent
-	(*SiteConfig)(nil),                 // 22: seer.common.v1.SiteConfig
-	(*GetSiteConfigRequest)(nil),       // 23: seer.common.v1.GetSiteConfigRequest
-	(*GetSiteConfigResponse)(nil),      // 24: seer.common.v1.GetSiteConfigResponse
-	(*timestamppb.Timestamp)(nil),      // 25: google.protobuf.Timestamp
+	(IncidentKind)(0),                  // 4: seer.common.v1.IncidentKind
+	(IncidentStatus)(0),                // 5: seer.common.v1.IncidentStatus
+	(*HistoryBucket)(nil),              // 6: seer.common.v1.HistoryBucket
+	(*Link)(nil),                       // 7: seer.common.v1.Link
+	(*Endpoint)(nil),                   // 8: seer.common.v1.Endpoint
+	(*Section)(nil),                    // 9: seer.common.v1.Section
+	(*DashboardSummary)(nil),           // 10: seer.common.v1.DashboardSummary
+	(*Dashboard)(nil),                  // 11: seer.common.v1.Dashboard
+	(*StatusUpdate)(nil),               // 12: seer.common.v1.StatusUpdate
+	(*AffectedEndpoint)(nil),           // 13: seer.common.v1.AffectedEndpoint
+	(*Incident)(nil),                   // 14: seer.common.v1.Incident
+	(*MaintenanceNotice)(nil),          // 15: seer.common.v1.MaintenanceNotice
+	(*Result)(nil),                     // 16: seer.common.v1.Result
+	(*ListDashboardsRequest)(nil),      // 17: seer.common.v1.ListDashboardsRequest
+	(*ListDashboardsResponse)(nil),     // 18: seer.common.v1.ListDashboardsResponse
+	(*GetDashboardRequest)(nil),        // 19: seer.common.v1.GetDashboardRequest
+	(*GetDashboardResponse)(nil),       // 20: seer.common.v1.GetDashboardResponse
+	(*GetEndpointHistoryRequest)(nil),  // 21: seer.common.v1.GetEndpointHistoryRequest
+	(*GetEndpointHistoryResponse)(nil), // 22: seer.common.v1.GetEndpointHistoryResponse
+	(*ListIncidentsRequest)(nil),       // 23: seer.common.v1.ListIncidentsRequest
+	(*ListIncidentsResponse)(nil),      // 24: seer.common.v1.ListIncidentsResponse
+	(*GetIncidentRequest)(nil),         // 25: seer.common.v1.GetIncidentRequest
+	(*GetIncidentResponse)(nil),        // 26: seer.common.v1.GetIncidentResponse
+	(*WatchStatusRequest)(nil),         // 27: seer.common.v1.WatchStatusRequest
+	(*EndpointUpdate)(nil),             // 28: seer.common.v1.EndpointUpdate
+	(*Heartbeat)(nil),                  // 29: seer.common.v1.Heartbeat
+	(*StatusEvent)(nil),                // 30: seer.common.v1.StatusEvent
+	(*SiteConfig)(nil),                 // 31: seer.common.v1.SiteConfig
+	(*GetSiteConfigRequest)(nil),       // 32: seer.common.v1.GetSiteConfigRequest
+	(*GetSiteConfigResponse)(nil),      // 33: seer.common.v1.GetSiteConfigResponse
+	(*timestamppb.Timestamp)(nil),      // 34: google.protobuf.Timestamp
 }
 var file_seer_common_v1_common_proto_depIdxs = []int32{
-	25, // 0: seer.common.v1.HistoryBucket.start:type_name -> google.protobuf.Timestamp
+	34, // 0: seer.common.v1.HistoryBucket.start:type_name -> google.protobuf.Timestamp
 	0,  // 1: seer.common.v1.Endpoint.status:type_name -> seer.common.v1.Status
-	25, // 2: seer.common.v1.Endpoint.last_checked_at:type_name -> google.protobuf.Timestamp
-	4,  // 3: seer.common.v1.Endpoint.history:type_name -> seer.common.v1.HistoryBucket
-	5,  // 4: seer.common.v1.Endpoint.links:type_name -> seer.common.v1.Link
-	6,  // 5: seer.common.v1.Section.endpoints:type_name -> seer.common.v1.Endpoint
+	34, // 2: seer.common.v1.Endpoint.last_checked_at:type_name -> google.protobuf.Timestamp
+	6,  // 3: seer.common.v1.Endpoint.history:type_name -> seer.common.v1.HistoryBucket
+	7,  // 4: seer.common.v1.Endpoint.links:type_name -> seer.common.v1.Link
+	8,  // 5: seer.common.v1.Section.endpoints:type_name -> seer.common.v1.Endpoint
 	2,  // 6: seer.common.v1.DashboardSummary.visibility:type_name -> seer.common.v1.Visibility
 	2,  // 7: seer.common.v1.Dashboard.visibility:type_name -> seer.common.v1.Visibility
-	7,  // 8: seer.common.v1.Dashboard.sections:type_name -> seer.common.v1.Section
+	9,  // 8: seer.common.v1.Dashboard.sections:type_name -> seer.common.v1.Section
 	3,  // 9: seer.common.v1.Dashboard.history_range:type_name -> seer.common.v1.HistoryRange
-	10, // 10: seer.common.v1.Dashboard.maintenance:type_name -> seer.common.v1.MaintenanceNotice
-	25, // 11: seer.common.v1.MaintenanceNotice.start:type_name -> google.protobuf.Timestamp
-	25, // 12: seer.common.v1.MaintenanceNotice.end:type_name -> google.protobuf.Timestamp
-	25, // 13: seer.common.v1.Result.checked_at:type_name -> google.protobuf.Timestamp
-	8,  // 14: seer.common.v1.ListDashboardsResponse.dashboards:type_name -> seer.common.v1.DashboardSummary
-	3,  // 15: seer.common.v1.GetDashboardRequest.history_range:type_name -> seer.common.v1.HistoryRange
-	9,  // 16: seer.common.v1.GetDashboardResponse.dashboard:type_name -> seer.common.v1.Dashboard
-	3,  // 17: seer.common.v1.GetEndpointHistoryRequest.history_range:type_name -> seer.common.v1.HistoryRange
-	6,  // 18: seer.common.v1.GetEndpointHistoryResponse.endpoint:type_name -> seer.common.v1.Endpoint
-	11, // 19: seer.common.v1.GetEndpointHistoryResponse.recent_results:type_name -> seer.common.v1.Result
-	10, // 20: seer.common.v1.GetEndpointHistoryResponse.maintenance:type_name -> seer.common.v1.MaintenanceNotice
-	0,  // 21: seer.common.v1.EndpointUpdate.status:type_name -> seer.common.v1.Status
-	25, // 22: seer.common.v1.EndpointUpdate.checked_at:type_name -> google.protobuf.Timestamp
-	25, // 23: seer.common.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
-	19, // 24: seer.common.v1.StatusEvent.endpoint_update:type_name -> seer.common.v1.EndpointUpdate
-	20, // 25: seer.common.v1.StatusEvent.heartbeat:type_name -> seer.common.v1.Heartbeat
-	5,  // 26: seer.common.v1.SiteConfig.footer_links:type_name -> seer.common.v1.Link
-	22, // 27: seer.common.v1.GetSiteConfigResponse.site:type_name -> seer.common.v1.SiteConfig
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	15, // 10: seer.common.v1.Dashboard.maintenance:type_name -> seer.common.v1.MaintenanceNotice
+	14, // 11: seer.common.v1.Dashboard.incidents:type_name -> seer.common.v1.Incident
+	5,  // 12: seer.common.v1.StatusUpdate.status:type_name -> seer.common.v1.IncidentStatus
+	34, // 13: seer.common.v1.StatusUpdate.posted_at:type_name -> google.protobuf.Timestamp
+	4,  // 14: seer.common.v1.Incident.kind:type_name -> seer.common.v1.IncidentKind
+	5,  // 15: seer.common.v1.Incident.status:type_name -> seer.common.v1.IncidentStatus
+	34, // 16: seer.common.v1.Incident.started_at:type_name -> google.protobuf.Timestamp
+	34, // 17: seer.common.v1.Incident.resolved_at:type_name -> google.protobuf.Timestamp
+	34, // 18: seer.common.v1.Incident.ends_at:type_name -> google.protobuf.Timestamp
+	13, // 19: seer.common.v1.Incident.endpoints:type_name -> seer.common.v1.AffectedEndpoint
+	12, // 20: seer.common.v1.Incident.updates:type_name -> seer.common.v1.StatusUpdate
+	34, // 21: seer.common.v1.MaintenanceNotice.start:type_name -> google.protobuf.Timestamp
+	34, // 22: seer.common.v1.MaintenanceNotice.end:type_name -> google.protobuf.Timestamp
+	34, // 23: seer.common.v1.Result.checked_at:type_name -> google.protobuf.Timestamp
+	10, // 24: seer.common.v1.ListDashboardsResponse.dashboards:type_name -> seer.common.v1.DashboardSummary
+	3,  // 25: seer.common.v1.GetDashboardRequest.history_range:type_name -> seer.common.v1.HistoryRange
+	11, // 26: seer.common.v1.GetDashboardResponse.dashboard:type_name -> seer.common.v1.Dashboard
+	3,  // 27: seer.common.v1.GetEndpointHistoryRequest.history_range:type_name -> seer.common.v1.HistoryRange
+	8,  // 28: seer.common.v1.GetEndpointHistoryResponse.endpoint:type_name -> seer.common.v1.Endpoint
+	16, // 29: seer.common.v1.GetEndpointHistoryResponse.recent_results:type_name -> seer.common.v1.Result
+	15, // 30: seer.common.v1.GetEndpointHistoryResponse.maintenance:type_name -> seer.common.v1.MaintenanceNotice
+	14, // 31: seer.common.v1.GetEndpointHistoryResponse.incidents:type_name -> seer.common.v1.Incident
+	14, // 32: seer.common.v1.ListIncidentsResponse.incidents:type_name -> seer.common.v1.Incident
+	14, // 33: seer.common.v1.GetIncidentResponse.incident:type_name -> seer.common.v1.Incident
+	0,  // 34: seer.common.v1.EndpointUpdate.status:type_name -> seer.common.v1.Status
+	34, // 35: seer.common.v1.EndpointUpdate.checked_at:type_name -> google.protobuf.Timestamp
+	34, // 36: seer.common.v1.Heartbeat.at:type_name -> google.protobuf.Timestamp
+	28, // 37: seer.common.v1.StatusEvent.endpoint_update:type_name -> seer.common.v1.EndpointUpdate
+	29, // 38: seer.common.v1.StatusEvent.heartbeat:type_name -> seer.common.v1.Heartbeat
+	7,  // 39: seer.common.v1.SiteConfig.footer_links:type_name -> seer.common.v1.Link
+	31, // 40: seer.common.v1.GetSiteConfigResponse.site:type_name -> seer.common.v1.SiteConfig
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_seer_common_v1_common_proto_init() }
@@ -1890,7 +2529,7 @@ func file_seer_common_v1_common_proto_init() {
 	if File_seer_common_v1_common_proto != nil {
 		return
 	}
-	file_seer_common_v1_common_proto_msgTypes[17].OneofWrappers = []any{
+	file_seer_common_v1_common_proto_msgTypes[24].OneofWrappers = []any{
 		(*StatusEvent_EndpointUpdate)(nil),
 		(*StatusEvent_Heartbeat)(nil),
 	}
@@ -1899,8 +2538,8 @@ func file_seer_common_v1_common_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_common_v1_common_proto_rawDesc), len(file_seer_common_v1_common_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   21,
+			NumEnums:      6,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -1,11 +1,14 @@
 import { timestampDate, type Timestamp } from "@bufbuild/protobuf/wkt"
 import {
   HistoryRange,
+  IncidentKind,
+  IncidentStatus,
   Status,
   Visibility,
   type Dashboard,
   type DashboardSummary as PbSummary,
   type Endpoint,
+  type Incident,
   type Link,
   type MaintenanceNotice,
   type Result,
@@ -15,6 +18,8 @@ import {
   type DashboardSummary,
   type DashboardView,
   type EndpointView,
+  type IncidentStatus as IncidentStatusView,
+  type IncidentView,
   type LinkView,
   type MaintenanceView,
   type Range,
@@ -85,6 +90,49 @@ export function toDashboard(d: Dashboard): DashboardView {
     sections: d.sections.map((s) => ({ title: s.title, endpoints: s.endpoints.map(toEndpoint) })),
     customCss: d.customCss,
     maintenance: d.maintenance.map(toMaintenance),
+    incidents: d.incidents.map(toIncident),
+  }
+}
+
+const INCIDENT_STATUSES: Record<IncidentStatusView, IncidentStatus> = {
+  investigating: IncidentStatus.INVESTIGATING,
+  identified: IncidentStatus.IDENTIFIED,
+  monitoring: IncidentStatus.MONITORING,
+  resolved: IncidentStatus.RESOLVED,
+}
+
+export function toIncidentStatus(s: IncidentStatus): IncidentStatusView | null {
+  return (Object.keys(INCIDENT_STATUSES) as IncidentStatusView[]).find((k) => INCIDENT_STATUSES[k] === s) ?? null
+}
+
+export function fromIncidentStatus(s: IncidentStatusView | null): IncidentStatus {
+  return s ? INCIDENT_STATUSES[s] : IncidentStatus.UNSPECIFIED
+}
+
+export const toIncidentKind = (k: IncidentKind) => (k === IncidentKind.ANNOUNCEMENT ? "announcement" : "incident")
+
+// The fields status pages and the editor share. The admin API's incident
+// has the same ones.
+export function toIncident(
+  i: Pick<Incident, "id" | "kind" | "title" | "status" | "startedAt" | "resolvedAt" | "endsAt" | "updates"> & {
+    endpoints?: Incident["endpoints"]
+  },
+): IncidentView {
+  return {
+    id: String(i.id),
+    kind: toIncidentKind(i.kind),
+    title: i.title,
+    status: toIncidentStatus(i.status),
+    startedAt: iso(i.startedAt) ?? "",
+    resolvedAt: iso(i.resolvedAt),
+    endsAt: iso(i.endsAt),
+    endpoints: (i.endpoints ?? []).map((e) => ({ key: e.key, name: e.name, enabled: e.enabled })),
+    updates: i.updates.map((u) => ({
+      id: String(u.id),
+      status: toIncidentStatus(u.status),
+      message: u.message,
+      postedAt: iso(u.postedAt) ?? "",
+    })),
   }
 }
 

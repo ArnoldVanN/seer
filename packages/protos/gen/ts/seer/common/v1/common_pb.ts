@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/common/v1/common.proto.
  */
 export const file_seer_common_v1_common: GenFile = /*@__PURE__*/
-  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkimwIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEiYKBnN0YXR1cxgDIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgFIAEoAxIOCgZ1cHRpbWUYBiABKAESLgoHaGlzdG9yeRgHIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCCABKAkSIwoFbGlua3MYCSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkUKB1NlY3Rpb24SDQoFdGl0bGUYASABKAkSKwoJZW5kcG9pbnRzGAIgAygLMhguc2Vlci5jb21tb24udjEuRW5kcG9pbnQiXgoQRGFzaGJvYXJkU3VtbWFyeRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkimAIKCURhc2hib2FyZBILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkSKQoIc2VjdGlvbnMYBCADKAsyFy5zZWVyLmNvbW1vbi52MS5TZWN0aW9uEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIrABChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2UiKwoSV2F0Y2hTdGF0dXNSZXF1ZXN0EhUKDWRhc2hib2FyZF9rZXkYASABKAkioAEKDkVuZHBvaW50VXBkYXRlEgsKA2tleRgBIAEoCRImCgZzdGF0dXMYAiABKA4yFi5zZWVyLmNvbW1vbi52MS5TdGF0dXMSLgoKY2hlY2tlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcmVzcG9uc2VfdGltZV9tcxgEIAEoAxIPCgdzdWNjZXNzGAUgASgIIjMKCUhlYXJ0YmVhdBImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigQEKC1N0YXR1c0V2ZW50EjkKD2VuZHBvaW50X3VwZGF0ZRgBIAEoCzIeLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50VXBkYXRlSAASLgoJaGVhcnRiZWF0GAIgASgLMhkuc2Vlci5jb21tb24udjEuSGVhcnRiZWF0SABCBwoFZXZlbnQinAIKClNpdGVDb25maWcSDQoFdGl0bGUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEAoIbG9nb191cmwYAyABKAkSEwoLZmF2aWNvbl91cmwYBCABKAkSEgoKY3VzdG9tX2NzcxgFIAEoCRIVCg1sb2dvX2RhcmtfdXJsGAYgASgJEhAKCGhvbWVfdXJsGAcgASgJEgsKA2tleRgIIAEoCRIPCgdwcml2YXRlGAkgASgIEhMKC2hhc19wcml2YXRlGAogASgIEg4KBmZvb3RlchgLIAEoCRIqCgxmb290ZXJfbGlua3MYDCADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rEhcKD2hpZGVfcG93ZXJlZF9ieRgNIAEoCCIWChRHZXRTaXRlQ29uZmlnUmVxdWVzdCJBChVHZXRTaXRlQ29uZmlnUmVzcG9uc2USKAoEc2l0ZRgBIAEoCzIaLnNlZXIuY29tbW9uLnYxLlNpdGVDb25maWcqfwoGU3RhdHVzEhYKElNUQVRVU19VTlNQRUNJRklFRBAAEg0KCVNUQVRVU19VUBABEg8KC1NUQVRVU19ET1dOEAISEgoOU1RBVFVTX1VOS05PV04QAxIRCg1TVEFUVVNfUEFVU0VEEAQSFgoSU1RBVFVTX01BSU5URU5BTkNFEAUqTAoEUm9sZRIUChBST0xFX1VOU1BFQ0lGSUVEEAASDQoJUk9MRV9OT05FEAESDwoLUk9MRV9FRElUT1IQAhIOCgpST0xFX0FETUlOEAMqVwoKVmlzaWJpbGl0eRIaChZWSVNJQklMSVRZX1VOU1BFQ0lGSUVEEAASFQoRVklTSUJJTElUWV9QVUJMSUMQARIWChJWSVNJQklMSVRZX1BSSVZBVEUQAiqeAQoMSGlzdG9yeVJhbmdlEh0KGUhJU1RPUllfUkFOR0VfVU5TUEVDSUZJRUQQABIVChFISVNUT1JZX1JBTkdFXzI0SBABEhQKEEhJU1RPUllfUkFOR0VfN0QQAhIVChFISVNUT1JZX1JBTkdFXzMwRBADEhUKEUhJU1RPUllfUkFOR0VfOTBEEAQSFAoQSElTVE9SWV9SQU5HRV8xWRAFYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChtzZWVyL2NvbW1vbi92MS9jb21tb24ucHJvdG8SDnNlZXIuY29tbW9uLnYxIswBCg1IaXN0b3J5QnVja2V0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZjaGVja3MYAiABKAMSEQoJc3VjY2Vzc2VzGAMgASgDEhwKFGF2Z19yZXNwb25zZV90aW1lX21zGAQgASgBEhwKFG1pbl9yZXNwb25zZV90aW1lX21zGAUgASgDEhwKFG1heF9yZXNwb25zZV90aW1lX21zGAYgASgDEhMKC21haW50ZW5hbmNlGAcgASgDIiEKBExpbmsSDAoEbmFtZRgBIAEoCRILCgN1cmwYAiABKAkimwIKCEVuZHBvaW50EgsKA2tleRgBIAEoCRIMCgRuYW1lGAIgASgJEiYKBnN0YXR1cxgDIAEoDjIWLnNlZXIuY29tbW9uLnYxLlN0YXR1cxIzCg9sYXN0X2NoZWNrZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFWxhc3RfcmVzcG9uc2VfdGltZV9tcxgFIAEoAxIOCgZ1cHRpbWUYBiABKAESLgoHaGlzdG9yeRgHIAMoCzIdLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlCdWNrZXQSEwoLZGVzY3JpcHRpb24YCCABKAkSIwoFbGlua3MYCSADKAsyFC5zZWVyLmNvbW1vbi52MS5MaW5rIkUKB1NlY3Rpb24SDQoFdGl0bGUYASABKAkSKwoJZW5kcG9pbnRzGAIgAygLMhguc2Vlci5jb21tb24udjEuRW5kcG9pbnQiXgoQRGFzaGJvYXJkU3VtbWFyeRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkixQIKCURhc2hib2FyZBILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSLgoKdmlzaWJpbGl0eRgDIAEoDjIaLnNlZXIuY29tbW9uLnYxLlZpc2liaWxpdHkSKQoIc2VjdGlvbnMYBCADKAsyFy5zZWVyLmNvbW1vbi52MS5TZWN0aW9uEhIKCmN1c3RvbV9jc3MYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSMwoNaGlzdG9yeV9yYW5nZRgHIAEoDjIcLnNlZXIuY29tbW9uLnYxLkhpc3RvcnlSYW5nZRI2CgttYWludGVuYW5jZRgIIAMoCzIhLnNlZXIuY29tbW9uLnYxLk1haW50ZW5hbmNlTm90aWNlEisKCWluY2lkZW50cxgJIAMoCzIYLnNlZXIuY29tbW9uLnYxLkluY2lkZW50IooBCgxTdGF0dXNVcGRhdGUSCgoCaWQYASABKAMSLgoGc3RhdHVzGAIgASgOMh4uc2Vlci5jb21tb24udjEuSW5jaWRlbnRTdGF0dXMSDwoHbWVzc2FnZRgDIAEoCRItCglwb3N0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIj4KEEFmZmVjdGVkRW5kcG9pbnQSCwoDa2V5GAEgASgJEgwKBG5hbWUYAiABKAkSDwoHZW5hYmxlZBgDIAEoCCLzAgoISW5jaWRlbnQSCgoCaWQYASABKAMSKgoEa2luZBgCIAEoDjIcLnNlZXIuY29tbW9uLnYxLkluY2lkZW50S2luZBINCgV0aXRsZRgDIAEoCRIuCgZzdGF0dXMYBCABKA4yHi5zZWVyLmNvbW1vbi52MS5JbmNpZGVudFN0YXR1cxIuCgpzdGFydGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtyZXNvbHZlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZW5kc19hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoJZW5kcG9pbnRzGAggAygLMiAuc2Vlci5jb21tb24udjEuQWZmZWN0ZWRFbmRwb2ludBItCgd1cGRhdGVzGAkgAygLMhwuc2Vlci5jb21tb24udjEuU3RhdHVzVXBkYXRlIq8BChFNYWludGVuYW5jZU5vdGljZRILCgNrZXkYASABKAkSDQoFdGl0bGUYAiABKAkSEwoLZGVzY3JpcHRpb24YAyABKAkSKQoFc3RhcnQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZW5kcG9pbnRfa2V5cxgGIAMoCSKHAQoGUmVzdWx0Ei4KCmNoZWNrZWRfYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3N1Y2Nlc3MYAiABKAgSGAoQcmVzcG9uc2VfdGltZV9tcxgDIAEoAxINCgVlcnJvchgEIAEoCRITCgttYWludGVuYW5jZRgFIAEoCCIXChVMaXN0RGFzaGJvYXJkc1JlcXVlc3QiTgoWTGlzdERhc2hib2FyZHNSZXNwb25zZRI0CgpkYXNoYm9hcmRzGAEgAygLMiAuc2Vlci5jb21tb24udjEuRGFzaGJvYXJkU3VtbWFyeSJXChNHZXREYXNoYm9hcmRSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIkQKFEdldERhc2hib2FyZFJlc3BvbnNlEiwKCWRhc2hib2FyZBgBIAEoCzIZLnNlZXIuY29tbW9uLnYxLkRhc2hib2FyZCJdChlHZXRFbmRwb2ludEhpc3RvcnlSZXF1ZXN0EgsKA2tleRgBIAEoCRIzCg1oaXN0b3J5X3JhbmdlGAIgASgOMhwuc2Vlci5jb21tb24udjEuSGlzdG9yeVJhbmdlIt0BChpHZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZRIqCghlbmRwb2ludBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkVuZHBvaW50Ei4KDnJlY2VudF9yZXN1bHRzGAIgAygLMhYuc2Vlci5jb21tb24udjEuUmVzdWx0EjYKC21haW50ZW5hbmNlGAMgAygLMiEuc2Vlci5jb21tb24udjEuTWFpbnRlbmFuY2VOb3RpY2USKwoJaW5jaWRlbnRzGAQgAygLMhguc2Vlci5jb21tb24udjEuSW5jaWRlbnQiPQoUTGlzdEluY2lkZW50c1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiXQoVTGlzdEluY2lkZW50c1Jlc3BvbnNlEisKCWluY2lkZW50cxgBIAMoCzIYLnNlZXIuY29tbW9uLnYxLkluY2lkZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIgChJHZXRJbmNpZGVudFJlcXVlc3QSCgoCaWQYASABKAMiQQoTR2V0SW5jaWRlbnRSZXNwb25zZRIqCghpbmNpZGVudBgBIAEoCzIYLnNlZXIuY29tbW9uLnYxLkluY2lkZW50IisKEldhdGNoU3RhdHVzUmVxdWVzdBIVCg1kYXNoYm9hcmRfa2V5GAEgASgJIqABCg5FbmRwb2ludFVwZGF0ZRILCgNrZXkYASABKAkSJgoGc3RhdHVzGAIgASgOMhYuc2Vlci5jb21tb24udjEuU3RhdHVzEi4KCmNoZWNrZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEHJlc3BvbnNlX3RpbWVfbXMYBCABKAMSDwoHc3VjY2VzcxgFIAEoCCIzCglIZWFydGJlYXQSJgoCYXQYASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIoEBCgtTdGF0dXNFdmVudBI5Cg9lbmRwb2ludF91cGRhdGUYASABKAsyHi5zZWVyLmNvbW1vbi52MS5FbmRwb2ludFVwZGF0ZUgAEi4KCWhlYXJ0YmVhdBgCIAEoCzIZLnNlZXIuY29tbW9uLnYxLkhlYXJ0YmVhdEgAQgcKBWV2ZW50IpwCCgpTaXRlQ29uZmlnEg0KBXRpdGxlGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhAKCGxvZ29fdXJsGAMgASgJEhMKC2Zhdmljb25fdXJsGAQgASgJEhIKCmN1c3RvbV9jc3MYBSABKAkSFQoNbG9nb19kYXJrX3VybBgGIAEoCRIQCghob21lX3VybBgHIAEoCRILCgNrZXkYCCABKAkSDwoHcHJpdmF0ZRgJIAEoCBITCgtoYXNfcHJpdmF0ZRgKIAEoCBIOCgZmb290ZXIYCyABKAkSKgoMZm9vdGVyX2xpbmtzGAwgAygLMhQuc2Vlci5jb21tb24udjEuTGluaxIXCg9oaWRlX3Bvd2VyZWRfYnkYDSABKAgiFgoUR2V0U2l0ZUNvbmZpZ1JlcXVlc3QiQQoVR2V0U2l0ZUNvbmZpZ1Jlc3BvbnNlEigKBHNpdGUYASABKAsyGi5zZWVyLmNvbW1vbi52MS5TaXRlQ29uZmlnKn8KBlN0YXR1cxIWChJTVEFUVVNfVU5TUEVDSUZJRUQQABINCglTVEFUVVNfVVAQARIPCgtTVEFUVVNfRE9XThACEhIKDlNUQVRVU19VTktOT1dOEAMSEQoNU1RBVFVTX1BBVVNFRBAEEhYKElNUQVRVU19NQUlOVEVOQU5DRRAFKkwKBFJvbGUSFAoQUk9MRV9VTlNQRUNJRklFRBAAEg0KCVJPTEVfTk9ORRABEg8KC1JPTEVfRURJVE9SEAISDgoKUk9MRV9BRE1JThADKlcKClZpc2liaWxpdHkSGgoWVklTSUJJTElUWV9VTlNQRUNJRklFRBAAEhUKEVZJU0lCSUxJVFlfUFVCTElDEAESFgoSVklTSUJJTElUWV9QUklWQVRFEAIqngEKDEhpc3RvcnlSYW5nZRIdChlISVNUT1JZX1JBTkdFX1VOU1BFQ0lGSUVEEAASFQoRSElTVE9SWV9SQU5HRV8yNEgQARIUChBISVNUT1JZX1JBTkdFXzdEEAISFQoRSElTVE9SWV9SQU5HRV8zMEQQAxIVChFISVNUT1JZX1JBTkdFXzkwRBAEEhQKEEhJU1RPUllfUkFOR0VfMVkQBSppCgxJbmNpZGVudEtpbmQSHQoZSU5DSURFTlRfS0lORF9VTlNQRUNJRklFRBAAEhoKFklOQ0lERU5UX0tJTkRfSU5DSURFTlQQARIeChpJTkNJREVOVF9LSU5EX0FOTk9VTkNFTUVOVBACKrIBCg5JbmNpZGVudFN0YXR1cxIfChtJTkNJREVOVF9TVEFUVVNfVU5TUEVDSUZJRUQQABIhCh1JTkNJREVOVF9TVEFUVVNfSU5WRVNUSUdBVElORxABEh4KGklOQ0lERU5UX1NUQVRVU19JREVOVElGSUVEEAISHgoaSU5DSURFTlRfU1RBVFVTX01PTklUT1JJTkcQAxIcChhJTkNJREVOVF9TVEFUVVNfUkVTT0xWRUQQBGIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message seer.common.v1.HistoryBucket
@@ -410,6 +410,14 @@ export type Dashboard = Message<"seer.common.v1.Dashboard"> & {
    * @generated from field: repeated seer.common.v1.MaintenanceNotice maintenance = 8;
    */
   maintenance: MaintenanceNotice[];
+
+  /**
+   * Open incidents and announcements of the site that affect any of the
+   * dashboard's endpoints or name no endpoints, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 9;
+   */
+  incidents: Incident[];
 };
 
 /**
@@ -463,6 +471,14 @@ export type DashboardJson = {
    * @generated from field: repeated seer.common.v1.MaintenanceNotice maintenance = 8;
    */
   maintenance?: MaintenanceNoticeJson[];
+
+  /**
+   * Open incidents and announcements of the site that affect any of the
+   * dashboard's endpoints or name no endpoints, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 9;
+   */
+  incidents?: IncidentJson[];
 };
 
 /**
@@ -471,6 +487,265 @@ export type DashboardJson = {
  */
 export const DashboardSchema: GenMessage<Dashboard, {jsonType: DashboardJson}> = /*@__PURE__*/
   messageDesc(file_seer_common_v1_common, 5);
+
+/**
+ * One entry of an incident's timeline.
+ *
+ * @generated from message seer.common.v1.StatusUpdate
+ */
+export type StatusUpdate = Message<"seer.common.v1.StatusUpdate"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * The incident's status from this update on.
+   *
+   * @generated from field: seer.common.v1.IncidentStatus status = 2;
+   */
+  status: IncidentStatus;
+
+  /**
+   * @generated from field: string message = 3;
+   */
+  message: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp posted_at = 4;
+   */
+  postedAt?: Timestamp | undefined;
+};
+
+/**
+ * One entry of an incident's timeline.
+ *
+ * @generated from message seer.common.v1.StatusUpdate
+ */
+export type StatusUpdateJson = {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id?: string;
+
+  /**
+   * The incident's status from this update on.
+   *
+   * @generated from field: seer.common.v1.IncidentStatus status = 2;
+   */
+  status?: IncidentStatusJson;
+
+  /**
+   * @generated from field: string message = 3;
+   */
+  message?: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp posted_at = 4;
+   */
+  postedAt?: TimestampJson;
+};
+
+/**
+ * Describes the message seer.common.v1.StatusUpdate.
+ * Use `create(StatusUpdateSchema)` to create a new message.
+ */
+export const StatusUpdateSchema: GenMessage<StatusUpdate, {jsonType: StatusUpdateJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 6);
+
+/**
+ * @generated from message seer.common.v1.AffectedEndpoint
+ */
+export type AffectedEndpoint = Message<"seer.common.v1.AffectedEndpoint"> & {
+  /**
+   * A ref, as in Endpoint.key.
+   *
+   * @generated from field: string key = 1;
+   */
+  key: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * False while the endpoint is disabled. Its page isn't served then.
+   *
+   * @generated from field: bool enabled = 3;
+   */
+  enabled: boolean;
+};
+
+/**
+ * @generated from message seer.common.v1.AffectedEndpoint
+ */
+export type AffectedEndpointJson = {
+  /**
+   * A ref, as in Endpoint.key.
+   *
+   * @generated from field: string key = 1;
+   */
+  key?: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name?: string;
+
+  /**
+   * False while the endpoint is disabled. Its page isn't served then.
+   *
+   * @generated from field: bool enabled = 3;
+   */
+  enabled?: boolean;
+};
+
+/**
+ * Describes the message seer.common.v1.AffectedEndpoint.
+ * Use `create(AffectedEndpointSchema)` to create a new message.
+ */
+export const AffectedEndpointSchema: GenMessage<AffectedEndpoint, {jsonType: AffectedEndpointJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 7);
+
+/**
+ * An incident or announcement posted by hand on a site. Status pages show it
+ * while it's open: from started_at until it's resolved, or for an
+ * announcement, until ends_at.
+ *
+ * @generated from message seer.common.v1.Incident
+ */
+export type Incident = Message<"seer.common.v1.Incident"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * @generated from field: seer.common.v1.IncidentKind kind = 2;
+   */
+  kind: IncidentKind;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * The latest update's status.
+   *
+   * @generated from field: seer.common.v1.IncidentStatus status = 4;
+   */
+  status: IncidentStatus;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp started_at = 5;
+   */
+  startedAt?: Timestamp | undefined;
+
+  /**
+   * Set once it's resolved, or ended.
+   *
+   * @generated from field: google.protobuf.Timestamp resolved_at = 6;
+   */
+  resolvedAt?: Timestamp | undefined;
+
+  /**
+   * Announcements only: when they stop being shown, unless an update ends
+   * them sooner.
+   *
+   * @generated from field: google.protobuf.Timestamp ends_at = 7;
+   */
+  endsAt?: Timestamp | undefined;
+
+  /**
+   * The affected endpoints the caller can see. An incident whose endpoints
+   * are all hidden from the caller isn't returned at all.
+   *
+   * @generated from field: repeated seer.common.v1.AffectedEndpoint endpoints = 8;
+   */
+  endpoints: AffectedEndpoint[];
+
+  /**
+   * Newest first.
+   *
+   * @generated from field: repeated seer.common.v1.StatusUpdate updates = 9;
+   */
+  updates: StatusUpdate[];
+};
+
+/**
+ * An incident or announcement posted by hand on a site. Status pages show it
+ * while it's open: from started_at until it's resolved, or for an
+ * announcement, until ends_at.
+ *
+ * @generated from message seer.common.v1.Incident
+ */
+export type IncidentJson = {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id?: string;
+
+  /**
+   * @generated from field: seer.common.v1.IncidentKind kind = 2;
+   */
+  kind?: IncidentKindJson;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title?: string;
+
+  /**
+   * The latest update's status.
+   *
+   * @generated from field: seer.common.v1.IncidentStatus status = 4;
+   */
+  status?: IncidentStatusJson;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp started_at = 5;
+   */
+  startedAt?: TimestampJson;
+
+  /**
+   * Set once it's resolved, or ended.
+   *
+   * @generated from field: google.protobuf.Timestamp resolved_at = 6;
+   */
+  resolvedAt?: TimestampJson;
+
+  /**
+   * Announcements only: when they stop being shown, unless an update ends
+   * them sooner.
+   *
+   * @generated from field: google.protobuf.Timestamp ends_at = 7;
+   */
+  endsAt?: TimestampJson;
+
+  /**
+   * The affected endpoints the caller can see. An incident whose endpoints
+   * are all hidden from the caller isn't returned at all.
+   *
+   * @generated from field: repeated seer.common.v1.AffectedEndpoint endpoints = 8;
+   */
+  endpoints?: AffectedEndpointJson[];
+
+  /**
+   * Newest first.
+   *
+   * @generated from field: repeated seer.common.v1.StatusUpdate updates = 9;
+   */
+  updates?: StatusUpdateJson[];
+};
+
+/**
+ * Describes the message seer.common.v1.Incident.
+ * Use `create(IncidentSchema)` to create a new message.
+ */
+export const IncidentSchema: GenMessage<Incident, {jsonType: IncidentJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 8);
 
 /**
  * One occurrence of a maintenance window.
@@ -559,7 +834,7 @@ export type MaintenanceNoticeJson = {
  * Use `create(MaintenanceNoticeSchema)` to create a new message.
  */
 export const MaintenanceNoticeSchema: GenMessage<MaintenanceNotice, {jsonType: MaintenanceNoticeJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 6);
+  messageDesc(file_seer_common_v1_common, 9);
 
 /**
  * @generated from message seer.common.v1.Result
@@ -630,7 +905,7 @@ export type ResultJson = {
  * Use `create(ResultSchema)` to create a new message.
  */
 export const ResultSchema: GenMessage<Result, {jsonType: ResultJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 7);
+  messageDesc(file_seer_common_v1_common, 10);
 
 /**
  * @generated from message seer.common.v1.ListDashboardsRequest
@@ -649,7 +924,7 @@ export type ListDashboardsRequestJson = {
  * Use `create(ListDashboardsRequestSchema)` to create a new message.
  */
 export const ListDashboardsRequestSchema: GenMessage<ListDashboardsRequest, {jsonType: ListDashboardsRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 8);
+  messageDesc(file_seer_common_v1_common, 11);
 
 /**
  * @generated from message seer.common.v1.ListDashboardsResponse
@@ -676,7 +951,7 @@ export type ListDashboardsResponseJson = {
  * Use `create(ListDashboardsResponseSchema)` to create a new message.
  */
 export const ListDashboardsResponseSchema: GenMessage<ListDashboardsResponse, {jsonType: ListDashboardsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 9);
+  messageDesc(file_seer_common_v1_common, 12);
 
 /**
  * @generated from message seer.common.v1.GetDashboardRequest
@@ -717,7 +992,7 @@ export type GetDashboardRequestJson = {
  * Use `create(GetDashboardRequestSchema)` to create a new message.
  */
 export const GetDashboardRequestSchema: GenMessage<GetDashboardRequest, {jsonType: GetDashboardRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 10);
+  messageDesc(file_seer_common_v1_common, 13);
 
 /**
  * @generated from message seer.common.v1.GetDashboardResponse
@@ -744,7 +1019,7 @@ export type GetDashboardResponseJson = {
  * Use `create(GetDashboardResponseSchema)` to create a new message.
  */
 export const GetDashboardResponseSchema: GenMessage<GetDashboardResponse, {jsonType: GetDashboardResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 11);
+  messageDesc(file_seer_common_v1_common, 14);
 
 /**
  * @generated from message seer.common.v1.GetEndpointHistoryRequest
@@ -785,7 +1060,7 @@ export type GetEndpointHistoryRequestJson = {
  * Use `create(GetEndpointHistoryRequestSchema)` to create a new message.
  */
 export const GetEndpointHistoryRequestSchema: GenMessage<GetEndpointHistoryRequest, {jsonType: GetEndpointHistoryRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 12);
+  messageDesc(file_seer_common_v1_common, 15);
 
 /**
  * @generated from message seer.common.v1.GetEndpointHistoryResponse
@@ -809,6 +1084,13 @@ export type GetEndpointHistoryResponse = Message<"seer.common.v1.GetEndpointHist
    * @generated from field: repeated seer.common.v1.MaintenanceNotice maintenance = 3;
    */
   maintenance: MaintenanceNotice[];
+
+  /**
+   * Open incidents that affect this endpoint, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 4;
+   */
+  incidents: Incident[];
 };
 
 /**
@@ -833,6 +1115,13 @@ export type GetEndpointHistoryResponseJson = {
    * @generated from field: repeated seer.common.v1.MaintenanceNotice maintenance = 3;
    */
   maintenance?: MaintenanceNoticeJson[];
+
+  /**
+   * Open incidents that affect this endpoint, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 4;
+   */
+  incidents?: IncidentJson[];
 };
 
 /**
@@ -840,7 +1129,151 @@ export type GetEndpointHistoryResponseJson = {
  * Use `create(GetEndpointHistoryResponseSchema)` to create a new message.
  */
 export const GetEndpointHistoryResponseSchema: GenMessage<GetEndpointHistoryResponse, {jsonType: GetEndpointHistoryResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 13);
+  messageDesc(file_seer_common_v1_common, 16);
+
+/**
+ * @generated from message seer.common.v1.ListIncidentsRequest
+ */
+export type ListIncidentsRequest = Message<"seer.common.v1.ListIncidentsRequest"> & {
+  /**
+   * Up to 100. 0 means 20.
+   *
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
+
+  /**
+   * From the previous response, to read the next page.
+   *
+   * @generated from field: string page_token = 2;
+   */
+  pageToken: string;
+};
+
+/**
+ * @generated from message seer.common.v1.ListIncidentsRequest
+ */
+export type ListIncidentsRequestJson = {
+  /**
+   * Up to 100. 0 means 20.
+   *
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize?: number;
+
+  /**
+   * From the previous response, to read the next page.
+   *
+   * @generated from field: string page_token = 2;
+   */
+  pageToken?: string;
+};
+
+/**
+ * Describes the message seer.common.v1.ListIncidentsRequest.
+ * Use `create(ListIncidentsRequestSchema)` to create a new message.
+ */
+export const ListIncidentsRequestSchema: GenMessage<ListIncidentsRequest, {jsonType: ListIncidentsRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 17);
+
+/**
+ * @generated from message seer.common.v1.ListIncidentsResponse
+ */
+export type ListIncidentsResponse = Message<"seer.common.v1.ListIncidentsResponse"> & {
+  /**
+   * The site's incidents and announcements that have started, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 1;
+   */
+  incidents: Incident[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * @generated from message seer.common.v1.ListIncidentsResponse
+ */
+export type ListIncidentsResponseJson = {
+  /**
+   * The site's incidents and announcements that have started, newest first.
+   *
+   * @generated from field: repeated seer.common.v1.Incident incidents = 1;
+   */
+  incidents?: IncidentJson[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken?: string;
+};
+
+/**
+ * Describes the message seer.common.v1.ListIncidentsResponse.
+ * Use `create(ListIncidentsResponseSchema)` to create a new message.
+ */
+export const ListIncidentsResponseSchema: GenMessage<ListIncidentsResponse, {jsonType: ListIncidentsResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 18);
+
+/**
+ * @generated from message seer.common.v1.GetIncidentRequest
+ */
+export type GetIncidentRequest = Message<"seer.common.v1.GetIncidentRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+};
+
+/**
+ * @generated from message seer.common.v1.GetIncidentRequest
+ */
+export type GetIncidentRequestJson = {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id?: string;
+};
+
+/**
+ * Describes the message seer.common.v1.GetIncidentRequest.
+ * Use `create(GetIncidentRequestSchema)` to create a new message.
+ */
+export const GetIncidentRequestSchema: GenMessage<GetIncidentRequest, {jsonType: GetIncidentRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 19);
+
+/**
+ * @generated from message seer.common.v1.GetIncidentResponse
+ */
+export type GetIncidentResponse = Message<"seer.common.v1.GetIncidentResponse"> & {
+  /**
+   * @generated from field: seer.common.v1.Incident incident = 1;
+   */
+  incident?: Incident | undefined;
+};
+
+/**
+ * @generated from message seer.common.v1.GetIncidentResponse
+ */
+export type GetIncidentResponseJson = {
+  /**
+   * @generated from field: seer.common.v1.Incident incident = 1;
+   */
+  incident?: IncidentJson;
+};
+
+/**
+ * Describes the message seer.common.v1.GetIncidentResponse.
+ * Use `create(GetIncidentResponseSchema)` to create a new message.
+ */
+export const GetIncidentResponseSchema: GenMessage<GetIncidentResponse, {jsonType: GetIncidentResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_common_v1_common, 20);
 
 /**
  * @generated from message seer.common.v1.WatchStatusRequest
@@ -871,7 +1304,7 @@ export type WatchStatusRequestJson = {
  * Use `create(WatchStatusRequestSchema)` to create a new message.
  */
 export const WatchStatusRequestSchema: GenMessage<WatchStatusRequest, {jsonType: WatchStatusRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 14);
+  messageDesc(file_seer_common_v1_common, 21);
 
 /**
  * @generated from message seer.common.v1.EndpointUpdate
@@ -938,7 +1371,7 @@ export type EndpointUpdateJson = {
  * Use `create(EndpointUpdateSchema)` to create a new message.
  */
 export const EndpointUpdateSchema: GenMessage<EndpointUpdate, {jsonType: EndpointUpdateJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 15);
+  messageDesc(file_seer_common_v1_common, 22);
 
 /**
  * @generated from message seer.common.v1.Heartbeat
@@ -965,7 +1398,7 @@ export type HeartbeatJson = {
  * Use `create(HeartbeatSchema)` to create a new message.
  */
 export const HeartbeatSchema: GenMessage<Heartbeat, {jsonType: HeartbeatJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 16);
+  messageDesc(file_seer_common_v1_common, 23);
 
 /**
  * @generated from message seer.common.v1.StatusEvent
@@ -1013,7 +1446,7 @@ export type StatusEventJson = {
  * Use `create(StatusEventSchema)` to create a new message.
  */
 export const StatusEventSchema: GenMessage<StatusEvent, {jsonType: StatusEventJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 17);
+  messageDesc(file_seer_common_v1_common, 24);
 
 /**
  * @generated from message seer.common.v1.SiteConfig
@@ -1194,7 +1627,7 @@ export type SiteConfigJson = {
  * Use `create(SiteConfigSchema)` to create a new message.
  */
 export const SiteConfigSchema: GenMessage<SiteConfig, {jsonType: SiteConfigJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 18);
+  messageDesc(file_seer_common_v1_common, 25);
 
 /**
  * @generated from message seer.common.v1.GetSiteConfigRequest
@@ -1213,7 +1646,7 @@ export type GetSiteConfigRequestJson = {
  * Use `create(GetSiteConfigRequestSchema)` to create a new message.
  */
 export const GetSiteConfigRequestSchema: GenMessage<GetSiteConfigRequest, {jsonType: GetSiteConfigRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 19);
+  messageDesc(file_seer_common_v1_common, 26);
 
 /**
  * @generated from message seer.common.v1.GetSiteConfigResponse
@@ -1240,7 +1673,7 @@ export type GetSiteConfigResponseJson = {
  * Use `create(GetSiteConfigResponseSchema)` to create a new message.
  */
 export const GetSiteConfigResponseSchema: GenMessage<GetSiteConfigResponse, {jsonType: GetSiteConfigResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_common_v1_common, 20);
+  messageDesc(file_seer_common_v1_common, 27);
 
 /**
  * @generated from enum seer.common.v1.Status
@@ -1433,4 +1866,83 @@ export type HistoryRangeJson = "HISTORY_RANGE_UNSPECIFIED" | "HISTORY_RANGE_24H"
  */
 export const HistoryRangeSchema: GenEnum<HistoryRange, HistoryRangeJson> = /*@__PURE__*/
   enumDesc(file_seer_common_v1_common, 3);
+
+/**
+ * @generated from enum seer.common.v1.IncidentKind
+ */
+export enum IncidentKind {
+  /**
+   * @generated from enum value: INCIDENT_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Something is wrong. Its updates move it through the statuses below.
+   *
+   * @generated from enum value: INCIDENT_KIND_INCIDENT = 1;
+   */
+  INCIDENT = 1,
+
+  /**
+   * A notice for the site's visitors, e.g. about a change. Its updates
+   * have no status, except RESOLVED on the update that ends it.
+   *
+   * @generated from enum value: INCIDENT_KIND_ANNOUNCEMENT = 2;
+   */
+  ANNOUNCEMENT = 2,
+}
+
+/**
+ * @generated from enum seer.common.v1.IncidentKind
+ */
+export type IncidentKindJson = "INCIDENT_KIND_UNSPECIFIED" | "INCIDENT_KIND_INCIDENT" | "INCIDENT_KIND_ANNOUNCEMENT";
+
+/**
+ * Describes the enum seer.common.v1.IncidentKind.
+ */
+export const IncidentKindSchema: GenEnum<IncidentKind, IncidentKindJson> = /*@__PURE__*/
+  enumDesc(file_seer_common_v1_common, 4);
+
+/**
+ * @generated from enum seer.common.v1.IncidentStatus
+ */
+export enum IncidentStatus {
+  /**
+   * @generated from enum value: INCIDENT_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: INCIDENT_STATUS_INVESTIGATING = 1;
+   */
+  INVESTIGATING = 1,
+
+  /**
+   * @generated from enum value: INCIDENT_STATUS_IDENTIFIED = 2;
+   */
+  IDENTIFIED = 2,
+
+  /**
+   * @generated from enum value: INCIDENT_STATUS_MONITORING = 3;
+   */
+  MONITORING = 3,
+
+  /**
+   * Resolves an incident, or ends an announcement.
+   *
+   * @generated from enum value: INCIDENT_STATUS_RESOLVED = 4;
+   */
+  RESOLVED = 4,
+}
+
+/**
+ * @generated from enum seer.common.v1.IncidentStatus
+ */
+export type IncidentStatusJson = "INCIDENT_STATUS_UNSPECIFIED" | "INCIDENT_STATUS_INVESTIGATING" | "INCIDENT_STATUS_IDENTIFIED" | "INCIDENT_STATUS_MONITORING" | "INCIDENT_STATUS_RESOLVED";
+
+/**
+ * Describes the enum seer.common.v1.IncidentStatus.
+ */
+export const IncidentStatusSchema: GenEnum<IncidentStatus, IncidentStatusJson> = /*@__PURE__*/
+  enumDesc(file_seer_common_v1_common, 5);
 

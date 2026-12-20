@@ -45,7 +45,7 @@ async function EditEndpoint({ params }: PageProps<"/private-view/config/endpoint
   return (
     <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
-        <h1 className="text-2xl font-semibold">{got.endpoint.name || key}</h1>
+        <h1 className="text-2xl font-semibold wrap-anywhere">{got.endpoint.name || key}</h1>
         {got.deleted && (
           <Alert>
             <ArchiveRestoreIcon />

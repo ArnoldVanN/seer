@@ -20,5 +20,13 @@ service StatusService {
   rpc GetEndpointHistory(seer.common.v1.GetEndpointHistoryRequest) returns (seer.common.v1.GetEndpointHistoryResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
+  // The site's incident history, for its history page.
+  rpc ListIncidents(seer.common.v1.ListIncidentsRequest) returns (seer.common.v1.ListIncidentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // NOT_FOUND for an incident of another site, or one the caller can't see.
+  rpc GetIncident(seer.common.v1.GetIncidentRequest) returns (seer.common.v1.GetIncidentResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
   rpc WatchStatus(seer.common.v1.WatchStatusRequest) returns (stream seer.common.v1.StatusEvent);
 }

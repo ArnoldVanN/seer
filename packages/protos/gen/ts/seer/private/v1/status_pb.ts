@@ -4,14 +4,14 @@
 
 import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { GetDashboardRequestSchema, GetDashboardResponseSchema, GetEndpointHistoryRequestSchema, GetEndpointHistoryResponseSchema, ListDashboardsRequestSchema, ListDashboardsResponseSchema, StatusEventSchema, WatchStatusRequestSchema } from "../../common/v1/common_pb";
+import type { GetDashboardRequestSchema, GetDashboardResponseSchema, GetEndpointHistoryRequestSchema, GetEndpointHistoryResponseSchema, GetIncidentRequestSchema, GetIncidentResponseSchema, ListDashboardsRequestSchema, ListDashboardsResponseSchema, ListIncidentsRequestSchema, ListIncidentsResponseSchema, StatusEventSchema, WatchStatusRequestSchema } from "../../common/v1/common_pb";
 import { file_seer_common_v1_common } from "../../common/v1/common_pb";
 
 /**
  * Describes the file seer/private/v1/status.proto.
  */
 export const file_seer_private_v1_status: GenFile = /*@__PURE__*/
-  fileDesc("ChxzZWVyL3ByaXZhdGUvdjEvc3RhdHVzLnByb3RvEg9zZWVyLnByaXZhdGUudjEyoAMKFFByaXZhdGVTdGF0dXNTZXJ2aWNlEmQKDkxpc3REYXNoYm9hcmRzEiUuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXF1ZXN0GiYuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZSIDkAIBEl4KDEdldERhc2hib2FyZBIjLnNlZXIuY29tbW9uLnYxLkdldERhc2hib2FyZFJlcXVlc3QaJC5zZWVyLmNvbW1vbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZSIDkAIBEnAKEkdldEVuZHBvaW50SGlzdG9yeRIpLnNlZXIuY29tbW9uLnYxLkdldEVuZHBvaW50SGlzdG9yeVJlcXVlc3QaKi5zZWVyLmNvbW1vbi52MS5HZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZSIDkAIBElAKC1dhdGNoU3RhdHVzEiIuc2Vlci5jb21tb24udjEuV2F0Y2hTdGF0dXNSZXF1ZXN0Ghsuc2Vlci5jb21tb24udjEuU3RhdHVzRXZlbnQwAWIGcHJvdG8z", [file_seer_common_v1_common]);
+  fileDesc("ChxzZWVyL3ByaXZhdGUvdjEvc3RhdHVzLnByb3RvEg9zZWVyLnByaXZhdGUudjEy4AQKFFByaXZhdGVTdGF0dXNTZXJ2aWNlEmQKDkxpc3REYXNoYm9hcmRzEiUuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXF1ZXN0GiYuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZSIDkAIBEl4KDEdldERhc2hib2FyZBIjLnNlZXIuY29tbW9uLnYxLkdldERhc2hib2FyZFJlcXVlc3QaJC5zZWVyLmNvbW1vbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZSIDkAIBEnAKEkdldEVuZHBvaW50SGlzdG9yeRIpLnNlZXIuY29tbW9uLnYxLkdldEVuZHBvaW50SGlzdG9yeVJlcXVlc3QaKi5zZWVyLmNvbW1vbi52MS5HZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZSIDkAIBEmEKDUxpc3RJbmNpZGVudHMSJC5zZWVyLmNvbW1vbi52MS5MaXN0SW5jaWRlbnRzUmVxdWVzdBolLnNlZXIuY29tbW9uLnYxLkxpc3RJbmNpZGVudHNSZXNwb25zZSIDkAIBElsKC0dldEluY2lkZW50EiIuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXF1ZXN0GiMuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXNwb25zZSIDkAIBElAKC1dhdGNoU3RhdHVzEiIuc2Vlci5jb21tb24udjEuV2F0Y2hTdGF0dXNSZXF1ZXN0Ghsuc2Vlci5jb21tb24udjEuU3RhdHVzRXZlbnQwAWIGcHJvdG8z", [file_seer_common_v1_common]);
 
 /**
  * Served on the internal port only, behind the internal JWT. Returns public
@@ -43,6 +43,26 @@ export const PrivateStatusService: GenService<{
     methodKind: "unary";
     input: typeof GetEndpointHistoryRequestSchema;
     output: typeof GetEndpointHistoryResponseSchema;
+  },
+  /**
+   * The site's incident history, for its history page.
+   *
+   * @generated from rpc seer.private.v1.PrivateStatusService.ListIncidents
+   */
+  listIncidents: {
+    methodKind: "unary";
+    input: typeof ListIncidentsRequestSchema;
+    output: typeof ListIncidentsResponseSchema;
+  },
+  /**
+   * NOT_FOUND for an incident of another site, or one the caller can't see.
+   *
+   * @generated from rpc seer.private.v1.PrivateStatusService.GetIncident
+   */
+  getIncident: {
+    methodKind: "unary";
+    input: typeof GetIncidentRequestSchema;
+    output: typeof GetIncidentResponseSchema;
   },
   /**
    * @generated from rpc seer.private.v1.PrivateStatusService.WatchStatus

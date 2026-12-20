@@ -45,7 +45,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
   return (
     <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
-        <h1 className="text-2xl font-semibold">{got.site.ui?.title || key}</h1>
+        <h1 className="text-2xl font-semibold wrap-anywhere">{got.site.ui?.title || key}</h1>
         {fromConfig && (
           <Alert variant="destructive">
             <LockIcon />

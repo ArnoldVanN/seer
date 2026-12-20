@@ -34,12 +34,12 @@ const columns: ColumnDef<WindowRow>[] = [
     accessorKey: "key",
     header: "Window",
     cell: ({ row: { original: r } }) => (
-      <>
+      <div className="line-clamp-2 min-w-48 whitespace-normal wrap-anywhere">
         <Link href={r.href} className="font-medium hover:underline">
           {r.title || r.key}
         </Link>
         {r.title && <span className="ml-2 font-mono text-xs text-muted-foreground">{r.key}</span>}
-      </>
+      </div>
     ),
   },
   {

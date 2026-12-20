@@ -30,7 +30,7 @@ const columns: ColumnDef<EndpointRow>[] = [
     accessorFn: (r) => r.name || r.key,
     header: "Endpoint",
     cell: ({ row: { original: r } }) => (
-      <Link href={r.href} className="font-medium hover:underline">
+      <Link href={r.href} className="line-clamp-2 min-w-48 font-medium whitespace-normal wrap-anywhere hover:underline">
         {r.name || r.key}
         {r.name && r.name !== r.key && <span className="ml-2 text-xs font-normal text-muted-foreground">{r.key}</span>}
       </Link>

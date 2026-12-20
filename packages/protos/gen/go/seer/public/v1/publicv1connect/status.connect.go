@@ -46,6 +46,12 @@ const (
 	// StatusServiceGetEndpointHistoryProcedure is the fully-qualified name of the StatusService's
 	// GetEndpointHistory RPC.
 	StatusServiceGetEndpointHistoryProcedure = "/seer.public.v1.StatusService/GetEndpointHistory"
+	// StatusServiceListIncidentsProcedure is the fully-qualified name of the StatusService's
+	// ListIncidents RPC.
+	StatusServiceListIncidentsProcedure = "/seer.public.v1.StatusService/ListIncidents"
+	// StatusServiceGetIncidentProcedure is the fully-qualified name of the StatusService's GetIncident
+	// RPC.
+	StatusServiceGetIncidentProcedure = "/seer.public.v1.StatusService/GetIncident"
 	// StatusServiceWatchStatusProcedure is the fully-qualified name of the StatusService's WatchStatus
 	// RPC.
 	StatusServiceWatchStatusProcedure = "/seer.public.v1.StatusService/WatchStatus"
@@ -58,6 +64,10 @@ type StatusServiceClient interface {
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
 	GetDashboard(context.Context, *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error)
 	GetEndpointHistory(context.Context, *connect.Request[v1.GetEndpointHistoryRequest]) (*connect.Response[v1.GetEndpointHistoryResponse], error)
+	// The site's incident history, for its history page.
+	ListIncidents(context.Context, *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error)
+	// NOT_FOUND for an incident of another site, or one the caller can't see.
+	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest]) (*connect.ServerStreamForClient[v1.StatusEvent], error)
 }
 
@@ -100,6 +110,20 @@ func NewStatusServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
+		listIncidents: connect.NewClient[v1.ListIncidentsRequest, v1.ListIncidentsResponse](
+			httpClient,
+			baseURL+StatusServiceListIncidentsProcedure,
+			connect.WithSchema(statusServiceMethods.ByName("ListIncidents")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
+		getIncident: connect.NewClient[v1.GetIncidentRequest, v1.GetIncidentResponse](
+			httpClient,
+			baseURL+StatusServiceGetIncidentProcedure,
+			connect.WithSchema(statusServiceMethods.ByName("GetIncident")),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		watchStatus: connect.NewClient[v1.WatchStatusRequest, v1.StatusEvent](
 			httpClient,
 			baseURL+StatusServiceWatchStatusProcedure,
@@ -115,6 +139,8 @@ type statusServiceClient struct {
 	listDashboards     *connect.Client[v1.ListDashboardsRequest, v1.ListDashboardsResponse]
 	getDashboard       *connect.Client[v1.GetDashboardRequest, v1.GetDashboardResponse]
 	getEndpointHistory *connect.Client[v1.GetEndpointHistoryRequest, v1.GetEndpointHistoryResponse]
+	listIncidents      *connect.Client[v1.ListIncidentsRequest, v1.ListIncidentsResponse]
+	getIncident        *connect.Client[v1.GetIncidentRequest, v1.GetIncidentResponse]
 	watchStatus        *connect.Client[v1.WatchStatusRequest, v1.StatusEvent]
 }
 
@@ -138,6 +164,16 @@ func (c *statusServiceClient) GetEndpointHistory(ctx context.Context, req *conne
 	return c.getEndpointHistory.CallUnary(ctx, req)
 }
 
+// ListIncidents calls seer.public.v1.StatusService.ListIncidents.
+func (c *statusServiceClient) ListIncidents(ctx context.Context, req *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error) {
+	return c.listIncidents.CallUnary(ctx, req)
+}
+
+// GetIncident calls seer.public.v1.StatusService.GetIncident.
+func (c *statusServiceClient) GetIncident(ctx context.Context, req *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error) {
+	return c.getIncident.CallUnary(ctx, req)
+}
+
 // WatchStatus calls seer.public.v1.StatusService.WatchStatus.
 func (c *statusServiceClient) WatchStatus(ctx context.Context, req *connect.Request[v1.WatchStatusRequest]) (*connect.ServerStreamForClient[v1.StatusEvent], error) {
 	return c.watchStatus.CallServerStream(ctx, req)
@@ -150,6 +186,10 @@ type StatusServiceHandler interface {
 	ListDashboards(context.Context, *connect.Request[v1.ListDashboardsRequest]) (*connect.Response[v1.ListDashboardsResponse], error)
 	GetDashboard(context.Context, *connect.Request[v1.GetDashboardRequest]) (*connect.Response[v1.GetDashboardResponse], error)
 	GetEndpointHistory(context.Context, *connect.Request[v1.GetEndpointHistoryRequest]) (*connect.Response[v1.GetEndpointHistoryResponse], error)
+	// The site's incident history, for its history page.
+	ListIncidents(context.Context, *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error)
+	// NOT_FOUND for an incident of another site, or one the caller can't see.
+	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest], *connect.ServerStream[v1.StatusEvent]) error
 }
 
@@ -188,6 +228,20 @@ func NewStatusServiceHandler(svc StatusServiceHandler, opts ...connect.HandlerOp
 		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
+	statusServiceListIncidentsHandler := connect.NewUnaryHandler(
+		StatusServiceListIncidentsProcedure,
+		svc.ListIncidents,
+		connect.WithSchema(statusServiceMethods.ByName("ListIncidents")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
+	statusServiceGetIncidentHandler := connect.NewUnaryHandler(
+		StatusServiceGetIncidentProcedure,
+		svc.GetIncident,
+		connect.WithSchema(statusServiceMethods.ByName("GetIncident")),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	statusServiceWatchStatusHandler := connect.NewServerStreamHandler(
 		StatusServiceWatchStatusProcedure,
 		svc.WatchStatus,
@@ -204,6 +258,10 @@ func NewStatusServiceHandler(svc StatusServiceHandler, opts ...connect.HandlerOp
 			statusServiceGetDashboardHandler.ServeHTTP(w, r)
 		case StatusServiceGetEndpointHistoryProcedure:
 			statusServiceGetEndpointHistoryHandler.ServeHTTP(w, r)
+		case StatusServiceListIncidentsProcedure:
+			statusServiceListIncidentsHandler.ServeHTTP(w, r)
+		case StatusServiceGetIncidentProcedure:
+			statusServiceGetIncidentHandler.ServeHTTP(w, r)
 		case StatusServiceWatchStatusProcedure:
 			statusServiceWatchStatusHandler.ServeHTTP(w, r)
 		default:
@@ -229,6 +287,14 @@ func (UnimplementedStatusServiceHandler) GetDashboard(context.Context, *connect.
 
 func (UnimplementedStatusServiceHandler) GetEndpointHistory(context.Context, *connect.Request[v1.GetEndpointHistoryRequest]) (*connect.Response[v1.GetEndpointHistoryResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.GetEndpointHistory is not implemented"))
+}
+
+func (UnimplementedStatusServiceHandler) ListIncidents(context.Context, *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.ListIncidents is not implemented"))
+}
+
+func (UnimplementedStatusServiceHandler) GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.GetIncident is not implemented"))
 }
 
 func (UnimplementedStatusServiceHandler) WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest], *connect.ServerStream[v1.StatusEvent]) error {

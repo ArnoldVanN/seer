@@ -28,6 +28,8 @@ type Tx struct {
 	EndpointState *EndpointStateClient
 	// GitSource is the client for interacting with the GitSource builders.
 	GitSource *GitSourceClient
+	// Incident is the client for interacting with the Incident builders.
+	Incident *IncidentClient
 	// MaintenanceWindow is the client for interacting with the MaintenanceWindow builders.
 	MaintenanceWindow *MaintenanceWindowClient
 	// Notification is the client for interacting with the Notification builders.
@@ -42,6 +44,8 @@ type Tx struct {
 	Session *SessionClient
 	// Site is the client for interacting with the Site builders.
 	Site *SiteClient
+	// StatusUpdate is the client for interacting with the StatusUpdate builders.
+	StatusUpdate *StatusUpdateClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// Worker is the client for interacting with the Worker builders.
@@ -184,6 +188,7 @@ func (tx *Tx) init() {
 	tx.Endpoint = NewEndpointClient(tx.config)
 	tx.EndpointState = NewEndpointStateClient(tx.config)
 	tx.GitSource = NewGitSourceClient(tx.config)
+	tx.Incident = NewIncidentClient(tx.config)
 	tx.MaintenanceWindow = NewMaintenanceWindowClient(tx.config)
 	tx.Notification = NewNotificationClient(tx.config)
 	tx.Result = NewResultClient(tx.config)
@@ -191,6 +196,7 @@ func (tx *Tx) init() {
 	tx.Secret = NewSecretClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.Site = NewSiteClient(tx.config)
+	tx.StatusUpdate = NewStatusUpdateClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.Worker = NewWorkerClient(tx.config)
 }

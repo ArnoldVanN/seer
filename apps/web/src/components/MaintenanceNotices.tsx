@@ -37,7 +37,7 @@ export function MaintenanceNotices({
           >
             <Wrench className="mt-0.5 size-4 shrink-0 text-maintenance" aria-hidden />
             <div className="min-w-0 space-y-0.5">
-              <div className="font-medium">
+              <div className="font-medium wrap-anywhere">
                 {m.title || "Scheduled maintenance"}
                 {now !== null && (
                   <span className="ml-2 text-xs font-normal text-muted-foreground">
@@ -46,9 +46,9 @@ export function MaintenanceNotices({
                 )}
               </div>
               <div className="text-xs text-muted-foreground tabular-nums">{formatWindow(m.start, m.end)}</div>
-              {m.description && <p className="text-muted-foreground">{m.description}</p>}
+              {m.description && <p className="wrap-anywhere text-muted-foreground">{m.description}</p>}
               {covered.length > 0 && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs wrap-anywhere text-muted-foreground">
                   Affects{" "}
                   {covered.map((k, i) => (
                     <span key={k}>

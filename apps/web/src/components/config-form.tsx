@@ -16,6 +16,7 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { DateTimePicker, TimePicker } from "./date-time-picker"
 
 export type Option = { value: string; label: string; description: string }
 
@@ -144,7 +145,36 @@ function TextField({ name, label, hint, optional, wide, multiline, mono, onValue
               {label}
               {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
             </FieldLabel>
-            {multiline ? <Textarea rows={3} className={mono ? "font-mono" : undefined} {...props} /> : <Input {...props} />}
+            {input.type === "datetime-local" ? (
+              <DateTimePicker
+                id={id}
+                value={props.value}
+                onChange={(v) => {
+                  field.onChange(v)
+                  onValueChange?.(v)
+                }}
+                onBlur={field.onBlur}
+                disabled={input.readOnly}
+                invalid={fieldState.invalid}
+                clearable={optional}
+              />
+            ) : input.type === "time" ? (
+              <TimePicker
+                id={id}
+                value={props.value}
+                onChange={(v) => {
+                  field.onChange(v)
+                  onValueChange?.(v)
+                }}
+                onBlur={field.onBlur}
+                disabled={input.readOnly}
+                invalid={fieldState.invalid}
+              />
+            ) : multiline ? (
+              <Textarea rows={3} className={mono ? "font-mono" : undefined} {...props} />
+            ) : (
+              <Input {...props} />
+            )}
             {hint && <FieldDescription>{hint}</FieldDescription>}
             <FieldError errors={[fieldState.error]} />
           </Field>

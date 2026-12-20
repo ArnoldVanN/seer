@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { Skeleton } from "@/components/ui/skeleton"
+import { historyHref } from "@/lib/incidents"
 import type { DashboardSummary, DashboardView, Range } from "@/lib/types"
 import type { View } from "@/lib/views"
 import { DashboardTabs } from "./DashboardTabs"
@@ -55,9 +57,9 @@ export function DashboardPage({
         heading={
           (!tabs || dashboard.description) && (
             <div className="min-w-0">
-              {!tabs && <h1 className="seer-dashboard-title text-2xl font-semibold">{dashboard.title}</h1>}
+              {!tabs && <h1 className="seer-dashboard-title text-2xl font-semibold wrap-anywhere">{dashboard.title}</h1>}
               {dashboard.description && (
-                <p className="seer-dashboard-description text-sm text-muted-foreground">{dashboard.description}</p>
+                <p className="seer-dashboard-description text-sm wrap-anywhere text-muted-foreground">{dashboard.description}</p>
               )}
             </div>
           )
@@ -69,6 +71,11 @@ export function DashboardPage({
           </>
         }
       />
+      <p className="seer-history-link mt-8 text-center text-sm">
+        <Link href={historyHref(linkBase)} className="text-muted-foreground hover:text-foreground hover:underline">
+          Incident history
+        </Link>
+      </p>
     </>
   )
 }
@@ -86,7 +93,7 @@ export function DashboardSkeleton() {
 export function EmptyState({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <div className="seer-empty py-12 text-center text-muted-foreground">
-      {title && <h1 className="mb-2 text-2xl font-semibold text-foreground">{title}</h1>}
+      {title && <h1 className="mb-2 text-2xl font-semibold wrap-anywhere text-foreground">{title}</h1>}
       <p>{children}</p>
     </div>
   )

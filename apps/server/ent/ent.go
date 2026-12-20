@@ -19,6 +19,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
@@ -26,6 +27,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 )
@@ -95,6 +97,7 @@ func checkColumn(t, c string) error {
 			endpoint.Table:          endpoint.ValidColumn,
 			endpointstate.Table:     endpointstate.ValidColumn,
 			gitsource.Table:         gitsource.ValidColumn,
+			incident.Table:          incident.ValidColumn,
 			maintenancewindow.Table: maintenancewindow.ValidColumn,
 			notification.Table:      notification.ValidColumn,
 			result.Table:            result.ValidColumn,
@@ -102,6 +105,7 @@ func checkColumn(t, c string) error {
 			secret.Table:            secret.ValidColumn,
 			session.Table:           session.ValidColumn,
 			site.Table:              site.ValidColumn,
+			statusupdate.Table:      statusupdate.ValidColumn,
 			user.Table:              user.ValidColumn,
 			worker.Table:            worker.ValidColumn,
 		})
