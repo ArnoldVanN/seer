@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitMode, maintenanceHref, newWindowHref, requireEditor } from "@/lib/editor"
+import { configBase, freshFormKey, gitRepos, maintenanceHref, newWindowHref, requireEditor } from "@/lib/editor"
 import { emptyMaintenance } from "@/lib/maintenance-form"
 import { templateOption } from "@/lib/template-form"
 import { endpointOptions } from "../../dashboards/endpoint-options"
@@ -23,18 +23,17 @@ async function NewWindow() {
   const viewer = await requireEditor(newWindowHref(base))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [{ endpoints }, { sites }, { templates }, git] = await Promise.all([
+  const [{ endpoints }, { sites }, { templates }, repos] = await Promise.all([
     api.listEndpoints({}),
     api.listSites({}),
     api.listCheckTemplates({}),
-    gitMode(viewer),
+    gitRepos(viewer),
   ])
   return (
-    <GitModeProvider git={git}>
+    <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">New maintenance window</h1>
         <MaintenanceForm
-          propose={git !== null}
           key={freshFormKey()}
           initial={emptyMaintenance}
           endpoints={endpointOptions(endpoints)}

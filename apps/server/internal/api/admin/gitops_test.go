@@ -163,7 +163,7 @@ endpoints:
 	}
 
 	gh.Merge(t)
-	if _, err := repo.Pull(ctx); err != nil {
+	if _, err := repo.Deployment().Pull(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
@@ -213,8 +213,124 @@ endpoints:
 	if _, err := plain.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "${secret:PUSH}"}})); code(err) != connect.CodeFailedPrecondition {
 		t.Errorf("propose without gitops: %v, want failed precondition", err)
 	}
+	d.Ent.Endpoint.Create().SetKey("api-kept").SetName("api-kept").SetType("push").
+		SetIntervalSeconds(60).SetSpec([]byte(`{}`)).SetSource(endpoint.SourceAPI).ExecX(ctx)
+	if _, err := plain.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "api-kept", Propose: true})); code(err) != connect.CodeFailedPrecondition {
+		t.Errorf("propose a delete without gitops: %v, want failed precondition", err)
+	}
+	if !d.Ent.Endpoint.Query().Where(endpoint.Key("api-kept")).ExistX(ctx) {
+		t.Error("proposing a delete without gitops deleted the database endpoint")
+	}
 	keyless := &admin.Service{DB: d, GitOps: gitops.New(d, cfg, nil)}
 	if _, err := keyless.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "0123456789abcdef0123"}})); code(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "SEER_SECRETS_KEY") {
 		t.Errorf("pasted token without a secrets key: %v, want invalid argument", err)
+	}
+}
+
+// Items of a site with its own repository are proposed there, and resolve
+// their references in the site's secrets.
+func TestProposeSiteRepo(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	ops := gitopstest.New(t, "acme/ops", nil)
+	status := gitopstest.New(t, "acme/status", nil)
+	cfg, err := config.Parse([]byte(`
+gitops: { repo: acme/ops, path: seer.yaml, apiUrl: ` + ops.URL + `, token: t }
+endpoints: [{ key: web, url: https://web.test, conditions: ["[STATUS] == 200"] }]
+dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
+sites:
+  - key: acme
+    gitops: { repo: acme/status, path: seer.yaml, apiUrl: ` + status.URL + `, token: t }
+  - { key: beta, hosts: [beta.test] }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	sec, err := secrets.New(d, strings.Repeat("k", 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sec.Set(ctx, "acme", "ACME_PUSH", "0123456789abcdef0123"); err != nil {
+		t.Fatal(err)
+	}
+	repos := gitops.New(d, cfg, sec)
+	svc := &admin.Service{DB: d, GitOps: repos, Secrets: sec}
+	editors := connect.WithInterceptors(auth.NewAdminInterceptor([]string{key}, nil, users.Editor))
+	mux := http.NewServeMux()
+	mux.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
+	mux.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	c := adminv1connect.NewAdminServiceClient(http.DefaultClient, srv.URL, bearer(key))
+	gitopsClient := adminv1connect.NewGitOpsServiceClient(http.DefaultClient, srv.URL, bearer(key))
+
+	put := func(site, token string) (*connect.Response[adminv1.PutEndpointResponse], error) {
+		return c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, CreateOnly: true,
+			Endpoint: &adminv1.Endpoint{Key: "cron-" + site, Type: "push", Token: token, Site: site}}))
+	}
+	// The site's secrets, not the deployment's.
+	res, err := put("acme", "${secret:ACME_PUSH}")
+	if err != nil || res.Msg.ProposedIn.GetNumber() != 1 || res.Msg.Endpoint.Token != "${secret:ACME_PUSH}" {
+		t.Fatalf("put to the site's repository: %v, %v", res, err)
+	}
+	if f := status.File("seer/acme", "seer.yaml"); !strings.Contains(f, "key: cron-acme") || strings.Contains(f, "site:") {
+		t.Errorf("site's file:\n%s", f)
+	}
+	// A site without a repository goes to the deployment's.
+	if _, err := put("beta", ""); err != nil {
+		t.Fatal(err)
+	}
+	if f := ops.File("seer/editor", "seer.yaml"); !strings.Contains(f, "key: cron-beta") || strings.Contains(f, "cron-acme") {
+		t.Errorf("deployment's file:\n%s", f)
+	}
+
+	got, err := c.GetEndpoint(ctx, connect.NewRequest(&adminv1.GetEndpointRequest{Key: "cron-acme"}))
+	if err != nil || got.Msg.Repo != "acme/status" || got.Msg.ProposedIn.GetNumber() != 1 || got.Msg.Endpoint.Site != "acme" {
+		t.Fatalf("get from the site's pull request: %v, %v", got, err)
+	}
+	st, err := gitopsClient.GetGitOps(ctx, connect.NewRequest(&adminv1.GetGitOpsRequest{}))
+	if err != nil || len(st.Msg.Sites) != 1 || st.Msg.Sites[0].Site != "acme" || st.Msg.Sites[0].PullRequest.GetNumber() != 1 {
+		t.Fatalf("gitops = %v, %v", st, err)
+	}
+
+	// After the merge, the row records the site's repository.
+	status.Merge(t)
+	site, err := repos.Site(ctx, "acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := site.Pull(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	row := d.Ent.Endpoint.Query().Where(endpoint.Key("cron-acme")).OnlyX(ctx)
+	if row.Site != "acme" || row.Origin != config.SiteSource("acme") {
+		t.Errorf("row after the merge: site %q, origin %q", row.Site, row.Origin)
+	}
+	list, err := c.ListEndpoints(ctx, connect.NewRequest(&adminv1.ListEndpointsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range list.Msg.Endpoints {
+		if e.Key == "cron-acme" && e.Repo != "acme/status" {
+			t.Errorf("listed repository %q", e.Repo)
+		}
+	}
+
+	// Moving it to another site would leave the site's repository.
+	_, err = c.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true,
+		Endpoint: &adminv1.Endpoint{Key: "cron-acme", Type: "push", Token: "${secret:ACME_PUSH}", Site: "beta"}}))
+	if err == nil || !strings.Contains(err.Error(), "only holds the site's items") {
+		t.Errorf("move to another site: %v", err)
+	}
+	// Deleting proposes in the site's repository.
+	del, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "cron-acme", Propose: true}))
+	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(status.File("seer/acme", "seer.yaml"), "cron-acme") {
+		t.Errorf("delete: %v, %v", del, err)
 	}
 }

@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
 import { dashboardToFields } from "@/lib/dashboard-form"
 import { templateOption } from "@/lib/template-form"
-import { configBase, dashboardHref, dashboardsHref, freshFormKey, gitMode, requireEditor } from "@/lib/editor"
+import { configBase, dashboardHref, dashboardsHref, freshFormKey, gitRepos, requireEditor } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
@@ -30,7 +30,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
   const viewer = await requireEditor(dashboardHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { endpoints }, { sites }, { templates }, git] = await Promise.all([
+  const [got, { endpoints }, { sites }, { templates }, repos] = await Promise.all([
     api.getDashboard({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
@@ -38,13 +38,13 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
     api.listEndpoints({}),
     api.listSites({}),
     api.listCheckTemplates({}),
-    gitMode(viewer),
+    gitRepos(viewer),
   ])
   if (!got.dashboard) notFound()
   const origin = rowOrigin(got.source, got.repo)
   const fromConfig = origin === "config"
   return (
-    <GitModeProvider git={git}>
+    <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">{got.dashboard.title || key}</h1>
         {fromConfig && (
@@ -65,6 +65,7 @@ async function EditDashboard({ params }: PageProps<"/private-view/config/dashboa
           existing
           readOnly={fromConfig}
           propose={origin === "repo"}
+          repo={got.repo}
           implicit={got.implicit}
           endpoints={endpointOptions(endpoints)}
           sites={siteKeys(sites)}

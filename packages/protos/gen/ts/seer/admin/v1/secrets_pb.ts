@@ -96,7 +96,7 @@ export const SecretSchema: GenMessage<Secret, {jsonType: SecretJson}> = /*@__PUR
  */
 export type SecretUse = Message<"seer.admin.v1.SecretUse"> & {
   /**
-   * endpoint or alert_target.
+   * endpoint, alert_target, or site for the token of a site's repository.
    *
    * @generated from field: string kind = 1;
    */
@@ -113,7 +113,7 @@ export type SecretUse = Message<"seer.admin.v1.SecretUse"> & {
  */
 export type SecretUseJson = {
   /**
-   * endpoint or alert_target.
+   * endpoint, alert_target, or site for the token of a site's repository.
    *
    * @generated from field: string kind = 1;
    */

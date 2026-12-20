@@ -64,9 +64,10 @@ func (s *Store) Enabled() bool { return s != nil }
 // Scope returns the site whose secrets a definition's references resolve
 // against, "" for the deployment's. Seer's config files and the deployment
 // repository belong to the deployment. Definitions saved through the editor
-// or the admin API belong to their site.
-func Scope(api bool, site string) string {
-	if api {
+// or the admin API, and those in a site's repository, belong to their site.
+// origin is the git source a config row comes from.
+func Scope(api bool, origin, site string) string {
+	if api || config.SourceSite(origin) != "" {
 		return site
 	}
 	return ""

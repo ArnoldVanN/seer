@@ -147,9 +147,9 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	var disp *notify.Dispatcher
 	if worker {
 		disp = startWorker(ctx, g, d, cfg, sec)
-		if repo := gitops.New(d, cfg, sec); repo != nil {
-			g.Go(func() error { jobs.RunGitPull(ctx, d, cfg, repo, generation, host); return nil })
-		}
+		// Always, since the admin API can add a site with a repository.
+		repos := gitops.New(d, cfg, sec)
+		g.Go(func() error { jobs.RunGitPull(ctx, d, cfg, repos, generation, host); return nil })
 	}
 	if api {
 		if err := startAPI(ctx, g, d, cfg, siteStore, disp, sec); err != nil {

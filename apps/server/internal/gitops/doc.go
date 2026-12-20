@@ -15,29 +15,114 @@ import (
 )
 
 // Doc is seer's file in a repository. It holds only definitions. Items of a
-// site name it with site, since the site may be defined in another file.
+// site name it with site, since the site may be defined in another file. In
+// a site's repository they may omit it.
 type Doc struct {
 	Sites        []config.Site        `yaml:"sites,omitempty"`
 	AlertTargets []config.AlertTarget `yaml:"alertTargets,omitempty"`
 	Dashboards   []config.Dashboard   `yaml:"dashboards,omitempty"`
 	Endpoints    []config.Endpoint    `yaml:"endpoints,omitempty"`
 	Maintenance  []config.Maintenance `yaml:"maintenance,omitempty"`
+
+	// The site whose repository the file is in, "" for the deployment's.
+	site string
 }
 
 const header = "# Managed by seer's config editor. Changes are proposed as pull requests.\n"
 
-// Decode parses a repository file. Only definitions are allowed.
+// Decode parses the deployment repository's file. Only definitions are
+// allowed.
 func Decode(data []byte) (*Doc, error) {
-	var doc Doc
+	return DecodeSite(data, "")
+}
+
+// DecodeSite parses the file in site's repository, or the deployment's
+// when site is "". A site's file only defines the site's items.
+func DecodeSite(data []byte, site string) (*Doc, error) {
+	doc := Doc{site: site}
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	dec.KnownFields(true)
 	if err := dec.Decode(&doc); err != nil && !errors.Is(err, io.EOF) {
+		if site != "" {
+			return nil, fmt.Errorf("parse: %w (the file can only hold alertTargets, dashboards, endpoints and maintenance)", err)
+		}
 		return nil, fmt.Errorf("parse: %w (the file can only hold sites, alertTargets, dashboards, endpoints and maintenance)", err)
 	}
-	if errs := doc.noFiles(); len(errs) > 0 {
+	errs := doc.noFiles()
+	if site != "" {
+		errs = append(errs, doc.onlySite()...)
+	} else {
+		errs = append(errs, doc.repoTokens()...)
+	}
+	if len(errs) > 0 {
 		return nil, errors.Join(errs...)
 	}
 	return &doc, nil
+}
+
+// onlySite rejects what a site's repository can't define: sites, and items
+// of other sites.
+func (d *Doc) onlySite() []error {
+	var errs []error
+	if len(d.Sites) > 0 {
+		errs = append(errs, fmt.Errorf("sites: the repository of site %s can't define sites. Define them in the config files or the deployment's repository", d.site))
+	}
+	check := func(kind config.Kind, key, site string) {
+		if site != "" && site != d.site {
+			errs = append(errs, fmt.Errorf("%s %s: site is %q, but the repository only holds site %s's items", kind, key, site, d.site))
+		}
+	}
+	for _, x := range d.Dashboards {
+		check(config.KindDashboard, x.Key, x.Site)
+	}
+	for _, x := range d.Endpoints {
+		check(config.KindEndpoint, x.Key, x.Site)
+	}
+	for _, x := range d.Maintenance {
+		check(config.KindMaintenance, x.Key, x.Site)
+	}
+	for _, x := range d.AlertTargets {
+		check(config.KindAlertTarget, x.Key, x.Site)
+	}
+	return errs
+}
+
+// repoTokens requires a site repository's token to be a reference to a
+// secret, so the deployment's repository never holds the token itself.
+func (d *Doc) repoTokens() []error {
+	var errs []error
+	for _, s := range d.Sites {
+		if g := s.GitOps; g != nil && !config.OneSecretRef(g.Token) {
+			errs = append(errs, fmt.Errorf("site %s: gitops.token must be a ${secret:NAME} reference to one of the deployment's secrets", s.Key))
+		}
+	}
+	return errs
+}
+
+// Expanded returns the file with the site filled in on every item, as seer's
+// config files spell items of a site.
+func (d *Doc) Expanded() ([]byte, error) {
+	if d.site == "" {
+		return nil, errors.New("only a site's file is expanded")
+	}
+	out := *d
+	out.Dashboards = slices.Clone(d.Dashboards)
+	for i := range out.Dashboards {
+		out.Dashboards[i].Site = d.site
+	}
+	out.Endpoints = slices.Clone(d.Endpoints)
+	for i := range out.Endpoints {
+		out.Endpoints[i].Site = d.site
+	}
+	out.Maintenance = slices.Clone(d.Maintenance)
+	for i := range out.Maintenance {
+		out.Maintenance[i].Site = d.site
+	}
+	out.AlertTargets = slices.Clone(d.AlertTargets)
+	for i := range out.AlertTargets {
+		out.AlertTargets[i].Site = d.site
+	}
+	return yaml.Marshal(&out)
 }
 
 // noFiles rejects fields that name files on seer's disk. Seer would read

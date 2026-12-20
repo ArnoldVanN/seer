@@ -194,6 +194,18 @@ func (_u *SiteUpdate) SetNillableOrigin(v *string) *SiteUpdate {
 	return _u
 }
 
+// SetGitops sets the "gitops" field.
+func (_u *SiteUpdate) SetGitops(v []byte) *SiteUpdate {
+	_u.mutation.SetGitops(v)
+	return _u
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (_u *SiteUpdate) ClearGitops() *SiteUpdate {
+	_u.mutation.ClearGitops()
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdate) Mutation() *SiteMutation {
 	return _u.mutation
@@ -318,6 +330,12 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Origin(); ok {
 		_spec.SetField(site.FieldOrigin, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Gitops(); ok {
+		_spec.SetField(site.FieldGitops, field.TypeBytes, value)
+	}
+	if _u.mutation.GitopsCleared() {
+		_spec.ClearField(site.FieldGitops, field.TypeBytes)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -506,6 +524,18 @@ func (_u *SiteUpdateOne) SetNillableOrigin(v *string) *SiteUpdateOne {
 	return _u
 }
 
+// SetGitops sets the "gitops" field.
+func (_u *SiteUpdateOne) SetGitops(v []byte) *SiteUpdateOne {
+	_u.mutation.SetGitops(v)
+	return _u
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (_u *SiteUpdateOne) ClearGitops() *SiteUpdateOne {
+	_u.mutation.ClearGitops()
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdateOne) Mutation() *SiteMutation {
 	return _u.mutation
@@ -660,6 +690,12 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if value, ok := _u.mutation.Origin(); ok {
 		_spec.SetField(site.FieldOrigin, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Gitops(); ok {
+		_spec.SetField(site.FieldGitops, field.TypeBytes, value)
+	}
+	if _u.mutation.GitopsCleared() {
+		_spec.ClearField(site.FieldGitops, field.TypeBytes)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Site{config: _u.config}

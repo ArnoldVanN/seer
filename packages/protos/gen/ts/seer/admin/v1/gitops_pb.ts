@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/gitops.proto.
  */
 export const file_seer_admin_v1_gitops: GenFile = /*@__PURE__*/
-  fileDesc("ChpzZWVyL2FkbWluL3YxL2dpdG9wcy5wcm90bxINc2Vlci5hZG1pbi52MSIqCgtQdWxsUmVxdWVzdBIOCgZudW1iZXIYASABKAUSCwoDdXJsGAIgASgJIhIKEEdldEdpdE9wc1JlcXVlc3QikQEKEUdldEdpdE9wc1Jlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSDAoEcmVwbxgCIAEoCRIMCgRwYXRoGAMgASgJEg4KBmJyYW5jaBgEIAEoCRIwCgxwdWxsX3JlcXVlc3QYBSABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Eg0KBWVycm9yGAYgASgJMl8KDUdpdE9wc1NlcnZpY2USTgoJR2V0R2l0T3BzEh8uc2Vlci5hZG1pbi52MS5HZXRHaXRPcHNSZXF1ZXN0GiAuc2Vlci5hZG1pbi52MS5HZXRHaXRPcHNSZXNwb25zZWIGcHJvdG8z");
+  fileDesc("ChpzZWVyL2FkbWluL3YxL2dpdG9wcy5wcm90bxINc2Vlci5hZG1pbi52MSIqCgtQdWxsUmVxdWVzdBIOCgZudW1iZXIYASABKAUSCwoDdXJsGAIgASgJIhIKEEdldEdpdE9wc1JlcXVlc3QivwEKEUdldEdpdE9wc1Jlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSDAoEcmVwbxgCIAEoCRIMCgRwYXRoGAMgASgJEg4KBmJyYW5jaBgEIAEoCRIwCgxwdWxsX3JlcXVlc3QYBSABKAsyGi5zZWVyLmFkbWluLnYxLlB1bGxSZXF1ZXN0Eg0KBWVycm9yGAYgASgJEiwKBXNpdGVzGAcgAygLMh0uc2Vlci5hZG1pbi52MS5TaXRlUmVwb3NpdG9yeSKLAQoOU2l0ZVJlcG9zaXRvcnkSDAoEc2l0ZRgBIAEoCRIMCgRyZXBvGAIgASgJEgwKBHBhdGgYAyABKAkSDgoGYnJhbmNoGAQgASgJEjAKDHB1bGxfcmVxdWVzdBgFIAEoCzIaLnNlZXIuYWRtaW4udjEuUHVsbFJlcXVlc3QSDQoFZXJyb3IYBiABKAkyXwoNR2l0T3BzU2VydmljZRJOCglHZXRHaXRPcHMSHy5zZWVyLmFkbWluLnYxLkdldEdpdE9wc1JlcXVlc3QaIC5zZWVyLmFkbWluLnYxLkdldEdpdE9wc1Jlc3BvbnNlYgZwcm90bzM");
 
 /**
  * A pull request in the GitOps repository.
@@ -77,7 +77,8 @@ export const GetGitOpsRequestSchema: GenMessage<GetGitOpsRequest, {jsonType: Get
  */
 export type GetGitOpsResponse = Message<"seer.admin.v1.GetGitOpsResponse"> & {
   /**
-   * Without a gitops section in the config, the rest is empty.
+   * The deployment's repository, under gitops in the config files. Without
+   * it, enabled is false and the fields up to sites are empty.
    *
    * @generated from field: bool enabled = 1;
    */
@@ -119,6 +120,13 @@ export type GetGitOpsResponse = Message<"seer.admin.v1.GetGitOpsResponse"> & {
    * @generated from field: string error = 6;
    */
   error: string;
+
+  /**
+   * The sites' repositories, by site.
+   *
+   * @generated from field: repeated seer.admin.v1.SiteRepository sites = 7;
+   */
+  sites: SiteRepository[];
 };
 
 /**
@@ -126,7 +134,8 @@ export type GetGitOpsResponse = Message<"seer.admin.v1.GetGitOpsResponse"> & {
  */
 export type GetGitOpsResponseJson = {
   /**
-   * Without a gitops section in the config, the rest is empty.
+   * The deployment's repository, under gitops in the config files. Without
+   * it, enabled is false and the fields up to sites are empty.
    *
    * @generated from field: bool enabled = 1;
    */
@@ -168,6 +177,13 @@ export type GetGitOpsResponseJson = {
    * @generated from field: string error = 6;
    */
   error?: string;
+
+  /**
+   * The sites' repositories, by site.
+   *
+   * @generated from field: repeated seer.admin.v1.SiteRepository sites = 7;
+   */
+  sites?: SiteRepositoryJson[];
 };
 
 /**
@@ -178,15 +194,120 @@ export const GetGitOpsResponseSchema: GenMessage<GetGitOpsResponse, {jsonType: G
   messageDesc(file_seer_admin_v1_gitops, 2);
 
 /**
- * The GitOps repository, where AdminService commits puts and deletes sent
- * with propose. Served on the private port next to AdminService, with the
- * same access.
+ * A site's repository, which defines more of the site's dashboards,
+ * endpoints, maintenance windows and alert targets.
+ *
+ * @generated from message seer.admin.v1.SiteRepository
+ */
+export type SiteRepository = Message<"seer.admin.v1.SiteRepository"> & {
+  /**
+   * @generated from field: string site = 1;
+   */
+  site: string;
+
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 2;
+   */
+  repo: string;
+
+  /**
+   * The file seer owns in the repository.
+   *
+   * @generated from field: string path = 3;
+   */
+  path: string;
+
+  /**
+   * The branch pull requests merge into.
+   *
+   * @generated from field: string branch = 4;
+   */
+  branch: string;
+
+  /**
+   * Seer's open pull request in the repository.
+   *
+   * @generated from field: seer.admin.v1.PullRequest pull_request = 5;
+   */
+  pullRequest?: PullRequest | undefined;
+
+  /**
+   * Why the file at the branch's head isn't applied.
+   *
+   * @generated from field: string error = 6;
+   */
+  error: string;
+};
+
+/**
+ * A site's repository, which defines more of the site's dashboards,
+ * endpoints, maintenance windows and alert targets.
+ *
+ * @generated from message seer.admin.v1.SiteRepository
+ */
+export type SiteRepositoryJson = {
+  /**
+   * @generated from field: string site = 1;
+   */
+  site?: string;
+
+  /**
+   * owner/name.
+   *
+   * @generated from field: string repo = 2;
+   */
+  repo?: string;
+
+  /**
+   * The file seer owns in the repository.
+   *
+   * @generated from field: string path = 3;
+   */
+  path?: string;
+
+  /**
+   * The branch pull requests merge into.
+   *
+   * @generated from field: string branch = 4;
+   */
+  branch?: string;
+
+  /**
+   * Seer's open pull request in the repository.
+   *
+   * @generated from field: seer.admin.v1.PullRequest pull_request = 5;
+   */
+  pullRequest?: PullRequestJson;
+
+  /**
+   * Why the file at the branch's head isn't applied.
+   *
+   * @generated from field: string error = 6;
+   */
+  error?: string;
+};
+
+/**
+ * Describes the message seer.admin.v1.SiteRepository.
+ * Use `create(SiteRepositorySchema)` to create a new message.
+ */
+export const SiteRepositorySchema: GenMessage<SiteRepository, {jsonType: SiteRepositoryJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_gitops, 3);
+
+/**
+ * The GitOps repositories, where AdminService commits puts and deletes sent
+ * with propose: the deployment's, and the sites' own. An item goes to the
+ * repository that defines it. A new item goes to its site's repository, or
+ * else to the deployment's. Served on the private port next to
+ * AdminService, with the same access.
  *
  * @generated from service seer.admin.v1.GitOpsService
  */
 export const GitOpsService: GenService<{
   /**
-   * Whether the config has a gitops section, and seer's open pull request.
+   * The repositories and seer's open pull request in each.
    *
    * @generated from rpc seer.admin.v1.GitOpsService.GetGitOps
    */

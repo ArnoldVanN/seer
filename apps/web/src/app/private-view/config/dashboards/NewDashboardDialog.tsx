@@ -32,7 +32,7 @@ export function NewDashboardDialog({ site, ...props }: CreateDialogProps & { sit
 }
 
 function NewDashboardForm({ site, name, onCreated }: CreateDialogProps & { site: string }) {
-  const propose = useProposesNew()
+  const propose = useProposesNew(site)
   const form = useForm<Fields>({
     resolver: zodResolver(schema),
     defaultValues: { title: name, key: keyFromName(name) },

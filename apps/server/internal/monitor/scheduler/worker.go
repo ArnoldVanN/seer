@@ -159,7 +159,7 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 			continue
 		}
 		spec.Site = e.Site
-		scope := secrets.Scope(e.Source == endpoint.SourceAPI, e.Site)
+		scope := secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site)
 		guard := w.Guard
 		if e.Source == endpoint.SourceConfig && e.Origin == "" {
 			// From seer's config files, which the operator writes.

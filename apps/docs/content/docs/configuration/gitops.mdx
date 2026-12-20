@@ -83,3 +83,52 @@ or header value, or a credential header pasted into a form is stored in the
 deployment's [secrets](/docs/configuration/secrets), and the pull request
 gets a `${secret:NAME}` reference to it. A push endpoint created without a
 token gets a generated one. This needs `SEER_SECRETS_KEY`.
+
+## Site repositories
+
+A site can have a repository of its own, so the team behind the site manages
+its dashboards, endpoints, maintenance windows and alert targets there. Set
+`gitops` on the site, with the same keys as the top-level section:
+
+```yaml
+sites:
+  - key: acme
+    hosts: [status.acme.test]
+    gitops:
+      repo: acme/status
+      path: seer.yaml
+      token: ${secret:ACME_GITOPS_TOKEN}
+```
+
+A site from the [admin API](/docs/admin-api) sets it in `PutSite`, or in the
+editor's Repository section of the site. The repository works like the
+deployment's, with these differences:
+
+- The file holds only the site's items, without `site`. It can't define
+  sites, or items of other sites. Its maintenance windows and dashboards
+  can only name the site's own endpoints.
+- `prBranch` defaults to `seer/<site>`, so a site can share the deployment's
+  repository with another file. Two repositories can't share a file or a
+  pull request branch, and a repository's pull request branch can't be the
+  branch another repository reads. Seer resets the pull request branch when
+  it opens a new pull request.
+- A key that another site's repository already defines is rejected, and the
+  site keeps its last valid file.
+- Its items' `${secret:NAME}` references resolve in the site's
+  [secrets](/docs/configuration/secrets), and so does the token of a site
+  from the admin API. A pasted token is stored there as
+  `<SITE>_GITOPS_TOKEN`. On a site from the config files or the deployment's
+  repository, the token is one of the deployment's secrets, and in the
+  deployment's repository it must be a `${secret:NAME}` reference.
+- The editor proposes changes to the site's items to the site's repository.
+
+Each minute seer pulls the deployment's repository first, since it can
+define sites, then the sites' repositories. Deleting a site, or removing its
+repository, removes the items its file defined at the next pull. A site from
+the admin API that the deployment's repository still has items on can't be
+deleted until those items are removed.
+
+With [restricted network mode](/docs/configuration/network), seer only
+connects to a repository from the admin API or the deployment's repository
+on an allowed address, and a repository's file can't set an endpoint's
+`client.proxy` or `client.dnsResolver`.

@@ -3,7 +3,7 @@ import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
 import { emptyDashboard } from "@/lib/dashboard-form"
 import { templateOption } from "@/lib/template-form"
-import { configBase, dashboardsHref, freshFormKey, gitMode, newDashboardHref, requireEditor } from "@/lib/editor"
+import { configBase, dashboardsHref, freshFormKey, gitRepos, newDashboardHref, requireEditor } from "@/lib/editor"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
 import { DashboardForm } from "../DashboardForm"
@@ -23,19 +23,18 @@ async function NewDashboard() {
   const viewer = await requireEditor(newDashboardHref(base))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [{ endpoints }, { sites }, { templates }, git] = await Promise.all([
+  const [{ endpoints }, { sites }, { templates }, repos] = await Promise.all([
     api.listEndpoints({}),
     api.listSites({}),
     api.listCheckTemplates({}),
-    gitMode(viewer),
+    gitRepos(viewer),
   ])
   return (
-    <GitModeProvider git={git}>
+    <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">New dashboard</h1>
         <DashboardForm
           key={freshFormKey()}
-          propose={git !== null}
           initial={emptyDashboard}
           endpoints={endpointOptions(endpoints)}
           sites={siteKeys(sites)}

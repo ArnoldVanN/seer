@@ -4,7 +4,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient, secretClient } from "@/lib/api"
-import { configBase, endpointHref, requireEditor, secretsHref, targetHref } from "@/lib/editor"
+import { configBase, endpointHref, requireEditor, secretsHref, siteHref, targetHref } from "@/lib/editor"
 import { ConfigNav } from "../ConfigNav"
 import { NotEditor } from "../NotEditor"
 import { siteKeys } from "../sites/options"
@@ -66,7 +66,9 @@ async function Secrets() {
               usedBy: s.usedBy.map((u) =>
                 u.kind === "endpoint"
                   ? { label: `endpoint ${u.key}`, href: endpointHref(base, u.key) }
-                  : { label: `alert target ${u.key}`, href: targetHref(base, u.key) },
+                  : u.kind === "site"
+                    ? { label: `site ${u.key}'s repository`, href: siteHref(base, u.key) }
+                    : { label: `alert target ${u.key}`, href: targetHref(base, u.key) },
               ),
             }))}
           />

@@ -98,14 +98,18 @@ func configFiles(spec string) ([]string, error) {
 // merge key by key and lists are concatenated, so files can each add
 // endpoints, dashboards or sites. A setting given different values in two
 // files is an error rather than an override.
-func ParseFiles(files ...File) (*Config, error) {
-	var keep implicit
+func ParseFiles(files ...File) (*Config, error) { return ParseFilesOn(nil, files...) }
+
+// ParseFilesOn is ParseFiles for files whose items can be on apiSites, the
+// sites the admin API created, which only the database holds.
+func ParseFilesOn(apiSites []string, files ...File) (*Config, error) {
+	keep := implicit{apiSites: apiSites}
 	if local := slices.DeleteFunc(slices.Clone(files), func(f File) bool { return f.Repo }); len(local) < len(files) && len(local) > 0 {
 		own, err := ParseFiles(local...)
 		if err != nil {
 			return nil, err
 		}
-		keep = implicit{site: own.Sites[0].TopLevelDashboards, dashboard: own.Dashboards[0].TopLevelEndpoints}
+		keep.site, keep.dashboard = own.Sites[0].TopLevelDashboards, own.Dashboards[0].TopLevelEndpoints
 	}
 	var c *Config
 	var err error

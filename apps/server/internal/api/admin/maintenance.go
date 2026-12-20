@@ -41,11 +41,11 @@ func (s *Service) PutMaintenanceWindow(ctx context.Context, req *connect.Request
 		return nil, invalid(errs)
 	}
 	if req.Msg.Propose {
-		pr, err := s.propose(ctx, config.KindMaintenance, m.Key,
-			row(s.DB.Ent.MaintenanceWindow.Query().Where(maintenancewindow.Key(m.Key)).Only, func(r *ent.MaintenanceWindow) bool {
-				return r.Source == maintenancewindow.SourceAPI
-			}),
-			req.Msg.CreateOnly, gitops.PutMaintenance(m))
+		repo, err := s.repoFor(ctx, config.KindMaintenance, m.Key, m.Site)
+		if err != nil {
+			return nil, err
+		}
+		pr, err := s.propose(ctx, repo, config.KindMaintenance, m.Key, req.Msg.CreateOnly, gitops.PutMaintenance(m))
 		if err != nil {
 			return nil, err
 		}
@@ -97,6 +97,10 @@ func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request
 	if err != nil {
 		return nil, err
 	}
+	repoOf, err := s.repoNames(ctx)
+	if err != nil {
+		return nil, err
+	}
 	resp := &adminv1.ListMaintenanceWindowsResponse{}
 	for _, r := range rows {
 		var m config.Maintenance
@@ -104,7 +108,7 @@ func (s *Service) ListMaintenanceWindows(ctx context.Context, _ *connect.Request
 			return nil, fmt.Errorf("maintenance window %s: decode spec: %w", r.Key, err)
 		}
 		resp.Windows = append(resp.Windows, &adminv1.Item{Key: r.Key, Source: source(string(r.Source)),
-			Repo: s.repoOf(r.Origin), Site: r.Site, Name: m.Title})
+			Repo: repoOf(r.Origin), Site: r.Site, Name: m.Title})
 	}
 	return connect.NewResponse(resp), nil
 }
@@ -114,10 +118,15 @@ func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
 	}
-	if pr, doc := s.pending(ctx, r != nil && r.Origin != gitops.Deployment); doc != nil {
+	var origin string
+	if r != nil {
+		origin = r.Origin
+	}
+	has := func(d *gitops.Doc) bool { return d.MaintenanceWindow(req.Msg.Key) != nil }
+	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
 		if def := doc.MaintenanceWindow(req.Msg.Key); def != nil {
 			return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
-				Window: maintenanceToProto(*def), Source: source("config"), Repo: s.GitOps.Config().Repo, ProposedIn: pr,
+				Window: maintenanceToProto(*def), Source: source("config"), Repo: repo.Config().Repo, ProposedIn: pr,
 			}), nil
 		}
 	}
@@ -132,7 +141,7 @@ func (s *Service) GetMaintenanceWindow(ctx context.Context, req *connect.Request
 	return connect.NewResponse(&adminv1.GetMaintenanceWindowResponse{
 		Window: maintenanceToProto(m),
 		Source: source(string(r.Source)),
-		Repo:   s.repoOf(r.Origin),
+		Repo:   s.repoOf(ctx, r.Origin),
 	}), nil
 }
 

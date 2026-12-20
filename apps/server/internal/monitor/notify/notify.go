@@ -275,7 +275,7 @@ func (d *Dispatcher) target(ctx context.Context, key string) (*config.AlertTarge
 		// From seer's config files, which the operator writes.
 		guard = nil
 	}
-	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Site), guard, nil
+	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Origin, row.Site), guard, nil
 }
 
 // notifier sends to t with the secrets of scope resolved.

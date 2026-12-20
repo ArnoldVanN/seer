@@ -91,7 +91,7 @@ func TestDecodeRejectsFiles(t *testing.T) {
 
 func TestEffectiveKeepsImplicit(t *testing.T) {
 	local := []config.File{{Name: "seer.yaml", Data: []byte(`endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]`)}}
-	cfg, err := Effective(local, Content{Deployment, []byte(`
+	cfg, err := Effective(local, nil, Content{Deployment, []byte(`
 sites: [{ key: acme, hosts: [acme.test] }]
 dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
 `)})
@@ -109,18 +109,52 @@ dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
 func TestEffectiveRestrictedClient(t *testing.T) {
 	repo := Content{Deployment, []byte(`endpoints: [{ key: e, url: "https://e", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128", dnsResolver: "udp://10.0.0.2:53" } }]`)}
 	open := []config.File{{Name: "seer.yaml", Data: []byte("server: {}\n")}}
-	if _, err := Effective(open, repo); err != nil {
+	if _, err := Effective(open, nil, repo); err != nil {
 		t.Fatalf("without restricted mode: %v", err)
 	}
 	restricted := []config.File{{Name: "seer.yaml", Data: []byte(`
 server: { network: { restricted: true } }
 endpoints: [{ key: local, url: "https://l", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128" } }]
 `)}}
-	_, err := Effective(restricted, repo)
+	_, err := Effective(restricted, nil, repo)
 	if err == nil || !strings.Contains(err.Error(), "client.proxy") || !strings.Contains(err.Error(), "client.dnsResolver") {
 		t.Fatalf("err = %v, want client.proxy and client.dnsResolver refused", err)
 	}
 	if strings.Contains(err.Error(), "local") {
 		t.Errorf("err = %v, want the config file's endpoint allowed", err)
+	}
+}
+
+// A site's repository can only name the site's own endpoints in maintenance
+// windows and dashboards.
+func TestEffectiveOwnEndpoints(t *testing.T) {
+	local := []config.File{{Name: "seer.yaml", Data: []byte(`
+sites:
+  - { key: acme }
+  - { key: beta, hosts: [beta.test] }
+endpoints:
+  - { key: top, url: "https://top", conditions: ["[STATUS] == 200"] }
+  - { key: beta-api, site: beta, url: "https://b", conditions: ["[STATUS] == 200"] }
+dashboards: [{ key: main, site: acme, sections: [{ endpoints: [top] }] }]
+`)}}
+	own := `
+endpoints: [{ key: acme-api, url: "https://a", conditions: ["[STATUS] == 200"] }]
+`
+	for name, file := range map[string]string{
+		"own":                 own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [acme-api] }]`,
+		"maintenance of beta": own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [beta-api] }]`,
+		"maintenance of top":  own + `maintenance: [{ key: m, start: "2026-01-01T00:00:00Z", endpoints: [top] }]`,
+		"dashboard with beta": own + `dashboards: [{ key: board, sections: [{ endpoints: [acme-api, beta-api] }] }]`,
+	} {
+		_, err := Effective(local, nil, Content{config.SiteSource("acme"), []byte(file)})
+		if name == "own" {
+			if err != nil {
+				t.Errorf("%s: %v", name, err)
+			}
+			continue
+		}
+		if err == nil || !strings.Contains(err.Error(), "isn't one of site acme's endpoints") {
+			t.Errorf("%s: err = %v, want the other site's endpoint refused", name, err)
+		}
 	}
 }

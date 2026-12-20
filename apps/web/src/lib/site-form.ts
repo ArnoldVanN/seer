@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type Site, SiteSchema, SiteUISchema } from "@seer/protos/sites"
+import { type Site, SiteGitOpsSchema, SiteSchema, SiteUISchema } from "@seer/protos/sites"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { keyField, lines, linksField, linksToText, parseLinks, REQUIRED } from "./form-fields"
@@ -39,6 +39,9 @@ export function normalizeHost(h: string): string {
   const bracketed = host.match(/^\[(.+)\](:\d+)?$/)
   return bracketed ? bracketed[1] : host.replace(/:\d+$/, "")
 }
+
+// owner/name, as the API's gitops.repo.
+const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 
 // The config editor's site form, as plain strings and booleans like the
 // endpoint and dashboard forms. Text list fields are one entry per line.
@@ -80,6 +83,13 @@ export function siteSchemaFor(takenHosts: Record<string, string>) {
     footerLinks: linksField,
     poweredBy: z.enum(["inherit", "show", "hide"]),
     customCss: z.string(),
+    // The site's GitOps repository. An empty repo means none.
+    repo: z.string().refine((s) => s.trim() === "" || REPO.test(s.trim()), "Use owner/name"),
+    repoPath: z.string(),
+    repoBranch: z.string(),
+    repoPrBranch: z.string(),
+    repoApiUrl: z.string(),
+    repoToken: z.string(),
   })
 }
 
@@ -110,6 +120,12 @@ export const emptySite: SiteFields = {
   footerLinks: "",
   poweredBy: "inherit",
   customCss: "",
+  repo: "",
+  repoPath: "",
+  repoBranch: "",
+  repoPrBranch: "",
+  repoApiUrl: "",
+  repoToken: "",
 }
 
 export function siteToFields(s: Site): SiteFields {
@@ -131,6 +147,12 @@ export function siteToFields(s: Site): SiteFields {
     footerLinks: linksToText(ui.footerLinks),
     poweredBy: ui.hidePoweredBy === undefined ? "inherit" : ui.hidePoweredBy ? "hide" : "show",
     customCss: ui.customCss,
+    repo: s.gitops?.repo ?? "",
+    repoPath: s.gitops?.path ?? "",
+    repoBranch: s.gitops?.branch ?? "",
+    repoPrBranch: s.gitops?.prBranch ?? "",
+    repoApiUrl: s.gitops?.apiUrl ?? "",
+    repoToken: s.gitops?.token ?? "",
   }
 }
 
@@ -154,5 +176,16 @@ export function fieldsToSite(f: SiteFields): Site {
       hidePoweredBy: f.poweredBy === "inherit" ? undefined : f.poweredBy === "hide",
       customCss: f.customCss.trim(),
     }),
+    gitops:
+      f.repo.trim() === ""
+        ? undefined
+        : create(SiteGitOpsSchema, {
+            repo: f.repo.trim(),
+            path: f.repoPath.trim(),
+            branch: f.repoBranch.trim(),
+            prBranch: f.repoPrBranch.trim(),
+            apiUrl: f.repoApiUrl.trim(),
+            token: f.repoToken.trim(),
+          }),
   })
 }

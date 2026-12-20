@@ -127,6 +127,12 @@ func (_c *SiteCreate) SetNillableOrigin(v *string) *SiteCreate {
 	return _c
 }
 
+// SetGitops sets the "gitops" field.
+func (_c *SiteCreate) SetGitops(v []byte) *SiteCreate {
+	_c.mutation.SetGitops(v)
+	return _c
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_c *SiteCreate) Mutation() *SiteMutation {
 	return _c.mutation
@@ -290,6 +296,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Origin(); ok {
 		_spec.SetField(site.FieldOrigin, field.TypeString, value)
 		_node.Origin = value
+	}
+	if value, ok := _c.mutation.Gitops(); ok {
+		_spec.SetField(site.FieldGitops, field.TypeBytes, value)
+		_node.Gitops = value
 	}
 	return _node, _spec
 }
@@ -496,6 +506,24 @@ func (u *SiteUpsert) SetOrigin(v string) *SiteUpsert {
 // UpdateOrigin sets the "origin" field to the value that was provided on create.
 func (u *SiteUpsert) UpdateOrigin() *SiteUpsert {
 	u.SetExcluded(site.FieldOrigin)
+	return u
+}
+
+// SetGitops sets the "gitops" field.
+func (u *SiteUpsert) SetGitops(v []byte) *SiteUpsert {
+	u.Set(site.FieldGitops, v)
+	return u
+}
+
+// UpdateGitops sets the "gitops" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateGitops() *SiteUpsert {
+	u.SetExcluded(site.FieldGitops)
+	return u
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (u *SiteUpsert) ClearGitops() *SiteUpsert {
+	u.SetNull(site.FieldGitops)
 	return u
 }
 
@@ -718,6 +746,27 @@ func (u *SiteUpsertOne) SetOrigin(v string) *SiteUpsertOne {
 func (u *SiteUpsertOne) UpdateOrigin() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateOrigin()
+	})
+}
+
+// SetGitops sets the "gitops" field.
+func (u *SiteUpsertOne) SetGitops(v []byte) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetGitops(v)
+	})
+}
+
+// UpdateGitops sets the "gitops" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateGitops() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateGitops()
+	})
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (u *SiteUpsertOne) ClearGitops() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearGitops()
 	})
 }
 
@@ -1104,6 +1153,27 @@ func (u *SiteUpsertBulk) SetOrigin(v string) *SiteUpsertBulk {
 func (u *SiteUpsertBulk) UpdateOrigin() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdateOrigin()
+	})
+}
+
+// SetGitops sets the "gitops" field.
+func (u *SiteUpsertBulk) SetGitops(v []byte) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetGitops(v)
+	})
+}
+
+// UpdateGitops sets the "gitops" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateGitops() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateGitops()
+	})
+}
+
+// ClearGitops clears the value of the "gitops" field.
+func (u *SiteUpsertBulk) ClearGitops() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearGitops()
 	})
 }
 

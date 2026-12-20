@@ -112,7 +112,8 @@ func (*GetGitOpsRequest) Descriptor() ([]byte, []int) {
 
 type GetGitOpsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Without a gitops section in the config, the rest is empty.
+	// The deployment's repository, under gitops in the config files. Without
+	// it, enabled is false and the fields up to sites are empty.
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// owner/name.
 	Repo string `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
@@ -125,7 +126,9 @@ type GetGitOpsResponse struct {
 	PullRequest *PullRequest `protobuf:"bytes,5,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
 	// Why the file at the branch's head isn't applied. Seer keeps the last
 	// valid file meanwhile. Empty when the head is applied.
-	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	Error string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	// The sites' repositories, by site.
+	Sites         []*SiteRepository `protobuf:"bytes,7,rep,name=sites,proto3" json:"sites,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -202,6 +205,104 @@ func (x *GetGitOpsResponse) GetError() string {
 	return ""
 }
 
+func (x *GetGitOpsResponse) GetSites() []*SiteRepository {
+	if x != nil {
+		return x.Sites
+	}
+	return nil
+}
+
+// A site's repository, which defines more of the site's dashboards,
+// endpoints, maintenance windows and alert targets.
+type SiteRepository struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Site  string                 `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
+	// owner/name.
+	Repo string `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
+	// The file seer owns in the repository.
+	Path string `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
+	// The branch pull requests merge into.
+	Branch string `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
+	// Seer's open pull request in the repository.
+	PullRequest *PullRequest `protobuf:"bytes,5,opt,name=pull_request,json=pullRequest,proto3" json:"pull_request,omitempty"`
+	// Why the file at the branch's head isn't applied.
+	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteRepository) Reset() {
+	*x = SiteRepository{}
+	mi := &file_seer_admin_v1_gitops_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteRepository) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteRepository) ProtoMessage() {}
+
+func (x *SiteRepository) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_gitops_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteRepository.ProtoReflect.Descriptor instead.
+func (*SiteRepository) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_gitops_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SiteRepository) GetSite() string {
+	if x != nil {
+		return x.Site
+	}
+	return ""
+}
+
+func (x *SiteRepository) GetRepo() string {
+	if x != nil {
+		return x.Repo
+	}
+	return ""
+}
+
+func (x *SiteRepository) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *SiteRepository) GetBranch() string {
+	if x != nil {
+		return x.Branch
+	}
+	return ""
+}
+
+func (x *SiteRepository) GetPullRequest() *PullRequest {
+	if x != nil {
+		return x.PullRequest
+	}
+	return nil
+}
+
+func (x *SiteRepository) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
 var File_seer_admin_v1_gitops_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_gitops_proto_rawDesc = "" +
@@ -210,9 +311,17 @@ const file_seer_admin_v1_gitops_proto_rawDesc = "" +
 	"\vPullRequest\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x05R\x06number\x12\x10\n" +
 	"\x03url\x18\x02 \x01(\tR\x03url\"\x12\n" +
-	"\x10GetGitOpsRequest\"\xc2\x01\n" +
+	"\x10GetGitOpsRequest\"\xf7\x01\n" +
 	"\x11GetGitOpsResponse\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
+	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
+	"\x04path\x18\x03 \x01(\tR\x04path\x12\x16\n" +
+	"\x06branch\x18\x04 \x01(\tR\x06branch\x12=\n" +
+	"\fpull_request\x18\x05 \x01(\v2\x1a.seer.admin.v1.PullRequestR\vpullRequest\x12\x14\n" +
+	"\x05error\x18\x06 \x01(\tR\x05error\x123\n" +
+	"\x05sites\x18\a \x03(\v2\x1d.seer.admin.v1.SiteRepositoryR\x05sites\"\xb9\x01\n" +
+	"\x0eSiteRepository\x12\x12\n" +
+	"\x04site\x18\x01 \x01(\tR\x04site\x12\x12\n" +
 	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
 	"\x04path\x18\x03 \x01(\tR\x04path\x12\x16\n" +
 	"\x06branch\x18\x04 \x01(\tR\x06branch\x12=\n" +
@@ -234,21 +343,24 @@ func file_seer_admin_v1_gitops_proto_rawDescGZIP() []byte {
 	return file_seer_admin_v1_gitops_proto_rawDescData
 }
 
-var file_seer_admin_v1_gitops_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_seer_admin_v1_gitops_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_seer_admin_v1_gitops_proto_goTypes = []any{
 	(*PullRequest)(nil),       // 0: seer.admin.v1.PullRequest
 	(*GetGitOpsRequest)(nil),  // 1: seer.admin.v1.GetGitOpsRequest
 	(*GetGitOpsResponse)(nil), // 2: seer.admin.v1.GetGitOpsResponse
+	(*SiteRepository)(nil),    // 3: seer.admin.v1.SiteRepository
 }
 var file_seer_admin_v1_gitops_proto_depIdxs = []int32{
 	0, // 0: seer.admin.v1.GetGitOpsResponse.pull_request:type_name -> seer.admin.v1.PullRequest
-	1, // 1: seer.admin.v1.GitOpsService.GetGitOps:input_type -> seer.admin.v1.GetGitOpsRequest
-	2, // 2: seer.admin.v1.GitOpsService.GetGitOps:output_type -> seer.admin.v1.GetGitOpsResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	3, // 1: seer.admin.v1.GetGitOpsResponse.sites:type_name -> seer.admin.v1.SiteRepository
+	0, // 2: seer.admin.v1.SiteRepository.pull_request:type_name -> seer.admin.v1.PullRequest
+	1, // 3: seer.admin.v1.GitOpsService.GetGitOps:input_type -> seer.admin.v1.GetGitOpsRequest
+	2, // 4: seer.admin.v1.GitOpsService.GetGitOps:output_type -> seer.admin.v1.GetGitOpsResponse
+	4, // [4:5] is the sub-list for method output_type
+	3, // [3:4] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_gitops_proto_init() }
@@ -262,7 +374,7 @@ func file_seer_admin_v1_gitops_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_gitops_proto_rawDesc), len(file_seer_admin_v1_gitops_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

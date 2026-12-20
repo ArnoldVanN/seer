@@ -114,8 +114,7 @@ export function unlessDeleted<T>(p: Promise<T>): Promise<T | undefined> {
   })
 }
 
-// The GitOps repository the editor proposes changes to, or null without
-// git mode.
+// A GitOps repository the editor proposes changes to.
 export type GitMode = {
   repo: string
   path: string
@@ -124,16 +123,34 @@ export type GitMode = {
   error: string
 }
 
-export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
+// The deployment's repository, null without one, and the sites' by site key.
+export type GitRepos = { deployment: GitMode | null; sites: Record<string, GitMode> }
+
+const toGitMode = (r: {
+  repo: string
+  path: string
+  branch: string
+  pullRequest?: { number: number; url: string }
+  error: string
+}): GitMode => ({
+  repo: r.repo,
+  path: r.path,
+  branch: r.branch,
+  pullRequest: r.pullRequest && { number: r.pullRequest.number, url: r.pullRequest.url },
+  error: r.error,
+})
+
+export async function gitRepos(viewer: Viewer): Promise<GitRepos> {
   const g = await gitOpsClient(viewer).getGitOps({})
-  if (!g.enabled) return null
   return {
-    repo: g.repo,
-    path: g.path,
-    branch: g.branch,
-    pullRequest: g.pullRequest && { number: g.pullRequest.number, url: g.pullRequest.url },
-    error: g.error,
+    deployment: g.enabled ? toGitMode(g) : null,
+    sites: Object.fromEntries(g.sites.map((s) => [s.site, toGitMode(s)])),
   }
+}
+
+// The deployment's repository, or null without one.
+export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
+  return (await gitRepos(viewer)).deployment
 }
 
 // Whether seer has a secrets store, which SEER_SECRETS_KEY enables. With

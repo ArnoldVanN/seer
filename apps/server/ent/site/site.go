@@ -35,6 +35,8 @@ const (
 	FieldSource = "source"
 	// FieldOrigin holds the string denoting the origin field in the database.
 	FieldOrigin = "origin"
+	// FieldGitops holds the string denoting the gitops field in the database.
+	FieldGitops = "gitops"
 	// Table holds the table name of the site in the database.
 	Table = "sites"
 )
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldUI,
 	FieldSource,
 	FieldOrigin,
+	FieldGitops,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

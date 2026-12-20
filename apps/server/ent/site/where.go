@@ -87,6 +87,11 @@ func Origin(v string) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldOrigin, v))
 }
 
+// Gitops applies equality check predicate on the "gitops" field. It's identical to GitopsEQ.
+func Gitops(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldGitops, v))
+}
+
 // KeyEQ applies the EQ predicate on the "key" field.
 func KeyEQ(v string) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldKey, v))
@@ -375,6 +380,56 @@ func OriginEqualFold(v string) predicate.Site {
 // OriginContainsFold applies the ContainsFold predicate on the "origin" field.
 func OriginContainsFold(v string) predicate.Site {
 	return predicate.Site(sql.FieldContainsFold(FieldOrigin, v))
+}
+
+// GitopsEQ applies the EQ predicate on the "gitops" field.
+func GitopsEQ(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldGitops, v))
+}
+
+// GitopsNEQ applies the NEQ predicate on the "gitops" field.
+func GitopsNEQ(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldGitops, v))
+}
+
+// GitopsIn applies the In predicate on the "gitops" field.
+func GitopsIn(vs ...[]byte) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldGitops, vs...))
+}
+
+// GitopsNotIn applies the NotIn predicate on the "gitops" field.
+func GitopsNotIn(vs ...[]byte) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldGitops, vs...))
+}
+
+// GitopsGT applies the GT predicate on the "gitops" field.
+func GitopsGT(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldGT(FieldGitops, v))
+}
+
+// GitopsGTE applies the GTE predicate on the "gitops" field.
+func GitopsGTE(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldGTE(FieldGitops, v))
+}
+
+// GitopsLT applies the LT predicate on the "gitops" field.
+func GitopsLT(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldLT(FieldGitops, v))
+}
+
+// GitopsLTE applies the LTE predicate on the "gitops" field.
+func GitopsLTE(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldLTE(FieldGitops, v))
+}
+
+// GitopsIsNil applies the IsNil predicate on the "gitops" field.
+func GitopsIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldGitops))
+}
+
+// GitopsNotNil applies the NotNil predicate on the "gitops" field.
+func GitopsNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldGitops))
 }
 
 // And groups predicates with the AND operator between them.

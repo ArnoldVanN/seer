@@ -14,7 +14,7 @@ import type { TemplateOption } from "@/lib/template-form"
 import { NewEndpointDialog } from "../NewEndpointDialog"
 import { NewSiteDialog } from "../sites/NewSiteDialog"
 import { saveWindow } from "./actions"
-import { ProposeHint } from "../git-mode"
+import { ProposeHint, useProposesNew } from "../git-mode"
 
 const { TextField, SelectField, KeyListField, SiteField } = formFields<MaintenanceFields>()
 
@@ -29,7 +29,11 @@ type Props = {
   existing?: boolean
   // Defined in the config file, so shown but not editable.
   readOnly?: boolean
+  // An existing item from a repository. A new one is proposed when its site,
+  // or else the deployment, has a repository.
   propose?: boolean
+  // The repository an existing item is defined in.
+  repo?: string
   // Every endpoint, from the config file and the editor.
   endpoints: KeyOption[]
   // Keys of every site.
@@ -43,7 +47,8 @@ export function MaintenanceForm({
   initial,
   existing = false,
   readOnly = false,
-  propose = false,
+  propose: proposeExisting = false,
+  repo,
   endpoints: given,
   sites,
   templates,
@@ -59,6 +64,8 @@ export function MaintenanceForm({
   // A new window's key follows its title until the key is edited by hand.
   const [keyFollowsTitle, setKeyFollowsTitle] = useState(!existing)
   const [site, schedule, timezone] = useWatch({ control: form.control, name: ["site", "schedule", "timezone"] })
+  const proposesNew = useProposesNew(site)
+  const propose = existing ? proposeExisting : proposesNew
   // Endpoints created from the picker, which the page's endpoints omit until
   // it loads again.
   const [created, setCreated] = useState<KeyOption[]>([])
@@ -182,7 +189,7 @@ export function MaintenanceForm({
               <Button asChild variant="outline">
                 <a href={cancelHref}>Cancel</a>
               </Button>
-              {propose && <ProposeHint />}
+              {propose && <ProposeHint site={site} repo={existing ? repo : undefined} />}
             </div>
           )}
         </form>
