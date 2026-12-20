@@ -64,7 +64,9 @@ type IncidentServiceClient interface {
 	ListIncidents(context.Context, *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error)
 	// NOT_FOUND for an unknown ID.
 	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
-	// Creates the incident with its first status update.
+	// Creates the incident with its first status update, and emails it to the
+	// site's subscribers when the public status page shows the incident. A
+	// scheduled announcement's email is sent when it starts.
 	CreateIncident(context.Context, *connect.Request[v1.CreateIncidentRequest]) (*connect.Response[v1.CreateIncidentResponse], error)
 	// Replaces the incident's title, affected endpoints and times. Its
 	// updates are changed with the calls below.
@@ -73,7 +75,8 @@ type IncidentServiceClient interface {
 	// error.
 	DeleteIncident(context.Context, *connect.Request[v1.DeleteIncidentRequest]) (*connect.Response[v1.DeleteIncidentResponse], error)
 	// Adds an update. Its status becomes the incident's: RESOLVED resolves
-	// the incident, and any other status opens it again.
+	// the incident, and any other status opens it again. The update is
+	// emailed to subscribers like CreateIncident's first update.
 	PostStatusUpdate(context.Context, *connect.Request[v1.PostStatusUpdateRequest]) (*connect.Response[v1.PostStatusUpdateResponse], error)
 	// Replaces an update's status, message and time. The incident takes the
 	// status of its latest update.
@@ -202,7 +205,9 @@ type IncidentServiceHandler interface {
 	ListIncidents(context.Context, *connect.Request[v1.ListIncidentsRequest]) (*connect.Response[v1.ListIncidentsResponse], error)
 	// NOT_FOUND for an unknown ID.
 	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
-	// Creates the incident with its first status update.
+	// Creates the incident with its first status update, and emails it to the
+	// site's subscribers when the public status page shows the incident. A
+	// scheduled announcement's email is sent when it starts.
 	CreateIncident(context.Context, *connect.Request[v1.CreateIncidentRequest]) (*connect.Response[v1.CreateIncidentResponse], error)
 	// Replaces the incident's title, affected endpoints and times. Its
 	// updates are changed with the calls below.
@@ -211,7 +216,8 @@ type IncidentServiceHandler interface {
 	// error.
 	DeleteIncident(context.Context, *connect.Request[v1.DeleteIncidentRequest]) (*connect.Response[v1.DeleteIncidentResponse], error)
 	// Adds an update. Its status becomes the incident's: RESOLVED resolves
-	// the incident, and any other status opens it again.
+	// the incident, and any other status opens it again. The update is
+	// emailed to subscribers like CreateIncident's first update.
 	PostStatusUpdate(context.Context, *connect.Request[v1.PostStatusUpdateRequest]) (*connect.Response[v1.PostStatusUpdateResponse], error)
 	// Replaces an update's status, message and time. The incident takes the
 	// status of its latest update.

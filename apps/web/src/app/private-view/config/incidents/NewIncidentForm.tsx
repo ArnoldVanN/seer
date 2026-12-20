@@ -10,7 +10,7 @@ import { type NewIncidentFields, newIncidentSchema } from "@/lib/incident-form"
 import { createIncident } from "./actions"
 import { INCIDENT_STATUS_OPTIONS, KIND_OPTIONS, useBrowserZone, zoneHint } from "./fields"
 
-const { TextField, SelectField, KeyListField } = formFields<NewIncidentFields>()
+const { TextField, SelectField, KeyListField, CheckField } = formFields<NewIncidentFields>()
 
 export function NewIncidentForm({
   initial,
@@ -66,6 +66,15 @@ export function NewIncidentForm({
               noun="endpoint"
               options={endpoints}
               hint="Dashboards that show any of them show the banner and mark them. Without endpoints it's shown on every dashboard of the site."
+            />
+            <CheckField
+              name="notify"
+              label="Email subscribers"
+              hint={
+                kind === "announcement"
+                  ? "Emails it to the site's subscribers when it starts, if the site takes them and its public page shows it."
+                  : "Emails it to the site's subscribers, if the site takes them and its public page shows the incident."
+              }
             />
           </Section>
           <Section title="Times" defaultOpen={false}>

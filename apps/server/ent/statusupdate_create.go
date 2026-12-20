@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 )
 
 // StatusUpdateCreate is the builder for creating a StatusUpdate entity.
@@ -66,6 +67,21 @@ func (_c *StatusUpdateCreate) SetNillablePostedAt(v *time.Time) *StatusUpdateCre
 // SetIncident sets the "incident" edge to the Incident entity.
 func (_c *StatusUpdateCreate) SetIncident(v *Incident) *StatusUpdateCreate {
 	return _c.SetIncidentID(v.ID)
+}
+
+// AddMessageIDs adds the "messages" edge to the SubscriberMessage entity by IDs.
+func (_c *StatusUpdateCreate) AddMessageIDs(ids ...int64) *StatusUpdateCreate {
+	_c.mutation.AddMessageIDs(ids...)
+	return _c
+}
+
+// AddMessages adds the "messages" edges to the SubscriberMessage entity.
+func (_c *StatusUpdateCreate) AddMessages(v ...*SubscriberMessage) *StatusUpdateCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMessageIDs(ids...)
 }
 
 // Mutation returns the StatusUpdateMutation object of the builder.
@@ -184,6 +200,22 @@ func (_c *StatusUpdateCreate) createSpec() (*StatusUpdate, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.IncidentID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

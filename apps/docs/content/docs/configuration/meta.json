@@ -6,6 +6,7 @@
     "dashboards",
     "alerting",
     "maintenance",
+    "subscribers",
     "sites",
     "secrets",
     "gitops",

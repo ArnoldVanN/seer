@@ -5,6 +5,7 @@ import { AdminService } from "@seer/protos/admin"
 import { GitOpsService } from "@seer/protos/gitops"
 import { IncidentService } from "@seer/protos/incidents"
 import { SecretService } from "@seer/protos/secrets"
+import { SubscriberService } from "@seer/protos/subscribers"
 import { UserService } from "@seer/protos/users"
 import { StatusService } from "@seer/protos/public"
 import { PrivateStatusService } from "@seer/protos/private"
@@ -22,15 +23,17 @@ const TIMEOUT_MS = 10_000
 // it from. The Go API scopes dashboards to that site.
 export type SiteRef = { key: string } | { host: string }
 
-function siteHeaders(site: SiteRef): Interceptor {
+// client is the visitor's address, which the API limits Subscribe by.
+function siteHeaders(site: SiteRef, client?: string): Interceptor {
   return (next) => async (req) => {
     if ("key" in site) req.header.set("X-Seer-Site", site.key)
     else req.header.set("X-Forwarded-Host", site.host)
+    if (client) req.header.set("X-Forwarded-For", client)
     return next(req)
   }
 }
 
-export function publicClient(site: SiteRef) {
+export function publicClient(site: SiteRef, client?: string) {
   return createClient(
     StatusService,
     createConnectTransport({
@@ -38,7 +41,7 @@ export function publicClient(site: SiteRef) {
       httpVersion: "1.1",
       useHttpGet: true,
       defaultTimeoutMs: TIMEOUT_MS,
-      interceptors: [siteHeaders(site)],
+      interceptors: [siteHeaders(site, client)],
     }),
   )
 }
@@ -95,6 +98,8 @@ function viewerTransport(viewer: Viewer) {
 export const adminClient = (viewer: Viewer) => createClient(AdminService, viewerTransport(viewer))
 
 export const incidentClient = (viewer: Viewer) => createClient(IncidentService, viewerTransport(viewer))
+
+export const subscriberClient = (viewer: Viewer) => createClient(SubscriberService, viewerTransport(viewer))
 
 export const secretClient = (viewer: Viewer) => createClient(SecretService, viewerTransport(viewer))
 

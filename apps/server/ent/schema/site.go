@@ -31,5 +31,7 @@ func (Site) Fields() []ent.Field {
 			Comment("Config rows: the git source that defines it, empty for seer's config files."),
 		field.Bytes("gitops").Optional().
 			Comment("Config rows: the JSON-encoded config.GitOps of the site's repository, empty without one."),
+		field.Bytes("subscribers").Optional().
+			Comment("JSON-encoded config.Subscribers, empty when visitors can't subscribe."),
 	}
 }

@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type Site, SiteGitOpsSchema, SiteSchema, SiteUISchema } from "@seer/protos/sites"
+import { type Site, SiteGitOpsSchema, SiteSchema, SiteSubscribersSchema, SiteUISchema } from "@seer/protos/sites"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { keyField, lines, linksField, linksToText, parseLinks, REQUIRED } from "./form-fields"
@@ -74,6 +74,7 @@ export function siteSchemaFor(takenHosts: Record<string, string>) {
     dashboards: z.array(z.string()),
     private: z.boolean(),
     allowedGroups: z.string(),
+    emailSubscribers: z.boolean(),
     title: z.string(),
     description: z.string(),
     logoUrl: z.string(),
@@ -111,6 +112,7 @@ export const emptySite: SiteFields = {
   dashboards: [],
   private: false,
   allowedGroups: "",
+  emailSubscribers: false,
   title: "",
   description: "",
   logoUrl: "",
@@ -139,6 +141,7 @@ export function siteToFields(s: Site, dashboards: Set<string>): SiteFields {
     dashboards: canonicalRefs(s.key, s.dashboards, dashboards),
     private: s.private,
     allowedGroups: s.allowedGroups.join("\n"),
+    emailSubscribers: s.subscribers?.email ?? false,
     title: ui.title,
     description: ui.description,
     logoUrl: ui.logoUrl,
@@ -166,6 +169,7 @@ export function fieldsToSite(f: SiteFields): Site {
     dashboards: f.allDashboards ? [] : f.dashboards,
     private: f.private,
     allowedGroups: f.private ? lines(f.allowedGroups) : [],
+    subscribers: create(SiteSubscribersSchema, { email: !f.private && f.emailSubscribers }),
     ui: create(SiteUISchema, {
       title: f.title.trim(),
       description: f.description.trim(),

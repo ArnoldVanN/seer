@@ -28,6 +28,8 @@ can run as many as you want:
   API, with a timeline of status updates (Investigating, Identified,
   Monitoring, Resolved). Open ones are shown as banners on the site's status
   pages, and every site has its own incident history.
+- **Subscribers** follow a site's incidents by email, with double opt-in and
+  one-click unsubscribe, or with its Atom and RSS feeds.
 - **Maintenance windows**, one-off or weekly, from the config file or the
   admin API. Checks keep running but don't count as downtime or alert.
 - **Public and private dashboards** from one deployment. Private ones are
@@ -112,7 +114,7 @@ pnpm dev
 
 `pnpm dev` starts Postgres (docker, :5433), applies migrations, seeds a year
 of fake history for the `demo-api` endpoint, then runs the Go server
-(`seer all` with `seer.example.yaml`), the Next.js dev server, the protos
+(`seer all` with `seer.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
 watcher and the docs site together. Regenerate the demo history with
 `cd apps/server && go run ./cmd/seed -force`, and skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
@@ -124,6 +126,7 @@ watcher and the docs site together. Regenerate the demo history with
 | Docs                 | http://localhost:3200                          |
 | Public / private API | :18080 / :18081                                |
 | Health, metrics      | http://localhost:19090/metrics                 |
+| Emails (Mailpit)     | http://localhost:8025                          |
 
 | Task                                      | Command                                      |
 | ----------------------------------------- | -------------------------------------------- |
@@ -154,7 +157,7 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 
 ## To do
 
-- [ ] Subscribers: users of a status page subscribe to incident updates by email (double opt-in), RSS/Atom or webhook
+- [ ] Webhook subscribers: visitors of a status page subscribe a webhook URL to its incident updates, sent through netguard
 - [ ] Worker regions: label replicas with a region, pin endpoints to regions or check them from each, and show results per region
 - [ ] TimescaleDB mode
 - [ ] MySQL support

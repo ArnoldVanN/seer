@@ -29,4 +29,39 @@ service StatusService {
     option idempotency_level = NO_SIDE_EFFECTS;
   }
   rpc WatchStatus(seer.common.v1.WatchStatusRequest) returns (stream seer.common.v1.StatusEvent);
+
+  // Emails a link that confirms the subscription to the site's incident
+  // updates. The response is the same whether the address is new, waiting
+  // for confirmation or already subscribed, so it doesn't tell callers who
+  // subscribes. FAILED_PRECONDITION when the site doesn't take email
+  // subscribers.
+  rpc Subscribe(SubscribeRequest) returns (SubscribeResponse);
+  // NOT_FOUND for a token no subscriber of the site has, such as one whose
+  // confirmation expired.
+  rpc ConfirmSubscription(ConfirmSubscriptionRequest) returns (ConfirmSubscriptionResponse);
+  // Unsubscribing with an unknown token is not an error, so a second click
+  // on the link succeeds too.
+  rpc Unsubscribe(UnsubscribeRequest) returns (UnsubscribeResponse);
 }
+
+message SubscribeRequest {
+  string email = 1;
+}
+
+message SubscribeResponse {}
+
+message ConfirmSubscriptionRequest {
+  // From the link in the confirmation email.
+  string token = 1;
+}
+
+message ConfirmSubscriptionResponse {
+  string email = 1;
+}
+
+message UnsubscribeRequest {
+  // From the link in any email sent to the subscriber.
+  string token = 1;
+}
+
+message UnsubscribeResponse {}

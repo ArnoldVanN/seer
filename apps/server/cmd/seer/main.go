@@ -25,6 +25,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/subscribers"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
@@ -142,17 +143,20 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	siteStore := sites.New(d, cfg.UI)
 	serve(ctx, g, "ops", cfg.Server.OpsPort, opsHandler(d, siteStore))
 
-	// Nil on an API-only replica: pings recorded there are queued for the
-	// workers' dispatchers.
-	var disp *notify.Dispatcher
+	// Nil on an API-only replica: pings recorded there and subscriber
+	// emails are queued for the workers to send.
+	var (
+		disp *notify.Dispatcher
+		mail *subscribers.Sender
+	)
 	if worker {
-		disp = startWorker(ctx, g, d, cfg, sec)
+		disp, mail = startWorker(ctx, g, d, cfg, sec, siteStore)
 		// Always, since the admin API can add a site with a repository.
 		repos := gitops.New(d, cfg, sec)
 		g.Go(func() error { jobs.RunGitPull(ctx, d, cfg, repos, generation, host); return nil })
 	}
 	if api {
-		if err := startAPI(ctx, g, d, cfg, siteStore, disp, sec); err != nil {
+		if err := startAPI(ctx, g, d, cfg, siteStore, disp, mail, sec); err != nil {
 			return err
 		}
 	}
@@ -161,22 +165,24 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	return g.Wait()
 }
 
-func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, sec *secrets.Store) *notify.Dispatcher {
+func startWorker(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, sec *secrets.Store, siteStore *sites.Store) (*notify.Dispatcher, *subscribers.Sender) {
 	// Validated when the config loaded.
 	guard, _ := cfg.Server.Network.Guard()
 	disp := notify.New(d, cfg.SMTP)
 	disp.Secrets = sec
 	disp.Guard = guard
+	mail := subscribers.New(d, cfg.SMTP, siteStore, cfg.Server.PublicURL)
 	w := scheduler.NewWorker(d, &scheduler.Recorder{DB: d, Notify: disp})
 	w.Secrets = sec
 	w.Guard = guard
 	g.Go(func() error { return w.Run(ctx) })
 	g.Go(func() error { disp.Run(ctx); return nil })
+	g.Go(func() error { mail.Run(ctx); return nil })
 	g.Go(func() error {
 		jobs.RunPeriodic(ctx, d, cfg.Storage.Retention, scheduler.LiveTimeout)
 		return nil
 	})
-	return disp
+	return disp, mail
 }
 
 func envOr(k, def string) string {

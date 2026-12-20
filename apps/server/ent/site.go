@@ -40,7 +40,9 @@ type Site struct {
 	// Config rows: the git source that defines it, empty for seer's config files.
 	Origin string `json:"origin,omitempty"`
 	// Config rows: the JSON-encoded config.GitOps of the site's repository, empty without one.
-	Gitops       []byte `json:"gitops,omitempty"`
+	Gitops []byte `json:"gitops,omitempty"`
+	// JSON-encoded config.Subscribers, empty when visitors can't subscribe.
+	Subscribers  []byte `json:"subscribers,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -49,7 +51,7 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case site.FieldHosts, site.FieldDashboards, site.FieldAllowedGroups, site.FieldUI, site.FieldGitops:
+		case site.FieldHosts, site.FieldDashboards, site.FieldAllowedGroups, site.FieldUI, site.FieldGitops, site.FieldSubscribers:
 			values[i] = new([]byte)
 		case site.FieldAllDashboards, site.FieldTopLevelDashboards, site.FieldPrivate:
 			values[i] = new(sql.NullBool)
@@ -156,6 +158,12 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 			} else if value != nil {
 				_m.Gitops = *value
 			}
+		case site.FieldSubscribers:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field subscribers", values[i])
+			} else if value != nil {
+				_m.Subscribers = *value
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -227,6 +235,9 @@ func (_m *Site) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("gitops=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Gitops))
+	builder.WriteString(", ")
+	builder.WriteString("subscribers=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Subscribers))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -46,6 +46,10 @@ type Tx struct {
 	Site *SiteClient
 	// StatusUpdate is the client for interacting with the StatusUpdate builders.
 	StatusUpdate *StatusUpdateClient
+	// Subscriber is the client for interacting with the Subscriber builders.
+	Subscriber *SubscriberClient
+	// SubscriberMessage is the client for interacting with the SubscriberMessage builders.
+	SubscriberMessage *SubscriberMessageClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// Worker is the client for interacting with the Worker builders.
@@ -197,6 +201,8 @@ func (tx *Tx) init() {
 	tx.Session = NewSessionClient(tx.config)
 	tx.Site = NewSiteClient(tx.config)
 	tx.StatusUpdate = NewStatusUpdateClient(tx.config)
+	tx.Subscriber = NewSubscriberClient(tx.config)
+	tx.SubscriberMessage = NewSubscriberMessageClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 	tx.Worker = NewWorkerClient(tx.config)
 }

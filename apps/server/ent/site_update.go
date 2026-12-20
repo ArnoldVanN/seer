@@ -206,6 +206,18 @@ func (_u *SiteUpdate) ClearGitops() *SiteUpdate {
 	return _u
 }
 
+// SetSubscribers sets the "subscribers" field.
+func (_u *SiteUpdate) SetSubscribers(v []byte) *SiteUpdate {
+	_u.mutation.SetSubscribers(v)
+	return _u
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (_u *SiteUpdate) ClearSubscribers() *SiteUpdate {
+	_u.mutation.ClearSubscribers()
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdate) Mutation() *SiteMutation {
 	return _u.mutation
@@ -336,6 +348,12 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.GitopsCleared() {
 		_spec.ClearField(site.FieldGitops, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.Subscribers(); ok {
+		_spec.SetField(site.FieldSubscribers, field.TypeBytes, value)
+	}
+	if _u.mutation.SubscribersCleared() {
+		_spec.ClearField(site.FieldSubscribers, field.TypeBytes)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -536,6 +554,18 @@ func (_u *SiteUpdateOne) ClearGitops() *SiteUpdateOne {
 	return _u
 }
 
+// SetSubscribers sets the "subscribers" field.
+func (_u *SiteUpdateOne) SetSubscribers(v []byte) *SiteUpdateOne {
+	_u.mutation.SetSubscribers(v)
+	return _u
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (_u *SiteUpdateOne) ClearSubscribers() *SiteUpdateOne {
+	_u.mutation.ClearSubscribers()
+	return _u
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_u *SiteUpdateOne) Mutation() *SiteMutation {
 	return _u.mutation
@@ -696,6 +726,12 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if _u.mutation.GitopsCleared() {
 		_spec.ClearField(site.FieldGitops, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.Subscribers(); ok {
+		_spec.SetField(site.FieldSubscribers, field.TypeBytes, value)
+	}
+	if _u.mutation.SubscribersCleared() {
+		_spec.ClearField(site.FieldSubscribers, field.TypeBytes)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Site{config: _u.config}

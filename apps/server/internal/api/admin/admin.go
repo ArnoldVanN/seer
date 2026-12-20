@@ -25,6 +25,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
@@ -40,7 +41,8 @@ const apiPosition = 1000
 
 type Service struct {
 	DB *db.DB
-	// The server email alert targets send through, if any.
+	// The server email alert targets and subscribers are sent through, if
+	// any.
 	SMTP *config.SMTP
 	// The repositories proposed changes go to: the deployment's and the
 	// sites'.
@@ -53,6 +55,9 @@ type Service struct {
 	// Invalidated after site writes, so this replica serves them at once.
 	// Others pick them up within sites.DefaultTTL.
 	Sites *sites.Store
+	// Called after queueing emails to subscribers, so a worker on this
+	// replica sends them before its next poll. Nil on an API-only replica.
+	Wake func()
 }
 
 var _ adminv1connect.AdminServiceHandler = (*Service)(nil)
@@ -104,6 +109,12 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 		return nil, invalid([]error{errors.New("site is required")})
 	}
 	st, own, errs := siteFromProto(in)
+	if !req.Msg.Propose {
+		// A proposed site is checked with the rest of the repository's
+		// config, where server.publicUrl applies. A site from the API is
+		// reached only through its hosts.
+		errs = append(errs, config.ValidateSubscribers("subscribers", st.Subscribers, st.Private, len(st.Hosts) > 0, s.SMTP)...)
+	}
 	if len(errs) > 0 {
 		return nil, invalid(errs)
 	}
@@ -124,7 +135,7 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 
 func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st config.Site, own config.UI) (*connect.Response[adminv1.PutSiteResponse], error) {
 	if m.Propose {
-		def := config.Site{Key: st.Key, Hosts: st.Hosts, UI: own, Private: st.Private, AllowedGroups: st.AllowedGroups, GitOps: st.GitOps}
+		def := config.Site{Key: st.Key, Hosts: st.Hosts, UI: own, Private: st.Private, AllowedGroups: st.AllowedGroups, GitOps: st.GitOps, Subscribers: st.Subscribers}
 		if st.AllDashboards {
 			def.DashboardEntries = []config.SiteDashboard{{Key: "*"}}
 		}
@@ -168,6 +179,10 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 			return nil, err
 		}
 	}
+	subs, err := st.Subscribers.Stored()
+	if err != nil {
+		return nil, err
+	}
 	// Under the config sync lock, so the host check sees a settled set of
 	// sites and two writes can't claim the same host at once.
 	err = s.DB.WithLock(ctx, db.LockConfigSync, func(ctx context.Context) error {
@@ -197,6 +212,7 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 				SetAllowedGroups(st.AllowedGroups).
 				SetUI(ui).
 				SetGitops(repo).
+				SetSubscribers(subs).
 				SetSource(site.SourceAPI)
 			if m.CreateOnly {
 				err = created(create.Exec(ctx), "a site", st.Key)
@@ -206,11 +222,10 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 			if err != nil || existed {
 				return err
 			}
-			// Config sync keeps the incidents of a removed config site with
-			// this key, for when the config adds it back. This is a new
-			// site, which must not show them.
-			_, err = tx.Incident.Delete().Where(incident.Site(st.Key)).Exec(ctx)
-			return err
+			// Config sync keeps the incidents and subscribers of a removed
+			// config site with this key, for when the config adds it back.
+			// This is a new site, which must not show or email them.
+			return deleteSiteData(ctx, tx, st.Key)
 		})
 	})
 	if err != nil {
@@ -222,6 +237,16 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 	return connect.NewResponse(&adminv1.PutSiteResponse{Site: siteToProto(st, own)}), nil
 }
 
+// deleteSiteData deletes the incidents and subscribers kept by site key.
+// Deleting a subscriber deletes its queued emails.
+func deleteSiteData(ctx context.Context, tx *ent.Tx, key string) error {
+	if _, err := tx.Incident.Delete().Where(incident.Site(key)).Exec(ctx); err != nil {
+		return err
+	}
+	_, err := tx.Subscriber.Delete().Where(subscriber.Site(key)).Exec(ctx)
+	return err
+}
+
 func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 	st := config.Site{
 		Key:           in.Key,
@@ -229,6 +254,7 @@ func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 		AllDashboards: in.AllDashboards,
 		Private:       in.Private,
 		AllowedGroups: in.AllowedGroups,
+		Subscribers:   config.Subscribers{Email: in.GetSubscribers().GetEmail()},
 	}
 	var errs []error
 	if !config.ValidKey(st.Key) {
@@ -346,7 +372,8 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 			FooterLinks:   linksToProto(own.FooterLinks),
 			HidePoweredBy: own.HidePoweredBy,
 		},
-		Gitops: gitopsToProto(st.GitOps),
+		Gitops:      gitopsToProto(st.GitOps),
+		Subscribers: &adminv1.SiteSubscribers{Email: st.Subscribers.Email},
 	}
 }
 
@@ -387,9 +414,8 @@ func (s *Service) DeleteSite(ctx context.Context, req *connect.Request[adminv1.D
 		if _, err := tx.GitSource.Delete().Where(gitsource.Key(config.SiteSource(key))).Exec(ctx); err != nil {
 			return err
 		}
-		// A later site with the same key must not show them.
-		_, err := tx.Incident.Delete().Where(incident.Site(key)).Exec(ctx)
-		return err
+		// A later site with the same key must not show or email them.
+		return deleteSiteData(ctx, tx, key)
 	})
 	if err != nil {
 		return nil, err
@@ -434,7 +460,7 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 	has := func(d *gitops.Doc) bool { return d.Site(req.Msg.Key) != nil }
 	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
 		if def := doc.Site(req.Msg.Key); def != nil {
-			st := config.Site{Key: def.Key, Hosts: def.Hosts, Private: def.Private, AllowedGroups: def.AllowedGroups, GitOps: def.GitOps}
+			st := config.Site{Key: def.Key, Hosts: def.Hosts, Private: def.Private, AllowedGroups: def.AllowedGroups, GitOps: def.GitOps, Subscribers: def.Subscribers}
 			for _, e := range def.DashboardEntries {
 				switch {
 				case e.Key == "*":
@@ -466,6 +492,12 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 			return nil, fmt.Errorf("site %q: gitops: %w", r.Key, err)
 		}
 	}
+	var subs config.Subscribers
+	if len(r.Subscribers) > 0 {
+		if err := json.Unmarshal(r.Subscribers, &subs); err != nil {
+			return nil, fmt.Errorf("site %q: subscribers: %w", r.Key, err)
+		}
+	}
 	return connect.NewResponse(&adminv1.GetSiteResponse{
 		Source: source(string(r.Source)),
 		Repo:   s.repoOf(ctx, r.Origin),
@@ -477,6 +509,7 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 			Private:       r.Private,
 			AllowedGroups: r.AllowedGroups,
 			GitOps:        repo,
+			Subscribers:   subs,
 		}, own),
 	}), nil
 }

@@ -133,6 +133,12 @@ func (_c *SiteCreate) SetGitops(v []byte) *SiteCreate {
 	return _c
 }
 
+// SetSubscribers sets the "subscribers" field.
+func (_c *SiteCreate) SetSubscribers(v []byte) *SiteCreate {
+	_c.mutation.SetSubscribers(v)
+	return _c
+}
+
 // Mutation returns the SiteMutation object of the builder.
 func (_c *SiteCreate) Mutation() *SiteMutation {
 	return _c.mutation
@@ -300,6 +306,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Gitops(); ok {
 		_spec.SetField(site.FieldGitops, field.TypeBytes, value)
 		_node.Gitops = value
+	}
+	if value, ok := _c.mutation.Subscribers(); ok {
+		_spec.SetField(site.FieldSubscribers, field.TypeBytes, value)
+		_node.Subscribers = value
 	}
 	return _node, _spec
 }
@@ -524,6 +534,24 @@ func (u *SiteUpsert) UpdateGitops() *SiteUpsert {
 // ClearGitops clears the value of the "gitops" field.
 func (u *SiteUpsert) ClearGitops() *SiteUpsert {
 	u.SetNull(site.FieldGitops)
+	return u
+}
+
+// SetSubscribers sets the "subscribers" field.
+func (u *SiteUpsert) SetSubscribers(v []byte) *SiteUpsert {
+	u.Set(site.FieldSubscribers, v)
+	return u
+}
+
+// UpdateSubscribers sets the "subscribers" field to the value that was provided on create.
+func (u *SiteUpsert) UpdateSubscribers() *SiteUpsert {
+	u.SetExcluded(site.FieldSubscribers)
+	return u
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (u *SiteUpsert) ClearSubscribers() *SiteUpsert {
+	u.SetNull(site.FieldSubscribers)
 	return u
 }
 
@@ -767,6 +795,27 @@ func (u *SiteUpsertOne) UpdateGitops() *SiteUpsertOne {
 func (u *SiteUpsertOne) ClearGitops() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearGitops()
+	})
+}
+
+// SetSubscribers sets the "subscribers" field.
+func (u *SiteUpsertOne) SetSubscribers(v []byte) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetSubscribers(v)
+	})
+}
+
+// UpdateSubscribers sets the "subscribers" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdateSubscribers() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateSubscribers()
+	})
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (u *SiteUpsertOne) ClearSubscribers() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearSubscribers()
 	})
 }
 
@@ -1174,6 +1223,27 @@ func (u *SiteUpsertBulk) UpdateGitops() *SiteUpsertBulk {
 func (u *SiteUpsertBulk) ClearGitops() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.ClearGitops()
+	})
+}
+
+// SetSubscribers sets the "subscribers" field.
+func (u *SiteUpsertBulk) SetSubscribers(v []byte) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetSubscribers(v)
+	})
+}
+
+// UpdateSubscribers sets the "subscribers" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdateSubscribers() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdateSubscribers()
+	})
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (u *SiteUpsertBulk) ClearSubscribers() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.ClearSubscribers()
 	})
 }
 

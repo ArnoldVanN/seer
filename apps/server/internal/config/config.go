@@ -30,8 +30,12 @@ type Config struct {
 	Storage Storage `yaml:"storage,omitempty"`
 	Server  Server  `yaml:"server,omitempty"`
 	UI      UI      `yaml:"ui,omitempty"`
-	// The mail server email alert targets send through.
-	SMTP         *SMTP         `yaml:"smtp,omitempty"`
+	// The mail server email alert targets and email subscribers are sent
+	// through.
+	SMTP *SMTP `yaml:"smtp,omitempty"`
+	// How visitors of the implicit site of a config without sites may
+	// subscribe to its incidents. Each site in sites has its own.
+	Subscribers  Subscribers   `yaml:"subscribers,omitempty"`
 	AlertTargets []AlertTarget `yaml:"alertTargets,omitempty"`
 	Sites        []Site        `yaml:"sites,omitempty"`
 	Dashboards   []Dashboard   `yaml:"dashboards,omitempty"`
@@ -82,6 +86,10 @@ type Server struct {
 	// adds one more. Empty disables the admin API.
 	AdminAPIKeys []string `yaml:"adminApiKeys,omitempty"`
 	Network      Network  `yaml:"network,omitempty"`
+	// The status page's URL, such as https://status.example.com. Emails to
+	// subscribers link to https://<first host> of their site, or to this URL
+	// on a site without hosts.
+	PublicURL string `yaml:"publicUrl,omitempty"`
 }
 
 // Network limits the addresses definitions from outside the config files
@@ -620,6 +628,9 @@ func (c *Config) validate(apiSites []string) error {
 		errs = append(errs, fmt.Errorf("server.network: %w", err))
 	}
 	errs = append(errs, ValidateLinks("ui.footerLinks", c.UI.FooterLinks)...)
+	if u := c.Server.PublicURL; u != "" && !absoluteHTTP(u) {
+		errs = append(errs, fmt.Errorf("server.publicUrl %q must be an http or https URL", u))
+	}
 	errs = append(errs, c.SMTP.validate()...)
 	errs = append(errs, c.GitOps.Validate("gitops")...)
 	errs = append(errs, c.validateSources()...)
@@ -842,6 +853,12 @@ func ValidateLinks(where string, links []Link) []error {
 	return errs
 }
 
+// absoluteHTTP reports whether u is an http or https URL with a host.
+func absoluteHTTP(u string) bool {
+	p, err := url.Parse(u)
+	return err == nil && (p.Scheme == "http" || p.Scheme == "https") && p.Host != ""
+}
+
 // definitionHash covers only what config sync writes to the DB, so changing a
 // port or UI title doesn't count as a new endpoint config.
 func (c *Config) definitionHash() (string, error) {
@@ -874,11 +891,12 @@ func (c *Config) definitionHash() (string, error) {
 		Private       bool
 		AllowedGroups []string
 		UI            UI
-		GitOps        *GitOps `yaml:",omitempty"`
+		GitOps        *GitOps     `yaml:",omitempty"`
+		Subscribers   Subscribers `yaml:",omitempty"`
 	}
 	ss := make([]site, len(c.Sites))
 	for i, x := range c.Sites {
-		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI, x.GitOps}
+		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI, x.GitOps, x.Subscribers}
 	}
 	b, err := yaml.Marshal(struct {
 		S []site

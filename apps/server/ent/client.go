@@ -31,6 +31,8 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 
@@ -74,6 +76,10 @@ type Client struct {
 	Site *SiteClient
 	// StatusUpdate is the client for interacting with the StatusUpdate builders.
 	StatusUpdate *StatusUpdateClient
+	// Subscriber is the client for interacting with the Subscriber builders.
+	Subscriber *SubscriberClient
+	// SubscriberMessage is the client for interacting with the SubscriberMessage builders.
+	SubscriberMessage *SubscriberMessageClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
 	// Worker is the client for interacting with the Worker builders.
@@ -105,6 +111,8 @@ func (c *Client) init() {
 	c.Session = NewSessionClient(c.config)
 	c.Site = NewSiteClient(c.config)
 	c.StatusUpdate = NewStatusUpdateClient(c.config)
+	c.Subscriber = NewSubscriberClient(c.config)
+	c.SubscriberMessage = NewSubscriberMessageClient(c.config)
 	c.User = NewUserClient(c.config)
 	c.Worker = NewWorkerClient(c.config)
 }
@@ -215,6 +223,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Session:           NewSessionClient(cfg),
 		Site:              NewSiteClient(cfg),
 		StatusUpdate:      NewStatusUpdateClient(cfg),
+		Subscriber:        NewSubscriberClient(cfg),
+		SubscriberMessage: NewSubscriberMessageClient(cfg),
 		User:              NewUserClient(cfg),
 		Worker:            NewWorkerClient(cfg),
 	}, nil
@@ -252,6 +262,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Session:           NewSessionClient(cfg),
 		Site:              NewSiteClient(cfg),
 		StatusUpdate:      NewStatusUpdateClient(cfg),
+		Subscriber:        NewSubscriberClient(cfg),
+		SubscriberMessage: NewSubscriberMessageClient(cfg),
 		User:              NewUserClient(cfg),
 		Worker:            NewWorkerClient(cfg),
 	}, nil
@@ -285,8 +297,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
 		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
-		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.User,
-		c.Worker,
+		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.Subscriber,
+		c.SubscriberMessage, c.User, c.Worker,
 	} {
 		n.Use(hooks...)
 	}
@@ -298,8 +310,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
 		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
-		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.User,
-		c.Worker,
+		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.Subscriber,
+		c.SubscriberMessage, c.User, c.Worker,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -340,6 +352,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Site.mutate(ctx, m)
 	case *StatusUpdateMutation:
 		return c.StatusUpdate.mutate(ctx, m)
+	case *SubscriberMutation:
+		return c.Subscriber.mutate(ctx, m)
+	case *SubscriberMessageMutation:
+		return c.SubscriberMessage.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
 	case *WorkerMutation:
@@ -2612,6 +2628,22 @@ func (c *StatusUpdateClient) QueryIncident(_m *StatusUpdate) *IncidentQuery {
 	return query
 }
 
+// QueryMessages queries the messages edge of a StatusUpdate.
+func (c *StatusUpdateClient) QueryMessages(_m *StatusUpdate) *SubscriberMessageQuery {
+	query := (&SubscriberMessageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(statusupdate.Table, statusupdate.FieldID, id),
+			sqlgraph.To(subscribermessage.Table, subscribermessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, statusupdate.MessagesTable, statusupdate.MessagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *StatusUpdateClient) Hooks() []Hook {
 	return c.hooks.StatusUpdate
@@ -2634,6 +2666,320 @@ func (c *StatusUpdateClient) mutate(ctx context.Context, m *StatusUpdateMutation
 		return (&StatusUpdateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown StatusUpdate mutation op: %q", m.Op())
+	}
+}
+
+// SubscriberClient is a client for the Subscriber schema.
+type SubscriberClient struct {
+	config
+}
+
+// NewSubscriberClient returns a client for the Subscriber from the given config.
+func NewSubscriberClient(c config) *SubscriberClient {
+	return &SubscriberClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `subscriber.Hooks(f(g(h())))`.
+func (c *SubscriberClient) Use(hooks ...Hook) {
+	c.hooks.Subscriber = append(c.hooks.Subscriber, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `subscriber.Intercept(f(g(h())))`.
+func (c *SubscriberClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Subscriber = append(c.inters.Subscriber, interceptors...)
+}
+
+// Create returns a builder for creating a Subscriber entity.
+func (c *SubscriberClient) Create() *SubscriberCreate {
+	mutation := newSubscriberMutation(c.config, OpCreate)
+	return &SubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Subscriber entities.
+func (c *SubscriberClient) CreateBulk(builders ...*SubscriberCreate) *SubscriberCreateBulk {
+	return &SubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SubscriberClient) MapCreateBulk(slice any, setFunc func(*SubscriberCreate, int)) *SubscriberCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SubscriberCreateBulk{err: fmt.Errorf("calling to SubscriberClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SubscriberCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SubscriberCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Subscriber.
+func (c *SubscriberClient) Update() *SubscriberUpdate {
+	mutation := newSubscriberMutation(c.config, OpUpdate)
+	return &SubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SubscriberClient) UpdateOne(_m *Subscriber) *SubscriberUpdateOne {
+	mutation := newSubscriberMutation(c.config, OpUpdateOne, withSubscriber(_m))
+	return &SubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SubscriberClient) UpdateOneID(id int) *SubscriberUpdateOne {
+	mutation := newSubscriberMutation(c.config, OpUpdateOne, withSubscriberID(id))
+	return &SubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Subscriber.
+func (c *SubscriberClient) Delete() *SubscriberDelete {
+	mutation := newSubscriberMutation(c.config, OpDelete)
+	return &SubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SubscriberClient) DeleteOne(_m *Subscriber) *SubscriberDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SubscriberClient) DeleteOneID(id int) *SubscriberDeleteOne {
+	builder := c.Delete().Where(subscriber.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SubscriberDeleteOne{builder}
+}
+
+// Query returns a query builder for Subscriber.
+func (c *SubscriberClient) Query() *SubscriberQuery {
+	return &SubscriberQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSubscriber},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Subscriber entity by its id.
+func (c *SubscriberClient) Get(ctx context.Context, id int) (*Subscriber, error) {
+	return c.Query().Where(subscriber.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SubscriberClient) GetX(ctx context.Context, id int) *Subscriber {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryMessages queries the messages edge of a Subscriber.
+func (c *SubscriberClient) QueryMessages(_m *Subscriber) *SubscriberMessageQuery {
+	query := (&SubscriberMessageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(subscriber.Table, subscriber.FieldID, id),
+			sqlgraph.To(subscribermessage.Table, subscribermessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, subscriber.MessagesTable, subscriber.MessagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SubscriberClient) Hooks() []Hook {
+	return c.hooks.Subscriber
+}
+
+// Interceptors returns the client interceptors.
+func (c *SubscriberClient) Interceptors() []Interceptor {
+	return c.inters.Subscriber
+}
+
+func (c *SubscriberClient) mutate(ctx context.Context, m *SubscriberMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SubscriberCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SubscriberUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SubscriberUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SubscriberDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Subscriber mutation op: %q", m.Op())
+	}
+}
+
+// SubscriberMessageClient is a client for the SubscriberMessage schema.
+type SubscriberMessageClient struct {
+	config
+}
+
+// NewSubscriberMessageClient returns a client for the SubscriberMessage from the given config.
+func NewSubscriberMessageClient(c config) *SubscriberMessageClient {
+	return &SubscriberMessageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `subscribermessage.Hooks(f(g(h())))`.
+func (c *SubscriberMessageClient) Use(hooks ...Hook) {
+	c.hooks.SubscriberMessage = append(c.hooks.SubscriberMessage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `subscribermessage.Intercept(f(g(h())))`.
+func (c *SubscriberMessageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SubscriberMessage = append(c.inters.SubscriberMessage, interceptors...)
+}
+
+// Create returns a builder for creating a SubscriberMessage entity.
+func (c *SubscriberMessageClient) Create() *SubscriberMessageCreate {
+	mutation := newSubscriberMessageMutation(c.config, OpCreate)
+	return &SubscriberMessageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SubscriberMessage entities.
+func (c *SubscriberMessageClient) CreateBulk(builders ...*SubscriberMessageCreate) *SubscriberMessageCreateBulk {
+	return &SubscriberMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SubscriberMessageClient) MapCreateBulk(slice any, setFunc func(*SubscriberMessageCreate, int)) *SubscriberMessageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SubscriberMessageCreateBulk{err: fmt.Errorf("calling to SubscriberMessageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SubscriberMessageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SubscriberMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SubscriberMessage.
+func (c *SubscriberMessageClient) Update() *SubscriberMessageUpdate {
+	mutation := newSubscriberMessageMutation(c.config, OpUpdate)
+	return &SubscriberMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SubscriberMessageClient) UpdateOne(_m *SubscriberMessage) *SubscriberMessageUpdateOne {
+	mutation := newSubscriberMessageMutation(c.config, OpUpdateOne, withSubscriberMessage(_m))
+	return &SubscriberMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SubscriberMessageClient) UpdateOneID(id int64) *SubscriberMessageUpdateOne {
+	mutation := newSubscriberMessageMutation(c.config, OpUpdateOne, withSubscriberMessageID(id))
+	return &SubscriberMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SubscriberMessage.
+func (c *SubscriberMessageClient) Delete() *SubscriberMessageDelete {
+	mutation := newSubscriberMessageMutation(c.config, OpDelete)
+	return &SubscriberMessageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SubscriberMessageClient) DeleteOne(_m *SubscriberMessage) *SubscriberMessageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SubscriberMessageClient) DeleteOneID(id int64) *SubscriberMessageDeleteOne {
+	builder := c.Delete().Where(subscribermessage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SubscriberMessageDeleteOne{builder}
+}
+
+// Query returns a query builder for SubscriberMessage.
+func (c *SubscriberMessageClient) Query() *SubscriberMessageQuery {
+	return &SubscriberMessageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSubscriberMessage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SubscriberMessage entity by its id.
+func (c *SubscriberMessageClient) Get(ctx context.Context, id int64) (*SubscriberMessage, error) {
+	return c.Query().Where(subscribermessage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SubscriberMessageClient) GetX(ctx context.Context, id int64) *SubscriberMessage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QuerySubscriber queries the subscriber edge of a SubscriberMessage.
+func (c *SubscriberMessageClient) QuerySubscriber(_m *SubscriberMessage) *SubscriberQuery {
+	query := (&SubscriberClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(subscribermessage.Table, subscribermessage.FieldID, id),
+			sqlgraph.To(subscriber.Table, subscriber.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, subscribermessage.SubscriberTable, subscribermessage.SubscriberColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStatusUpdate queries the status_update edge of a SubscriberMessage.
+func (c *SubscriberMessageClient) QueryStatusUpdate(_m *SubscriberMessage) *StatusUpdateQuery {
+	query := (&StatusUpdateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(subscribermessage.Table, subscribermessage.FieldID, id),
+			sqlgraph.To(statusupdate.Table, statusupdate.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, subscribermessage.StatusUpdateTable, subscribermessage.StatusUpdateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SubscriberMessageClient) Hooks() []Hook {
+	return c.hooks.SubscriberMessage
+}
+
+// Interceptors returns the client interceptors.
+func (c *SubscriberMessageClient) Interceptors() []Interceptor {
+	return c.inters.SubscriberMessage
+}
+
+func (c *SubscriberMessageClient) mutate(ctx context.Context, m *SubscriberMessageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SubscriberMessageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SubscriberMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SubscriberMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SubscriberMessageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SubscriberMessage mutation op: %q", m.Op())
 	}
 }
 
@@ -2908,12 +3254,14 @@ type (
 	hooks struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
 		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
-		Session, Site, StatusUpdate, User, Worker []ent.Hook
+		Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
+		Worker []ent.Hook
 	}
 	inters struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
 		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
-		Session, Site, StatusUpdate, User, Worker []ent.Interceptor
+		Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
+		Worker []ent.Interceptor
 	}
 )
 

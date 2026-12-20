@@ -92,6 +92,11 @@ func Gitops(v []byte) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldGitops, v))
 }
 
+// Subscribers applies equality check predicate on the "subscribers" field. It's identical to SubscribersEQ.
+func Subscribers(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldSubscribers, v))
+}
+
 // KeyEQ applies the EQ predicate on the "key" field.
 func KeyEQ(v string) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldKey, v))
@@ -430,6 +435,56 @@ func GitopsIsNil() predicate.Site {
 // GitopsNotNil applies the NotNil predicate on the "gitops" field.
 func GitopsNotNil() predicate.Site {
 	return predicate.Site(sql.FieldNotNull(FieldGitops))
+}
+
+// SubscribersEQ applies the EQ predicate on the "subscribers" field.
+func SubscribersEQ(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldSubscribers, v))
+}
+
+// SubscribersNEQ applies the NEQ predicate on the "subscribers" field.
+func SubscribersNEQ(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldSubscribers, v))
+}
+
+// SubscribersIn applies the In predicate on the "subscribers" field.
+func SubscribersIn(vs ...[]byte) predicate.Site {
+	return predicate.Site(sql.FieldIn(FieldSubscribers, vs...))
+}
+
+// SubscribersNotIn applies the NotIn predicate on the "subscribers" field.
+func SubscribersNotIn(vs ...[]byte) predicate.Site {
+	return predicate.Site(sql.FieldNotIn(FieldSubscribers, vs...))
+}
+
+// SubscribersGT applies the GT predicate on the "subscribers" field.
+func SubscribersGT(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldGT(FieldSubscribers, v))
+}
+
+// SubscribersGTE applies the GTE predicate on the "subscribers" field.
+func SubscribersGTE(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldGTE(FieldSubscribers, v))
+}
+
+// SubscribersLT applies the LT predicate on the "subscribers" field.
+func SubscribersLT(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldLT(FieldSubscribers, v))
+}
+
+// SubscribersLTE applies the LTE predicate on the "subscribers" field.
+func SubscribersLTE(v []byte) predicate.Site {
+	return predicate.Site(sql.FieldLTE(FieldSubscribers, v))
+}
+
+// SubscribersIsNil applies the IsNil predicate on the "subscribers" field.
+func SubscribersIsNil() predicate.Site {
+	return predicate.Site(sql.FieldIsNull(FieldSubscribers))
+}
+
+// SubscribersNotNil applies the NotNil predicate on the "subscribers" field.
+func SubscribersNotNil() predicate.Site {
+	return predicate.Site(sql.FieldNotNull(FieldSubscribers))
 }
 
 // And groups predicates with the AND operator between them.

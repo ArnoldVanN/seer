@@ -123,6 +123,20 @@ func Retention(ctx context.Context, d *db.DB, r config.Retention, liveTimeout ti
 	if n, _ := res.RowsAffected(); n > 0 {
 		log.Warn().Int64("rows", n).Msg("dropped notifications queued for over a day")
 	}
+	// Like notifications, but from when they were due, since a scheduled
+	// announcement's are queued ahead.
+	res, err = d.SQL.ExecContext(ctx, `DELETE FROM subscriber_messages WHERE next_attempt_at < $1`, now.Add(-24*time.Hour))
+	if err != nil {
+		return fmt.Errorf("subscriber messages: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n > 0 {
+		log.Warn().Int64("rows", n).Msg("dropped subscriber emails due for over a day")
+	}
+	// From the last confirmation email, since subscribing again sends the
+	// same link.
+	if _, err := d.SQL.ExecContext(ctx, `DELETE FROM subscribers WHERE confirmed_at IS NULL AND COALESCE(confirm_sent_at, created_at) < $1`, now.Add(-UnconfirmedFor)); err != nil {
+		return fmt.Errorf("unconfirmed subscribers: %w", err)
+	}
 	// Expired sessions, revoked or not: they can't be used anymore.
 	if _, err := d.SQL.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at < $1`, now); err != nil {
 		return fmt.Errorf("sessions: %w", err)
@@ -131,6 +145,10 @@ func Retention(ctx context.Context, d *db.DB, r config.Retention, liveTimeout ti
 	_, err = d.SQL.ExecContext(ctx, `DELETE FROM workers WHERE last_heartbeat < $1`, now.Add(-10*liveTimeout))
 	return err
 }
+
+// UnconfirmedFor is how long a subscription waits for confirmation after
+// its last confirmation email before it's deleted.
+const UnconfirmedFor = 7 * 24 * time.Hour
 
 func deleteBatched(ctx context.Context, d *db.DB, q string, before time.Time) error {
 	total := int64(0)

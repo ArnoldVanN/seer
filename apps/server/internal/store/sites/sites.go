@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -29,8 +30,20 @@ type Site struct {
 	Private       bool
 	AllowedGroups []string
 	// Canonical refs of the dashboards, in tab order.
-	Dashboards []string
-	UI         config.UI
+	Dashboards  []string
+	UI          config.UI
+	Subscribers config.Subscribers
+}
+
+// URL is the base of the links in emails to the site's subscribers:
+// https://<first host>, or publicURL, server.publicUrl, for a site without
+// hosts. Empty when it has neither. It never comes from a request's Host
+// header, which a caller picks.
+func (s *Site) URL(publicURL string) string {
+	if len(s.Hosts) > 0 {
+		return "https://" + s.Hosts[0]
+	}
+	return strings.TrimRight(publicURL, "/")
 }
 
 // DefaultTTL is how stale a replica's copy of the sites may get before a
@@ -192,8 +205,15 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 		if err := json.Unmarshal(r.UI, &own); err != nil {
 			return nil, fmt.Errorf("site %s: decode ui: %w", r.Key, err)
 		}
+		var subs config.Subscribers
+		if len(r.Subscribers) > 0 {
+			if err := json.Unmarshal(r.Subscribers, &subs); err != nil {
+				return nil, fmt.Errorf("site %s: decode subscribers: %w", r.Key, err)
+			}
+		}
 		st := &Site{
 			Key:           r.Key,
+			Subscribers:   subs,
 			Hosts:         r.Hosts,
 			Private:       r.Private,
 			AllowedGroups: r.AllowedGroups,

@@ -65,6 +65,8 @@ func (StatusUpdate) Fields() []ent.Field {
 func (StatusUpdate) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("incident", Incident.Type).Ref("updates").Field("incident_id").Unique().Required(),
+		edge.To("messages", SubscriberMessage.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

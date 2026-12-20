@@ -3,21 +3,18 @@ package notify
 import (
 	"bytes"
 	"context"
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
 	"mime"
-	"net"
 	"net/http"
-	"net/mail"
-	"net/smtp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/seer/apps/server/internal/smtpmail"
 )
 
 const (
@@ -209,81 +206,7 @@ type email struct {
 }
 
 func (m *email) Notify(ctx context.Context, ev Event) error {
-	c := m.smtp
-	from, err := mail.ParseAddress(c.From)
-	if err != nil {
-		return fmt.Errorf("from: %w", err)
-	}
-	addr := net.JoinHostPort(c.Host, strconv.Itoa(c.Port))
-	tlsCfg := &tls.Config{ServerName: c.Host}
-	var conn net.Conn
-	if c.Port == 465 {
-		conn, err = (&tls.Dialer{Config: tlsCfg}).DialContext(ctx, "tcp", addr)
-	} else {
-		conn, err = (&net.Dialer{}).DialContext(ctx, "tcp", addr)
-	}
-	if err != nil {
-		return err
-	}
-	if dl, ok := ctx.Deadline(); ok {
-		if err := conn.SetDeadline(dl); err != nil {
-			conn.Close()
-			return err
-		}
-	}
-	cl, err := smtp.NewClient(conn, c.Host)
-	if err != nil {
-		conn.Close()
-		return err
-	}
-	defer cl.Close()
-	if c.Port != 465 {
-		if ok, _ := cl.Extension("STARTTLS"); ok {
-			if err := cl.StartTLS(tlsCfg); err != nil {
-				return err
-			}
-		} else if !c.AllowPlaintext && !isLocalhost(c.Host) {
-			// Otherwise anyone on the path could strip STARTTLS and read the
-			// alert.
-			return fmt.Errorf("%s doesn't offer STARTTLS; set allowPlaintext to send unencrypted", addr)
-		}
-	}
-	// PlainAuth refuses to send the password over an unencrypted connection
-	// to anything but localhost.
-	if c.Username != "" {
-		if err := cl.Auth(smtp.PlainAuth("", c.Username, c.Password, c.Host)); err != nil {
-			return err
-		}
-	}
-	if err := cl.Mail(from.Address); err != nil {
-		return err
-	}
-	for _, to := range m.to {
-		a, err := mail.ParseAddress(to)
-		if err != nil {
-			return fmt.Errorf("to: %w", err)
-		}
-		if err := cl.Rcpt(a.Address); err != nil {
-			return err
-		}
-	}
-	w, err := cl.Data()
-	if err != nil {
-		return err
-	}
-	if _, err := w.Write(message(c.From, m.to, ev)); err != nil {
-		return err
-	}
-	if err := w.Close(); err != nil {
-		return err
-	}
-	return cl.Quit()
-}
-
-// isLocalhost matches what smtp.PlainAuth treats as local: a relay on the
-// same machine (or pod) needs no TLS.
-func isLocalhost(host string) bool {
-	return host == "localhost" || host == "127.0.0.1" || host == "::1"
+	return smtpmail.Send(ctx, m.smtp, m.to, message(m.smtp.From, m.to, ev))
 }
 
 func message(from string, to []string, ev Event) []byte {

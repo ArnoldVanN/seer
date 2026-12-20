@@ -16,6 +16,7 @@
     "./alert-targets": "./dist/seer/admin/v1/alert_targets_pb.js",
     "./maintenance": "./dist/seer/admin/v1/maintenance_pb.js",
     "./incidents": "./dist/seer/admin/v1/incidents_pb.js",
+    "./subscribers": "./dist/seer/admin/v1/subscribers_pb.js",
     "./check-templates": "./dist/seer/admin/v1/check_templates_pb.js",
     "./users": "./dist/seer/admin/v1/users_pb.js",
     "./secrets": "./dist/seer/admin/v1/secrets_pb.js",

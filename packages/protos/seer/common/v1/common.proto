@@ -296,6 +296,8 @@ message SiteConfig {
   string footer = 11;
   repeated Link footer_links = 12;
   bool hide_powered_by = 13;
+  // Visitors can subscribe to the site's incident updates by email.
+  bool email_subscribers = 14;
 }
 
 message GetSiteConfigRequest {}

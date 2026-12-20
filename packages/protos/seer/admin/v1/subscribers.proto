@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Lists and removes the email subscribers of a site's incident updates.
+// Visitors subscribe on the status page. Served on the private port next to
+// AdminService, with the same access.
+service SubscriberService {
+  rpc ListSubscribers(ListSubscribersRequest) returns (ListSubscribersResponse);
+  // Deleting a missing ID is not an error.
+  rpc DeleteSubscriber(DeleteSubscriberRequest) returns (DeleteSubscriberResponse);
+}
+
+message Subscriber {
+  int64 id = 1;
+  string site = 2;
+  string email = 3;
+  google.protobuf.Timestamp created_at = 4;
+  // Unset until the subscriber confirms the address. Unconfirmed
+  // subscribers get no updates and are deleted after a week.
+  google.protobuf.Timestamp confirmed_at = 5;
+}
+
+message ListSubscribersRequest {
+  // Required.
+  string site = 1;
+  // Default 50, at most 500.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListSubscribersResponse {
+  // Newest first.
+  repeated Subscriber subscribers = 1;
+  string next_page_token = 2;
+  // Confirmed subscribers of the site, across every page.
+  int64 confirmed = 3;
+}
+
+message DeleteSubscriberRequest {
+  int64 id = 1;
+}
+
+message DeleteSubscriberResponse {}

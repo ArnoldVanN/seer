@@ -54,6 +54,7 @@ export async function getSite(host: string): Promise<SiteView> {
     hidePoweredBy: site?.hidePoweredBy ?? false,
     private: site?.private ?? false,
     hasPrivate: site?.hasPrivate ?? false,
+    emailSubscribers: site?.emailSubscribers ?? false,
   }
 }
 
