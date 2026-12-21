@@ -20,12 +20,14 @@ export function DashboardTabs({
     // overflow-x-auto alone also makes the nav scroll vertically, so a
     // sub-pixel overflow shows a scrollbar.
     <nav className="seer-tabs flex min-w-0 gap-1 overflow-x-auto overflow-y-hidden" aria-label="Dashboards">
-      {dashboards.map((d) => {
+      {dashboards.map((d, i) => {
         const active = d.key === current
         return (
           <Link
             key={d.key}
-            href={`${linkBase}/d/${d.key}${query}`}
+            // The view's root shows the first dashboard, so its tab links there
+            // and its key stays out of the URL.
+            href={`${i === 0 ? linkBase || "/" : `${linkBase}/d/${d.key}`}${query}`}
             className={cn(
               "seer-tab -mb-px max-w-64 shrink-0 truncate border-b-2 px-3 py-2 text-lg font-semibold whitespace-nowrap transition-colors outline-none focus-visible:rounded-t-md focus-visible:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset",
               active
