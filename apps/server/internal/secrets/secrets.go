@@ -11,6 +11,7 @@ import (
 	"crypto/hkdf"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"maps"
@@ -35,15 +36,42 @@ var ErrNoKey = errors.New("SEER_SECRETS_KEY isn't set, so seer has no secrets st
 // Store is nil when SEER_SECRETS_KEY isn't set. A nil Store resolves text
 // without references and fails on any other.
 type Store struct {
-	db   *db.DB
-	aead cipher.AEAD
+	db    *db.DB
+	aead  cipher.AEAD
+	keyID string
+	// Decrypt values that Rotate hasn't sealed with the current key yet.
+	previous []cipher.AEAD
 }
 
-// New returns nil for an empty key.
-func New(d *db.DB, key string) (*Store, error) {
+// New returns nil for an empty key. previous are keys the store used
+// before key, set while rotating to key.
+func New(d *db.DB, key string, previous ...string) (*Store, error) {
 	if key == "" {
 		return nil, nil
 	}
+	aead, err := newAEAD(key)
+	if err != nil {
+		return nil, err
+	}
+	id, err := hkdf.Key(sha256.New, []byte(key), nil, "seer secrets key id", 8)
+	if err != nil {
+		return nil, err
+	}
+	s := &Store{db: d, aead: aead, keyID: hex.EncodeToString(id)}
+	for _, p := range previous {
+		if p == "" || p == key {
+			continue
+		}
+		a, err := newAEAD(p)
+		if err != nil {
+			return nil, err
+		}
+		s.previous = append(s.previous, a)
+	}
+	return s, nil
+}
+
+func newAEAD(key string) (cipher.AEAD, error) {
 	k, err := hkdf.Key(sha256.New, []byte(key), nil, "seer secrets", 32)
 	if err != nil {
 		return nil, err
@@ -52,14 +80,22 @@ func New(d *db.DB, key string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	aead, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, err
-	}
-	return &Store{db: d, aead: aead}, nil
+	return cipher.NewGCM(block)
 }
 
 func (s *Store) Enabled() bool { return s != nil }
+
+// KeyID is a fingerprint of SEER_SECRETS_KEY that replicas compare, empty
+// without a key.
+func (s *Store) KeyID() string {
+	if s == nil {
+		return ""
+	}
+	return s.keyID
+}
+
+// Rotating reports whether SEER_SECRETS_KEY_PREVIOUS is set.
+func (s *Store) Rotating() bool { return s != nil && len(s.previous) > 0 }
 
 // Scope returns the site whose secrets a definition's references resolve
 // against, "" for the deployment's. Seer's config files and the deployment
@@ -95,15 +131,27 @@ func (s *Store) seal(site, name, value string) ([]byte, error) {
 }
 
 func (s *Store) open(site, name string, data []byte) (string, error) {
+	v, _, err := s.openAny(site, name, data)
+	return v, err
+}
+
+// openAny decrypts with the current key, then each previous one, and
+// reports whether the current key sealed the value.
+func (s *Store) openAny(site, name string, data []byte) (value string, current bool, err error) {
 	n := s.aead.NonceSize()
 	if len(data) < 1+n || data[0] != version {
-		return "", fmt.Errorf("secret %s in %s: unknown format", name, ScopeName(site))
+		return "", false, fmt.Errorf("secret %s in %s: unknown format", name, ScopeName(site))
 	}
-	out, err := s.aead.Open(nil, data[1:1+n], data[1+n:], additional(site, name))
-	if err != nil {
-		return "", fmt.Errorf("secret %s in %s can't be decrypted. Was SEER_SECRETS_KEY changed?", name, ScopeName(site))
+	for i, a := range append([]cipher.AEAD{s.aead}, s.previous...) {
+		if out, err := a.Open(nil, data[1:1+n], data[1+n:], additional(site, name)); err == nil {
+			return string(out), i == 0, nil
+		}
 	}
-	return string(out), nil
+	hint := "Was SEER_SECRETS_KEY changed? Set the key it had before as SEER_SECRETS_KEY_PREVIOUS"
+	if len(s.previous) > 0 {
+		hint = "Neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS is the key that encrypted it"
+	}
+	return "", false, fmt.Errorf("secret %s in %s can't be decrypted. %s", name, ScopeName(site), hint)
 }
 
 // Set creates or replaces a secret.

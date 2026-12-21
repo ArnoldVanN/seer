@@ -61,6 +61,12 @@ app.kubernetes.io/component: {{ .component }}
       name: {{ include "seer.secretName" . }}
       key: secrets-key
       optional: true
+- name: SEER_SECRETS_KEY_PREVIOUS
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "seer.secretName" . }}
+      key: secrets-key-previous
+      optional: true
 {{- with .Values.adminApi.existingSecret }}
 - name: SEER_ADMIN_API_KEY
   valueFrom:

@@ -22,6 +22,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
+	"github.com/ArnoldVanN/seer/apps/server/ent/replica"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
@@ -102,6 +103,7 @@ func checkColumn(t, c string) error {
 			incident.Table:          incident.ValidColumn,
 			maintenancewindow.Table: maintenancewindow.ValidColumn,
 			notification.Table:      notification.ValidColumn,
+			replica.Table:           replica.ValidColumn,
 			result.Table:            result.ValidColumn,
 			rollup.Table:            rollup.ValidColumn,
 			secret.Table:            secret.ValidColumn,

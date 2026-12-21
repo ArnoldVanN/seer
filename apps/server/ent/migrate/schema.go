@@ -250,6 +250,26 @@ var (
 			},
 		},
 	}
+	// ReplicasColumns holds the columns for the "replicas" table.
+	ReplicasColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "hostname", Type: field.TypeString},
+		{Name: "key_id", Type: field.TypeString, Default: ""},
+		{Name: "last_heartbeat", Type: field.TypeTime},
+	}
+	// ReplicasTable holds the schema information for the "replicas" table.
+	ReplicasTable = &schema.Table{
+		Name:       "replicas",
+		Columns:    ReplicasColumns,
+		PrimaryKey: []*schema.Column{ReplicasColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "replica_last_heartbeat",
+				Unique:  false,
+				Columns: []*schema.Column{ReplicasColumns[3]},
+			},
+		},
+	}
 	// ResultsColumns holds the columns for the "results" table.
 	ResultsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -550,6 +570,7 @@ var (
 		IncidentsTable,
 		MaintenanceWindowsTable,
 		NotificationsTable,
+		ReplicasTable,
 		ResultsTable,
 		RollupsTable,
 		SecretsTable,

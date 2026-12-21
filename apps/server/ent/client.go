@@ -25,6 +25,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
+	"github.com/ArnoldVanN/seer/apps/server/ent/replica"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
@@ -64,6 +65,8 @@ type Client struct {
 	MaintenanceWindow *MaintenanceWindowClient
 	// Notification is the client for interacting with the Notification builders.
 	Notification *NotificationClient
+	// Replica is the client for interacting with the Replica builders.
+	Replica *ReplicaClient
 	// Result is the client for interacting with the Result builders.
 	Result *ResultClient
 	// Rollup is the client for interacting with the Rollup builders.
@@ -105,6 +108,7 @@ func (c *Client) init() {
 	c.Incident = NewIncidentClient(c.config)
 	c.MaintenanceWindow = NewMaintenanceWindowClient(c.config)
 	c.Notification = NewNotificationClient(c.config)
+	c.Replica = NewReplicaClient(c.config)
 	c.Result = NewResultClient(c.config)
 	c.Rollup = NewRollupClient(c.config)
 	c.Secret = NewSecretClient(c.config)
@@ -217,6 +221,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Incident:          NewIncidentClient(cfg),
 		MaintenanceWindow: NewMaintenanceWindowClient(cfg),
 		Notification:      NewNotificationClient(cfg),
+		Replica:           NewReplicaClient(cfg),
 		Result:            NewResultClient(cfg),
 		Rollup:            NewRollupClient(cfg),
 		Secret:            NewSecretClient(cfg),
@@ -256,6 +261,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Incident:          NewIncidentClient(cfg),
 		MaintenanceWindow: NewMaintenanceWindowClient(cfg),
 		Notification:      NewNotificationClient(cfg),
+		Replica:           NewReplicaClient(cfg),
 		Result:            NewResultClient(cfg),
 		Rollup:            NewRollupClient(cfg),
 		Secret:            NewSecretClient(cfg),
@@ -297,8 +303,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
 		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
-		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.Subscriber,
-		c.SubscriberMessage, c.User, c.Worker,
+		c.Replica, c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate,
+		c.Subscriber, c.SubscriberMessage, c.User, c.Worker,
 	} {
 		n.Use(hooks...)
 	}
@@ -310,8 +316,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AlertTarget, c.CheckTemplate, c.ConfigVersion, c.Dashboard, c.Endpoint,
 		c.EndpointState, c.GitSource, c.Incident, c.MaintenanceWindow, c.Notification,
-		c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate, c.Subscriber,
-		c.SubscriberMessage, c.User, c.Worker,
+		c.Replica, c.Result, c.Rollup, c.Secret, c.Session, c.Site, c.StatusUpdate,
+		c.Subscriber, c.SubscriberMessage, c.User, c.Worker,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -340,6 +346,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MaintenanceWindow.mutate(ctx, m)
 	case *NotificationMutation:
 		return c.Notification.mutate(ctx, m)
+	case *ReplicaMutation:
+		return c.Replica.mutate(ctx, m)
 	case *ResultMutation:
 		return c.Result.mutate(ctx, m)
 	case *RollupMutation:
@@ -1807,6 +1815,139 @@ func (c *NotificationClient) mutate(ctx context.Context, m *NotificationMutation
 	}
 }
 
+// ReplicaClient is a client for the Replica schema.
+type ReplicaClient struct {
+	config
+}
+
+// NewReplicaClient returns a client for the Replica from the given config.
+func NewReplicaClient(c config) *ReplicaClient {
+	return &ReplicaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `replica.Hooks(f(g(h())))`.
+func (c *ReplicaClient) Use(hooks ...Hook) {
+	c.hooks.Replica = append(c.hooks.Replica, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `replica.Intercept(f(g(h())))`.
+func (c *ReplicaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Replica = append(c.inters.Replica, interceptors...)
+}
+
+// Create returns a builder for creating a Replica entity.
+func (c *ReplicaClient) Create() *ReplicaCreate {
+	mutation := newReplicaMutation(c.config, OpCreate)
+	return &ReplicaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Replica entities.
+func (c *ReplicaClient) CreateBulk(builders ...*ReplicaCreate) *ReplicaCreateBulk {
+	return &ReplicaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ReplicaClient) MapCreateBulk(slice any, setFunc func(*ReplicaCreate, int)) *ReplicaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ReplicaCreateBulk{err: fmt.Errorf("calling to ReplicaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ReplicaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ReplicaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Replica.
+func (c *ReplicaClient) Update() *ReplicaUpdate {
+	mutation := newReplicaMutation(c.config, OpUpdate)
+	return &ReplicaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ReplicaClient) UpdateOne(_m *Replica) *ReplicaUpdateOne {
+	mutation := newReplicaMutation(c.config, OpUpdateOne, withReplica(_m))
+	return &ReplicaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ReplicaClient) UpdateOneID(id string) *ReplicaUpdateOne {
+	mutation := newReplicaMutation(c.config, OpUpdateOne, withReplicaID(id))
+	return &ReplicaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Replica.
+func (c *ReplicaClient) Delete() *ReplicaDelete {
+	mutation := newReplicaMutation(c.config, OpDelete)
+	return &ReplicaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ReplicaClient) DeleteOne(_m *Replica) *ReplicaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ReplicaClient) DeleteOneID(id string) *ReplicaDeleteOne {
+	builder := c.Delete().Where(replica.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ReplicaDeleteOne{builder}
+}
+
+// Query returns a query builder for Replica.
+func (c *ReplicaClient) Query() *ReplicaQuery {
+	return &ReplicaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeReplica},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Replica entity by its id.
+func (c *ReplicaClient) Get(ctx context.Context, id string) (*Replica, error) {
+	return c.Query().Where(replica.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ReplicaClient) GetX(ctx context.Context, id string) *Replica {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ReplicaClient) Hooks() []Hook {
+	return c.hooks.Replica
+}
+
+// Interceptors returns the client interceptors.
+func (c *ReplicaClient) Interceptors() []Interceptor {
+	return c.inters.Replica
+}
+
+func (c *ReplicaClient) mutate(ctx context.Context, m *ReplicaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ReplicaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ReplicaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ReplicaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ReplicaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Replica mutation op: %q", m.Op())
+	}
+}
+
 // ResultClient is a client for the Result schema.
 type ResultClient struct {
 	config
@@ -3253,14 +3394,14 @@ func (c *WorkerClient) mutate(ctx context.Context, m *WorkerMutation) (Value, er
 type (
 	hooks struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
-		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
-		Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
+		GitSource, Incident, MaintenanceWindow, Notification, Replica, Result, Rollup,
+		Secret, Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
 		Worker []ent.Hook
 	}
 	inters struct {
 		AlertTarget, CheckTemplate, ConfigVersion, Dashboard, Endpoint, EndpointState,
-		GitSource, Incident, MaintenanceWindow, Notification, Result, Rollup, Secret,
-		Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
+		GitSource, Incident, MaintenanceWindow, Notification, Replica, Result, Rollup,
+		Secret, Session, Site, StatusUpdate, Subscriber, SubscriberMessage, User,
 		Worker []ent.Interceptor
 	}
 )

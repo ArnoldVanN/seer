@@ -65,6 +65,7 @@ The web app always runs as its own Deployment (`web.*`).
 | `database.existingSecret` / `existingSecretKey` | Read the DSN from an existing secret instead (key default `dsn`). |
 | `secrets.existingSecret` | Bring your own `internal-jwt-secret` and `session-secret`, and optionally `secrets-key`, the [secrets](/docs/configuration/secrets) store's key. When empty, the chart generates them and keeps them across upgrades. |
 | `secrets.secretsKey` | The secrets store's key, instead of a generated one. Back it up: without it the stored secrets can't be read. `helm template` and Argo CD render without the cluster, so they generate no key and the store is disabled. Set this or `secrets.existingSecret` there. |
+| `secrets.previousSecretsKey` | The key `secrets.secretsKey` replaces, while [rotating it](/docs/configuration/secrets#rotating-the-key). With `secrets.existingSecret`, the key `secrets-key-previous`. |
 | `auth.oidc.existingSecret` | Read the OIDC client secret from an existing secret (key `client-secret`). |
 | `auth.admin.existingSecret` | Read the admin account from an existing secret (keys `username`, and `password` or `password-hash`). See [Authentication](/docs/authentication). |
 

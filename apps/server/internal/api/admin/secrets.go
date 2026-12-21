@@ -36,6 +36,18 @@ func errNoSecrets() error {
 
 func (s SecretService) ListSecrets(ctx context.Context, _ *connect.Request[adminv1.ListSecretsRequest]) (*connect.Response[adminv1.ListSecretsResponse], error) {
 	resp := &adminv1.ListSecretsResponse{Enabled: s.Secrets.Enabled()}
+	if s.Secrets.Enabled() {
+		st, err := s.Secrets.Status(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if s.Secrets.Rotating() || st.ReplicasOnKey < st.Replicas || st.Unreadable > 0 {
+			resp.KeyRotation = &adminv1.KeyRotation{
+				PreviousKey: s.Secrets.Rotating(), Replicas: int32(st.Replicas), ReplicasOnKey: int32(st.ReplicasOnKey),
+				Pending: int32(st.Pending), Unreadable: int32(st.Unreadable),
+			}
+		}
+	}
 	rows, err := s.Secrets.List(ctx)
 	if err != nil {
 		return nil, err
