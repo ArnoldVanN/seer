@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.5](https://github.com/ArnoldVanN/seer/compare/v0.3.4...v0.3.5) - 2026-12-21
+
+### Bug Fixes
+
+- link the first dashboard tab to the view's root ([#82](https://github.com/ArnoldVanN/seer/pull/82)) ([1cf6b99](https://github.com/ArnoldVanN/seer/commit/1cf6b994696a86864726a23d2832137a2c85d7b7))
+
 ## [v0.3.4](https://github.com/ArnoldVanN/seer/compare/v0.3.3...v0.3.4) - 2026-12-21
 
 ### Features
