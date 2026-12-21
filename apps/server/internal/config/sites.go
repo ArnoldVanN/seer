@@ -73,6 +73,11 @@ type Subscribers struct {
 	// Visitors subscribe with their email address, and confirm it from the
 	// email seer sends them. Needs smtp.
 	Email bool `yaml:"email,omitempty" json:"email,omitempty"`
+	// The most confirmed email subscribers the site takes. At the limit,
+	// seer refuses new subscriptions and confirmations, and emails incident
+	// updates to the earliest confirmed subscribers up to the limit. 0 is no
+	// limit.
+	Max int `yaml:"max,omitempty" json:"max,omitempty"`
 }
 
 // Stored is the setting as the site's row stores it: JSON, or nothing when
@@ -88,10 +93,13 @@ func (s Subscribers) Stored() ([]byte, error) {
 // in errors. hasURL reports whether the links in its emails have a base: the
 // site's first host, or server.publicUrl.
 func ValidateSubscribers(field string, s Subscribers, private, hasURL bool, smtp *SMTP) []error {
-	if !s.Email {
-		return nil
-	}
 	var errs []error
+	if s.Max < 0 {
+		errs = append(errs, fmt.Errorf("%s.max can't be negative", field))
+	}
+	if !s.Email {
+		return errs
+	}
 	if private {
 		errs = append(errs, fmt.Errorf("%s: a private site can't have subscribers", field))
 	}

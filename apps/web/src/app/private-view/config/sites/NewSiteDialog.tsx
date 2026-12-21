@@ -5,11 +5,11 @@ import { useForm } from "react-hook-form"
 import { type CreateDialogProps, formFields } from "@/components/config-form"
 import { CreateDialog, CreateForm } from "@/components/create-dialog"
 import { keyFromName } from "@/lib/form-fields"
-import { emptySite, siteSchema } from "@/lib/site-form"
+import { emptySite, siteFieldsSchema } from "@/lib/site-form"
 import { saveSite } from "./actions"
 import { useProposesNew } from "../git-mode"
 
-const schema = siteSchema.pick({ key: true, hosts: true })
+const schema = siteFieldsSchema.pick({ key: true, hosts: true })
 
 type Fields = { key: string; hosts: string }
 

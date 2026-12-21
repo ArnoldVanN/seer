@@ -388,7 +388,9 @@ func (s IncidentService) queueUpdate(ctx context.Context, tx *ent.Tx, id, update
 	res, err := tx.ExecContext(ctx, `
 INSERT INTO subscriber_messages (subscriber_id, kind, status_update_id, attempts, next_attempt_at, last_error, created_at)
 SELECT id, 'update', $1, 0, $2, '', now() FROM subscribers
-WHERE site = $3 AND confirmed_at IS NOT NULL`, updateID, at, in.Site)
+WHERE site = $3 AND confirmed_at IS NOT NULL
+ORDER BY confirmed_at, id
+LIMIT NULLIF($4, 0)`, updateID, at, in.Site, st.Subscribers.Max)
 	if err != nil {
 		return false, fmt.Errorf("queue subscriber emails: %w", err)
 	}

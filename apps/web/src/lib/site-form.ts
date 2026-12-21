@@ -49,6 +49,22 @@ const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 // takenHosts maps the other sites' hosts to their keys, so a host already
 // on one of them is caught before saving. The API checks again on save.
 export function siteSchemaFor(takenHosts: Record<string, string>) {
+  return siteObject(takenHosts).superRefine((f, ctx) => {
+    // The field is shown only when email subscribers are enabled, so a hidden
+    // invalid value must not block saving.
+    if (!subscribersShown(f)) return
+    const s = f.maxSubscribers.trim()
+    if (s !== "" && !(/^\d+$/.test(s) && Number(s) <= 2_147_483_647)) {
+      ctx.addIssue({ code: "custom", path: ["maxSubscribers"], message: "A whole number, or empty for no limit" })
+    }
+  })
+}
+
+function subscribersShown(f: { private: boolean; emailSubscribers: boolean }) {
+  return !f.private && f.emailSubscribers
+}
+
+function siteObject(takenHosts: Record<string, string>) {
   return z.object({
     key: keyField,
     // API sites come after the config file's, so a site without hosts is
@@ -79,6 +95,7 @@ export function siteSchemaFor(takenHosts: Record<string, string>) {
     allowedGroups: z.string(),
     publicOnly: z.boolean(),
     emailSubscribers: z.boolean(),
+    maxSubscribers: z.string(),
     title: z.string(),
     description: z.string(),
     logoUrl: z.string(),
@@ -101,6 +118,9 @@ export function siteSchemaFor(takenHosts: Record<string, string>) {
 
 export const siteSchema = siteSchemaFor({})
 
+// Without the refinements of siteSchema, which zod's pick refuses.
+export const siteFieldsSchema = siteObject({})
+
 export type SiteFields = z.infer<typeof siteSchema>
 
 export const POWERED_BY_OPTIONS: Option[] = [
@@ -118,6 +138,7 @@ export const emptySite: SiteFields = {
   allowedGroups: "",
   publicOnly: false,
   emailSubscribers: false,
+  maxSubscribers: "",
   title: "",
   description: "",
   logoUrl: "",
@@ -148,6 +169,7 @@ export function siteToFields(s: Site, dashboards: Set<string>): SiteFields {
     allowedGroups: s.allowedGroups.join("\n"),
     publicOnly: s.publicOnly,
     emailSubscribers: s.subscribers?.email ?? false,
+    maxSubscribers: s.subscribers?.max ? String(s.subscribers.max) : "",
     title: ui.title,
     description: ui.description,
     logoUrl: ui.logoUrl,
@@ -176,7 +198,10 @@ export function fieldsToSite(f: SiteFields): Site {
     private: f.private,
     allowedGroups: f.private ? lines(f.allowedGroups) : [],
     publicOnly: !f.private && f.publicOnly,
-    subscribers: create(SiteSubscribersSchema, { email: !f.private && f.emailSubscribers }),
+    subscribers: create(SiteSubscribersSchema, {
+      email: subscribersShown(f),
+      max: subscribersShown(f) ? Number(f.maxSubscribers.trim() || 0) : 0,
+    }),
     ui: create(SiteUISchema, {
       title: f.title.trim(),
       description: f.description.trim(),

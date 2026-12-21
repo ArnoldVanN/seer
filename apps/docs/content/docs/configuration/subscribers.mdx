@@ -55,6 +55,12 @@ when it starts, and moving its start moves the email. Whether the public pages
 show the incident is checked again when the email is sent. Uncheck _Email subscribers_ when posting, or set `silent` in
 the admin API, to post an update without emailing it, such as a typo fix.
 
+With `subscribers.max` set, the Subscribe page refuses new addresses, and
+confirmation links stop working, once the site has that many confirmed
+subscribers. A site over the limit, such as after it was lowered, keeps its
+subscribers but emails updates only to the earliest confirmed of them, up to
+the limit.
+
 Each email has an unsubscribe link, and `List-Unsubscribe` headers that mail
 clients show as an unsubscribe button. The config editor's _Subscribers_ page
 lists a site's subscribers and removes them.
@@ -62,6 +68,7 @@ lists a site's subscribers and removes them.
 | Setting             |                                                                                                                  |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `subscribers.email` | Visitors subscribe by email. Needs `smtp`, and isn't allowed on a private site.                                  |
+| `subscribers.max`   | The most confirmed subscribers. At the limit, new subscriptions and confirmations are refused. 0 is no limit.    |
 | `server.publicUrl`  | Base of the links in emails of a site without `hosts`. Sites with hosts link to `https://` and their first host. |
 
 ### Delivery

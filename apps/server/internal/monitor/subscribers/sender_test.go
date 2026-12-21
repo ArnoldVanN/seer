@@ -19,6 +19,7 @@ import (
 
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
 	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
@@ -295,5 +296,100 @@ sites:
 	}
 	if n, q := d.Ent.Subscriber.Query().CountX(ctx), queued(); n != 0 || q != 0 {
 		t.Errorf("%d subscribers and %d emails left after unsubscribing", n, q)
+	}
+}
+
+func TestSubscriberLimit(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	cfg, err := config.Parse([]byte(`
+smtp: { host: mail.test, from: status@capped.test }
+endpoints:
+  - { key: web, url: "https://example.com", conditions: ["[STATUS] == 200"] }
+dashboards:
+  - { key: main, sections: [{ endpoints: [web] }] }
+sites:
+  - { key: capped, hosts: [status.capped.test], dashboards: [main], subscribers: { email: true, max: 2 } }
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
+		t.Fatal(err)
+	}
+	st := sites.New(d, cfg.UI)
+	pub := http.NewServeMux()
+	pub.Handle(publicv1connect.NewStatusServiceHandler(status.NewPublic(d, events.NewBus(d.DSN), st)))
+	srv := httptest.NewServer(status.WithSite(st, pub))
+	defer srv.Close()
+	page := publicv1connect.NewStatusServiceClient(http.DefaultClient, srv.URL, connect.WithInterceptors(connect.UnaryInterceptorFunc(func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			req.Header().Set(status.SiteHeader, "capped")
+			return next(ctx, req)
+		}
+	})))
+	subscribe := func(email string) error {
+		_, err := page.Subscribe(ctx, connect.NewRequest(&publicv1.SubscribeRequest{Email: email}))
+		return err
+	}
+	token := func(email string) string {
+		return d.Ent.Subscriber.Query().Where(subscriber.Email(email)).OnlyX(ctx).Token
+	}
+	confirm := func(email string) error {
+		_, err := page.ConfirmSubscription(ctx, connect.NewRequest(&publicv1.ConfirmSubscriptionRequest{Token: token(email)}))
+		return err
+	}
+
+	for _, email := range []string{"ann@example.com", "bob@example.com", "cat@example.com"} {
+		if err := subscribe(email); err != nil {
+			t.Fatalf("subscribe %s: %v", email, err)
+		}
+	}
+	if err := confirm("ann@example.com"); err != nil {
+		t.Fatalf("confirm ann: %v", err)
+	}
+	// With one place left, two confirmations at once must not both succeed.
+	errs := make(chan error, 2)
+	for _, email := range []string{"bob@example.com", "cat@example.com"} {
+		go func() { errs <- confirm(email) }()
+	}
+	refused := 0
+	for range 2 {
+		if err := <-errs; connect.CodeOf(err) == connect.CodeFailedPrecondition {
+			refused++
+		} else if err != nil {
+			t.Fatalf("confirm at once: %v", err)
+		}
+	}
+	if refused != 1 {
+		t.Fatalf("simultaneous confirmations for the last place: %d refused, want 1", refused)
+	}
+	d.Ent.Subscriber.Update().Where(subscriber.Email("bob@example.com")).SetConfirmedAt(time.Now()).ExecX(ctx)
+	d.Ent.Subscriber.Update().Where(subscriber.Email("cat@example.com")).ClearConfirmedAt().ExecX(ctx)
+	if err := confirm("cat@example.com"); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("confirming past the limit: %v", err)
+	}
+	if err := subscribe("dan@example.com"); connect.CodeOf(err) != connect.CodeFailedPrecondition {
+		t.Errorf("subscribing at the limit: %v", err)
+	}
+
+	// A site over its limit, such as after the limit was lowered, emails
+	// updates to the earliest confirmed subscribers only.
+	d.Ent.Subscriber.Update().Where(subscriber.Email("cat@example.com")).SetConfirmedAt(time.Now().Add(time.Minute)).ExecX(ctx)
+	d.Ent.SubscriberMessage.Delete().ExecX(ctx)
+	incidents := admin.IncidentService{Service: &admin.Service{DB: d, Sites: st}}
+	_, err = incidents.CreateIncident(ctx, connect.NewRequest(&adminv1.CreateIncidentRequest{
+		Site: "capped", Kind: commonv1.IncidentKind_INCIDENT_KIND_INCIDENT, Title: "Down",
+		Status: commonv1.IncidentStatus_INCIDENT_STATUS_INVESTIGATING, Message: "m", EndpointKeys: []string{"web"},
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	to := map[string]bool{}
+	for _, m := range d.Ent.SubscriberMessage.Query().WithSubscriber().AllX(ctx) {
+		to[m.Edges.Subscriber.Email] = true
+	}
+	if len(to) != 2 || !to["ann@example.com"] || !to["bob@example.com"] {
+		t.Errorf("updates queued for %v, want ann and bob", to)
 	}
 }
