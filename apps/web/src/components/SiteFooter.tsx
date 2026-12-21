@@ -32,13 +32,26 @@ export function SiteFooterFallback() {
   )
 }
 
+// Keeps the credit visible against custom CSS, so hidePoweredBy is the only
+// setting that removes it. As a separate stylesheet, it can't be absorbed by
+// an unclosed comment or block in the custom CSS. It isn't hoisted into
+// <head>, so it comes after the site's and the dashboard's CSS.
+const poweredByGuard =
+  ":root body .seer-footer.seer-footer.seer-footer, :root body .seer-footer .seer-powered-by.seer-powered-by.seer-powered-by" +
+  "{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;" +
+  "transform:none!important;clip-path:none!important;height:auto!important;max-height:none!important;overflow:visible!important;" +
+  "font-size:0.75rem!important;color:var(--seer-muted)!important}"
+
 function PoweredBy() {
   return (
-    <p className="seer-powered-by">
-      Powered by{" "}
-      <a href="https://github.com/ArnoldVanN/seer" className={linkClass}>
-        Seer
-      </a>
-    </p>
+    <>
+      <style>{poweredByGuard}</style>
+      <p className="seer-powered-by">
+        Powered by{" "}
+        <a href="https://github.com/ArnoldVanN/seer" className={linkClass}>
+          Seer
+        </a>
+      </p>
+    </>
   )
 }
