@@ -25,8 +25,8 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/subscribers"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/subscribers"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
@@ -102,6 +102,21 @@ func runMigrate(ctx context.Context, configPath string) error {
 	return d.Migrate(ctx)
 }
 
+// openSecrets doesn't check SEER_SECRETS_KEY_PREVIOUS's length, so a weak
+// key can be rotated away from.
+func openSecrets(d *db.DB) (*secrets.Store, error) {
+	key, previous := os.Getenv("SEER_SECRETS_KEY"), os.Getenv("SEER_SECRETS_KEY_PREVIOUS")
+	if key == "" && previous != "" {
+		return nil, errors.New("SEER_SECRETS_KEY_PREVIOUS is set without SEER_SECRETS_KEY. Set SEER_SECRETS_KEY to the new key")
+	}
+	if key != "" {
+		if err := checkSecret("SEER_SECRETS_KEY", key); err != nil {
+			return nil, err
+		}
+	}
+	return secrets.New(d, key, previous)
+}
+
 func run(ctx context.Context, configPath string, migrate, api, worker bool) error {
 	cfg, err := config.Load(configPath)
 	if err != nil {
@@ -119,18 +134,14 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 		}
 	}
 
-	key := os.Getenv("SEER_SECRETS_KEY")
-	if key != "" {
-		if err := checkSecret("SEER_SECRETS_KEY", key); err != nil {
-			return err
-		}
-	}
-	sec, err := secrets.New(d, key)
+	sec, err := openSecrets(d)
 	if err != nil {
 		return err
 	}
 	if !sec.Enabled() {
 		log.Info().Msg("SEER_SECRETS_KEY is not set, so ${secret:NAME} references can't be resolved and the editor stores credentials unencrypted")
+	} else if os.Getenv("SEER_SECRETS_KEY_PREVIOUS") != "" {
+		log.Info().Msg("SEER_SECRETS_KEY_PREVIOUS is set, so secrets encrypted with it stay readable. Seer re-encrypts them once every replica has the new SEER_SECRETS_KEY")
 	}
 
 	host, _ := os.Hostname()
@@ -140,6 +151,8 @@ func run(ctx context.Context, configPath string, migrate, api, worker bool) erro
 	}
 
 	g, ctx := errgroup.WithContext(ctx)
+	rep := &secrets.Replica{DB: d, Secrets: sec, Reencrypt: worker}
+	g.Go(func() error { rep.Run(ctx); return nil })
 	siteStore := sites.New(d, cfg.UI)
 	serve(ctx, g, "ops", cfg.Server.OpsPort, opsHandler(d, siteStore))
 

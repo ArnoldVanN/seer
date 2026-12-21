@@ -8,6 +8,7 @@ import { configBase, endpointHref, requireEditor, secretsHref, siteHref, targetH
 import { ConfigNav } from "../ConfigNav"
 import { NotEditor } from "../NotEditor"
 import { siteKeys } from "../sites/options"
+import { KeyRotationBanner } from "./KeyRotationBanner"
 import { NewSecretButton } from "./NewSecretButton"
 import { SecretTable } from "./SecretTable"
 
@@ -25,7 +26,7 @@ async function Secrets() {
   const base = configBase()
   const viewer = await requireEditor(secretsHref(base))
   if (!viewer) return <NotEditor />
-  const [{ enabled, secrets }, { sites }] = await Promise.all([
+  const [{ enabled, secrets, keyRotation }, { sites }] = await Promise.all([
     secretClient(viewer).listSecrets({}),
     adminClient(viewer).listSites({}),
   ])
@@ -54,6 +55,7 @@ async function Secrets() {
           </AlertDescription>
         </Alert>
       )}
+      <KeyRotationBanner rotation={keyRotation} />
       {enabled &&
         (secrets.length === 0 ? (
           <EmptyState>No secrets. Paste a credential into an endpoint or alert target, or create one here.</EmptyState>

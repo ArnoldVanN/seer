@@ -15,6 +15,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/notification"
+	"github.com/ArnoldVanN/seer/apps/server/ent/replica"
 	"github.com/ArnoldVanN/seer/apps/server/ent/result"
 	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
 	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
@@ -255,6 +256,12 @@ func init() {
 	notificationDescCreatedAt := notificationFields[7].Descriptor()
 	// notification.DefaultCreatedAt holds the default value on creation for the created_at field.
 	notification.DefaultCreatedAt = notificationDescCreatedAt.Default.(func() time.Time)
+	replicaFields := schema.Replica{}.Fields()
+	_ = replicaFields
+	// replicaDescKeyID is the schema descriptor for key_id field.
+	replicaDescKeyID := replicaFields[2].Descriptor()
+	// replica.DefaultKeyID holds the default value on creation for the key_id field.
+	replica.DefaultKeyID = replicaDescKeyID.Default.(string)
 	resultFields := schema.Result{}.Fields()
 	_ = resultFields
 	// resultDescError is the schema descriptor for error field.

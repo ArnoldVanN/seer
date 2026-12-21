@@ -193,7 +193,10 @@ type ListSecretsResponse struct {
 	// False when SEER_SECRETS_KEY isn't set, so seer has no secrets store.
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// By site, then name.
-	Secrets       []*Secret `protobuf:"bytes,2,rep,name=secrets,proto3" json:"secrets,omitempty"`
+	Secrets []*Secret `protobuf:"bytes,2,rep,name=secrets,proto3" json:"secrets,omitempty"`
+	// Unset unless SEER_SECRETS_KEY_PREVIOUS is set, a replica has another
+	// SEER_SECRETS_KEY, or a secret can't be decrypted.
+	KeyRotation   *KeyRotation `protobuf:"bytes,3,opt,name=key_rotation,json=keyRotation,proto3" json:"key_rotation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -242,6 +245,98 @@ func (x *ListSecretsResponse) GetSecrets() []*Secret {
 	return nil
 }
 
+func (x *ListSecretsResponse) GetKeyRotation() *KeyRotation {
+	if x != nil {
+		return x.KeyRotation
+	}
+	return nil
+}
+
+// Progress of a SEER_SECRETS_KEY rotation. Seer re-encrypts the secrets that
+// SEER_SECRETS_KEY_PREVIOUS sealed once every replica has the new key.
+type KeyRotation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Whether SEER_SECRETS_KEY_PREVIOUS is set.
+	PreviousKey bool `protobuf:"varint,1,opt,name=previous_key,json=previousKey,proto3" json:"previous_key,omitempty"`
+	// Live API and worker replicas.
+	Replicas int32 `protobuf:"varint,2,opt,name=replicas,proto3" json:"replicas,omitempty"`
+	// Live replicas with the same SEER_SECRETS_KEY as the one that answered.
+	ReplicasOnKey int32 `protobuf:"varint,3,opt,name=replicas_on_key,json=replicasOnKey,proto3" json:"replicas_on_key,omitempty"`
+	// Secrets that SEER_SECRETS_KEY_PREVIOUS sealed, which seer hasn't
+	// re-encrypted yet.
+	Pending int32 `protobuf:"varint,4,opt,name=pending,proto3" json:"pending,omitempty"`
+	// Secrets that neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS
+	// decrypts.
+	Unreadable    int32 `protobuf:"varint,5,opt,name=unreadable,proto3" json:"unreadable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KeyRotation) Reset() {
+	*x = KeyRotation{}
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KeyRotation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KeyRotation) ProtoMessage() {}
+
+func (x *KeyRotation) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KeyRotation.ProtoReflect.Descriptor instead.
+func (*KeyRotation) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *KeyRotation) GetPreviousKey() bool {
+	if x != nil {
+		return x.PreviousKey
+	}
+	return false
+}
+
+func (x *KeyRotation) GetReplicas() int32 {
+	if x != nil {
+		return x.Replicas
+	}
+	return 0
+}
+
+func (x *KeyRotation) GetReplicasOnKey() int32 {
+	if x != nil {
+		return x.ReplicasOnKey
+	}
+	return 0
+}
+
+func (x *KeyRotation) GetPending() int32 {
+	if x != nil {
+		return x.Pending
+	}
+	return 0
+}
+
+func (x *KeyRotation) GetUnreadable() int32 {
+	if x != nil {
+		return x.Unreadable
+	}
+	return 0
+}
+
 type PutSecretRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Site  string                 `protobuf:"bytes,1,opt,name=site,proto3" json:"site,omitempty"`
@@ -255,7 +350,7 @@ type PutSecretRequest struct {
 
 func (x *PutSecretRequest) Reset() {
 	*x = PutSecretRequest{}
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[4]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -267,7 +362,7 @@ func (x *PutSecretRequest) String() string {
 func (*PutSecretRequest) ProtoMessage() {}
 
 func (x *PutSecretRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[4]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -280,7 +375,7 @@ func (x *PutSecretRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSecretRequest.ProtoReflect.Descriptor instead.
 func (*PutSecretRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{4}
+	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *PutSecretRequest) GetSite() string {
@@ -320,7 +415,7 @@ type PutSecretResponse struct {
 
 func (x *PutSecretResponse) Reset() {
 	*x = PutSecretResponse{}
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[5]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -332,7 +427,7 @@ func (x *PutSecretResponse) String() string {
 func (*PutSecretResponse) ProtoMessage() {}
 
 func (x *PutSecretResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[5]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +440,7 @@ func (x *PutSecretResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSecretResponse.ProtoReflect.Descriptor instead.
 func (*PutSecretResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{5}
+	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *PutSecretResponse) GetSecret() *Secret {
@@ -365,7 +460,7 @@ type DeleteSecretRequest struct {
 
 func (x *DeleteSecretRequest) Reset() {
 	*x = DeleteSecretRequest{}
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[6]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -377,7 +472,7 @@ func (x *DeleteSecretRequest) String() string {
 func (*DeleteSecretRequest) ProtoMessage() {}
 
 func (x *DeleteSecretRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[6]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -390,7 +485,7 @@ func (x *DeleteSecretRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSecretRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSecretRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{6}
+	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteSecretRequest) GetSite() string {
@@ -415,7 +510,7 @@ type DeleteSecretResponse struct {
 
 func (x *DeleteSecretResponse) Reset() {
 	*x = DeleteSecretResponse{}
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[7]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +522,7 @@ func (x *DeleteSecretResponse) String() string {
 func (*DeleteSecretResponse) ProtoMessage() {}
 
 func (x *DeleteSecretResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_secrets_proto_msgTypes[7]
+	mi := &file_seer_admin_v1_secrets_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +535,7 @@ func (x *DeleteSecretResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSecretResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSecretResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{7}
+	return file_seer_admin_v1_secrets_proto_rawDescGZIP(), []int{8}
 }
 
 var File_seer_admin_v1_secrets_proto protoreflect.FileDescriptor
@@ -457,10 +552,19 @@ const file_seer_admin_v1_secrets_proto_rawDesc = "" +
 	"\tSecretUse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\"\x14\n" +
-	"\x12ListSecretsRequest\"`\n" +
+	"\x12ListSecretsRequest\"\x9f\x01\n" +
 	"\x13ListSecretsResponse\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12/\n" +
-	"\asecrets\x18\x02 \x03(\v2\x15.seer.admin.v1.SecretR\asecrets\"q\n" +
+	"\asecrets\x18\x02 \x03(\v2\x15.seer.admin.v1.SecretR\asecrets\x12=\n" +
+	"\fkey_rotation\x18\x03 \x01(\v2\x1a.seer.admin.v1.KeyRotationR\vkeyRotation\"\xae\x01\n" +
+	"\vKeyRotation\x12!\n" +
+	"\fprevious_key\x18\x01 \x01(\bR\vpreviousKey\x12\x1a\n" +
+	"\breplicas\x18\x02 \x01(\x05R\breplicas\x12&\n" +
+	"\x0freplicas_on_key\x18\x03 \x01(\x05R\rreplicasOnKey\x12\x18\n" +
+	"\apending\x18\x04 \x01(\x05R\apending\x12\x1e\n" +
+	"\n" +
+	"unreadable\x18\x05 \x01(\x05R\n" +
+	"unreadable\"q\n" +
 	"\x10PutSecretRequest\x12\x12\n" +
 	"\x04site\x18\x01 \x01(\tR\x04site\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -491,34 +595,36 @@ func file_seer_admin_v1_secrets_proto_rawDescGZIP() []byte {
 	return file_seer_admin_v1_secrets_proto_rawDescData
 }
 
-var file_seer_admin_v1_secrets_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_seer_admin_v1_secrets_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_seer_admin_v1_secrets_proto_goTypes = []any{
 	(*Secret)(nil),                // 0: seer.admin.v1.Secret
 	(*SecretUse)(nil),             // 1: seer.admin.v1.SecretUse
 	(*ListSecretsRequest)(nil),    // 2: seer.admin.v1.ListSecretsRequest
 	(*ListSecretsResponse)(nil),   // 3: seer.admin.v1.ListSecretsResponse
-	(*PutSecretRequest)(nil),      // 4: seer.admin.v1.PutSecretRequest
-	(*PutSecretResponse)(nil),     // 5: seer.admin.v1.PutSecretResponse
-	(*DeleteSecretRequest)(nil),   // 6: seer.admin.v1.DeleteSecretRequest
-	(*DeleteSecretResponse)(nil),  // 7: seer.admin.v1.DeleteSecretResponse
-	(*timestamppb.Timestamp)(nil), // 8: google.protobuf.Timestamp
+	(*KeyRotation)(nil),           // 4: seer.admin.v1.KeyRotation
+	(*PutSecretRequest)(nil),      // 5: seer.admin.v1.PutSecretRequest
+	(*PutSecretResponse)(nil),     // 6: seer.admin.v1.PutSecretResponse
+	(*DeleteSecretRequest)(nil),   // 7: seer.admin.v1.DeleteSecretRequest
+	(*DeleteSecretResponse)(nil),  // 8: seer.admin.v1.DeleteSecretResponse
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
 }
 var file_seer_admin_v1_secrets_proto_depIdxs = []int32{
-	8, // 0: seer.admin.v1.Secret.updated_at:type_name -> google.protobuf.Timestamp
+	9, // 0: seer.admin.v1.Secret.updated_at:type_name -> google.protobuf.Timestamp
 	1, // 1: seer.admin.v1.Secret.used_by:type_name -> seer.admin.v1.SecretUse
 	0, // 2: seer.admin.v1.ListSecretsResponse.secrets:type_name -> seer.admin.v1.Secret
-	0, // 3: seer.admin.v1.PutSecretResponse.secret:type_name -> seer.admin.v1.Secret
-	2, // 4: seer.admin.v1.SecretService.ListSecrets:input_type -> seer.admin.v1.ListSecretsRequest
-	4, // 5: seer.admin.v1.SecretService.PutSecret:input_type -> seer.admin.v1.PutSecretRequest
-	6, // 6: seer.admin.v1.SecretService.DeleteSecret:input_type -> seer.admin.v1.DeleteSecretRequest
-	3, // 7: seer.admin.v1.SecretService.ListSecrets:output_type -> seer.admin.v1.ListSecretsResponse
-	5, // 8: seer.admin.v1.SecretService.PutSecret:output_type -> seer.admin.v1.PutSecretResponse
-	7, // 9: seer.admin.v1.SecretService.DeleteSecret:output_type -> seer.admin.v1.DeleteSecretResponse
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	4, // 3: seer.admin.v1.ListSecretsResponse.key_rotation:type_name -> seer.admin.v1.KeyRotation
+	0, // 4: seer.admin.v1.PutSecretResponse.secret:type_name -> seer.admin.v1.Secret
+	2, // 5: seer.admin.v1.SecretService.ListSecrets:input_type -> seer.admin.v1.ListSecretsRequest
+	5, // 6: seer.admin.v1.SecretService.PutSecret:input_type -> seer.admin.v1.PutSecretRequest
+	7, // 7: seer.admin.v1.SecretService.DeleteSecret:input_type -> seer.admin.v1.DeleteSecretRequest
+	3, // 8: seer.admin.v1.SecretService.ListSecrets:output_type -> seer.admin.v1.ListSecretsResponse
+	6, // 9: seer.admin.v1.SecretService.PutSecret:output_type -> seer.admin.v1.PutSecretResponse
+	8, // 10: seer.admin.v1.SecretService.DeleteSecret:output_type -> seer.admin.v1.DeleteSecretResponse
+	8, // [8:11] is the sub-list for method output_type
+	5, // [5:8] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_secrets_proto_init() }
@@ -532,7 +638,7 @@ func file_seer_admin_v1_secrets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_secrets_proto_rawDesc), len(file_seer_admin_v1_secrets_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

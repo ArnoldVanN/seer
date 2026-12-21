@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file seer/admin/v1/secrets.proto.
  */
 export const file_seer_admin_v1_secrets: GenFile = /*@__PURE__*/
-  fileDesc("ChtzZWVyL2FkbWluL3YxL3NlY3JldHMucHJvdG8SDXNlZXIuYWRtaW4udjEifwoGU2VjcmV0EgwKBHNpdGUYASABKAkSDAoEbmFtZRgCIAEoCRIuCgp1cGRhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgd1c2VkX2J5GAQgAygLMhguc2Vlci5hZG1pbi52MS5TZWNyZXRVc2UiJgoJU2VjcmV0VXNlEgwKBGtpbmQYASABKAkSCwoDa2V5GAIgASgJIhQKEkxpc3RTZWNyZXRzUmVxdWVzdCJOChNMaXN0U2VjcmV0c1Jlc3BvbnNlEg8KB2VuYWJsZWQYASABKAgSJgoHc2VjcmV0cxgCIAMoCzIVLnNlZXIuYWRtaW4udjEuU2VjcmV0IlIKEFB1dFNlY3JldFJlcXVlc3QSDAoEc2l0ZRgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBXZhbHVlGAMgASgJEhMKC2NyZWF0ZV9vbmx5GAQgASgIIjoKEVB1dFNlY3JldFJlc3BvbnNlEiUKBnNlY3JldBgBIAEoCzIVLnNlZXIuYWRtaW4udjEuU2VjcmV0IjEKE0RlbGV0ZVNlY3JldFJlcXVlc3QSDAoEc2l0ZRgBIAEoCRIMCgRuYW1lGAIgASgJIhYKFERlbGV0ZVNlY3JldFJlc3BvbnNlMo4CCg1TZWNyZXRTZXJ2aWNlElQKC0xpc3RTZWNyZXRzEiEuc2Vlci5hZG1pbi52MS5MaXN0U2VjcmV0c1JlcXVlc3QaIi5zZWVyLmFkbWluLnYxLkxpc3RTZWNyZXRzUmVzcG9uc2USTgoJUHV0U2VjcmV0Eh8uc2Vlci5hZG1pbi52MS5QdXRTZWNyZXRSZXF1ZXN0GiAuc2Vlci5hZG1pbi52MS5QdXRTZWNyZXRSZXNwb25zZRJXCgxEZWxldGVTZWNyZXQSIi5zZWVyLmFkbWluLnYxLkRlbGV0ZVNlY3JldFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLkRlbGV0ZVNlY3JldFJlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("ChtzZWVyL2FkbWluL3YxL3NlY3JldHMucHJvdG8SDXNlZXIuYWRtaW4udjEifwoGU2VjcmV0EgwKBHNpdGUYASABKAkSDAoEbmFtZRgCIAEoCRIuCgp1cGRhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIpCgd1c2VkX2J5GAQgAygLMhguc2Vlci5hZG1pbi52MS5TZWNyZXRVc2UiJgoJU2VjcmV0VXNlEgwKBGtpbmQYASABKAkSCwoDa2V5GAIgASgJIhQKEkxpc3RTZWNyZXRzUmVxdWVzdCKAAQoTTGlzdFNlY3JldHNSZXNwb25zZRIPCgdlbmFibGVkGAEgASgIEiYKB3NlY3JldHMYAiADKAsyFS5zZWVyLmFkbWluLnYxLlNlY3JldBIwCgxrZXlfcm90YXRpb24YAyABKAsyGi5zZWVyLmFkbWluLnYxLktleVJvdGF0aW9uInMKC0tleVJvdGF0aW9uEhQKDHByZXZpb3VzX2tleRgBIAEoCBIQCghyZXBsaWNhcxgCIAEoBRIXCg9yZXBsaWNhc19vbl9rZXkYAyABKAUSDwoHcGVuZGluZxgEIAEoBRISCgp1bnJlYWRhYmxlGAUgASgFIlIKEFB1dFNlY3JldFJlcXVlc3QSDAoEc2l0ZRgBIAEoCRIMCgRuYW1lGAIgASgJEg0KBXZhbHVlGAMgASgJEhMKC2NyZWF0ZV9vbmx5GAQgASgIIjoKEVB1dFNlY3JldFJlc3BvbnNlEiUKBnNlY3JldBgBIAEoCzIVLnNlZXIuYWRtaW4udjEuU2VjcmV0IjEKE0RlbGV0ZVNlY3JldFJlcXVlc3QSDAoEc2l0ZRgBIAEoCRIMCgRuYW1lGAIgASgJIhYKFERlbGV0ZVNlY3JldFJlc3BvbnNlMo4CCg1TZWNyZXRTZXJ2aWNlElQKC0xpc3RTZWNyZXRzEiEuc2Vlci5hZG1pbi52MS5MaXN0U2VjcmV0c1JlcXVlc3QaIi5zZWVyLmFkbWluLnYxLkxpc3RTZWNyZXRzUmVzcG9uc2USTgoJUHV0U2VjcmV0Eh8uc2Vlci5hZG1pbi52MS5QdXRTZWNyZXRSZXF1ZXN0GiAuc2Vlci5hZG1pbi52MS5QdXRTZWNyZXRSZXNwb25zZRJXCgxEZWxldGVTZWNyZXQSIi5zZWVyLmFkbWluLnYxLkRlbGV0ZVNlY3JldFJlcXVlc3QaIy5zZWVyLmFkbWluLnYxLkRlbGV0ZVNlY3JldFJlc3BvbnNlYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * A value that definitions reference as ${secret:NAME}. Endpoint URLs,
@@ -174,6 +174,14 @@ export type ListSecretsResponse = Message<"seer.admin.v1.ListSecretsResponse"> &
    * @generated from field: repeated seer.admin.v1.Secret secrets = 2;
    */
   secrets: Secret[];
+
+  /**
+   * Unset unless SEER_SECRETS_KEY_PREVIOUS is set, a replica has another
+   * SEER_SECRETS_KEY, or a secret can't be decrypted.
+   *
+   * @generated from field: seer.admin.v1.KeyRotation key_rotation = 3;
+   */
+  keyRotation?: KeyRotation | undefined;
 };
 
 /**
@@ -193,6 +201,14 @@ export type ListSecretsResponseJson = {
    * @generated from field: repeated seer.admin.v1.Secret secrets = 2;
    */
   secrets?: SecretJson[];
+
+  /**
+   * Unset unless SEER_SECRETS_KEY_PREVIOUS is set, a replica has another
+   * SEER_SECRETS_KEY, or a secret can't be decrypted.
+   *
+   * @generated from field: seer.admin.v1.KeyRotation key_rotation = 3;
+   */
+  keyRotation?: KeyRotationJson;
 };
 
 /**
@@ -201,6 +217,103 @@ export type ListSecretsResponseJson = {
  */
 export const ListSecretsResponseSchema: GenMessage<ListSecretsResponse, {jsonType: ListSecretsResponseJson}> = /*@__PURE__*/
   messageDesc(file_seer_admin_v1_secrets, 3);
+
+/**
+ * Progress of a SEER_SECRETS_KEY rotation. Seer re-encrypts the secrets that
+ * SEER_SECRETS_KEY_PREVIOUS sealed once every replica has the new key.
+ *
+ * @generated from message seer.admin.v1.KeyRotation
+ */
+export type KeyRotation = Message<"seer.admin.v1.KeyRotation"> & {
+  /**
+   * Whether SEER_SECRETS_KEY_PREVIOUS is set.
+   *
+   * @generated from field: bool previous_key = 1;
+   */
+  previousKey: boolean;
+
+  /**
+   * Live API and worker replicas.
+   *
+   * @generated from field: int32 replicas = 2;
+   */
+  replicas: number;
+
+  /**
+   * Live replicas with the same SEER_SECRETS_KEY as the one that answered.
+   *
+   * @generated from field: int32 replicas_on_key = 3;
+   */
+  replicasOnKey: number;
+
+  /**
+   * Secrets that SEER_SECRETS_KEY_PREVIOUS sealed, which seer hasn't
+   * re-encrypted yet.
+   *
+   * @generated from field: int32 pending = 4;
+   */
+  pending: number;
+
+  /**
+   * Secrets that neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS
+   * decrypts.
+   *
+   * @generated from field: int32 unreadable = 5;
+   */
+  unreadable: number;
+};
+
+/**
+ * Progress of a SEER_SECRETS_KEY rotation. Seer re-encrypts the secrets that
+ * SEER_SECRETS_KEY_PREVIOUS sealed once every replica has the new key.
+ *
+ * @generated from message seer.admin.v1.KeyRotation
+ */
+export type KeyRotationJson = {
+  /**
+   * Whether SEER_SECRETS_KEY_PREVIOUS is set.
+   *
+   * @generated from field: bool previous_key = 1;
+   */
+  previousKey?: boolean;
+
+  /**
+   * Live API and worker replicas.
+   *
+   * @generated from field: int32 replicas = 2;
+   */
+  replicas?: number;
+
+  /**
+   * Live replicas with the same SEER_SECRETS_KEY as the one that answered.
+   *
+   * @generated from field: int32 replicas_on_key = 3;
+   */
+  replicasOnKey?: number;
+
+  /**
+   * Secrets that SEER_SECRETS_KEY_PREVIOUS sealed, which seer hasn't
+   * re-encrypted yet.
+   *
+   * @generated from field: int32 pending = 4;
+   */
+  pending?: number;
+
+  /**
+   * Secrets that neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS
+   * decrypts.
+   *
+   * @generated from field: int32 unreadable = 5;
+   */
+  unreadable?: number;
+};
+
+/**
+ * Describes the message seer.admin.v1.KeyRotation.
+ * Use `create(KeyRotationSchema)` to create a new message.
+ */
+export const KeyRotationSchema: GenMessage<KeyRotation, {jsonType: KeyRotationJson}> = /*@__PURE__*/
+  messageDesc(file_seer_admin_v1_secrets, 4);
 
 /**
  * @generated from message seer.admin.v1.PutSecretRequest
@@ -261,7 +374,7 @@ export type PutSecretRequestJson = {
  * Use `create(PutSecretRequestSchema)` to create a new message.
  */
 export const PutSecretRequestSchema: GenMessage<PutSecretRequest, {jsonType: PutSecretRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_secrets, 4);
+  messageDesc(file_seer_admin_v1_secrets, 5);
 
 /**
  * @generated from message seer.admin.v1.PutSecretResponse
@@ -288,7 +401,7 @@ export type PutSecretResponseJson = {
  * Use `create(PutSecretResponseSchema)` to create a new message.
  */
 export const PutSecretResponseSchema: GenMessage<PutSecretResponse, {jsonType: PutSecretResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_secrets, 5);
+  messageDesc(file_seer_admin_v1_secrets, 6);
 
 /**
  * @generated from message seer.admin.v1.DeleteSecretRequest
@@ -325,7 +438,7 @@ export type DeleteSecretRequestJson = {
  * Use `create(DeleteSecretRequestSchema)` to create a new message.
  */
 export const DeleteSecretRequestSchema: GenMessage<DeleteSecretRequest, {jsonType: DeleteSecretRequestJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_secrets, 6);
+  messageDesc(file_seer_admin_v1_secrets, 7);
 
 /**
  * @generated from message seer.admin.v1.DeleteSecretResponse
@@ -344,7 +457,7 @@ export type DeleteSecretResponseJson = {
  * Use `create(DeleteSecretResponseSchema)` to create a new message.
  */
 export const DeleteSecretResponseSchema: GenMessage<DeleteSecretResponse, {jsonType: DeleteSecretResponseJson}> = /*@__PURE__*/
-  messageDesc(file_seer_admin_v1_secrets, 7);
+  messageDesc(file_seer_admin_v1_secrets, 8);
 
 /**
  * Stores the values that definitions reference as ${secret:NAME}, encrypted

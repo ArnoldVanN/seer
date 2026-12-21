@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect"
 
@@ -200,4 +201,46 @@ func mustList(t *testing.T, s *admin.Service) []*adminv1.Secret {
 		t.Fatalf("list secrets = %v, %v", res, err)
 	}
 	return res.Msg.Secrets
+}
+
+func TestListSecretsKeyRotation(t *testing.T) {
+	d := testdb.New(t)
+	ctx := context.Background()
+	oldKey, newKey := strings.Repeat("o", 32), strings.Repeat("n", 32)
+	old, err := secrets.New(d, oldKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := old.Set(ctx, "", "TOKEN", "value"); err != nil {
+		t.Fatal(err)
+	}
+	list := func(sec *secrets.Store) *adminv1.KeyRotation {
+		t.Helper()
+		res, err := (admin.SecretService{Service: &admin.Service{DB: d, Secrets: sec}}).ListSecrets(ctx, connect.NewRequest(&adminv1.ListSecretsRequest{}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return res.Msg.KeyRotation
+	}
+	if r := list(old); r != nil {
+		t.Errorf("without a rotation = %v, want unset", r)
+	}
+
+	rotating, err := secrets.New(d, newKey, oldKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Ent.Replica.Create().SetID("a").SetHostname("a").SetKeyID(rotating.KeyID()).SetLastHeartbeat(time.Now()).ExecX(ctx)
+	d.Ent.Replica.Create().SetID("b").SetHostname("b").SetKeyID(old.KeyID()).SetLastHeartbeat(time.Now()).ExecX(ctx)
+	if r := list(rotating); !r.GetPreviousKey() || r.GetReplicas() != 2 || r.GetReplicasOnKey() != 1 || r.GetPending() != 1 || r.GetUnreadable() != 0 {
+		t.Errorf("while rotating = %v", r)
+	}
+
+	changed, err := secrets.New(d, newKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := list(changed); r.GetPreviousKey() || r.GetUnreadable() != 1 {
+		t.Errorf("after changing the key without the previous one = %v", r)
+	}
 }
