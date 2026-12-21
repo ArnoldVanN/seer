@@ -94,6 +94,12 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewIncidentServiceHandler(admin.IncidentService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewSubscriberServiceHandler(admin.SubscriberService{Service: svc}, editors))
+	// RequireSite runs after the admin check, so unauthenticated callers
+	// can't probe which sites exist.
+	root.Handle(adminv1connect.NewAdminStatusServiceHandler(
+		status.NewAdmin(d, bus, siteStore, sessionStore),
+		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor), status.RequireSite(siteStore)),
+	))
 	root.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewUserServiceHandler(
 		&admin.UserService{Users: people, Sessions: sessionStore},

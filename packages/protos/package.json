@@ -9,6 +9,7 @@
   },
   "exports": {
     "./admin": "./dist/seer/admin/v1/admin_pb.js",
+    "./admin-status": "./dist/seer/admin/v1/status_pb.js",
     "./items": "./dist/seer/admin/v1/items_pb.js",
     "./sites": "./dist/seer/admin/v1/sites_pb.js",
     "./dashboards": "./dist/seer/admin/v1/dashboards_pb.js",

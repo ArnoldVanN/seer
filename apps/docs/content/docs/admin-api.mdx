@@ -14,6 +14,7 @@ the private port, all in the `seer.admin.v1` package:
 |---|---|
 | `AdminService` | Config: sites, dashboards, endpoints, alert targets, maintenance windows and check templates. |
 | `SecretService` | The [secrets](/docs/configuration/secrets) store. |
+| `AdminStatusService` | [Status](#status) of a site's dashboards, private ones included. |
 | `GitOpsService` | The [GitOps](/docs/configuration/gitops) repository. |
 | `UserService` | [Users](#users). |
 
@@ -72,6 +73,31 @@ Definitions take the same fields as the config file. Sites created through
 the API come after the config's, so the config's first site still answers
 unknown hostnames, and a hostname can only be on one site. Changes reach every
 replica within 5 seconds.
+
+## Status
+
+`AdminStatusService` reads a site's status the way its dashboards show it,
+for a service that shows status pages in its own app, behind its own sign-in.
+It has the calls of the public status service: `ListDashboards`,
+`GetDashboard`, `GetEndpointHistory`, `ListIncidents`, `GetIncident` and the
+`WatchStatus` stream. Requests and responses use the same `seer.common.v1`
+messages.
+
+Every call names its site in the `X-Seer-Site` header, set to the site's key.
+A call without it fails with `INVALID_ARGUMENT`, and one naming an unknown
+site with `NOT_FOUND`. The service sees every dashboard of the site, whatever
+its visibility and allowed groups, also on a private site. Check errors are
+returned in full, as on the private port.
+
+A dashboard set to `visibility: private` is never served on the public port.
+So a service that signs its own users in can keep a page for them as a
+private dashboard of the customer's site, without a Seer sign-in:
+
+```go
+req := connect.NewRequest(&commonv1.GetDashboardRequest{Key: "internal"})
+req.Header().Set("X-Seer-Site", "acme")
+resp, err := status.GetDashboard(ctx, req)
+```
 
 ## Config editor
 

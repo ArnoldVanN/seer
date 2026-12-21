@@ -448,7 +448,7 @@ func TestPublicError(t *testing.T) {
 			t.Errorf("publicError(%q) = %q, want %q", in, got, want)
 		}
 	}
-	if got := (&Service{private: true}).resultError("raw"); got != "raw" {
+	if got := (&Service{access: viewerAccess}).resultError("raw"); got != "raw" {
 		t.Errorf("private port should keep the raw error, got %q", got)
 	}
 }
