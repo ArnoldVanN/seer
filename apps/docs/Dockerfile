@@ -1,5 +1,5 @@
 # Build from the repo root: docker build -f apps/docs/Dockerfile .
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 RUN corepack enable
 WORKDIR /src
 

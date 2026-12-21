@@ -1,5 +1,5 @@
 # Build from the repo root: docker build -f apps/web/Dockerfile .
-FROM node:24-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 RUN corepack enable
 WORKDIR /src
 
@@ -15,7 +15,7 @@ COPY apps/web/ apps/web/
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN cd apps/web && pnpm build
 
-FROM node:24-bookworm-slim
+FROM node:26-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /src/apps/web/.next/standalone ./
