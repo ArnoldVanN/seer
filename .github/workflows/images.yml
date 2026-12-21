@@ -12,6 +12,13 @@ on:
         description: "Release tag to publish, e.g. v1.2.3"
         type: string
         required: true
+  # Publishes the images of a release whose build failed or was skipped.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag to publish, e.g. v1.2.3"
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -19,7 +26,9 @@ permissions:
 
 jobs:
   build:
-    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
+    # A release calls this workflow on its own push, so inputs.version decides
+    # whether the push is a release, not the event.
+    if: inputs.version != '' || !startsWith(github.event.head_commit.message, 'chore(release)')
     runs-on: ubuntu-latest
     strategy:
       matrix:
