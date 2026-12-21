@@ -41,6 +41,22 @@ jobs:
           args: -o json
           token: ${{ steps.app-token.outputs.token }}
 
+      # Go resolves the protos module, which isn't at the repository root,
+      # only from tags prefixed with its path. Monotrack doesn't create them.
+      - name: Tag the protos module
+        if: fromJson(steps.monotrack.outputs.tags).seer != ''
+        env:
+          TAG: ${{ fromJson(steps.monotrack.outputs.tags).seer }}
+          VERSION: ${{ fromJson(steps.monotrack.outputs.versions).seer }}
+        run: |
+          git fetch --quiet origin "refs/tags/$TAG:refs/tags/$TAG"
+          commit=$(git rev-parse "$TAG^{commit}")
+          if git ls-remote --exit-code --tags origin "refs/tags/packages/protos/$VERSION" >/dev/null; then
+            echo "packages/protos/$VERSION already exists"
+          else
+            git push origin "$commit:refs/tags/packages/protos/$VERSION"
+          fi
+
   images:
     needs: monotrack
     if: needs.monotrack.outputs.version != ''
