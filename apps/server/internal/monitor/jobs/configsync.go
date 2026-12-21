@@ -347,6 +347,7 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetTopLevelDashboards(st.TopLevelDashboards).
 			SetPrivate(st.Private).
 			SetAllowedGroups(st.AllowedGroups).
+			SetPublicOnly(st.PublicOnly).
 			SetUI(ui).
 			SetGitops(repo).
 			SetSubscribers(subs).

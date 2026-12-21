@@ -7,12 +7,17 @@ import { siteAccess } from "./lib/site-lookup"
 //   - a site with no private dashboards has no private area and returns 404
 //   - on a private site everything is private, so other paths are redirected
 //     under the prefix
+//   - a public-only site serves neither the private prefix nor sign-in, and
+//     returns 404 for both
 // Pages check the session themselves. This only redirects early when there's
 // no session cookie at all.
 
 const MANAGEMENT = ["/config", "/users"]
 
-const SHARED = ["/auth", "/rpc", "/private-rpc", "/custom.css", "/healthz", "/badge", "/push"]
+const SHARED = ["/rpc", "/custom.css", "/healthz", "/badge", "/push"]
+
+// Shared too, except on a public-only site.
+const SIGN_IN = ["/auth", "/private-rpc"]
 
 // Any path no route matches, so Next renders the not-found page with a 404.
 const NOT_FOUND = "/_seer/not-found"
@@ -32,6 +37,9 @@ export async function proxy(req: NextRequest) {
   // Null when the API is unreachable: continue and let the page report the
   // error.
   const site = await siteAccess(requestHost(req))
+  if (SIGN_IN.some((p) => isUnder(pathname, p))) {
+    return site?.publicOnly ? NextResponse.rewrite(new URL(NOT_FOUND, req.url)) : NextResponse.next()
+  }
   const isPrivatePath = isUnder(pathname, prefix)
 
   if (!isPrivatePath) {
@@ -39,6 +47,9 @@ export async function proxy(req: NextRequest) {
     const url = req.nextUrl.clone()
     url.pathname = prefix + (pathname === "/" ? "" : pathname)
     return NextResponse.redirect(url)
+  }
+  if (site?.publicOnly) {
+    return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }
   // The config editor and user management aren't dashboards, so they're
   // served even on sites without private dashboards. Their pages check the

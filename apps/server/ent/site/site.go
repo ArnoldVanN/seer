@@ -27,6 +27,8 @@ const (
 	FieldTopLevelDashboards = "top_level_dashboards"
 	// FieldPrivate holds the string denoting the private field in the database.
 	FieldPrivate = "private"
+	// FieldPublicOnly holds the string denoting the public_only field in the database.
+	FieldPublicOnly = "public_only"
 	// FieldAllowedGroups holds the string denoting the allowed_groups field in the database.
 	FieldAllowedGroups = "allowed_groups"
 	// FieldUI holds the string denoting the ui field in the database.
@@ -53,6 +55,7 @@ var Columns = []string{
 	FieldAllDashboards,
 	FieldTopLevelDashboards,
 	FieldPrivate,
+	FieldPublicOnly,
 	FieldAllowedGroups,
 	FieldUI,
 	FieldSource,
@@ -80,6 +83,8 @@ var (
 	DefaultTopLevelDashboards bool
 	// DefaultPrivate holds the default value on creation for the "private" field.
 	DefaultPrivate bool
+	// DefaultPublicOnly holds the default value on creation for the "public_only" field.
+	DefaultPublicOnly bool
 	// DefaultOrigin holds the default value on creation for the "origin" field.
 	DefaultOrigin string
 )
@@ -141,6 +146,11 @@ func ByTopLevelDashboards(opts ...sql.OrderTermOption) OrderOption {
 // ByPrivate orders the results by the private field.
 func ByPrivate(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPrivate, opts...).ToFunc()
+}
+
+// ByPublicOnly orders the results by the public_only field.
+func ByPublicOnly(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicOnly, opts...).ToFunc()
 }
 
 // BySource orders the results by the source field.

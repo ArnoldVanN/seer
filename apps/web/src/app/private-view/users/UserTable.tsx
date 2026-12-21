@@ -44,7 +44,11 @@ const columns: ColumnDef<UserRow>[] = [
     accessorKey: "activeSessions",
     header: "Sessions",
     cell: ({ row: { original: r } }) =>
-      r.blocked ? <Badge variant="destructive">Blocked</Badge> : <span className="tabular-nums">{r.activeSessions}</span>,
+      r.blocked ? (
+        <Badge variant="destructive">Blocked</Badge>
+      ) : (
+        <span className="tabular-nums">{r.activeSessions}</span>
+      ),
   },
   {
     accessorKey: "lastSignInAt",
@@ -67,5 +71,12 @@ export function UserTable({ rows }: { rows: UserRow[] }) {
     getSortedRowModel: getSortedRowModel(),
   })
 
-  return <SortableTable table={table} className="seer-users-table" empty="No one has signed in yet." muted={(r) => r.blocked} />
+  return (
+    <SortableTable
+      table={table}
+      className="seer-users-table"
+      empty="No one has signed in yet."
+      muted={(r) => r.blocked}
+    />
+  )
 }

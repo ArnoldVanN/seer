@@ -97,7 +97,14 @@ export function DashboardForm({
               readOnly={existing}
               onValueChange={(key) => setKeyFollowsTitle(key === "")}
             />
-            <TextField name="description" label="Description" optional wide multiline hint="Shown above the endpoints." />
+            <TextField
+              name="description"
+              label="Description"
+              optional
+              wide
+              multiline
+              hint="Shown above the endpoints."
+            />
             <SiteField
               name="site"
               label="Site"
@@ -136,7 +143,14 @@ export function DashboardForm({
           </Section>
 
           <Section title="Custom CSS" defaultOpen={initial.customCss !== ""}>
-            <TextField name="customCss" label="CSS" optional wide multiline mono hint={`Applied to this dashboard's page, after the site's CSS. It stays loaded after navigating to another page, so scope rules with [data-dashboard="${key || "<key>"}"].`}
+            <TextField
+              name="customCss"
+              label="CSS"
+              optional
+              wide
+              multiline
+              mono
+              hint={`Applied to this dashboard's page, after the site's CSS. It stays loaded after navigating to another page, so scope rules with [data-dashboard="${key || "<key>"}"].`}
             />
           </Section>
 
@@ -209,7 +223,13 @@ function SectionsField({
               >
                 <ArrowDownIcon />
               </Button>
-              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove section ${i + 1}`} onClick={() => remove(i)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                aria-label={`Remove section ${i + 1}`}
+                onClick={() => remove(i)}
+              >
                 <XIcon />
               </Button>
             </div>

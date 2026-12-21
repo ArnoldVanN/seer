@@ -42,8 +42,12 @@ type Site struct {
 	// The repository seer pulls the site's dashboards, endpoints, maintenance
 	// windows and alert targets from, and that the config editor proposes the
 	// site's changes to.
-	Gitops        *SiteGitOps      `protobuf:"bytes,8,opt,name=gitops,proto3" json:"gitops,omitempty"`
-	Subscribers   *SiteSubscribers `protobuf:"bytes,9,opt,name=subscribers,proto3" json:"subscribers,omitempty"`
+	Gitops      *SiteGitOps      `protobuf:"bytes,8,opt,name=gitops,proto3" json:"gitops,omitempty"`
+	Subscribers *SiteSubscribers `protobuf:"bytes,9,opt,name=subscribers,proto3" json:"subscribers,omitempty"`
+	// The site's hosts serve only what visitors see: no private dashboards,
+	// sign-in, config editor or user management. AdminStatusService still
+	// serves its private dashboards. Not with private.
+	PublicOnly    bool `protobuf:"varint,10,opt,name=public_only,json=publicOnly,proto3" json:"public_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -139,6 +143,13 @@ func (x *Site) GetSubscribers() *SiteSubscribers {
 		return x.Subscribers
 	}
 	return nil
+}
+
+func (x *Site) GetPublicOnly() bool {
+	if x != nil {
+		return x.PublicOnly
+	}
+	return false
 }
 
 // How visitors may subscribe to the site's incident updates. The Atom and
@@ -823,7 +834,7 @@ var File_seer_admin_v1_sites_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_sites_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/sites.proto\x12\rseer.admin.v1\x1a\x1aseer/admin/v1/gitops.proto\x1a\x19seer/admin/v1/items.proto\x1a\x1bseer/common/v1/common.proto\"\xd2\x02\n" +
+	"\x19seer/admin/v1/sites.proto\x12\rseer.admin.v1\x1a\x1aseer/admin/v1/gitops.proto\x1a\x19seer/admin/v1/items.proto\x1a\x1bseer/common/v1/common.proto\"\xf3\x02\n" +
 	"\x04Site\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05hosts\x18\x02 \x03(\tR\x05hosts\x12\x1e\n" +
@@ -835,7 +846,10 @@ const file_seer_admin_v1_sites_proto_rawDesc = "" +
 	"\x0eallowed_groups\x18\x06 \x03(\tR\rallowedGroups\x12%\n" +
 	"\x02ui\x18\a \x01(\v2\x15.seer.admin.v1.SiteUIR\x02ui\x121\n" +
 	"\x06gitops\x18\b \x01(\v2\x19.seer.admin.v1.SiteGitOpsR\x06gitops\x12@\n" +
-	"\vsubscribers\x18\t \x01(\v2\x1e.seer.admin.v1.SiteSubscribersR\vsubscribers\"'\n" +
+	"\vsubscribers\x18\t \x01(\v2\x1e.seer.admin.v1.SiteSubscribersR\vsubscribers\x12\x1f\n" +
+	"\vpublic_only\x18\n" +
+	" \x01(\bR\n" +
+	"publicOnly\"'\n" +
 	"\x0fSiteSubscribers\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\bR\x05email\"\x98\x01\n" +
 	"\n" +

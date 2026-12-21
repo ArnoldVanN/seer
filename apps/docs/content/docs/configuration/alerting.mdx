@@ -76,14 +76,14 @@ already queued, and alerts for a deleted target are dropped.
 Delivery is at least once: if a worker dies after the receiver accepted an
 alert but before it marked it sent, another worker sends it again.
 
-| Key | | |
-|---|---|---|
-| `key` | | Required. Alerts name the target by it. |
-| `type` | | Required. `webhook`, `slack`, `discord` or `email`. |
-| `url` | | The webhook URL. Required for every type but `email`. |
-| `method` | `POST` | Webhook targets only. |
-| `headers` | | Webhook targets only. Sent with every request. |
-| `to` | | Email targets only. Required. One or more addresses. |
+| Key       |        |                                                       |
+| --------- | ------ | ----------------------------------------------------- |
+| `key`     |        | Required. Alerts name the target by it.               |
+| `type`    |        | Required. `webhook`, `slack`, `discord` or `email`.   |
+| `url`     |        | The webhook URL. Required for every type but `email`. |
+| `method`  | `POST` | Webhook targets only.                                 |
+| `headers` |        | Webhook targets only. Sent with every request.        |
+| `to`      |        | Email targets only. Required. One or more addresses.  |
 
 ## webhook
 
@@ -147,7 +147,7 @@ alertTargets:
     url: https://discord.com/api/webhooks/...
 ```
 
-A channel webhook, from the channel's *Integrations* settings.
+A channel webhook, from the channel's _Integrations_ settings.
 
 ## email
 
@@ -169,10 +169,10 @@ Email targets send through the mail server under `smtp`, which a config with
 an email target must have. Each target has its own recipients. Emails to a
 site's [subscribers](/docs/configuration/subscribers) go through it too.
 
-| `smtp` key | Default | |
-|---|---|---|
-| `host` | | Required. |
-| `port` | `587` | `465` connects with TLS. Other ports switch to TLS with STARTTLS. |
-| `username`, `password` | | Omit for servers without auth. The password is only sent over TLS (or to localhost). |
-| `from` | | Required. An address, optionally with a name. |
-| `allowPlaintext` | `false` | Send without TLS when the server doesn't offer STARTTLS. Otherwise the alert fails, so nobody on the path can strip STARTTLS and read it. Not needed for `localhost`. |
+| `smtp` key             | Default |                                                                                                                                                                       |
+| ---------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host`                 |         | Required.                                                                                                                                                             |
+| `port`                 | `587`   | `465` connects with TLS. Other ports switch to TLS with STARTTLS.                                                                                                     |
+| `username`, `password` |         | Omit for servers without auth. The password is only sent over TLS (or to localhost).                                                                                  |
+| `from`                 |         | Required. An address, optionally with a name.                                                                                                                         |
+| `allowPlaintext`       | `false` | Send without TLS when the server doesn't offer STARTTLS. Otherwise the alert fails, so nobody on the path can strip STARTTLS and read it. Not needed for `localhost`. |

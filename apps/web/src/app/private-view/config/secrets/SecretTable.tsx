@@ -107,7 +107,15 @@ function RowActions({ row }: { row: SecretRow }) {
   )
 }
 
-function DeleteDialog({ row, open, onOpenChange }: { row: SecretRow; open: boolean; onOpenChange: (o: boolean) => void }) {
+function DeleteDialog({
+  row,
+  open,
+  onOpenChange,
+}: {
+  row: SecretRow
+  open: boolean
+  onOpenChange: (o: boolean) => void
+}) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()

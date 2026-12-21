@@ -6,10 +6,10 @@ description: Embed an endpoint's status or uptime as an SVG badge, or read it as
 Every endpoint on a public dashboard has two badges, served by the web app on
 each site's hostname:
 
-| Path | Shows |
-| --- | --- |
-| `/badge/<ref>` | Current status: `up`, `down`, `unknown`, `paused` or `maintenance`, labeled with the endpoint's name |
-| `/badge/<ref>/uptime` | Uptime over a range, e.g. `99.982%` |
+| Path                  | Shows                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/badge/<ref>`        | Current status: `up`, `down`, `unknown`, `paused` or `maintenance`, labeled with the endpoint's name |
+| `/badge/<ref>/uptime` | Uptime over a range, e.g. `99.982%`                                                                  |
 
 `<ref>` is the endpoint's key on its site's hostname, or `site/key` on
 another site's hostname that shows the endpoint. See

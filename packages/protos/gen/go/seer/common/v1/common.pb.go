@@ -2026,8 +2026,8 @@ type SiteConfig struct {
 	Key string `protobuf:"bytes,8,opt,name=key,proto3" json:"key,omitempty"`
 	// Everything on the site needs sign-in, public dashboards included.
 	Private bool `protobuf:"varint,9,opt,name=private,proto3" json:"private,omitempty"`
-	// The site lists at least one private dashboard, so its private path
-	// prefix serves at least one page.
+	// The site lists at least one private dashboard and isn't public_only, so
+	// its private path prefix serves at least one page.
 	HasPrivate bool `protobuf:"varint,10,opt,name=has_private,json=hasPrivate,proto3" json:"has_private,omitempty"`
 	// Footer text and links, shown above the "Powered by Seer" credit.
 	Footer        string  `protobuf:"bytes,11,opt,name=footer,proto3" json:"footer,omitempty"`
@@ -2035,8 +2035,11 @@ type SiteConfig struct {
 	HidePoweredBy bool    `protobuf:"varint,13,opt,name=hide_powered_by,json=hidePoweredBy,proto3" json:"hide_powered_by,omitempty"`
 	// Visitors can subscribe to the site's incident updates by email.
 	EmailSubscribers bool `protobuf:"varint,14,opt,name=email_subscribers,json=emailSubscribers,proto3" json:"email_subscribers,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The site's hosts serve only what visitors see: no private dashboards,
+	// sign-in, config editor or user management.
+	PublicOnly    bool `protobuf:"varint,15,opt,name=public_only,json=publicOnly,proto3" json:"public_only,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SiteConfig) Reset() {
@@ -2163,6 +2166,13 @@ func (x *SiteConfig) GetHidePoweredBy() bool {
 func (x *SiteConfig) GetEmailSubscribers() bool {
 	if x != nil {
 		return x.EmailSubscribers
+	}
+	return false
+}
+
+func (x *SiteConfig) GetPublicOnly() bool {
+	if x != nil {
+		return x.PublicOnly
 	}
 	return false
 }
@@ -2373,7 +2383,7 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vStatusEvent\x12I\n" +
 	"\x0fendpoint_update\x18\x01 \x01(\v2\x1e.seer.common.v1.EndpointUpdateH\x00R\x0eendpointUpdate\x129\n" +
 	"\theartbeat\x18\x02 \x01(\v2\x19.seer.common.v1.HeartbeatH\x00R\theartbeatB\a\n" +
-	"\x05event\"\xd1\x03\n" +
+	"\x05event\"\xf2\x03\n" +
 	"\n" +
 	"SiteConfig\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
@@ -2393,7 +2403,9 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\x06footer\x18\v \x01(\tR\x06footer\x127\n" +
 	"\ffooter_links\x18\f \x03(\v2\x14.seer.common.v1.LinkR\vfooterLinks\x12&\n" +
 	"\x0fhide_powered_by\x18\r \x01(\bR\rhidePoweredBy\x12+\n" +
-	"\x11email_subscribers\x18\x0e \x01(\bR\x10emailSubscribers\"\x16\n" +
+	"\x11email_subscribers\x18\x0e \x01(\bR\x10emailSubscribers\x12\x1f\n" +
+	"\vpublic_only\x18\x0f \x01(\bR\n" +
+	"publicOnly\"\x16\n" +
 	"\x14GetSiteConfigRequest\"G\n" +
 	"\x15GetSiteConfigResponse\x12.\n" +
 	"\x04site\x18\x01 \x01(\v2\x1a.seer.common.v1.SiteConfigR\x04site*\x7f\n" +

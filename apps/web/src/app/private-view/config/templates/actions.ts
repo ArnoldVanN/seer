@@ -3,7 +3,14 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { redirect } from "next/navigation"
 import { adminClient } from "@/lib/api"
-import { configBase, currentEditor, editorError, invalidateAfterEdit, NO_EDIT_ACCESS, templatesHref } from "@/lib/editor"
+import {
+  configBase,
+  currentEditor,
+  editorError,
+  invalidateAfterEdit,
+  NO_EDIT_ACCESS,
+  templatesHref,
+} from "@/lib/editor"
 import { type EndpointFields, FieldError, templateSchema } from "@/lib/endpoint-form"
 import { fieldsToTemplate } from "@/lib/template-form"
 

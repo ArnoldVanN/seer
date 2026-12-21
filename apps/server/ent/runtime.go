@@ -350,8 +350,12 @@ func init() {
 	siteDescPrivate := siteFields[6].Descriptor()
 	// site.DefaultPrivate holds the default value on creation for the private field.
 	site.DefaultPrivate = siteDescPrivate.Default.(bool)
+	// siteDescPublicOnly is the schema descriptor for public_only field.
+	siteDescPublicOnly := siteFields[7].Descriptor()
+	// site.DefaultPublicOnly holds the default value on creation for the public_only field.
+	site.DefaultPublicOnly = siteDescPublicOnly.Default.(bool)
 	// siteDescOrigin is the schema descriptor for origin field.
-	siteDescOrigin := siteFields[10].Descriptor()
+	siteDescOrigin := siteFields[11].Descriptor()
 	// site.DefaultOrigin holds the default value on creation for the origin field.
 	site.DefaultOrigin = siteDescOrigin.Default.(string)
 	statusupdateFields := schema.StatusUpdate{}.Fields()

@@ -15,14 +15,14 @@ gitops:
   token: ${SEER_GITOPS_TOKEN}
 ```
 
-| Key | Default | |
-|---|---|---|
-| `repo` | | `owner/name`. |
-| `path` | | Seer's file, relative to the repository root. It doesn't need to exist yet. |
-| `branch` | `main` | The branch seer pulls from, and that pull requests merge into. |
-| `prBranch` | `seer/editor` | The branch of seer's pull request. |
-| `apiUrl` | `https://api.github.com` | The REST API of GitHub or of a GitHub-compatible host, such as GitHub Enterprise Server's `https://<host>/api/v3`. |
-| `token` | | Needs read and write access to the repository's contents and pull requests. |
+| Key        | Default                  |                                                                                                                    |
+| ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `repo`     |                          | `owner/name`.                                                                                                      |
+| `path`     |                          | Seer's file, relative to the repository root. It doesn't need to exist yet.                                        |
+| `branch`   | `main`                   | The branch seer pulls from, and that pull requests merge into.                                                     |
+| `prBranch` | `seer/editor`            | The branch of seer's pull request.                                                                                 |
+| `apiUrl`   | `https://api.github.com` | The REST API of GitHub or of a GitHub-compatible host, such as GitHub Enterprise Server's `https://<host>/api/v3`. |
+| `token`    |                          | Needs read and write access to the repository's contents and pull requests.                                        |
 
 ## Pulling
 

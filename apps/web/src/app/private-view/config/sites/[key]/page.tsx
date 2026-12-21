@@ -6,6 +6,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
+import { currentSite } from "@/lib/data"
 import { configBase, freshFormKey, gitRepos, requireEditor, siteHref, sitesHref } from "@/lib/editor"
 import { rowOrigin } from "@/lib/row-origin"
 import { siteToFields } from "@/lib/site-form"
@@ -30,7 +31,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
   const viewer = await requireEditor(siteHref(base, key))
   if (!viewer) return <NotEditor />
   const api = adminClient(viewer)
-  const [got, { dashboards }, { sites }, repos] = await Promise.all([
+  const [got, { dashboards }, { sites }, repos, here] = await Promise.all([
     api.getSite({ key }).catch((err) => {
       if (err instanceof ConnectError && err.code === Code.NotFound) notFound()
       throw err
@@ -38,6 +39,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
     api.listDashboards({}),
     api.listSites({}),
     gitRepos(viewer),
+    currentSite(),
   ])
   if (!got.site) notFound()
   const origin = rowOrigin(got.source, got.repo)
@@ -67,6 +69,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
           propose={origin === "repo"}
           dashboards={dashboardOptions(dashboards)}
           takenHosts={takenHosts(sites, key)}
+          servesThisHost={here.key === key}
           cancelHref={sitesHref(base)}
         />
         {!fromConfig && <DeleteSite siteKey={key} propose={origin === "repo"} />}

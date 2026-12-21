@@ -54,6 +54,11 @@ type Site struct {
 	// Private sites only: groups that may use the site. Empty means any
 	// signed-in user. Dashboards' own allowedGroups still apply.
 	AllowedGroups []string `yaml:"allowedGroups,omitempty"`
+	// The site's hosts serve only what visitors see: no private dashboards,
+	// sign-in, config editor or user management. For a site whose private
+	// dashboards are shown elsewhere through AdminStatusService, such as
+	// a hosted page. Not with private.
+	PublicOnly bool `yaml:"publicOnly,omitempty"`
 	// The site's repository, which defines more of its dashboards,
 	// endpoints, maintenance windows and alert targets. The config editor
 	// proposes changes to the site's items there.
@@ -371,6 +376,14 @@ func (c *Config) validateSites(apiSites []string) []error {
 		}
 		if len(s.AllowedGroups) > 0 && !s.Private {
 			errs = append(errs, fmt.Errorf("%s: allowedGroups needs private: true", where))
+		}
+		if s.PublicOnly && s.Private {
+			errs = append(errs, fmt.Errorf("%s: publicOnly and private can't both be set", where))
+		}
+		// The first site serves unknown hosts, localhost included, so sign-in
+		// and the config editor stay reachable there.
+		if i == 0 && s.PublicOnly {
+			errs = append(errs, fmt.Errorf("%s: publicOnly isn't allowed on the first site, which serves unknown hosts", where))
 		}
 		errs = append(errs, s.GitOps.Validate(fmt.Sprintf("sites.%s.gitops", s.Key))...)
 		field := where + ": subscribers"

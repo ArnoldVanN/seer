@@ -67,13 +67,17 @@ export function siteSchemaFor(takenHosts: Record<string, string>) {
         // Object.prototype member.
         const taken = hosts.map(normalizeHost).filter((h) => Object.hasOwn(takenHosts, h))
         if (taken.length) {
-          ctx.addIssue({ code: "custom", message: taken.map((h) => `${h} is already on site ${takenHosts[h]}.`).join(" ") })
+          ctx.addIssue({
+            code: "custom",
+            message: taken.map((h) => `${h} is already on site ${takenHosts[h]}.`).join(" "),
+          })
         }
       }),
     allDashboards: z.boolean(),
     dashboards: z.array(z.string()),
     private: z.boolean(),
     allowedGroups: z.string(),
+    publicOnly: z.boolean(),
     emailSubscribers: z.boolean(),
     title: z.string(),
     description: z.string(),
@@ -112,6 +116,7 @@ export const emptySite: SiteFields = {
   dashboards: [],
   private: false,
   allowedGroups: "",
+  publicOnly: false,
   emailSubscribers: false,
   title: "",
   description: "",
@@ -141,6 +146,7 @@ export function siteToFields(s: Site, dashboards: Set<string>): SiteFields {
     dashboards: canonicalRefs(s.key, s.dashboards, dashboards),
     private: s.private,
     allowedGroups: s.allowedGroups.join("\n"),
+    publicOnly: s.publicOnly,
     emailSubscribers: s.subscribers?.email ?? false,
     title: ui.title,
     description: ui.description,
@@ -169,6 +175,7 @@ export function fieldsToSite(f: SiteFields): Site {
     dashboards: f.allDashboards ? [] : f.dashboards,
     private: f.private,
     allowedGroups: f.private ? lines(f.allowedGroups) : [],
+    publicOnly: !f.private && f.publicOnly,
     subscribers: create(SiteSubscribersSchema, { email: !f.private && f.emailSubscribers }),
     ui: create(SiteUISchema, {
       title: f.title.trim(),

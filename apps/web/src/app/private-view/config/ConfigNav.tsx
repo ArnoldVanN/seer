@@ -12,7 +12,9 @@ export function ConfigNav({ base, active }: { base: string; active: ConfigSectio
           aria-current={t.id === active ? "page" : undefined}
           className={cn(
             "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
-            t.id === active ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            t.id === active
+              ? "border-primary text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground",
           )}
         >
           {t.label}

@@ -12291,6 +12291,7 @@ type SiteMutation struct {
 	all_dashboards       *bool
 	top_level_dashboards *bool
 	private              *bool
+	public_only          *bool
 	allowed_groups       *[]string
 	appendallowed_groups []string
 	ui                   *[]byte
@@ -12732,6 +12733,42 @@ func (m *SiteMutation) ResetPrivate() {
 	m.private = nil
 }
 
+// SetPublicOnly sets the "public_only" field.
+func (m *SiteMutation) SetPublicOnly(b bool) {
+	m.public_only = &b
+}
+
+// PublicOnly returns the value of the "public_only" field in the mutation.
+func (m *SiteMutation) PublicOnly() (r bool, exists bool) {
+	v := m.public_only
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPublicOnly returns the old "public_only" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldPublicOnly(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPublicOnly is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPublicOnly requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicOnly: %w", err)
+	}
+	return oldValue.PublicOnly, nil
+}
+
+// ResetPublicOnly resets all changes to the "public_only" field.
+func (m *SiteMutation) ResetPublicOnly() {
+	m.public_only = nil
+}
+
 // SetAllowedGroups sets the "allowed_groups" field.
 func (m *SiteMutation) SetAllowedGroups(s []string) {
 	m.allowed_groups = &s
@@ -13037,7 +13074,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.key != nil {
 		fields = append(fields, site.FieldKey)
 	}
@@ -13058,6 +13095,9 @@ func (m *SiteMutation) Fields() []string {
 	}
 	if m.private != nil {
 		fields = append(fields, site.FieldPrivate)
+	}
+	if m.public_only != nil {
+		fields = append(fields, site.FieldPublicOnly)
 	}
 	if m.allowed_groups != nil {
 		fields = append(fields, site.FieldAllowedGroups)
@@ -13099,6 +13139,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.TopLevelDashboards()
 	case site.FieldPrivate:
 		return m.Private()
+	case site.FieldPublicOnly:
+		return m.PublicOnly()
 	case site.FieldAllowedGroups:
 		return m.AllowedGroups()
 	case site.FieldUI:
@@ -13134,6 +13176,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTopLevelDashboards(ctx)
 	case site.FieldPrivate:
 		return m.OldPrivate(ctx)
+	case site.FieldPublicOnly:
+		return m.OldPublicOnly(ctx)
 	case site.FieldAllowedGroups:
 		return m.OldAllowedGroups(ctx)
 	case site.FieldUI:
@@ -13203,6 +13247,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPrivate(v)
+		return nil
+	case site.FieldPublicOnly:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPublicOnly(v)
 		return nil
 	case site.FieldAllowedGroups:
 		v, ok := value.([]string)
@@ -13363,6 +13414,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldPrivate:
 		m.ResetPrivate()
+		return nil
+	case site.FieldPublicOnly:
+		m.ResetPublicOnly()
 		return nil
 	case site.FieldAllowedGroups:
 		m.ResetAllowedGroups()

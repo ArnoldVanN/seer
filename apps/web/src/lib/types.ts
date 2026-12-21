@@ -113,6 +113,8 @@ export type SiteView = {
   private: boolean
   // At least one private dashboard is served under the private path prefix.
   hasPrivate: boolean
+  // The site's hosts serve no sign-in, private area or config editor.
+  publicOnly: boolean
   // Visitors can subscribe to incident updates by email.
   emailSubscribers: boolean
 }

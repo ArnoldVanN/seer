@@ -19,7 +19,7 @@ in their `<head>`, so feed readers find them from any page's URL.
 
 ```yaml
 server:
-  publicUrl: https://status.acme.com   # only for a site without hosts
+  publicUrl: https://status.acme.com # only for a site without hosts
 
 smtp:
   host: smtp.acme.com
@@ -34,7 +34,7 @@ sites:
 
 A config without `sites` sets it at the top level, as `subscribers: { email: true }`.
 API sites set `subscribers.email` in the [admin API](/docs/admin-api), or
-under *Email subscribers* in the config editor's site form.
+under _Email subscribers_ in the config editor's site form.
 
 Subscribing takes two steps, so nobody can sign up an address that isn't
 theirs:
@@ -43,7 +43,7 @@ theirs:
    them a confirmation link. Asking again within an hour sends no second
    email, and the page answers the same whether the address is new or
    already subscribed.
-2. The link opens a page with a *Confirm subscription* button. Opening the
+2. The link opens a page with a _Confirm subscription_ button. Opening the
    link alone confirms nothing, since mail scanners open links too.
    Unconfirmed addresses get no updates and are deleted a week after their
    last confirmation email.
@@ -52,17 +52,17 @@ From then on, every incident and update posted on the site is emailed to the
 subscriber, if the site's public pages show it. An incident that affects only
 endpoints on private dashboards isn't sent. A scheduled announcement is sent
 when it starts, and moving its start moves the email. Whether the public pages
-show the incident is checked again when the email is sent. Uncheck *Email subscribers* when posting, or set `silent` in
+show the incident is checked again when the email is sent. Uncheck _Email subscribers_ when posting, or set `silent` in
 the admin API, to post an update without emailing it, such as a typo fix.
 
 Each email has an unsubscribe link, and `List-Unsubscribe` headers that mail
-clients show as an unsubscribe button. The config editor's *Subscribers* page
+clients show as an unsubscribe button. The config editor's _Subscribers_ page
 lists a site's subscribers and removes them.
 
-| Setting | |
-|---|---|
-| `subscribers.email` | Visitors subscribe by email. Needs `smtp`, and isn't allowed on a private site. |
-| `server.publicUrl` | Base of the links in emails of a site without `hosts`. Sites with hosts link to `https://` and their first host. |
+| Setting             |                                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `subscribers.email` | Visitors subscribe by email. Needs `smtp`, and isn't allowed on a private site.                                  |
+| `server.publicUrl`  | Base of the links in emails of a site without `hosts`. Sites with hosts link to `https://` and their first host. |
 
 ### Delivery
 

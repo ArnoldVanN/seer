@@ -27,6 +27,10 @@ message Site {
   // site's changes to.
   SiteGitOps gitops = 8;
   SiteSubscribers subscribers = 9;
+  // The site's hosts serve only what visitors see: no private dashboards,
+  // sign-in, config editor or user management. AdminStatusService still
+  // serves its private dashboards. Not with private.
+  bool public_only = 10;
 }
 
 // How visitors may subscribe to the site's incident updates. The Atom and

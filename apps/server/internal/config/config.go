@@ -896,13 +896,14 @@ func (c *Config) definitionHash() (string, error) {
 		TopLevel      bool
 		Private       bool
 		AllowedGroups []string
+		PublicOnly    bool `yaml:",omitempty"`
 		UI            UI
 		GitOps        *GitOps     `yaml:",omitempty"`
 		Subscribers   Subscribers `yaml:",omitempty"`
 	}
 	ss := make([]site, len(c.Sites))
 	for i, x := range c.Sites {
-		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.OwnUI, x.GitOps, x.Subscribers}
+		ss[i] = site{x.Key, x.Hosts, x.Dashboards, x.AllDashboards, x.TopLevelDashboards, x.Private, x.AllowedGroups, x.PublicOnly, x.OwnUI, x.GitOps, x.Subscribers}
 	}
 	b, err := yaml.Marshal(struct {
 		S []site

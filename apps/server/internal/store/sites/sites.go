@@ -29,6 +29,7 @@ type Site struct {
 	Hosts         []string
 	Private       bool
 	AllowedGroups []string
+	PublicOnly    bool
 	// Canonical refs of the dashboards, in tab order.
 	Dashboards  []string
 	UI          config.UI
@@ -217,6 +218,7 @@ func (s *Store) load(ctx context.Context) (*snapshot, error) {
 			Hosts:         r.Hosts,
 			Private:       r.Private,
 			AllowedGroups: r.AllowedGroups,
+			PublicOnly:    r.PublicOnly,
 			Dashboards:    r.Dashboards,
 			UI:            config.MergeUI(s.base, own),
 		}

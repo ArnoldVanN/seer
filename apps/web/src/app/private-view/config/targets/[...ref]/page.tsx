@@ -5,7 +5,15 @@ import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitRepos, requireEditor, secretsEnabled, targetHref, targetsHref } from "@/lib/editor"
+import {
+  configBase,
+  freshFormKey,
+  gitRepos,
+  requireEditor,
+  secretsEnabled,
+  targetHref,
+  targetsHref,
+} from "@/lib/editor"
 import { parseRef, refOf } from "@/lib/refs"
 import { rowOrigin } from "@/lib/row-origin"
 import { targetToFields } from "@/lib/target-form"

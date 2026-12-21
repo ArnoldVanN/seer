@@ -1,7 +1,15 @@
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
 import { adminClient } from "@/lib/api"
-import { configBase, freshFormKey, gitRepos, newTargetHref, requireEditor, secretsEnabled, targetsHref } from "@/lib/editor"
+import {
+  configBase,
+  freshFormKey,
+  gitRepos,
+  newTargetHref,
+  requireEditor,
+  secretsEnabled,
+  targetsHref,
+} from "@/lib/editor"
 import { emptyTarget } from "@/lib/target-form"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"

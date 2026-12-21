@@ -50,24 +50,24 @@ secrets.
 
 ## Modes
 
-| `mode` | |
-|---|---|
+| `mode`            |                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
 | `split` (default) | Separate `api` and `worker` Deployments, scaled independently (`api.replicas`, `worker.replicas`, `api.hpa`). |
-| `combined` | One Deployment running `seer all` (`combined.replicas`). Fewer pods for small installs. |
+| `combined`        | One Deployment running `seer all` (`combined.replicas`). Fewer pods for small installs.                       |
 
 The web app always runs as its own Deployment (`web.*`).
 
 ## Database and secrets
 
-| Value | |
-|---|---|
-| `database.dsn` | Postgres connection string. |
-| `database.existingSecret` / `existingSecretKey` | Read the DSN from an existing secret instead (key default `dsn`). |
-| `secrets.existingSecret` | Bring your own `internal-jwt-secret` and `session-secret`, and optionally `secrets-key`, the [secrets](/docs/configuration/secrets) store's key. When empty, the chart generates them and keeps them across upgrades. |
-| `secrets.secretsKey` | The secrets store's key, instead of a generated one. Back it up: without it the stored secrets can't be read. `helm template` and Argo CD render without the cluster, so they generate no key and the store is disabled. Set this or `secrets.existingSecret` there. |
-| `secrets.previousSecretsKey` | The key `secrets.secretsKey` replaces, while [rotating it](/docs/configuration/secrets#rotating-the-key). With `secrets.existingSecret`, the key `secrets-key-previous`. |
-| `auth.oidc.existingSecret` | Read the OIDC client secret from an existing secret (key `client-secret`). |
-| `auth.admin.existingSecret` | Read the admin account from an existing secret (keys `username`, and `password` or `password-hash`). See [Authentication](/docs/authentication). |
+| Value                                           |                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `database.dsn`                                  | Postgres connection string.                                                                                                                                                                                                                                          |
+| `database.existingSecret` / `existingSecretKey` | Read the DSN from an existing secret instead (key default `dsn`).                                                                                                                                                                                                    |
+| `secrets.existingSecret`                        | Bring your own `internal-jwt-secret` and `session-secret`, and optionally `secrets-key`, the [secrets](/docs/configuration/secrets) store's key. When empty, the chart generates them and keeps them across upgrades.                                                |
+| `secrets.secretsKey`                            | The secrets store's key, instead of a generated one. Back it up: without it the stored secrets can't be read. `helm template` and Argo CD render without the cluster, so they generate no key and the store is disabled. Set this or `secrets.existingSecret` there. |
+| `secrets.previousSecretsKey`                    | The key `secrets.secretsKey` replaces, while [rotating it](/docs/configuration/secrets#rotating-the-key). With `secrets.existingSecret`, the key `secrets-key-previous`.                                                                                             |
+| `auth.oidc.existingSecret`                      | Read the OIDC client secret from an existing secret (key `client-secret`).                                                                                                                                                                                           |
+| `auth.admin.existingSecret`                     | Read the admin account from an existing secret (keys `username`, and `password` or `password-hash`). See [Authentication](/docs/authentication).                                                                                                                     |
 
 Migrations run in a pre-upgrade Job (`migrations.job`). Pods also migrate on
 startup under a lock, which covers first installs.
@@ -106,11 +106,9 @@ created the secret, and may restart until the primary accepts connections.
 They start on their own once it does.
 
 <Callout type="warn">
-  A CNPG cluster's volumes are deleted with the `Cluster`. The
-  `helm.sh/resource-policy: keep` annotation stops `helm uninstall` from
-  removing it, so delete it yourself when you're done with the data.
-  Configure [backups](https://cloudnative-pg.io/documentation/current/backup/)
-  before relying on it.
+  A CNPG cluster's volumes are deleted with the `Cluster`. The `helm.sh/resource-policy: keep` annotation stops `helm
+  uninstall` from removing it, so delete it yourself when you're done with the data. Configure
+  [backups](https://cloudnative-pg.io/documentation/current/backup/) before relying on it.
 </Callout>
 
 ## Routing
@@ -124,21 +122,20 @@ the web app. Add an Ingress through `extraObjects` if you need one.
 routes it.
 
 <Callout type="warn">
-  Never route the private API port (8081) from outside the cluster.
-  `networkPolicy.enabled` (on by default) only lets web pods reach it, on
-  clusters whose network plugin enforces NetworkPolicies.
+  Never route the private API port (8081) from outside the cluster. `networkPolicy.enabled` (on by default) only lets
+  web pods reach it, on clusters whose network plugin enforces NetworkPolicies.
 </Callout>
 
 ## Operations
 
-| Value | |
-|---|---|
-| `metrics.serviceMonitor.enabled` | Scrape every API and worker pod with the Prometheus operator. |
-| `podDisruptionBudget` | On by default, `maxUnavailable: 1`. |
-| `topologySpread.enabled` | Spread replicas across nodes and zones. On by default. |
-| `worker.privilegedIcmp` | Add `NET_RAW` when nodes don't allow unprivileged ping. |
-| `networkPolicy.egress.enabled` | Limit the server pods' egress to DNS, Postgres and public addresses. See [Restricted network](/docs/configuration/network#in-kubernetes). |
-| `customCss` | Mounted and served at `/custom.css`; see [Theming](/docs/theming). |
-| `image.server.tag` / `image.web.tag` | Default to the chart's `appVersion`. |
+| Value                                |                                                                                                                                           |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `metrics.serviceMonitor.enabled`     | Scrape every API and worker pod with the Prometheus operator.                                                                             |
+| `podDisruptionBudget`                | On by default, `maxUnavailable: 1`.                                                                                                       |
+| `topologySpread.enabled`             | Spread replicas across nodes and zones. On by default.                                                                                    |
+| `worker.privilegedIcmp`              | Add `NET_RAW` when nodes don't allow unprivileged ping.                                                                                   |
+| `networkPolicy.egress.enabled`       | Limit the server pods' egress to DNS, Postgres and public addresses. See [Restricted network](/docs/configuration/network#in-kubernetes). |
+| `customCss`                          | Mounted and served at `/custom.css`; see [Theming](/docs/theming).                                                                        |
+| `image.server.tag` / `image.web.tag` | Default to the chart's `appVersion`.                                                                                                      |
 
 See `values.yaml` in the chart for everything else.

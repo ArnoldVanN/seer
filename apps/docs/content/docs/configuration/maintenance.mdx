@@ -33,17 +33,17 @@ still sends its resolve, and one that's still failing doesn't fire again.
 Results from a window stay in the endpoint's recent checks, marked as
 maintenance, so you can see when it came back.
 
-| Key | |
-|---|---|
-| `key` | Stable id. |
-| `title` | Shown on dashboards. Defaults to "Scheduled maintenance". |
-| `description` | Shown under the title. |
-| `endpoints` | Required. The endpoints covered, by [ref](/docs/configuration/sites#keys-and-refs). |
-| `start` | One-off: a date and time with an offset, e.g. `2026-12-10T22:00:00Z`. Weekly: a time of day, `HH:MM`. |
-| `end` | One-off only, instead of `duration`. |
-| `duration` | Required for weekly windows, up to `168h`. A one-off window without `end` or `duration` stays open until it's removed. |
-| `every` | Makes the window weekly: days (`monday` or `mon`, …) or `daily`. |
-| `timezone` | Weekly only: the IANA zone `start` is in, e.g. `Europe/Amsterdam`. Defaults to UTC. Starts follow the zone's daylight saving time. |
+| Key           |                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `key`         | Stable id.                                                                                                                         |
+| `title`       | Shown on dashboards. Defaults to "Scheduled maintenance".                                                                          |
+| `description` | Shown under the title.                                                                                                             |
+| `endpoints`   | Required. The endpoints covered, by [ref](/docs/configuration/sites#keys-and-refs).                                                |
+| `start`       | One-off: a date and time with an offset, e.g. `2026-12-10T22:00:00Z`. Weekly: a time of day, `HH:MM`.                              |
+| `end`         | One-off only, instead of `duration`.                                                                                               |
+| `duration`    | Required for weekly windows, up to `168h`. A one-off window without `end` or `duration` stays open until it's removed.             |
+| `every`       | Makes the window weekly: days (`monday` or `mon`, …) or `daily`.                                                                   |
+| `timezone`    | Weekly only: the IANA zone `start` is in, e.g. `Europe/Amsterdam`. Defaults to UTC. Starts follow the zone's daylight saving time. |
 
 Windows only change results recorded while they're active. Adding a window
 for a time that has passed doesn't change the uptime already recorded.

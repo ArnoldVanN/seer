@@ -119,7 +119,9 @@ export function EndpointForm({
               name="key"
               label="Key"
               hint={
-                existing ? "Can't change once created." : `Generated from the name.${template ? "" : " Used in URLs and badges."}`
+                existing
+                  ? "Can't change once created."
+                  : `Generated from the name.${template ? "" : " Used in URLs and badges."}`
               }
               readOnly={existing}
               onValueChange={(key) => setKeyFollowsName(key === "")}
@@ -205,7 +207,12 @@ export function EndpointForm({
                     .join(" ")}
                 />
               )}
-              <TextField name="grace" label="Grace" optional hint={`How late a ping may be. Empty is half the interval, at most 5m. ${DURATION_HINT}`} />
+              <TextField
+                name="grace"
+                label="Grace"
+                optional
+                hint={`How late a ping may be. Empty is half the interval, at most 5m. ${DURATION_HINT}`}
+              />
             </Section>
           )}
 
@@ -221,8 +228,13 @@ export function EndpointForm({
                 mono
                 hint={[
                   "One per line: Name: value.",
-                  !template && propose && "Credential headers, such as Authorization, are stored as secrets, and the repository references them.",
-                  !template && !propose && secrets && "Credential headers, such as Authorization, are stored as encrypted secrets.",
+                  !template &&
+                    propose &&
+                    "Credential headers, such as Authorization, are stored as secrets, and the repository references them.",
+                  !template &&
+                    !propose &&
+                    secrets &&
+                    "Credential headers, such as Authorization, are stored as encrypted secrets.",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -294,8 +306,21 @@ export function EndpointForm({
                 hint="PEM on Seer's disk, for mutual TLS."
               />
               <TextField name="tlsKeyFile" label="Client key file" optional />
-              <TextField name="tlsCaFile" label="CA file" optional hint="Verify the server with this CA instead of the system's." />
-              <TextField name="sshHostKeys" label="SSH host keys" optional wide multiline mono hint="SSH only. One per line, authorized_keys format." />
+              <TextField
+                name="tlsCaFile"
+                label="CA file"
+                optional
+                hint="Verify the server with this CA instead of the system's."
+              />
+              <TextField
+                name="sshHostKeys"
+                label="SSH host keys"
+                optional
+                wide
+                multiline
+                mono
+                hint="SSH only. One per line, authorized_keys format."
+              />
             </Section>
           )}
 
@@ -412,7 +437,13 @@ function Alerts({ targets }: { targets: TargetOption[] }) {
         </div>
       ))}
       <div className="sm:col-span-2">
-        <Button type="button" variant="outline" size="sm" disabled={readOnly || !options.length} onClick={() => append(newAlert)}>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={readOnly || !options.length}
+          onClick={() => append(newAlert)}
+        >
           Add alert
         </Button>
       </div>

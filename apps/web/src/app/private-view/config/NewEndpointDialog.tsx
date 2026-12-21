@@ -51,7 +51,11 @@ function schemaFor(templates: TemplateOption[]) {
 
 // Creates an endpoint from a check template, on the given site. Without
 // templates it uses the endpoint form's defaults.
-export function NewEndpointDialog({ site, templates, ...props }: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
+export function NewEndpointDialog({
+  site,
+  templates,
+  ...props
+}: CreateDialogProps & { site: string; templates: TemplateOption[] }) {
   return (
     <CreateDialog
       open={props.open}
@@ -132,7 +136,12 @@ function NewEndpointForm({
           if (keyFollowsName) form.setValue("key", keyFromName(n), { shouldValidate: form.formState.isSubmitted })
         }}
       />
-      <TextField name="key" label="Key" hint="Generated from the name." onValueChange={(k) => setKeyFollowsName(k === "")} />
+      <TextField
+        name="key"
+        label="Key"
+        hint="Generated from the name."
+        onValueChange={(k) => setKeyFollowsName(k === "")}
+      />
       {type === "push" ? (
         <p className="text-sm text-muted-foreground">
           Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.

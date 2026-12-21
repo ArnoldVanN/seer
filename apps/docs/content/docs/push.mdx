@@ -13,18 +13,18 @@ queue consumers, or anything behind a firewall Seer can't reach.
 endpoints:
   - key: nightly-backup
     name: Nightly backup
-    interval: 24h        # how often a ping is expected
-    grace: 30m           # how late it may be
+    interval: 24h # how often a ping is expected
+    grace: 30m # how late it may be
     token: ${BACKUP_PUSH_TOKEN}
     alerts:
       - { target: ops-slack, failureThreshold: 1 }
 ```
 
-| Key | Default | |
-|---|---|---|
-| `token` | required | At least 16 characters, e.g. `openssl rand -hex 16`. Keep it out of the file as a [secret](/docs/configuration/secrets) with `${secret:NAME}`, or in the environment with `${VAR}`. |
-| `interval` | `60s` | How often the job runs. |
-| `grace` | half the interval, at most `5m` | Extra time before a missing ping counts. |
+| Key        | Default                         |                                                                                                                                                                                     |
+| ---------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `token`    | required                        | At least 16 characters, e.g. `openssl rand -hex 16`. Keep it out of the file as a [secret](/docs/configuration/secrets) with `${secret:NAME}`, or in the environment with `${VAR}`. |
+| `interval` | `60s`                           | How often the job runs.                                                                                                                                                             |
+| `grace`    | half the interval, at most `5m` | Extra time before a missing ping counts.                                                                                                                                            |
 
 `type: push` is inferred from a `token` without a `url`. Push endpoints have
 no `url` or `conditions`. Everything else (dashboards, maintenance, thresholds,
@@ -41,10 +41,10 @@ curl -fsS -X POST -H "Authorization: Bearer $TOKEN" \
   https://status.example.com/push/nightly-backup
 ```
 
-| Parameter | |
-|---|---|
-| `status` | `up` (default) or `down`. |
-| `msg` | Shown with the result, e.g. why the job failed. |
+| Parameter  |                                                                                                       |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `status`   | `up` (default) or `down`.                                                                             |
+| `msg`      | Shown with the result, e.g. why the job failed.                                                       |
 | `duration` | How long the job took, in milliseconds or as a duration (`1.5s`, `4m`). Charted as the response time. |
 
 To report failures as well as successes, ping once at the end with the job's

@@ -32,8 +32,8 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
         <div>
           <h1 className="text-2xl font-semibold">Check templates</h1>
           <p className="text-sm text-muted-foreground">
-            Check settings a new endpoint can start from. Creating an endpoint copies the template, so editing a template
-            changes only endpoints created after the edit.
+            Check settings a new endpoint can start from. Creating an endpoint copies the template, so editing a
+            template changes only endpoints created after the edit.
           </p>
         </div>
         <Button asChild className="seer-button">
@@ -64,9 +64,13 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
                     {t.name || t.key}
                   </Link>
                   {t.name && t.name !== t.key && <span className="ml-2 text-xs text-muted-foreground">{t.key}</span>}
-                  {t.description && <p className="max-w-xl text-xs whitespace-normal text-muted-foreground">{t.description}</p>}
+                  {t.description && (
+                    <p className="max-w-xl text-xs whitespace-normal text-muted-foreground">{t.description}</p>
+                  )}
                 </TableCell>
-                <TableCell>{ENDPOINT_TYPES.find((o) => o.value === t.endpoint?.type)?.label ?? t.endpoint?.type}</TableCell>
+                <TableCell>
+                  {ENDPOINT_TYPES.find((o) => o.value === t.endpoint?.type)?.label ?? t.endpoint?.type}
+                </TableCell>
                 <TableCell className="text-xs whitespace-normal">
                   {t.endpoint?.type === "push" ? (
                     <span className="text-muted-foreground">A ping every interval</span>

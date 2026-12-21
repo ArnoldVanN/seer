@@ -87,6 +87,20 @@ func (_c *SiteCreate) SetNillablePrivate(v *bool) *SiteCreate {
 	return _c
 }
 
+// SetPublicOnly sets the "public_only" field.
+func (_c *SiteCreate) SetPublicOnly(v bool) *SiteCreate {
+	_c.mutation.SetPublicOnly(v)
+	return _c
+}
+
+// SetNillablePublicOnly sets the "public_only" field if the given value is not nil.
+func (_c *SiteCreate) SetNillablePublicOnly(v *bool) *SiteCreate {
+	if v != nil {
+		_c.SetPublicOnly(*v)
+	}
+	return _c
+}
+
 // SetAllowedGroups sets the "allowed_groups" field.
 func (_c *SiteCreate) SetAllowedGroups(v []string) *SiteCreate {
 	_c.mutation.SetAllowedGroups(v)
@@ -186,6 +200,10 @@ func (_c *SiteCreate) defaults() {
 		v := site.DefaultPrivate
 		_c.mutation.SetPrivate(v)
 	}
+	if _, ok := _c.mutation.PublicOnly(); !ok {
+		v := site.DefaultPublicOnly
+		_c.mutation.SetPublicOnly(v)
+	}
 	if _, ok := _c.mutation.Source(); !ok {
 		v := site.DefaultSource
 		_c.mutation.SetSource(v)
@@ -217,6 +235,9 @@ func (_c *SiteCreate) check() error {
 	}
 	if _, ok := _c.mutation.Private(); !ok {
 		return &ValidationError{Name: "private", err: errors.New(`ent: missing required field "Site.private"`)}
+	}
+	if _, ok := _c.mutation.PublicOnly(); !ok {
+		return &ValidationError{Name: "public_only", err: errors.New(`ent: missing required field "Site.public_only"`)}
 	}
 	if _, ok := _c.mutation.UI(); !ok {
 		return &ValidationError{Name: "ui", err: errors.New(`ent: missing required field "Site.ui"`)}
@@ -286,6 +307,10 @@ func (_c *SiteCreate) createSpec() (*Site, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)
 		_node.Private = value
+	}
+	if value, ok := _c.mutation.PublicOnly(); ok {
+		_spec.SetField(site.FieldPublicOnly, field.TypeBool, value)
+		_node.PublicOnly = value
 	}
 	if value, ok := _c.mutation.AllowedGroups(); ok {
 		_spec.SetField(site.FieldAllowedGroups, field.TypeJSON, value)
@@ -462,6 +487,18 @@ func (u *SiteUpsert) SetPrivate(v bool) *SiteUpsert {
 // UpdatePrivate sets the "private" field to the value that was provided on create.
 func (u *SiteUpsert) UpdatePrivate() *SiteUpsert {
 	u.SetExcluded(site.FieldPrivate)
+	return u
+}
+
+// SetPublicOnly sets the "public_only" field.
+func (u *SiteUpsert) SetPublicOnly(v bool) *SiteUpsert {
+	u.Set(site.FieldPublicOnly, v)
+	return u
+}
+
+// UpdatePublicOnly sets the "public_only" field to the value that was provided on create.
+func (u *SiteUpsert) UpdatePublicOnly() *SiteUpsert {
+	u.SetExcluded(site.FieldPublicOnly)
 	return u
 }
 
@@ -711,6 +748,20 @@ func (u *SiteUpsertOne) SetPrivate(v bool) *SiteUpsertOne {
 func (u *SiteUpsertOne) UpdatePrivate() *SiteUpsertOne {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdatePrivate()
+	})
+}
+
+// SetPublicOnly sets the "public_only" field.
+func (u *SiteUpsertOne) SetPublicOnly(v bool) *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetPublicOnly(v)
+	})
+}
+
+// UpdatePublicOnly sets the "public_only" field to the value that was provided on create.
+func (u *SiteUpsertOne) UpdatePublicOnly() *SiteUpsertOne {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdatePublicOnly()
 	})
 }
 
@@ -1139,6 +1190,20 @@ func (u *SiteUpsertBulk) SetPrivate(v bool) *SiteUpsertBulk {
 func (u *SiteUpsertBulk) UpdatePrivate() *SiteUpsertBulk {
 	return u.Update(func(s *SiteUpsert) {
 		s.UpdatePrivate()
+	})
+}
+
+// SetPublicOnly sets the "public_only" field.
+func (u *SiteUpsertBulk) SetPublicOnly(v bool) *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.SetPublicOnly(v)
+	})
+}
+
+// UpdatePublicOnly sets the "public_only" field to the value that was provided on create.
+func (u *SiteUpsertBulk) UpdatePublicOnly() *SiteUpsertBulk {
+	return u.Update(func(s *SiteUpsert) {
+		s.UpdatePublicOnly()
 	})
 }
 

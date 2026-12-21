@@ -26,6 +26,8 @@ type Props = {
   dashboards: KeyOption[]
   // Hosts of the other sites, to their site keys.
   takenHosts: Record<string, string>
+  // The site serves the host this editor is open on.
+  servesThisHost?: boolean
   cancelHref: string
 }
 
@@ -36,6 +38,7 @@ export function SiteForm({
   propose: proposeExisting = false,
   dashboards: given,
   takenHosts,
+  servesThisHost = false,
   cancelHref,
 }: Props) {
   const schema = useMemo(() => siteSchemaFor(takenHosts), [takenHosts])
@@ -46,7 +49,10 @@ export function SiteForm({
   })
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()
-  const [key, allDashboards, isPrivate] = useWatch({ control: form.control, name: ["key", "allDashboards", "private"] })
+  const [key, allDashboards, isPrivate, publicOnly] = useWatch({
+    control: form.control,
+    name: ["key", "allDashboards", "private", "publicOnly"],
+  })
   const proposesNew = useProposesNew()
   const propose = existing ? proposeExisting : proposesNew
   // Dashboards created from the picker, which the page's dashboards omit
@@ -103,6 +109,21 @@ export function SiteForm({
             )}
             {!isPrivate && (
               <CheckField
+                name="publicOnly"
+                label="Public only"
+                hint="The site's hosts serve only its public pages, without private dashboards, sign-in, this editor or user management. Use another site's host to edit it. The admin API still serves its private dashboards."
+              />
+            )}
+            {!isPrivate && publicOnly && servesThisHost && !readOnly && (
+              <Alert variant="destructive">
+                <AlertDescription>
+                  This editor is open on a host of this site. After saving, the host returns 404 for the editor and
+                  sign-in. Edit the site from a host of another site instead.
+                </AlertDescription>
+              </Alert>
+            )}
+            {!isPrivate && (
+              <CheckField
                 name="emailSubscribers"
                 label="Email subscribers"
                 hint="Visitors subscribe to the site's incident updates by email on its Subscribe page. Needs smtp in the config file."
@@ -147,7 +168,12 @@ export function SiteForm({
             <TextField name="description" label="Description" optional hint="Meta description." />
             <TextField name="logoUrl" label="Logo URL" optional hint="Header logo. none hides it." />
             <TextField name="logoDarkUrl" label="Dark mode logo URL" optional />
-            <TextField name="homeUrl" label="Home URL" optional hint="Where the logo links to, such as your main site." />
+            <TextField
+              name="homeUrl"
+              label="Home URL"
+              optional
+              hint="Where the logo links to, such as your main site."
+            />
             <TextField name="faviconUrl" label="Favicon URL" optional />
             <TextField name="footer" label="Footer" optional wide multiline hint="Footer text. Line breaks are kept." />
             <TextField

@@ -42,8 +42,11 @@ async function Subscribers({ searchParams }: PageProps<"/private-view/config/sub
         <h1 className="text-2xl font-semibold">Subscribers</h1>
         <p className="text-sm text-muted-foreground">
           Email addresses that get a site&apos;s incident updates. Visitors subscribe on the site&apos;s Subscribe page
-          once <Link href={sitesHref(base)} className="underline">its settings</Link> enable email subscribers.
-          Unconfirmed addresses get no updates and are removed after a week.
+          once{" "}
+          <Link href={sitesHref(base)} className="underline">
+            its settings
+          </Link>{" "}
+          enable email subscribers. Unconfirmed addresses get no updates and are removed after a week.
         </p>
       </div>
       {sites.length > 1 && (

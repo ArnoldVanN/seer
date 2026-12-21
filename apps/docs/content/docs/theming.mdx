@@ -68,19 +68,19 @@ specificity; add a class or attribute to the selector if one doesn't.
 
 **Attributes:**
 
-| Attribute | On | Values |
-|---|---|---|
-| `data-status` | endpoint rows, status dots | `up`, `down`, `unknown`, `paused`, `maintenance` |
-| `data-level` | history bars | `ok`, `partial`, `down`, `maintenance`, `none` |
-| `data-state` | `.seer-overall` | `operational`, `degraded`, `outage`, `paused`, `maintenance` |
-| `data-dashboard`, `data-endpoint` | containers | the config key |
-| `data-section` | `.seer-section` | the section's title, empty when untitled |
-| `data-visibility` | tabs | `public`, `private` |
-| `data-view` | `.seer-view` | `public`, `private` |
-| `data-live` | `.seer-live` | `true`, `false` |
-| `data-collapsed` | `.seer-section` | `true`, `false` |
-| `data-highlighted` | `.seer-endpoint`, for 2.5s after its name is clicked in a maintenance notice | present or absent. The default style is the `seer-highlight` animation, so override `animation` to change it. |
-| `data-scheme` | `.seer-logo`, when a light and dark logo are both shown | `light`, `dark` |
+| Attribute                         | On                                                                           | Values                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `data-status`                     | endpoint rows, status dots                                                   | `up`, `down`, `unknown`, `paused`, `maintenance`                                                              |
+| `data-level`                      | history bars                                                                 | `ok`, `partial`, `down`, `maintenance`, `none`                                                                |
+| `data-state`                      | `.seer-overall`                                                              | `operational`, `degraded`, `outage`, `paused`, `maintenance`                                                  |
+| `data-dashboard`, `data-endpoint` | containers                                                                   | the config key                                                                                                |
+| `data-section`                    | `.seer-section`                                                              | the section's title, empty when untitled                                                                      |
+| `data-visibility`                 | tabs                                                                         | `public`, `private`                                                                                           |
+| `data-view`                       | `.seer-view`                                                                 | `public`, `private`                                                                                           |
+| `data-live`                       | `.seer-live`                                                                 | `true`, `false`                                                                                               |
+| `data-collapsed`                  | `.seer-section`                                                              | `true`, `false`                                                                                               |
+| `data-highlighted`                | `.seer-endpoint`, for 2.5s after its name is clicked in a maintenance notice | present or absent. The default style is the `seer-highlight` animation, so override `animation` to change it. |
+| `data-scheme`                     | `.seer-logo`, when a light and dark logo are both shown                      | `light`, `dark`                                                                                               |
 
 ## Examples
 
@@ -101,8 +101,12 @@ specificity; add a class or attribute to the selector if one doesn't.
 }
 
 /* Hide one section's response times */
-[data-section="Internal"] .seer-endpoint-meta { display: none; }
+[data-section="Internal"] .seer-endpoint-meta {
+  display: none;
+}
 
 /* Taller history bars */
-.seer-history.seer-history { height: 40px; }
+.seer-history.seer-history {
+  height: 40px;
+}
 ```

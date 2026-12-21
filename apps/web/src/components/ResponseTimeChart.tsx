@@ -57,9 +57,12 @@ export function ResponseTimeChart({ history }: { history: Bucket[] }) {
   const every = Math.max(1, Math.ceil(data.length / 6))
   const ticks = data.filter((_, i) => (data.length - 1 - i) % every === 0).map((p) => p.t)
   const tick = (t: number) =>
-    new Date(t).toLocaleString("en-US", daily
-      ? { month: "short", day: "numeric", timeZone: "UTC" }
-      : { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" })
+    new Date(t).toLocaleString(
+      "en-US",
+      daily
+        ? { month: "short", day: "numeric", timeZone: "UTC" }
+        : { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" },
+    )
 
   return (
     <ChartContainer config={config} className="seer-rt-chart aspect-auto h-56 w-full">
@@ -133,8 +136,23 @@ export function ResponseTimeChart({ history }: { history: Bucket[] }) {
             className="seer-rt-outage"
           />
         ))}
-        <Area dataKey="range" type="monotone" stroke="none" fill="url(#seer-rt-fill)" connectNulls={false} isAnimationActive={false} />
-        <Line dataKey="avg" type="monotone" stroke="var(--color-avg)" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+        <Area
+          dataKey="range"
+          type="monotone"
+          stroke="none"
+          fill="url(#seer-rt-fill)"
+          connectNulls={false}
+          isAnimationActive={false}
+        />
+        <Line
+          dataKey="avg"
+          type="monotone"
+          stroke="var(--color-avg)"
+          strokeWidth={2}
+          dot={false}
+          connectNulls={false}
+          isAnimationActive={false}
+        />
         {data
           .filter((p) => p.failed && p.avg !== null)
           .map((p) => (

@@ -15,26 +15,26 @@ endpoints:
       - "[RESPONSE_TIME] < 500"
 ```
 
-| Key | Default | |
-|---|---|---|
-| `key` | required | Stable id (`[a-z0-9_-]`). Renaming it starts a new history. |
-| `name` | key | |
-| `description` | | Shown under the name on dashboards and on the endpoint's page. |
-| `links` | | `[{name, url}]`, shown as buttons on the endpoint's page, e.g. a runbook or the service itself. |
-| `type` | from URL | `http`, `tcp` (`tcp://host:port`), `dns` (`dns://server`), `icmp` (`icmp://host`), `ssh` (`ssh://host`), `tls` (`tls://host:port`), `starttls` (`starttls://host:port`), `websocket` (`ws://` or `wss://`), `grpc` (`grpc://host:port` or `grpcs://`), or `push` when there's a `token` and no URL. |
-| `url` | required | Not for push endpoints. |
-| `interval` | `60s` | |
-| `timeout` | `10s` | |
-| `paused` | `false` | Stop checks but keep it on dashboards and badges, shown as `paused`. Paused time doesn't count toward uptime, and failure counts and alerts start fresh after unpausing. |
-| `method`, `headers`, `body` | `GET` | `method` is HTTP only. `headers` also go with WebSocket handshakes and as gRPC metadata. A `Host` header overrides the request host. `body` is also the WebSocket message. |
-| `insecure` | `false` | Skip TLS verification. |
-| `client` | | Proxy, DNS resolver, client certificates and SSH host keys. See [Client options](#client-options). |
-| `dns` | | `{name, type}` for DNS checks; type defaults to `A`. |
-| `conditions` | required | All must pass. Not for push endpoints. |
-| `token`, `grace` | | Push endpoints only; see [Push endpoints](/docs/push). |
-| `failureThreshold` | `1` | Consecutive failures before the status turns down. |
-| `successThreshold` | `1` | Consecutive successes before it turns up. |
-| `alerts` | | See [Alerts](#alerts). |
+| Key                         | Default  |                                                                                                                                                                                                                                                                                                     |
+| --------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`                       | required | Stable id (`[a-z0-9_-]`). Renaming it starts a new history.                                                                                                                                                                                                                                         |
+| `name`                      | key      |                                                                                                                                                                                                                                                                                                     |
+| `description`               |          | Shown under the name on dashboards and on the endpoint's page.                                                                                                                                                                                                                                      |
+| `links`                     |          | `[{name, url}]`, shown as buttons on the endpoint's page, e.g. a runbook or the service itself.                                                                                                                                                                                                     |
+| `type`                      | from URL | `http`, `tcp` (`tcp://host:port`), `dns` (`dns://server`), `icmp` (`icmp://host`), `ssh` (`ssh://host`), `tls` (`tls://host:port`), `starttls` (`starttls://host:port`), `websocket` (`ws://` or `wss://`), `grpc` (`grpc://host:port` or `grpcs://`), or `push` when there's a `token` and no URL. |
+| `url`                       | required | Not for push endpoints.                                                                                                                                                                                                                                                                             |
+| `interval`                  | `60s`    |                                                                                                                                                                                                                                                                                                     |
+| `timeout`                   | `10s`    |                                                                                                                                                                                                                                                                                                     |
+| `paused`                    | `false`  | Stop checks but keep it on dashboards and badges, shown as `paused`. Paused time doesn't count toward uptime, and failure counts and alerts start fresh after unpausing.                                                                                                                            |
+| `method`, `headers`, `body` | `GET`    | `method` is HTTP only. `headers` also go with WebSocket handshakes and as gRPC metadata. A `Host` header overrides the request host. `body` is also the WebSocket message.                                                                                                                          |
+| `insecure`                  | `false`  | Skip TLS verification.                                                                                                                                                                                                                                                                              |
+| `client`                    |          | Proxy, DNS resolver, client certificates and SSH host keys. See [Client options](#client-options).                                                                                                                                                                                                  |
+| `dns`                       |          | `{name, type}` for DNS checks; type defaults to `A`.                                                                                                                                                                                                                                                |
+| `conditions`                | required | All must pass. Not for push endpoints.                                                                                                                                                                                                                                                              |
+| `token`, `grace`            |          | Push endpoints only; see [Push endpoints](/docs/push).                                                                                                                                                                                                                                              |
+| `failureThreshold`          | `1`      | Consecutive failures before the status turns down.                                                                                                                                                                                                                                                  |
+| `successThreshold`          | `1`      | Consecutive successes before it turns up.                                                                                                                                                                                                                                                           |
+| `alerts`                    |          | See [Alerts](#alerts).                                                                                                                                                                                                                                                                              |
 
 ## Check types
 
@@ -70,6 +70,7 @@ endpoints:
 
     ICMP uses unprivileged ping. In Kubernetes, set `worker.privilegedIcmp`
     if your nodes don't allow it.
+
   </Tab>
   <Tab value="SSH">
     ```yaml
@@ -103,6 +104,7 @@ endpoints:
     if you list several types, list the server's current key for each. A key
     that doesn't match fails the check, and the error shows the fingerprint
     the server presented.
+
   </Tab>
   <Tab value="TLS">
     ```yaml
@@ -118,6 +120,7 @@ endpoints:
     the session with `STARTTLS`. Either way, `[CONNECTED]` means the handshake
     passed, including certificate verification unless `insecure` is set. The
     port is required.
+
   </Tab>
   <Tab value="WebSocket">
     ```yaml
@@ -130,6 +133,7 @@ endpoints:
     With a `body`, Seer sends it as a text message and reads one message back
     into `[BODY]`. Without one it only checks the upgrade. `[STATUS]` is the
     handshake's HTTP status.
+
   </Tab>
   <Tab value="gRPC">
     ```yaml
@@ -145,6 +149,7 @@ endpoints:
     to ask about the whole server. `[BODY].status` is `SERVING`,
     `NOT_SERVING` or `UNKNOWN`. An unknown service fails the check with
     `NotFound`, but `[CONNECTED]` is still `true`.
+
   </Tab>
   <Tab value="Push">
     ```yaml
@@ -155,6 +160,7 @@ endpoints:
 
     Nothing is checked: the job pings Seer, and a missing ping counts as a
     failure. See [Push endpoints](/docs/push).
+
   </Tab>
 </Tabs>
 
@@ -163,16 +169,16 @@ endpoints:
 `<left> <op> <right>` with spaces around the operator (`==`, `!=`, `<`, `<=`,
 `>`, `>=`).
 
-| Placeholder | |
-|---|---|
-| `[STATUS]` | HTTP status code (WebSocket: of the handshake). |
-| `[RESPONSE_TIME]` | Milliseconds. Compare with a number or a duration (`500`, `1s`). |
-| `[BODY]` | Response body. For DNS it's the first answer, for SSH the version line, for WebSocket the first message and for gRPC `{"status": …}`. |
-| `[BODY].a.b[0].c` | JSON path into the body. |
-| `[CONNECTED]` | `true` if a connection was made. |
-| `[IP]` | Resolved IP. |
-| `[CERTIFICATE_EXPIRATION]` | Time until the TLS certificate expires, e.g. `> 7d`. Units are `ms`, `s`, `m`, `h`, `d`, `w` and `y`. |
-| `[DNS_RCODE]` | `NOERROR`, `NXDOMAIN`, … |
+| Placeholder                |                                                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `[STATUS]`                 | HTTP status code (WebSocket: of the handshake).                                                                                       |
+| `[RESPONSE_TIME]`          | Milliseconds. Compare with a number or a duration (`500`, `1s`).                                                                      |
+| `[BODY]`                   | Response body. For DNS it's the first answer, for SSH the version line, for WebSocket the first message and for gRPC `{"status": …}`. |
+| `[BODY].a.b[0].c`          | JSON path into the body.                                                                                                              |
+| `[CONNECTED]`              | `true` if a connection was made.                                                                                                      |
+| `[IP]`                     | Resolved IP.                                                                                                                          |
+| `[CERTIFICATE_EXPIRATION]` | Time until the TLS certificate expires, e.g. `> 7d`. Units are `ms`, `s`, `m`, `h`, `d`, `w` and `y`.                                 |
+| `[DNS_RCODE]`              | `NOERROR`, `NXDOMAIN`, …                                                                                                              |
 
 Functions: `len([BODY].items) > 0`, `[BODY] == pat(*ok*)`,
 `[STATUS] == any(200, 204)`.
@@ -192,13 +198,13 @@ Functions: `len([BODY].items) > 0`, `[BODY] == pat(*ok*)`,
       caFile: /etc/seer/certs/ca.crt
 ```
 
-| Key | Types | |
-|---|---|---|
-| `proxy` | http, websocket | An `http`, `https` or `socks5` URL. Without it, Seer uses `HTTPS_PROXY` and `NO_PROXY` from its environment. Through a proxy, `[IP]` is the proxy's IP, not the target's. |
-| `dnsResolver` | all but dns, icmp and push | A nameserver IP to resolve the host with instead of the system's: `1.1.1.1`, `udp://1.1.1.1:53` or `tcp://1.1.1.1:53`. |
-| `tls.certFile`, `tls.keyFile` | http, websocket, grpc, tls, starttls | A client certificate and its key, for mutual TLS. |
-| `tls.caFile` | http, websocket, grpc, tls, starttls | CAs to verify the server with, instead of the system's. |
-| `ssh.hostKeys` | ssh | Public keys in `authorized_keys` format. The check fails unless the server presents one of them. See the SSH tab under [Check types](#check-types). |
+| Key                           | Types                                |                                                                                                                                                                           |
+| ----------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `proxy`                       | http, websocket                      | An `http`, `https` or `socks5` URL. Without it, Seer uses `HTTPS_PROXY` and `NO_PROXY` from its environment. Through a proxy, `[IP]` is the proxy's IP, not the target's. |
+| `dnsResolver`                 | all but dns, icmp and push           | A nameserver IP to resolve the host with instead of the system's: `1.1.1.1`, `udp://1.1.1.1:53` or `tcp://1.1.1.1:53`.                                                    |
+| `tls.certFile`, `tls.keyFile` | http, websocket, grpc, tls, starttls | A client certificate and its key, for mutual TLS.                                                                                                                         |
+| `tls.caFile`                  | http, websocket, grpc, tls, starttls | CAs to verify the server with, instead of the system's.                                                                                                                   |
+| `ssh.hostKeys`                | ssh                                  | Public keys in `authorized_keys` format. The check fails unless the server presents one of them. See the SSH tab under [Check types](#check-types).                       |
 
 The TLS files are PEM files on Seer's disk, read on every check, so a renewed
 certificate is used from the next check on. Any replica may run the check,
@@ -210,8 +216,8 @@ so in Kubernetes mount them on all of them from a Secret, with the chart's
 ```yaml
 alerts:
   - target: ops-slack
-    failureThreshold: 3   # consecutive failures before it triggers
-    successThreshold: 2   # consecutive successes before it resolves
+    failureThreshold: 3 # consecutive failures before it triggers
+    successThreshold: 2 # consecutive successes before it resolves
     sendOnResolved: true
     description: Paging the API team
 ```

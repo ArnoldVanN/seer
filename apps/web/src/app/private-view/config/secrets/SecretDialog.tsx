@@ -63,7 +63,13 @@ function SecretForm({
     >
       {!replace && (
         <>
-          <TextField name="name" label="Name" mono autoComplete="off" hint="Letters, digits and _, such as SLACK_WEBHOOK." />
+          <TextField
+            name="name"
+            label="Name"
+            mono
+            autoComplete="off"
+            hint="Letters, digits and _, such as SLACK_WEBHOOK."
+          />
           <SiteField
             name="site"
             label="Site"

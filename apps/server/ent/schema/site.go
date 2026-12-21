@@ -23,6 +23,8 @@ func (Site) Fields() []ent.Field {
 		field.Bool("top_level_dashboards").Default(false).
 			Comment("Also lists every top-level dashboard, after the listed ones. Config sync sets it on the implicit site of a config without sites."),
 		field.Bool("private").Default(false),
+		field.Bool("public_only").Default(false).
+			Comment("Its hosts serve no private dashboards, sign-in, config editor or user management."),
 		field.Strings("allowed_groups").Optional(),
 		field.Bytes("ui").Comment("JSON-encoded config.UI: the site's own overrides, merged over the top-level ui when read."),
 		field.Enum("source").Values("config", "api").Default("config").

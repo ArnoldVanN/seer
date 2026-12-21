@@ -418,6 +418,7 @@ var (
 		{Name: "all_dashboards", Type: field.TypeBool, Default: false},
 		{Name: "top_level_dashboards", Type: field.TypeBool, Default: false},
 		{Name: "private", Type: field.TypeBool, Default: false},
+		{Name: "public_only", Type: field.TypeBool, Default: false},
 		{Name: "allowed_groups", Type: field.TypeJSON, Nullable: true},
 		{Name: "ui", Type: field.TypeBytes},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},

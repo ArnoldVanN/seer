@@ -47,44 +47,44 @@ separately, [through environment variables](/docs/configuration/web).
 
 ## storage
 
-| Key | Default | |
-|---|---|---|
-| `type` | `postgres` | Only Postgres for now. |
-| `dsn` | `$SEER_DB_DSN` | Postgres connection string. |
-| `retention.raw` | `14d` | Individual check results. |
-| `retention.rollup5m` | `90d` | 5-minute aggregates. |
-| `retention.rollup1h` | `2y` | Hourly aggregates. |
-| `retention.rollup1d` | `0` (forever) | Daily aggregates. |
+| Key                  | Default        |                             |
+| -------------------- | -------------- | --------------------------- |
+| `type`               | `postgres`     | Only Postgres for now.      |
+| `dsn`                | `$SEER_DB_DSN` | Postgres connection string. |
+| `retention.raw`      | `14d`          | Individual check results.   |
+| `retention.rollup5m` | `90d`          | 5-minute aggregates.        |
+| `retention.rollup1h` | `2y`           | Hourly aggregates.          |
+| `retention.rollup1d` | `0` (forever)  | Daily aggregates.           |
 
 Durations take Go units plus `d`, `w` and `y` (365 days).
 
 ## server
 
-| Key | Default | |
-|---|---|---|
-| `publicPort` | `8080` | Public API. Safe to expose. |
-| `privatePort` | `8081` | Private API. Keep it inside the cluster. |
-| `opsPort` | `9090` | `/healthz`, `/readyz`, `/metrics`. |
-| `corsOrigins` | any | Origins allowed to call the public API from browsers. |
-| `internalJwtSecret` | `$SEER_INTERNAL_JWT_SECRET` | Shared with the web app. Private dashboards and the [config editor](/docs/admin-api#config-editor) are disabled without it. |
-| `adminApiKeys` | `$SEER_ADMIN_API_KEY` | Bearer keys for the [admin API](/docs/admin-api), at least 32 characters. Off when empty. |
-| `network` | | [Restricted network mode](/docs/configuration/network), for an admin API that serves people who don't run seer's network. |
-| `sessionTtl` | `8h` | How long a web sign-in lasts. Sessions keep the groups the user had at sign-in, so this also bounds how long a group change in the identity provider takes to apply. |
-| `publicUrl` | | The status page's URL, such as `https://status.acme.com`. Emails to [subscribers](/docs/configuration/subscribers) of a site without `hosts` link to it. |
+| Key                 | Default                     |                                                                                                                                                                      |
+| ------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `publicPort`        | `8080`                      | Public API. Safe to expose.                                                                                                                                          |
+| `privatePort`       | `8081`                      | Private API. Keep it inside the cluster.                                                                                                                             |
+| `opsPort`           | `9090`                      | `/healthz`, `/readyz`, `/metrics`.                                                                                                                                   |
+| `corsOrigins`       | any                         | Origins allowed to call the public API from browsers.                                                                                                                |
+| `internalJwtSecret` | `$SEER_INTERNAL_JWT_SECRET` | Shared with the web app. Private dashboards and the [config editor](/docs/admin-api#config-editor) are disabled without it.                                          |
+| `adminApiKeys`      | `$SEER_ADMIN_API_KEY`       | Bearer keys for the [admin API](/docs/admin-api), at least 32 characters. Off when empty.                                                                            |
+| `network`           |                             | [Restricted network mode](/docs/configuration/network), for an admin API that serves people who don't run seer's network.                                            |
+| `sessionTtl`        | `8h`                        | How long a web sign-in lasts. Sessions keep the groups the user had at sign-in, so this also bounds how long a group change in the identity provider takes to apply. |
+| `publicUrl`         |                             | The status page's URL, such as `https://status.acme.com`. Emails to [subscribers](/docs/configuration/subscribers) of a site without `hosts` link to it.             |
 
 ## ui
 
-| Key | |
-|---|---|
-| `title`, `description` | Page title and meta description. |
-| `logo` | Header logo URL. Unset shows the Seer logo; `none` hides it. |
-| `logoDark` | Logo for dark mode. Unset uses `logo` (or Seer's white logo when `logo` is unset too). |
-| `favicon` | Favicon URL. Unset uses the Seer icon. |
-| `homeUrl` | Where the logo links to, e.g. your main site. Unset links to the status page. |
-| `footer` | Footer text. Line breaks are kept. |
-| `footerLinks` | `[{name, url}]` shown in the footer, e.g. privacy policy or imprint. |
-| `hidePoweredBy` | Hide the "Powered by Seer" credit. While it is shown, custom CSS can't hide it. |
-| `customCss` / `customCssFile` | See [Theming](/docs/theming). |
+| Key                           |                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `title`, `description`        | Page title and meta description.                                                       |
+| `logo`                        | Header logo URL. Unset shows the Seer logo; `none` hides it.                           |
+| `logoDark`                    | Logo for dark mode. Unset uses `logo` (or Seer's white logo when `logo` is unset too). |
+| `favicon`                     | Favicon URL. Unset uses the Seer icon.                                                 |
+| `homeUrl`                     | Where the logo links to, e.g. your main site. Unset links to the status page.          |
+| `footer`                      | Footer text. Line breaks are kept.                                                     |
+| `footerLinks`                 | `[{name, url}]` shown in the footer, e.g. privacy policy or imprint.                   |
+| `hidePoweredBy`               | Hide the "Powered by Seer" credit. While it is shown, custom CSS can't hide it.        |
+| `customCss` / `customCssFile` | See [Theming](/docs/theming).                                                          |
 
 With [sites](/docs/configuration/sites), these are the defaults each site
 overrides.

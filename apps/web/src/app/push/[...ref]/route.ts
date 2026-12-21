@@ -9,11 +9,7 @@ async function handle(req: NextRequest, ctx: RouteContext<"/push/[...ref]">) {
   const key = refFromSegments((await ctx.params).ref)
   // Only this route forwards Authorization: it carries the push token.
   const auth = req.headers.get("authorization")
-  return passthrough(
-    req,
-    `${env.publicApiUrl()}/push/${refPath(key)}`,
-    auth ? { authorization: auth } : {},
-  )
+  return passthrough(req, `${env.publicApiUrl()}/push/${refPath(key)}`, auth ? { authorization: auth } : {})
 }
 
 export const GET = handle

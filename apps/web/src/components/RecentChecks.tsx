@@ -50,11 +50,7 @@ export function RecentChecks({ results }: { results: ResultView[] }) {
               <TableRow key={r.checkedAt} data-success={r.success} data-maintenance={r.maintenance}>
                 <TableCell className="tabular-nums">{r.checkedAt.replace("T", " ").slice(0, 19)}</TableCell>
                 <TableCell className="space-x-1">
-                  {r.success ? (
-                    <Badge variant="secondary">OK</Badge>
-                  ) : (
-                    <Badge variant="destructive">Failed</Badge>
-                  )}
+                  {r.success ? <Badge variant="secondary">OK</Badge> : <Badge variant="destructive">Failed</Badge>}
                   {r.maintenance && (
                     <Badge variant="outline" title="During maintenance: not counted toward uptime">
                       Maintenance
@@ -62,7 +58,10 @@ export function RecentChecks({ results }: { results: ResultView[] }) {
                   )}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{r.responseTimeMs} ms</TableCell>
-                <TableCell className="seer-error max-w-0 truncate font-mono text-xs text-muted-foreground" title={r.error}>
+                <TableCell
+                  className="seer-error max-w-0 truncate font-mono text-xs text-muted-foreground"
+                  title={r.error}
+                >
                   {r.error}
                 </TableCell>
               </TableRow>

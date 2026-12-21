@@ -90,8 +90,8 @@ async function UserPage({ params, searchParams }: PageProps<"/private-view/users
       {user.blocked && sessions.length > 0 && (
         <Alert variant="destructive">
           <AlertDescription>
-            This user is blocked, but signing out their sessions failed, so they still have access. Sign out
-            everywhere to revoke them.
+            This user is blocked, but signing out their sessions failed, so they still have access. Sign out everywhere
+            to revoke them.
           </AlertDescription>
         </Alert>
       )}

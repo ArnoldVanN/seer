@@ -10,12 +10,15 @@
     "predev:gitops": "./scripts/dev-db-up.sh",
     "dev:gitops": "turbo dev:gitops",
     "lint": "turbo lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "turbo test",
     "gen": "./scripts/gen.sh",
     "db:up": "./scripts/dev-db-up.sh",
     "migrate:diff": "./scripts/migrate-diff.sh"
   },
   "devDependencies": {
+    "prettier": "3.10.3",
     "turbo": "^2.5.8",
     "typescript": "^5.9.3"
   },

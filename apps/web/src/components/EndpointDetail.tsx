@@ -59,7 +59,9 @@ export function EndpointDetail({
           </h1>
           <RangePicker current={range} base={pagePath} />
         </div>
-        {e.description && <p className="seer-endpoint-description mt-2 text-sm wrap-anywhere text-muted-foreground">{e.description}</p>}
+        {e.description && (
+          <p className="seer-endpoint-description mt-2 text-sm wrap-anywhere text-muted-foreground">{e.description}</p>
+        )}
         {e.links.length > 0 && (
           <nav className="seer-endpoint-links mt-3 flex flex-wrap gap-2" aria-label="Links">
             {e.links.map((l) => (
