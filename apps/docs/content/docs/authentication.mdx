@@ -14,12 +14,29 @@ sessions are stored in Postgres. Configure either or both.
 | `SEER_OIDC_ISSUER` | Issuer URL. Setting it enables OIDC. |
 | `SEER_OIDC_CLIENT_ID` / `SEER_OIDC_CLIENT_SECRET` | Client credentials. Redirect URI: `https://<your host>/auth/callback`. |
 | `SEER_OIDC_SCOPES` | Default `openid profile email`. Add `groups` if your provider needs it. |
-| `SEER_OIDC_GROUPS_CLAIM` | Claim holding the user's groups. Default `groups`. |
+| `SEER_OIDC_GROUPS_CLAIM` | Claim holding the user's groups. Default `groups`. See [groups claim](#groups-claim). |
 | `SEER_OIDC_ALLOWED_GROUPS` | Comma-separated. Only these groups may sign in. |
 | `SEER_OIDC_ALLOWED_DOMAINS` | Comma-separated. Users with a *verified* email on these domains may sign in. |
 | `SEER_OIDC_NAME` | Login button label. Default `SSO`. |
 
 In Helm these are `auth.oidc.*`.
+
+### Groups claim
+
+`SEER_OIDC_GROUPS_CLAIM` names the claim, from the ID token or else from
+userinfo. A name that isn't a claim is read as a dotted path into nested
+claims. The claim may hold a list of groups, one group as a string, or an
+object whose keys are the groups.
+
+| Provider | `SEER_OIDC_GROUPS_CLAIM` |
+|---|---|
+| Authentik, Authelia, Okta, Dex | `groups` |
+| Keycloak realm roles | `realm_access.roles` |
+| Keycloak client roles | `resource_access.<client id>.roles` |
+| Zitadel project roles | `urn:zitadel:iam:org:project:roles` |
+
+Entra ID sends group object IDs in `groups`, so `allowedGroups` lists those
+IDs. Its app roles are in `roles`.
 
 ## Who can get in
 
@@ -40,12 +57,15 @@ any account can authenticate. There, set `SEER_OIDC_ALLOWED_DOMAINS`.
 
 ### Sessions
 
-A session lasts 8 hours and is stored in Postgres. The browser's cookie only
+A session lasts 8 hours, or what `server.sessionTtl` in the
+[config](/docs/configuration#server) sets, and is stored in Postgres. The browser's cookie only
 holds its ID, and the database only that ID's hash. Signing out revokes the
 session on the server, so a copied cookie stops working too.
 
 A session keeps the groups the user had at sign-in. Removing someone from a
-group in your provider takes effect at their next sign-in.
+group in your provider takes effect at their next sign-in, so a shorter
+`sessionTtl` applies group changes sooner. To revoke access right away, block
+the user, which revokes all of their sessions.
 
 ## Roles and users
 

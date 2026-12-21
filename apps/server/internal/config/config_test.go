@@ -63,6 +63,14 @@ endpoints:
 	if c.Dashboards[0].DefaultRange != "90d" {
 		t.Errorf("defaultRange = %q, want 90d", c.Dashboards[0].DefaultRange)
 	}
+	if c.Server.SessionTTL.D() != 8*time.Hour {
+		t.Errorf("sessionTtl = %v, want 8h", c.Server.SessionTTL.D())
+	}
+	if c, err := Parse([]byte("server: { sessionTtl: 1d }\n")); err != nil {
+		t.Error(err)
+	} else if c.Server.SessionTTL.D() != 24*time.Hour {
+		t.Errorf("sessionTtl: 1d parsed as %v", c.Server.SessionTTL.D())
+	}
 
 	_, err = Parse([]byte(`
 endpoints:

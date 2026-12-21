@@ -90,6 +90,9 @@ type Server struct {
 	// subscribers link to https://<first host> of their site, or to this URL
 	// on a site without hosts.
 	PublicURL string `yaml:"publicUrl,omitempty"`
+	// How long a web sign-in lasts. A session keeps the groups the user had
+	// at sign-in, so this also bounds how long a group change takes to apply.
+	SessionTTL Duration `yaml:"sessionTtl,omitempty"`
 }
 
 // Network limits the addresses definitions from outside the config files
@@ -495,6 +498,9 @@ func (c *Config) applyDefaults(keep implicit) {
 	}
 	if c.Server.InternalJWTSecret == "" {
 		c.Server.InternalJWTSecret = os.Getenv("SEER_INTERNAL_JWT_SECRET")
+	}
+	if c.Server.SessionTTL <= 0 {
+		c.Server.SessionTTL = Duration(8 * time.Hour)
 	}
 	if k := os.Getenv("SEER_ADMIN_API_KEY"); k != "" {
 		c.Server.AdminAPIKeys = append(c.Server.AdminAPIKeys, k)

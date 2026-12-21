@@ -32,14 +32,11 @@ export async function adminLogin(_: LoginState, form: FormData): Promise<LoginSt
   clearLoginFailures(client)
 
   const secure = headerOrigin(h).startsWith("https://")
-  ;(await cookies()).set(
-    SESSION_COOKIE,
-    await createSession(
-      { sub: `admin:${admin.username}`, name: admin.username, username: admin.username, groups: admin.groups },
-      h,
-    ),
-    sessionCookieOptions(secure),
+  const session = await createSession(
+    { sub: `admin:${admin.username}`, name: admin.username, username: admin.username, groups: admin.groups },
+    h,
   )
+  ;(await cookies()).set(SESSION_COOKIE, session.value, sessionCookieOptions(secure, session.expires))
   redirect(safeNext(String(form.get("next") ?? "")))
 }
 
