@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.3.3](https://github.com/ArnoldVanN/seer/compare/v0.3.2...v0.3.3) - 2026-12-21
+
+### Features
+
+- public-only sites for pages hosted for others ([#77](https://github.com/ArnoldVanN/seer/pull/77)) ([c41afee](https://github.com/ArnoldVanN/seer/commit/c41afee632f7bfeea8876c7e838fef5fe8932931))
+- configurable session length and nested OIDC groups claims ([#75](https://github.com/ArnoldVanN/seer/pull/75)) ([996d1b6](https://github.com/ArnoldVanN/seer/commit/996d1b68bedc66b3b2a480cabbad1471df3827af))
+
 ## [v0.3.2](https://github.com/ArnoldVanN/seer/compare/v0.3.1...v0.3.2) - 2026-12-21
 
 ### Bug Fixes
