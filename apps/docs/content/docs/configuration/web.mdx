@@ -9,12 +9,12 @@ them from values; for `pnpm dev`, copy `apps/web/.env.example` to
 
 ## API and secrets
 
-| Variable | |
-|---|---|
-| `SEER_PUBLIC_API_URL` | URL of the server's public API (port 8080). |
-| `SEER_PRIVATE_API_URL` | URL of the server's private API (port 8081). |
+| Variable                   |                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `SEER_PUBLIC_API_URL`      | URL of the server's public API (port 8080).                                              |
+| `SEER_PRIVATE_API_URL`     | URL of the server's private API (port 8081).                                             |
 | `SEER_INTERNAL_JWT_SECRET` | Must match `server.internalJwtSecret`. Signs the short-lived tokens for the private API. |
-| `SEER_SESSION_SECRET` | Encrypts the session cookie. |
+| `SEER_SESSION_SECRET`      | Encrypts the session cookie.                                                             |
 
 ### Weak secrets
 
@@ -30,8 +30,8 @@ production.
 
 ## HTTPS
 
-| Variable | |
-|---|---|
+| Variable           |                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SEER_FORCE_HTTPS` | `true` treats every request as `https` when building sign-in redirect URIs and setting secure cookies. Otherwise the scheme comes from `X-Forwarded-Proto`. |
 
 The web app reads the browser's scheme from `X-Forwarded-Proto`. When TLS
@@ -43,8 +43,8 @@ this is `web.forceHttps`.
 
 ## Private dashboards
 
-| Variable | |
-|---|---|
+| Variable                   |                                                                   |
+| -------------------------- | ----------------------------------------------------------------- |
 | `SEER_PRIVATE_PATH_PREFIX` | Where private dashboards live on every site. Default `/internal`. |
 
 In Helm this is `privateDashboards.pathPrefix`. For private dashboards on

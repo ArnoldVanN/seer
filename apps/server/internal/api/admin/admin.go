@@ -135,7 +135,7 @@ func (s *Service) PutSite(ctx context.Context, req *connect.Request[adminv1.PutS
 
 func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st config.Site, own config.UI) (*connect.Response[adminv1.PutSiteResponse], error) {
 	if m.Propose {
-		def := config.Site{Key: st.Key, Hosts: st.Hosts, UI: own, Private: st.Private, AllowedGroups: st.AllowedGroups, GitOps: st.GitOps, Subscribers: st.Subscribers}
+		def := config.Site{Key: st.Key, Hosts: st.Hosts, UI: own, Private: st.Private, AllowedGroups: st.AllowedGroups, PublicOnly: st.PublicOnly, GitOps: st.GitOps, Subscribers: st.Subscribers}
 		if st.AllDashboards {
 			def.DashboardEntries = []config.SiteDashboard{{Key: "*"}}
 		}
@@ -210,6 +210,7 @@ func (s *Service) putSite(ctx context.Context, m *adminv1.PutSiteRequest, st con
 				SetAllDashboards(st.AllDashboards).
 				SetPrivate(st.Private).
 				SetAllowedGroups(st.AllowedGroups).
+				SetPublicOnly(st.PublicOnly).
 				SetUI(ui).
 				SetGitops(repo).
 				SetSubscribers(subs).
@@ -254,6 +255,7 @@ func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 		AllDashboards: in.AllDashboards,
 		Private:       in.Private,
 		AllowedGroups: in.AllowedGroups,
+		PublicOnly:    in.PublicOnly,
 		Subscribers:   config.Subscribers{Email: in.GetSubscribers().GetEmail()},
 	}
 	var errs []error
@@ -282,6 +284,9 @@ func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 	}
 	if len(st.AllowedGroups) > 0 && !st.Private {
 		errs = append(errs, errors.New("allowed_groups needs private"))
+	}
+	if st.PublicOnly && st.Private {
+		errs = append(errs, errors.New("public_only and private can't both be set"))
 	}
 	var own config.UI
 	if u := in.Ui; u != nil {
@@ -360,6 +365,7 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 		AllDashboards: st.AllDashboards,
 		Private:       st.Private,
 		AllowedGroups: st.AllowedGroups,
+		PublicOnly:    st.PublicOnly,
 		Ui: &adminv1.SiteUI{
 			Title:         own.Title,
 			Description:   own.Description,
@@ -460,7 +466,7 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 	has := func(d *gitops.Doc) bool { return d.Site(req.Msg.Key) != nil }
 	if repo, pr, doc := s.pending(ctx, r != nil, origin, has); doc != nil {
 		if def := doc.Site(req.Msg.Key); def != nil {
-			st := config.Site{Key: def.Key, Hosts: def.Hosts, Private: def.Private, AllowedGroups: def.AllowedGroups, GitOps: def.GitOps, Subscribers: def.Subscribers}
+			st := config.Site{Key: def.Key, Hosts: def.Hosts, Private: def.Private, AllowedGroups: def.AllowedGroups, PublicOnly: def.PublicOnly, GitOps: def.GitOps, Subscribers: def.Subscribers}
 			for _, e := range def.DashboardEntries {
 				switch {
 				case e.Key == "*":
@@ -508,6 +514,7 @@ func (s *Service) GetSite(ctx context.Context, req *connect.Request[adminv1.GetS
 			AllDashboards: r.AllDashboards,
 			Private:       r.Private,
 			AllowedGroups: r.AllowedGroups,
+			PublicOnly:    r.PublicOnly,
 			GitOps:        repo,
 			Subscribers:   subs,
 		}, own),

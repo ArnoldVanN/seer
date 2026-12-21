@@ -59,6 +59,8 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        run: pnpm format:check
       - name: Build protos
         working-directory: packages/protos
         run: pnpm build

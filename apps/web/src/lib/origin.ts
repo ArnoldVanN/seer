@@ -25,11 +25,7 @@ function forceHttps(): boolean {
 // address, so clients share a login-limit bucket, which errs on the strict
 // side.
 export function clientAddress(headers: Headers): string {
-  return (
-    headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
-    headers.get("x-real-ip")?.trim() ||
-    "unknown"
-  )
+  return headers.get("x-forwarded-for")?.split(",").pop()?.trim() || headers.get("x-real-ip")?.trim() || "unknown"
 }
 
 // Cookies ride along on cross-site requests; state-changing and private

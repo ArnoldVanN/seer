@@ -127,7 +127,8 @@ var errNotFound = connect.NewError(connect.CodeNotFound, errors.New("not found")
 
 // canView is the single place visibility is decided. A dashboard must be on
 // the request's site, the caller must be allowed on the site if it's private,
-// and then the dashboard must be public or allowed for the caller.
+// and then the dashboard must be public or allowed for the caller. Only the
+// admin API sees the private dashboards of a public-only site.
 func (s *Service) canView(ctx context.Context, site *sites.Site, d *ent.Dashboard) bool {
 	if !slices.Contains(site.Dashboards, dashboardRef(d)) {
 		return false
@@ -137,6 +138,9 @@ func (s *Service) canView(ctx context.Context, site *sites.Site, d *ent.Dashboar
 	}
 	if d.Visibility == dashboard.VisibilityPublic {
 		return true
+	}
+	if site.PublicOnly && s.access != adminAccess {
+		return false
 	}
 	return s.allowed(ctx, d.AllowedGroups)
 }
@@ -457,7 +461,8 @@ func (s *Service) GetSiteConfig(ctx context.Context, _ *connect.Request[commonv1
 	site := &commonv1.SiteConfig{
 		Key:         cur.Key,
 		Private:     cur.Private,
-		HasPrivate:  hasPrivate,
+		HasPrivate:  hasPrivate && !cur.PublicOnly,
+		PublicOnly:  cur.PublicOnly,
 		Title:       ui.Title,
 		Description: ui.Description,
 		LogoUrl:     ui.Logo,

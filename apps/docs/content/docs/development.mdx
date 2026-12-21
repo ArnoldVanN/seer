@@ -20,14 +20,14 @@ watcher and this docs site together. Regenerate the demo history with
 `cd apps/server && go run ./cmd/seed -force`; skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
 
-| | |
-|---|---|
-| Status page | http://localhost:3100 |
-| Private dashboards | http://localhost:3100/internal (admin / admin) |
-| Docs | http://localhost:3200 |
-| Public / private API | :18080 / :18081 |
-| Health, metrics | http://localhost:19090/metrics |
-| Emails (Mailpit) | http://localhost:8025 |
+|                      |                                                |
+| -------------------- | ---------------------------------------------- |
+| Status page          | http://localhost:3100                          |
+| Private dashboards   | http://localhost:3100/internal (admin / admin) |
+| Docs                 | http://localhost:3200                          |
+| Public / private API | :18080 / :18081                                |
+| Health, metrics      | http://localhost:19090/metrics                 |
+| Emails (Mailpit)     | http://localhost:8025                          |
 
 ### Git mode
 
@@ -40,12 +40,12 @@ close them, and edit files on `main`, for example to commit an invalid file.
 The editor's pull request links lead there. Seer pulls `main` every minute, so
 a merge is applied within a minute.
 
-| Task | Command |
-|---|---|
-| Unit tests | `cd apps/server && go test ./...` |
-| All tests incl. Postgres (HA, visibility) | `scripts/test-integration.sh` |
-| New migration after editing `ent/schema` | `pnpm gen && scripts/migrate-diff.sh <name>` |
-| Docs only | `pnpm --filter docs dev` |
+| Task                                      | Command                                      |
+| ----------------------------------------- | -------------------------------------------- |
+| Unit tests                                | `cd apps/server && go test ./...`            |
+| All tests incl. Postgres (HA, visibility) | `scripts/test-integration.sh`                |
+| New migration after editing `ent/schema`  | `pnpm gen && scripts/migrate-diff.sh <name>` |
+| Docs only                                 | `pnpm --filter docs dev`                     |
 
 ## Layout
 

@@ -28,12 +28,18 @@ export function formatBucket(iso: string, span: number): string {
   const start = new Date(iso)
   const end = new Date(start.getTime() + span)
   const date = (d: Date, year?: boolean) =>
-    d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" })
+    d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: year ? "numeric" : undefined,
+      timeZone: "UTC",
+    })
   if (span % DAY_MS === 0 && start.getTime() % DAY_MS === 0) {
     if (span === DAY_MS) return date(start, true)
     return `${date(start)} – ${date(new Date(end.getTime() - DAY_MS), true)}`
   }
-  const time = (d: Date) => d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
+  const time = (d: Date) =>
+    d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })
   const sameDay = Math.floor(start.getTime() / DAY_MS) === Math.floor((end.getTime() - 1) / DAY_MS)
   return sameDay
     ? `${date(start)}, ${time(start)} – ${time(end)} UTC`

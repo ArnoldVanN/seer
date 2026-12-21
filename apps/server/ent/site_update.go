@@ -142,6 +142,20 @@ func (_u *SiteUpdate) SetNillablePrivate(v *bool) *SiteUpdate {
 	return _u
 }
 
+// SetPublicOnly sets the "public_only" field.
+func (_u *SiteUpdate) SetPublicOnly(v bool) *SiteUpdate {
+	_u.mutation.SetPublicOnly(v)
+	return _u
+}
+
+// SetNillablePublicOnly sets the "public_only" field if the given value is not nil.
+func (_u *SiteUpdate) SetNillablePublicOnly(v *bool) *SiteUpdate {
+	if v != nil {
+		_u.SetPublicOnly(*v)
+	}
+	return _u
+}
+
 // SetAllowedGroups sets the "allowed_groups" field.
 func (_u *SiteUpdate) SetAllowedGroups(v []string) *SiteUpdate {
 	_u.mutation.SetAllowedGroups(v)
@@ -323,6 +337,9 @@ func (_u *SiteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.PublicOnly(); ok {
+		_spec.SetField(site.FieldPublicOnly, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.AllowedGroups(); ok {
 		_spec.SetField(site.FieldAllowedGroups, field.TypeJSON, value)
 	}
@@ -486,6 +503,20 @@ func (_u *SiteUpdateOne) SetPrivate(v bool) *SiteUpdateOne {
 func (_u *SiteUpdateOne) SetNillablePrivate(v *bool) *SiteUpdateOne {
 	if v != nil {
 		_u.SetPrivate(*v)
+	}
+	return _u
+}
+
+// SetPublicOnly sets the "public_only" field.
+func (_u *SiteUpdateOne) SetPublicOnly(v bool) *SiteUpdateOne {
+	_u.mutation.SetPublicOnly(v)
+	return _u
+}
+
+// SetNillablePublicOnly sets the "public_only" field if the given value is not nil.
+func (_u *SiteUpdateOne) SetNillablePublicOnly(v *bool) *SiteUpdateOne {
+	if v != nil {
+		_u.SetPublicOnly(*v)
 	}
 	return _u
 }
@@ -700,6 +731,9 @@ func (_u *SiteUpdateOne) sqlSave(ctx context.Context) (_node *Site, err error) {
 	}
 	if value, ok := _u.mutation.Private(); ok {
 		_spec.SetField(site.FieldPrivate, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.PublicOnly(); ok {
+		_spec.SetField(site.FieldPublicOnly, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.AllowedGroups(); ok {
 		_spec.SetField(site.FieldAllowedGroups, field.TypeJSON, value)

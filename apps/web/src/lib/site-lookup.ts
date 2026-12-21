@@ -2,7 +2,7 @@ import { publicApiUrl } from "./api-url"
 
 // What proxy.ts needs to know about a hostname's site. Pages get the full
 // site config through lib/data instead.
-export type SiteAccess = { private: boolean; hasPrivate: boolean }
+export type SiteAccess = { private: boolean; hasPrivate: boolean; publicOnly: boolean }
 
 const TTL_MS = 60_000
 // Bounded so odd Host headers can't grow it without limit.
@@ -24,8 +24,8 @@ export async function siteAccess(host: string): Promise<SiteAccess | null> {
     })
     if (!res.ok) return null
     // Proto3 JSON leaves out false booleans.
-    const { site } = (await res.json()) as { site?: { private?: boolean; hasPrivate?: boolean } }
-    const value = { private: !!site?.private, hasPrivate: !!site?.hasPrivate }
+    const { site } = (await res.json()) as { site?: { private?: boolean; hasPrivate?: boolean; publicOnly?: boolean } }
+    const value = { private: !!site?.private, hasPrivate: !!site?.hasPrivate, publicOnly: !!site?.publicOnly }
     if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!)
     cache.set(host, { value, expires: Date.now() + TTL_MS })
     return value

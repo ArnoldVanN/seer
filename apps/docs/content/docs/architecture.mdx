@@ -69,12 +69,12 @@ the stream opens and every 30s after, and ends the stream once it's revoked.
 
 ## History and scale
 
-| Table | Granularity | Default retention | Used for |
-|---|---|---|---|
-| `results` | each check | 14 days | latest status, recent checks |
-| `rollups` 5m | 5 minutes | 90 days | (source for hourly) |
-| `rollups` 1h | 1 hour | 2 years | 24h and 7d views |
-| `rollups` 1d | 1 day | forever | 30d, 90d and 1y views |
+| Table        | Granularity | Default retention | Used for                     |
+| ------------ | ----------- | ----------------- | ---------------------------- |
+| `results`    | each check  | 14 days           | latest status, recent checks |
+| `rollups` 5m | 5 minutes   | 90 days           | (source for hourly)          |
+| `rollups` 1h | 1 hour      | 2 years           | 24h and 7d views             |
+| `rollups` 1d | 1 day       | forever           | 30d, 90d and 1y views        |
 
 Dashboards only read rollups. 500 endpoints checked every 30 seconds produce
 ~1.4M raw rows a day, but only ~9M hourly rows over two years, which Postgres

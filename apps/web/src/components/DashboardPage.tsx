@@ -50,16 +50,25 @@ export function DashboardPage({
           tabs && (
             <div className="seer-switcher mb-4 border-b">
               <h1 className="seer-dashboard-title sr-only">{dashboard.title}</h1>
-              <DashboardTabs dashboards={dashboards} current={dashboard.key} linkBase={linkBase} pickedRange={pickedRange} />
+              <DashboardTabs
+                dashboards={dashboards}
+                current={dashboard.key}
+                linkBase={linkBase}
+                pickedRange={pickedRange}
+              />
             </div>
           )
         }
         heading={
           (!tabs || dashboard.description) && (
             <div className="min-w-0">
-              {!tabs && <h1 className="seer-dashboard-title text-2xl font-semibold wrap-anywhere">{dashboard.title}</h1>}
+              {!tabs && (
+                <h1 className="seer-dashboard-title text-2xl font-semibold wrap-anywhere">{dashboard.title}</h1>
+              )}
               {dashboard.description && (
-                <p className="seer-dashboard-description text-sm wrap-anywhere text-muted-foreground">{dashboard.description}</p>
+                <p className="seer-dashboard-description text-sm wrap-anywhere text-muted-foreground">
+                  {dashboard.description}
+                </p>
               )}
             </div>
           )
@@ -77,7 +86,10 @@ export function DashboardPage({
         </Link>
         {/* Subscribers get what the public pages show. */}
         {linkBase === "" && (
-          <Link href="/subscribe" className="seer-subscribe-link text-muted-foreground hover:text-foreground hover:underline">
+          <Link
+            href="/subscribe"
+            className="seer-subscribe-link text-muted-foreground hover:text-foreground hover:underline"
+          >
             Subscribe to updates
           </Link>
         )}

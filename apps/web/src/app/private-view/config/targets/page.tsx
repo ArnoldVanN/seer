@@ -37,9 +37,9 @@ async function Targets({ searchParams }: PageProps<"/private-view/config/targets
   const api = adminClient(viewer)
   const [{ targets: items }, git] = await Promise.all([api.listAlertTargets({}), gitMode(viewer)])
   // Fetched one by one for where each sends to. There are only ever a few.
-  const targets = (await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ site: t.site, key: t.key }))))).flatMap(
-    (r) => (r?.target ? [{ ...r, target: r.target }] : []),
-  )
+  const targets = (
+    await Promise.all(items.map((t) => unlessDeleted(api.getAlertTarget({ site: t.site, key: t.key }))))
+  ).flatMap((r) => (r?.target ? [{ ...r, target: r.target }] : []))
   const notice = noticeFor(await searchParams)
 
   return (

@@ -9,7 +9,7 @@ shown on two sites is still checked once.
 
 ```yaml
 ui:
-  logo: https://cdn.example.com/logo.svg   # shared default
+  logo: https://cdn.example.com/logo.svg # shared default
 
 sites:
   - key: example
@@ -23,7 +23,7 @@ sites:
         sections:
           - { title: Website, endpoints: [web] }
           - { title: API, endpoints: [api] }
-      - infra                      # defined at the top level, shared
+      - infra # defined at the top level, shared
   - key: acme
     hosts: [status.acme.com]
     ui:
@@ -31,7 +31,7 @@ sites:
       homeUrl: https://acme.com
       customCss: ":root { --seer-accent: #0d9488; }"
     endpoints:
-      - { key: web, url: https://acme.com, conditions: ["[STATUS] == 200"] }   # acme's own web
+      - { key: web, url: https://acme.com, conditions: ["[STATUS] == 200"] } # acme's own web
     dashboards:
       - { key: main, sections: [{ title: Website, endpoints: [web] }] }
       - infra
@@ -43,17 +43,18 @@ dashboards:
   - { key: infra, sections: [{ endpoints: [db] }] }
 ```
 
-| Key | |
-|---|---|
-| `key` | Stable id, unique across sites. |
-| `hosts` | Hostnames this site answers on. Required for every site but the first. |
-| `ui` | Overrides the top-level [`ui`](/docs/configuration#ui) field by field. `customCss` and `customCssFile` are added after the top-level CSS instead of replacing it. |
-| `endpoints` | [Endpoints](/docs/configuration/endpoints) that belong to this site. Their alert titles, webhook payloads and metrics name the site. |
-| `maintenance` | [Maintenance windows](/docs/configuration/maintenance) that belong to this site. |
-| `alertTargets` | [Alert targets](/docs/configuration/alerting#global-and-site-targets) only this site's endpoints can send alerts to. |
-| `dashboards` | In tab order: [dashboard](/docs/configuration/dashboards) definitions that belong to this site, keys of dashboards defined elsewhere, or `["*"]` for every dashboard. Public ones are on the site's root, private ones under `/internal`. |
-| `private` | Require sign-in for the whole site, public dashboards included. |
-| `allowedGroups` | Private sites only: groups that may use the site. Empty means any signed-in user. |
+| Key             |                                                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`           | Stable id, unique across sites.                                                                                                                                                                                                                   |
+| `hosts`         | Hostnames this site answers on. Required for every site but the first.                                                                                                                                                                            |
+| `ui`            | Overrides the top-level [`ui`](/docs/configuration#ui) field by field. `customCss` and `customCssFile` are added after the top-level CSS instead of replacing it.                                                                                 |
+| `endpoints`     | [Endpoints](/docs/configuration/endpoints) that belong to this site. Their alert titles, webhook payloads and metrics name the site.                                                                                                              |
+| `maintenance`   | [Maintenance windows](/docs/configuration/maintenance) that belong to this site.                                                                                                                                                                  |
+| `alertTargets`  | [Alert targets](/docs/configuration/alerting#global-and-site-targets) only this site's endpoints can send alerts to.                                                                                                                              |
+| `dashboards`    | In tab order: [dashboard](/docs/configuration/dashboards) definitions that belong to this site, keys of dashboards defined elsewhere, or `["*"]` for every dashboard. Public ones are on the site's root, private ones under `/internal`.         |
+| `private`       | Require sign-in for the whole site, public dashboards included.                                                                                                                                                                                   |
+| `allowedGroups` | Private sites only: groups that may use the site. Empty means any signed-in user.                                                                                                                                                                 |
+| `publicOnly`    | Serve only what visitors see on the site's hosts: no private dashboards, sign-in, config editor or user management. Requests under `/internal` and `/auth` return 404. Not with `private`, and not on the first site, which serves unknown hosts. |
 
 The request's hostname picks the site. The first site also answers on any
 hostname no site lists, such as `localhost` or an in-cluster service name.
@@ -80,10 +81,10 @@ reuse the key of a top-level item of the same kind.
 
 Items name other items by ref:
 
-| Ref | Names |
-|---|---|
-| `web` | In a site's item, the site's own `web`, or the top-level `web` if the site has none. In a top-level item, the top-level `web`. |
-| `acme/web` | Site `acme`'s `web`, from any site or the top level. |
+| Ref        | Names                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `web`      | In a site's item, the site's own `web`, or the top-level `web` if the site has none. In a top-level item, the top-level `web`. |
+| `acme/web` | Site `acme`'s `web`, from any site or the top level.                                                                           |
 
 Refs are used in dashboard [sections](/docs/configuration/dashboards#sections),
 maintenance windows' `endpoints`, alerts' `target` and sites' `dashboards`. A
@@ -123,6 +124,28 @@ redirect URI to register for everyone who uses it.
 
 The same works for private dashboards on a hostname of their own: a private
 site with just those dashboards.
+
+## Pages for other people
+
+A site you host for someone else, such as a customer's status page, shouldn't
+offer them Seer's sign-in, config editor or user management, since they can't
+use them. Set `publicOnly` on it:
+
+```yaml
+sites:
+  - key: admin
+    hosts: [status.example.com]
+  - key: acme
+    hosts: [status.acme.com]
+    publicOnly: true
+```
+
+Its hosts then serve only its public dashboards and pages, and return 404 under
+`/internal` and `/auth`. Its private dashboards stay hidden from signed-in Seer
+users too. Your own app shows them to the customer through the admin API's
+`AdminStatusService`, which still serves every dashboard of the site. Manage
+the site from another site's host, such as the `admin` site above. The first
+site serves unknown hosts, localhost included, so it can't be public-only.
 
 ## Custom domains
 

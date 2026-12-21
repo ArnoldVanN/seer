@@ -24,12 +24,16 @@ export async function GET(req: NextRequest) {
   })
 
   const res = NextResponse.redirect(url)
-  res.cookies.set(OIDC_FLOW_COOKIE, JSON.stringify({ verifier, state, next: safeNext(req.nextUrl.searchParams.get("next")) }), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: origin.startsWith("https://"),
-    path: "/auth",
-    maxAge: 600,
-  })
+  res.cookies.set(
+    OIDC_FLOW_COOKIE,
+    JSON.stringify({ verifier, state, next: safeNext(req.nextUrl.searchParams.get("next")) }),
+    {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: origin.startsWith("https://"),
+      path: "/auth",
+      maxAge: 600,
+    },
+  )
   return res
 }

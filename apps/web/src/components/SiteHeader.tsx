@@ -32,7 +32,8 @@ export async function SiteHeader() {
           {brand}
         </Link>
       )}
-      {viewer && <SiteNav {...navFor(site, viewer)} />}
+      {/* A public-only host returns 404 for every link in the nav, sign-out included. */}
+      {viewer && !site?.publicOnly && <SiteNav {...navFor(site, viewer)} />}
     </header>
   )
 }
@@ -58,9 +59,16 @@ function navFor(site: SiteView | null, viewer: Viewer) {
       })
     : []
   const users = `${prefix}/users`
-  const admin: NavItem[] = canManageUsers(viewer.role) ? [{ label: "Users", href: users, exact: [], under: [users] }] : []
+  const admin: NavItem[] = canManageUsers(viewer.role)
+    ? [{ label: "Users", href: users, exact: [], under: [users] }]
+    : []
 
-  return { links, config, admin, account: { name: viewer.name, role: viewer.role === Role.NONE ? "" : roleLabel(viewer.role) } }
+  return {
+    links,
+    config,
+    admin,
+    account: { name: viewer.name, role: viewer.role === Role.NONE ? "" : roleLabel(viewer.role) },
+  }
 }
 
 export function SiteHeaderFallback() {

@@ -265,10 +265,21 @@ sites: [{ key: a, dashboards: [one], allowedGroups: [x] }]`,
 		"unknown dashboard": `
 dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
 sites: [{ key: a, dashboards: [one, nope] }]`,
+		"publicOnly on a private site": `
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
+sites: [{ key: a, dashboards: [one] }, { key: b, hosts: [x], private: true, publicOnly: true }]`,
+		"publicOnly on the first site": `
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
+sites: [{ key: a, dashboards: [one], publicOnly: true }, { key: b, hosts: [x] }]`,
 	} {
 		if _, err := Parse([]byte(eps + cfg)); err == nil {
 			t.Errorf("%s: want an error", name)
 		}
+	}
+	if _, err := Parse([]byte(eps + `
+dashboards: [{ key: one, sections: [{ endpoints: [a] }] }]
+sites: [{ key: a, dashboards: [one] }, { key: b, hosts: [x], publicOnly: true }]`)); err != nil {
+		t.Errorf("publicOnly on a later site: %v", err)
 	}
 }
 

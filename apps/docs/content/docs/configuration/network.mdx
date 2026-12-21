@@ -14,8 +14,8 @@ those connections.
 server:
   network:
     restricted: true
-    allowCIDRs: []   # ranges to allow anyway, such as a VPN range
-    denyCIDRs: []    # more ranges to refuse, such as the cluster's pod and service ranges
+    allowCIDRs: [] # ranges to allow anyway, such as a VPN range
+    denyCIDRs: [] # more ranges to refuse, such as the cluster's pod and service ranges
 ```
 
 It applies to definitions from the admin API, the config editor and
@@ -28,15 +28,15 @@ repositories connect anywhere.
 
 Checks and alert webhooks can't connect to:
 
-| Range | |
-|---|---|
-| `127.0.0.0/8`, `::1` | Loopback |
-| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7` | Private |
-| `169.254.0.0/16`, `fe80::/10` | Link-local, with the cloud metadata service at `169.254.169.254` |
-| `100.64.0.0/10` | Carrier-grade NAT |
-| `0.0.0.0/8`, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` | Reserved |
-| `2002::/16`, `2001::/32` | 6to4 and Teredo, which embed an IPv4 address |
-| Multicast, IPv4-mapped and NAT64 forms of the above | |
+| Range                                                       |                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| `127.0.0.0/8`, `::1`                                        | Loopback                                                         |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7` | Private                                                          |
+| `169.254.0.0/16`, `fe80::/10`                               | Link-local, with the cloud metadata service at `169.254.169.254` |
+| `100.64.0.0/10`                                             | Carrier-grade NAT                                                |
+| `0.0.0.0/8`, `192.0.0.0/24`, `198.18.0.0/15`, `240.0.0.0/4` | Reserved                                                         |
+| `2002::/16`, `2001::/32`                                    | 6to4 and Teredo, which embed an IPv4 address                     |
+| Multicast, IPv4-mapped and NAT64 forms of the above         |                                                                  |
 
 `allowCIDRs` wins over every range, `denyCIDRs` included.
 

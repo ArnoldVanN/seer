@@ -1,6 +1,11 @@
 import { create } from "@bufbuild/protobuf"
 import { timestampDate, timestampFromDate } from "@bufbuild/protobuf/wkt"
-import { type MaintenanceWindow, MaintenanceWindowSchema, OnceScheduleSchema, WeeklyScheduleSchema } from "@seer/protos/maintenance"
+import {
+  type MaintenanceWindow,
+  MaintenanceWindowSchema,
+  OnceScheduleSchema,
+  WeeklyScheduleSchema,
+} from "@seer/protos/maintenance"
 import { z } from "zod"
 import { formatDuration, parseDuration } from "./endpoint-form"
 import { FieldError, keyField, REQUIRED, siteField } from "./form-fields"
@@ -145,7 +150,14 @@ export function inZone(f: MaintenanceFields, tz: string): MaintenanceFields {
 // browser's timezone.
 // endpoints holds every endpoint's canonical ref.
 export function maintenanceToFields(w: MaintenanceWindow, endpoints: Set<string>): MaintenanceFields {
-  const base = { ...emptyMaintenance, key: w.key, title: w.title, description: w.description, site: w.site, endpoints: canonicalRefs(w.site, w.endpointKeys, endpoints) }
+  const base = {
+    ...emptyMaintenance,
+    key: w.key,
+    title: w.title,
+    description: w.description,
+    site: w.site,
+    endpoints: canonicalRefs(w.site, w.endpointKeys, endpoints),
+  }
   if (w.schedule.case === "weekly") {
     const s = w.schedule.value
     return {
@@ -215,7 +227,9 @@ export function describeSchedule(w: MaintenanceWindow): string {
     const s = w.schedule.value
     const fmt = dateFormat("UTC")
     const start = s.start ? fmt.format(timestampDate(s.start)) : "?"
-    return s.end ? `${start} to ${fmt.format(timestampDate(s.end))} UTC` : `From ${start} UTC, until deleted or given an end`
+    return s.end
+      ? `${start} to ${fmt.format(timestampDate(s.end))} UTC`
+      : `From ${start} UTC, until deleted or given an end`
   }
   return ""
 }

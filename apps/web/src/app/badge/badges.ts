@@ -22,7 +22,9 @@ export async function uptimeBadge(req: NextRequest, ref: string): Promise<Respon
   const e = await getBadgeEndpoint(await requestHost(), ref, range)
   if (!e) return notFoundBadge(label)
   const checks = e.history.reduce((n, b) => n + b.checks, 0)
-  return badgeResponse(renderBadge(label, checks ? formatUptime(e.uptime, checks) : "no data", uptimeColor(e.uptime, checks)))
+  return badgeResponse(
+    renderBadge(label, checks ? formatUptime(e.uptime, checks) : "no data", uptimeColor(e.uptime, checks)),
+  )
 }
 
 function uptimeColor(u: number, checks: number): string {

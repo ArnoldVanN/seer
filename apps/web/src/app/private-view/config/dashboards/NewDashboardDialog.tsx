@@ -46,7 +46,11 @@ function NewDashboardForm({ site, name, onCreated }: CreateDialogProps & { site:
         saveDashboard({ ...emptyDashboard, ...f, site, sections: [] }, { create: true, inline: true, propose })
       }
       onSaved={(f) =>
-        onCreated({ key: f.key.trim(), label: f.title.trim() || f.key.trim(), detail: site ? `site ${site}` : undefined })
+        onCreated({
+          key: f.key.trim(),
+          label: f.title.trim() || f.key.trim(),
+          detail: site ? `site ${site}` : undefined,
+        })
       }
     >
       <TextField
@@ -58,7 +62,12 @@ function NewDashboardForm({ site, name, onCreated }: CreateDialogProps & { site:
           if (keyFollowsTitle) form.setValue("key", keyFromName(t), { shouldValidate: form.formState.isSubmitted })
         }}
       />
-      <TextField name="key" label="Key" hint="Generated from the title. Used in the dashboard's URL." onValueChange={(k) => setKeyFollowsTitle(k === "")} />
+      <TextField
+        name="key"
+        label="Key"
+        hint="Generated from the title. Used in the dashboard's URL."
+        onValueChange={(k) => setKeyFollowsTitle(k === "")}
+      />
     </CreateForm>
   )
 }

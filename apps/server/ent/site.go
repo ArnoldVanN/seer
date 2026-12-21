@@ -31,6 +31,8 @@ type Site struct {
 	TopLevelDashboards bool `json:"top_level_dashboards,omitempty"`
 	// Private holds the value of the "private" field.
 	Private bool `json:"private,omitempty"`
+	// Its hosts serve no private dashboards, sign-in, config editor or user management.
+	PublicOnly bool `json:"public_only,omitempty"`
 	// AllowedGroups holds the value of the "allowed_groups" field.
 	AllowedGroups []string `json:"allowed_groups,omitempty"`
 	// JSON-encoded config.UI: the site's own overrides, merged over the top-level ui when read.
@@ -53,7 +55,7 @@ func (*Site) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case site.FieldHosts, site.FieldDashboards, site.FieldAllowedGroups, site.FieldUI, site.FieldGitops, site.FieldSubscribers:
 			values[i] = new([]byte)
-		case site.FieldAllDashboards, site.FieldTopLevelDashboards, site.FieldPrivate:
+		case site.FieldAllDashboards, site.FieldTopLevelDashboards, site.FieldPrivate, site.FieldPublicOnly:
 			values[i] = new(sql.NullBool)
 		case site.FieldID, site.FieldPosition:
 			values[i] = new(sql.NullInt64)
@@ -125,6 +127,12 @@ func (_m *Site) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field private", values[i])
 			} else if value.Valid {
 				_m.Private = value.Bool
+			}
+		case site.FieldPublicOnly:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field public_only", values[i])
+			} else if value.Valid {
+				_m.PublicOnly = value.Bool
 			}
 		case site.FieldAllowedGroups:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -220,6 +228,9 @@ func (_m *Site) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("private=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Private))
+	builder.WriteString(", ")
+	builder.WriteString("public_only=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PublicOnly))
 	builder.WriteString(", ")
 	builder.WriteString("allowed_groups=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AllowedGroups))

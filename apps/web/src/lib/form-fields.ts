@@ -8,7 +8,10 @@ const KEY = /^[a-z0-9][a-z0-9_-]*$/
 const KEY_MESSAGE = "Lowercase letters, digits, - and _ only, starting with a letter or digit"
 
 export const keyField = z.string().trim().min(1, REQUIRED).regex(KEY, KEY_MESSAGE)
-export const siteField = z.string().trim().refine((s) => !s || KEY.test(s), KEY_MESSAGE)
+export const siteField = z
+  .string()
+  .trim()
+  .refine((s) => !s || KEY.test(s), KEY_MESSAGE)
 
 // A key generated from a name: "Payments API" becomes "payments-api".
 export function keyFromName(name: string): string {
@@ -59,7 +62,9 @@ export const linksField = z.string().refine(parses(parseLinks), "Each line needs
 // value's name, such as "URL". secrets reports whether seer has a secrets
 // store, and propose whether the form proposes to a repository.
 export function secretHint(what: string, secrets: boolean, propose: boolean): string | false {
-  if (propose) return `Seer stores a pasted ${what} as a secret, and the repository gets a \${secret:NAME} reference to it.`
-  if (secrets) return `Seer stores a pasted ${what} as an encrypted secret, and the form then shows its \${secret:NAME} reference.`
+  if (propose)
+    return `Seer stores a pasted ${what} as a secret, and the repository gets a \${secret:NAME} reference to it.`
+  if (secrets)
+    return `Seer stores a pasted ${what} as an encrypted secret, and the form then shows its \${secret:NAME} reference.`
   return false
 }

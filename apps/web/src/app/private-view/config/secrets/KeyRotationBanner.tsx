@@ -47,8 +47,8 @@ export function KeyRotationBanner({ rotation }: { rotation?: KeyRotation }) {
               <>
                 <AlertTitle>Key rotation complete</AlertTitle>
                 <AlertDescription>
-                  Every secret is encrypted with the new SEER_SECRETS_KEY. Unset SEER_SECRETS_KEY_PREVIOUS and
-                  redeploy. With the Helm chart, set secrets.previousSecretsKey to an empty value.
+                  Every secret is encrypted with the new SEER_SECRETS_KEY. Unset SEER_SECRETS_KEY_PREVIOUS and redeploy.
+                  With the Helm chart, set secrets.previousSecretsKey to an empty value.
                 </AlertDescription>
               </>
             )}

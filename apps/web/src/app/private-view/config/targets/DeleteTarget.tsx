@@ -5,7 +5,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { deleteTarget, type DeleteState } from "./actions"
 
-export function DeleteTarget({ site, targetKey, propose = false }: { site: string; targetKey: string; propose?: boolean }) {
+export function DeleteTarget({
+  site,
+  targetKey,
+  propose = false,
+}: {
+  site: string
+  targetKey: string
+  propose?: boolean
+}) {
   const [state, action, pending] = useActionState<DeleteState, FormData>(deleteTarget, {})
   return (
     <form action={action} className="seer-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">

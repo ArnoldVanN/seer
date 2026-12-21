@@ -77,6 +77,11 @@ func Private(v bool) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldPrivate, v))
 }
 
+// PublicOnly applies equality check predicate on the "public_only" field. It's identical to PublicOnlyEQ.
+func PublicOnly(v bool) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldPublicOnly, v))
+}
+
 // UI applies equality check predicate on the "ui" field. It's identical to UIEQ.
 func UI(v []byte) predicate.Site {
 	return predicate.Site(sql.FieldEQ(FieldUI, v))
@@ -250,6 +255,16 @@ func PrivateEQ(v bool) predicate.Site {
 // PrivateNEQ applies the NEQ predicate on the "private" field.
 func PrivateNEQ(v bool) predicate.Site {
 	return predicate.Site(sql.FieldNEQ(FieldPrivate, v))
+}
+
+// PublicOnlyEQ applies the EQ predicate on the "public_only" field.
+func PublicOnlyEQ(v bool) predicate.Site {
+	return predicate.Site(sql.FieldEQ(FieldPublicOnly, v))
+}
+
+// PublicOnlyNEQ applies the NEQ predicate on the "public_only" field.
+func PublicOnlyNEQ(v bool) predicate.Site {
+	return predicate.Site(sql.FieldNEQ(FieldPublicOnly, v))
 }
 
 // AllowedGroupsIsNil applies the IsNil predicate on the "allowed_groups" field.

@@ -161,12 +161,7 @@ export function HistoryBars({ history, className }: { history: Bucket[]; classNa
           />
         ))}
       </div>
-      {b &&
-        hover &&
-        createPortal(
-          <HoverCard bar={b} stride={stride} hover={hover} />,
-          document.body,
-        )}
+      {b && hover && createPortal(<HoverCard bar={b} stride={stride} hover={hover} />, document.body)}
     </div>
   )
 }
@@ -179,11 +174,7 @@ function HoverCard({ bar: b, stride, hover }: { bar: Bar; stride: number; hover:
   return (
     <div
       className="seer-history-tooltip pointer-events-none fixed z-50 w-max max-w-56 -translate-x-1/2 rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md"
-      style={
-        above
-          ? { left, bottom: window.innerHeight - hover.top + 8 }
-          : { left, top: hover.bottom + 8 }
-      }
+      style={above ? { left, bottom: window.innerHeight - hover.top + 8 } : { left, top: hover.bottom + 8 }}
     >
       <div className="font-medium">{formatBucket(b.start, b.span)}</div>
       {b.checks > 0 && (

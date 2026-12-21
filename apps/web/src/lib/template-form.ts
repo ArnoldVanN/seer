@@ -7,7 +7,10 @@ import { emptyEndpoint, type EndpointFields, endpointToFields, fieldsToEndpoint 
 export type TemplateOption = { key: string; name: string; description: string; fields: EndpointFields }
 
 // The fields each endpoint sets itself, which a template omits.
-type OwnFields = Pick<EndpointFields, "key" | "name" | "site" | "description" | "links" | "url" | "dnsName" | "token" | "paused" | "disabled">
+type OwnFields = Pick<
+  EndpointFields,
+  "key" | "name" | "site" | "description" | "links" | "url" | "dnsName" | "token" | "paused" | "disabled"
+>
 
 const noOwnFields: OwnFields = {
   key: "",
@@ -26,7 +29,12 @@ export const emptyTemplate: EndpointFields = { ...emptyEndpoint, type: "http" }
 
 export function templateOption(t: CheckTemplate): TemplateOption {
   const fields = t.endpoint ? endpointToFields(t.endpoint) : emptyTemplate
-  return { key: t.key, name: t.name, description: t.description, fields: { ...fields, key: t.key, name: t.name, description: t.description } }
+  return {
+    key: t.key,
+    name: t.name,
+    description: t.description,
+    fields: { ...fields, key: t.key, name: t.name, description: t.description },
+  }
 }
 
 export function fieldsToTemplate(f: EndpointFields): CheckTemplate {

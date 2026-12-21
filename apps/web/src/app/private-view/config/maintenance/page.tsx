@@ -37,9 +37,9 @@ async function Windows({ searchParams }: PageProps<"/private-view/config/mainten
   const api = adminClient(viewer)
   const [{ windows: items }, git] = await Promise.all([api.listMaintenanceWindows({}), gitMode(viewer)])
   // There are only ever a few windows, so each is fetched for its schedule.
-  const windows = (await Promise.all(items.map((w) => unlessDeleted(api.getMaintenanceWindow({ site: w.site, key: w.key }))))).filter(
-    (w) => w !== undefined,
-  )
+  const windows = (
+    await Promise.all(items.map((w) => unlessDeleted(api.getMaintenanceWindow({ site: w.site, key: w.key }))))
+  ).filter((w) => w !== undefined)
   const now = new Date()
   const notice = noticeFor(await searchParams)
 

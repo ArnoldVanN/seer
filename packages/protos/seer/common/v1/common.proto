@@ -289,8 +289,8 @@ message SiteConfig {
   string key = 8;
   // Everything on the site needs sign-in, public dashboards included.
   bool private = 9;
-  // The site lists at least one private dashboard, so its private path
-  // prefix serves at least one page.
+  // The site lists at least one private dashboard and isn't public_only, so
+  // its private path prefix serves at least one page.
   bool has_private = 10;
   // Footer text and links, shown above the "Powered by Seer" credit.
   string footer = 11;
@@ -298,6 +298,9 @@ message SiteConfig {
   bool hide_powered_by = 13;
   // Visitors can subscribe to the site's incident updates by email.
   bool email_subscribers = 14;
+  // The site's hosts serve only what visitors see: no private dashboards,
+  // sign-in, config editor or user management.
+  bool public_only = 15;
 }
 
 message GetSiteConfigRequest {}

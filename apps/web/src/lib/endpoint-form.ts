@@ -12,13 +12,35 @@ import {
 import type { Item } from "@seer/protos/items"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
-import { FieldError, keyField, lines, linksField, linksToText, parseLinks, parses, REQUIRED, siteField } from "./form-fields"
+import {
+  FieldError,
+  keyField,
+  lines,
+  linksField,
+  linksToText,
+  parseLinks,
+  parses,
+  REQUIRED,
+  siteField,
+} from "./form-fields"
 
 export { FieldError, keyFromName } from "./form-fields"
 
-export const duration = z.string().trim().refine(parses((s) => parseDuration("", s)), "Use a duration like 30s, 1m or 1h30m")
+export const duration = z
+  .string()
+  .trim()
+  .refine(
+    parses((s) => parseDuration("", s)),
+    "Use a duration like 30s, 1m or 1h30m",
+  )
 export const requiredDuration = z.string().trim().min(1, REQUIRED).pipe(duration)
-const count = z.string().trim().refine(parses((s) => parseCount("", s)), "A whole number, at least 1")
+const count = z
+  .string()
+  .trim()
+  .refine(
+    parses((s) => parseCount("", s)),
+    "A whole number, at least 1",
+  )
 const requiredCount = z.string().trim().min(1, REQUIRED).pipe(count)
 
 const alertSchema = z.object({
@@ -117,7 +139,11 @@ export function targetOptions(items: Item[]): TargetOption[] {
 export function alertOptions(targets: TargetOption[], site: string): Option[] {
   return targets
     .filter((t) => !t.site || t.site === site)
-    .map((t) => ({ value: t.key, label: t.key, description: `${TYPE_LABELS[t.type] ?? t.type}, ${t.site ? `site ${t.site} only` : "every site"}` }))
+    .map((t) => ({
+      value: t.key,
+      label: t.key,
+      description: `${TYPE_LABELS[t.type] ?? t.type}, ${t.site ? `site ${t.site} only` : "every site"}`,
+    }))
 }
 
 const TYPE_LABELS: Record<string, string> = { webhook: "Webhook", slack: "Slack", discord: "Discord", email: "Email" }

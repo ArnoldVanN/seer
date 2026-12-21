@@ -13,7 +13,11 @@ export type Change = "role" | "blocked" | "unblocked" | "signed-out"
 
 type Client = ReturnType<typeof userClient>
 
-async function change(form: FormData, done: Change, run: (users: Client, subject: string) => Promise<unknown>): Promise<UserActionState> {
+async function change(
+  form: FormData,
+  done: Change,
+  run: (users: Client, subject: string) => Promise<unknown>,
+): Promise<UserActionState> {
   const subject = String(form.get("subject"))
   const viewer = await currentAdmin()
   if (!viewer) return { error: NO_ADMIN_ACCESS }

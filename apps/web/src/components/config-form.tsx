@@ -11,7 +11,14 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -25,7 +32,15 @@ export type Option = { value: string; label: string; description: string }
 // still expand and collapse.
 export const ReadOnly = createContext(false)
 
-export function Section({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
+export function Section({
+  title,
+  defaultOpen = true,
+  children,
+}: {
+  title: string
+  defaultOpen?: boolean
+  children: React.ReactNode
+}) {
   const readOnly = useContext(ReadOnly)
   return (
     <Collapsible defaultOpen={defaultOpen} asChild>
@@ -120,7 +135,17 @@ export function formFields<T extends FieldValues>() {
   }
 }
 
-function TextField({ name, label, hint, optional, wide, multiline, mono, onValueChange, ...input }: TextFieldProps<FieldValues>) {
+function TextField({
+  name,
+  label,
+  hint,
+  optional,
+  wide,
+  multiline,
+  mono,
+  onValueChange,
+  ...input
+}: TextFieldProps<FieldValues>) {
   const { control } = useFormContext()
   const id = useId()
   return (
@@ -276,7 +301,15 @@ export function CheckRow({
 // keys without an option, such as a dashboard deleted since, are flagged as
 // missing. With create, the combobox ends with an item that opens the create
 // dialog, and the created item is added to the list.
-function KeyListField({ name, label, hint, options, noun, placeholder = "Search by key or name", create }: KeyListFieldProps<FieldValues>) {
+function KeyListField({
+  name,
+  label,
+  hint,
+  options,
+  noun,
+  placeholder = "Search by key or name",
+  create,
+}: KeyListFieldProps<FieldValues>) {
   const { control, getValues, setValue } = useFormContext()
   const id = useId()
   const [query, setQuery] = useState("")
@@ -308,7 +341,14 @@ function KeyListField({ name, label, hint, options, noun, placeholder = "Search 
                         <OptionText option={o} fallback={k} />
                       </span>
                       {!o && <Badge variant="destructive">No such {noun}</Badge>}
-                      <Button type="button" variant="ghost" size="icon-xs" aria-label={`Move ${k} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`Move ${k} up`}
+                        disabled={i === 0}
+                        onClick={() => move(i, -1)}
+                      >
                         <ArrowUpIcon />
                       </Button>
                       <Button
@@ -321,7 +361,13 @@ function KeyListField({ name, label, hint, options, noun, placeholder = "Search 
                       >
                         <ArrowDownIcon />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove ${k}`} onClick={() => set(keys.filter((x) => x !== k))}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`Remove ${k}`}
+                        onClick={() => set(keys.filter((x) => x !== k))}
+                      >
                         <XIcon />
                       </Button>
                     </li>
@@ -344,7 +390,8 @@ function KeyListField({ name, label, hint, options, noun, placeholder = "Search 
               // The create item keeps the search text, which prefills its name.
               itemToStringLabel={(o) => (o.key === CREATE ? query : o.label || o.key)}
               filter={(o, q) =>
-                o.key === CREATE || [o.key, o.label, o.detail].some((t) => t?.toLowerCase().includes(q.trim().toLowerCase()))
+                o.key === CREATE ||
+                [o.key, o.label, o.detail].some((t) => t?.toLowerCase().includes(q.trim().toLowerCase()))
               }
               autoHighlight
             >
@@ -379,7 +426,10 @@ function KeyListField({ name, label, hint, options, noun, placeholder = "Search 
               onOpenChange: setCreating,
               name: query.trim(),
               onCreated: (o) => {
-                setValue(name, [...(getValues(name) ?? []), o.key], { shouldDirty: true, shouldValidate: fieldState.isTouched })
+                setValue(name, [...(getValues(name) ?? []), o.key], {
+                  shouldDirty: true,
+                  shouldValidate: fieldState.isTouched,
+                })
                 setQuery("")
                 setCreating(false)
               },
@@ -395,7 +445,9 @@ function OptionText({ option, fallback }: { option?: KeyOption; fallback: string
   return (
     <>
       {option?.label || fallback}
-      {option?.label && option.label !== option.key && <span className="ml-2 font-mono text-xs text-muted-foreground">{option.key}</span>}
+      {option?.label && option.label !== option.key && (
+        <span className="ml-2 font-mono text-xs text-muted-foreground">{option.key}</span>
+      )}
       {option?.detail && <span className="ml-1 text-xs text-muted-foreground">· {option.detail}</span>}
       {option?.badge && (
         <Badge variant="outline" className="ml-2 text-muted-foreground">
