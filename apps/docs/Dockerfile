@@ -1,6 +1,6 @@
 # Build from the repo root: docker build -f apps/docs/Dockerfile .
 FROM node:26-bookworm-slim AS build
-RUN corepack enable
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /src
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
