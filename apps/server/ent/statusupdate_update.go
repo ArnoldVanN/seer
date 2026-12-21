@@ -14,6 +14,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 )
 
 // StatusUpdateUpdate is the builder for updating StatusUpdate entities.
@@ -91,6 +92,21 @@ func (_u *StatusUpdateUpdate) SetIncident(v *Incident) *StatusUpdateUpdate {
 	return _u.SetIncidentID(v.ID)
 }
 
+// AddMessageIDs adds the "messages" edge to the SubscriberMessage entity by IDs.
+func (_u *StatusUpdateUpdate) AddMessageIDs(ids ...int64) *StatusUpdateUpdate {
+	_u.mutation.AddMessageIDs(ids...)
+	return _u
+}
+
+// AddMessages adds the "messages" edges to the SubscriberMessage entity.
+func (_u *StatusUpdateUpdate) AddMessages(v ...*SubscriberMessage) *StatusUpdateUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMessageIDs(ids...)
+}
+
 // Mutation returns the StatusUpdateMutation object of the builder.
 func (_u *StatusUpdateUpdate) Mutation() *StatusUpdateMutation {
 	return _u.mutation
@@ -100,6 +116,27 @@ func (_u *StatusUpdateUpdate) Mutation() *StatusUpdateMutation {
 func (_u *StatusUpdateUpdate) ClearIncident() *StatusUpdateUpdate {
 	_u.mutation.ClearIncident()
 	return _u
+}
+
+// ClearMessages clears all "messages" edges to the SubscriberMessage entity.
+func (_u *StatusUpdateUpdate) ClearMessages() *StatusUpdateUpdate {
+	_u.mutation.ClearMessages()
+	return _u
+}
+
+// RemoveMessageIDs removes the "messages" edge to SubscriberMessage entities by IDs.
+func (_u *StatusUpdateUpdate) RemoveMessageIDs(ids ...int64) *StatusUpdateUpdate {
+	_u.mutation.RemoveMessageIDs(ids...)
+	return _u
+}
+
+// RemoveMessages removes "messages" edges to SubscriberMessage entities.
+func (_u *StatusUpdateUpdate) RemoveMessages(v ...*SubscriberMessage) *StatusUpdateUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMessageIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -193,6 +230,51 @@ func (_u *StatusUpdateUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMessagesIDs(); len(nodes) > 0 && !_u.mutation.MessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -276,6 +358,21 @@ func (_u *StatusUpdateUpdateOne) SetIncident(v *Incident) *StatusUpdateUpdateOne
 	return _u.SetIncidentID(v.ID)
 }
 
+// AddMessageIDs adds the "messages" edge to the SubscriberMessage entity by IDs.
+func (_u *StatusUpdateUpdateOne) AddMessageIDs(ids ...int64) *StatusUpdateUpdateOne {
+	_u.mutation.AddMessageIDs(ids...)
+	return _u
+}
+
+// AddMessages adds the "messages" edges to the SubscriberMessage entity.
+func (_u *StatusUpdateUpdateOne) AddMessages(v ...*SubscriberMessage) *StatusUpdateUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMessageIDs(ids...)
+}
+
 // Mutation returns the StatusUpdateMutation object of the builder.
 func (_u *StatusUpdateUpdateOne) Mutation() *StatusUpdateMutation {
 	return _u.mutation
@@ -285,6 +382,27 @@ func (_u *StatusUpdateUpdateOne) Mutation() *StatusUpdateMutation {
 func (_u *StatusUpdateUpdateOne) ClearIncident() *StatusUpdateUpdateOne {
 	_u.mutation.ClearIncident()
 	return _u
+}
+
+// ClearMessages clears all "messages" edges to the SubscriberMessage entity.
+func (_u *StatusUpdateUpdateOne) ClearMessages() *StatusUpdateUpdateOne {
+	_u.mutation.ClearMessages()
+	return _u
+}
+
+// RemoveMessageIDs removes the "messages" edge to SubscriberMessage entities by IDs.
+func (_u *StatusUpdateUpdateOne) RemoveMessageIDs(ids ...int64) *StatusUpdateUpdateOne {
+	_u.mutation.RemoveMessageIDs(ids...)
+	return _u
+}
+
+// RemoveMessages removes "messages" edges to SubscriberMessage entities.
+func (_u *StatusUpdateUpdateOne) RemoveMessages(v ...*SubscriberMessage) *StatusUpdateUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMessageIDs(ids...)
 }
 
 // Where appends a list predicates to the StatusUpdateUpdate builder.
@@ -401,6 +519,51 @@ func (_u *StatusUpdateUpdateOne) sqlSave(ctx context.Context) (_node *StatusUpda
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(incident.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMessagesIDs(); len(nodes) > 0 && !_u.mutation.MessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   statusupdate.MessagesTable,
+			Columns: []string{statusupdate.MessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(subscribermessage.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

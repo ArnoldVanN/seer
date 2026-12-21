@@ -54,6 +54,12 @@ type Site func(*sql.Selector)
 // StatusUpdate is the predicate function for statusupdate builders.
 type StatusUpdate func(*sql.Selector)
 
+// Subscriber is the predicate function for subscriber builders.
+type Subscriber func(*sql.Selector)
+
+// SubscriberMessage is the predicate function for subscribermessage builders.
+type SubscriberMessage func(*sql.Selector)
+
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
 

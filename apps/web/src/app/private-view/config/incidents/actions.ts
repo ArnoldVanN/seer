@@ -64,6 +64,7 @@ export async function createIncident(fields: NewIncidentFields): Promise<ActionS
       message: f.message,
       startedAt: instant(f.start, f.timezone),
       endsAt: f.kind === "announcement" ? instant(f.end, f.timezone) : undefined,
+      silent: !f.notify,
     })
     id = String(incident!.id)
   } catch (err) {
@@ -106,6 +107,7 @@ export async function postUpdate(incidentId: string, fields: UpdateFields): Prom
       status: statusToProto(f.status),
       message: f.message,
       postedAt: instant(f.postedAt, f.timezone),
+      silent: !f.notify,
     })
   } catch (err) {
     return apiError(err, [])

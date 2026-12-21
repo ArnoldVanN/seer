@@ -1,4 +1,4 @@
-# Local dev database. Started by scripts/dev-db-up.sh.
+# Local dev database and mail catcher. Started by scripts/dev-db-up.sh.
 services:
   postgres:
     image: postgres:18
@@ -15,6 +15,12 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 
 volumes:
   seer-dev-db:

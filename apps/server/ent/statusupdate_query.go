@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 )
 
 // StatusUpdateQuery is the builder for querying StatusUpdate entities.
@@ -24,6 +26,7 @@ type StatusUpdateQuery struct {
 	inters       []Interceptor
 	predicates   []predicate.StatusUpdate
 	withIncident *IncidentQuery
+	withMessages *SubscriberMessageQuery
 	modifiers    []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -76,6 +79,28 @@ func (_q *StatusUpdateQuery) QueryIncident() *IncidentQuery {
 			sqlgraph.From(statusupdate.Table, statusupdate.FieldID, selector),
 			sqlgraph.To(incident.Table, incident.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, statusupdate.IncidentTable, statusupdate.IncidentColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMessages chains the current query on the "messages" edge.
+func (_q *StatusUpdateQuery) QueryMessages() *SubscriberMessageQuery {
+	query := (&SubscriberMessageClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(statusupdate.Table, statusupdate.FieldID, selector),
+			sqlgraph.To(subscribermessage.Table, subscribermessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, statusupdate.MessagesTable, statusupdate.MessagesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -276,6 +301,7 @@ func (_q *StatusUpdateQuery) Clone() *StatusUpdateQuery {
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.StatusUpdate{}, _q.predicates...),
 		withIncident: _q.withIncident.Clone(),
+		withMessages: _q.withMessages.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -291,6 +317,17 @@ func (_q *StatusUpdateQuery) WithIncident(opts ...func(*IncidentQuery)) *StatusU
 		opt(query)
 	}
 	_q.withIncident = query
+	return _q
+}
+
+// WithMessages tells the query-builder to eager-load the nodes that are connected to
+// the "messages" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StatusUpdateQuery) WithMessages(opts ...func(*SubscriberMessageQuery)) *StatusUpdateQuery {
+	query := (&SubscriberMessageClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMessages = query
 	return _q
 }
 
@@ -372,8 +409,9 @@ func (_q *StatusUpdateQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*StatusUpdate{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withIncident != nil,
+			_q.withMessages != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -400,6 +438,13 @@ func (_q *StatusUpdateQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	if query := _q.withIncident; query != nil {
 		if err := _q.loadIncident(ctx, query, nodes, nil,
 			func(n *StatusUpdate, e *Incident) { n.Edges.Incident = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMessages; query != nil {
+		if err := _q.loadMessages(ctx, query, nodes,
+			func(n *StatusUpdate) { n.Edges.Messages = []*SubscriberMessage{} },
+			func(n *StatusUpdate, e *SubscriberMessage) { n.Edges.Messages = append(n.Edges.Messages, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -432,6 +477,39 @@ func (_q *StatusUpdateQuery) loadIncident(ctx context.Context, query *IncidentQu
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *StatusUpdateQuery) loadMessages(ctx context.Context, query *SubscriberMessageQuery, nodes []*StatusUpdate, init func(*StatusUpdate), assign func(*StatusUpdate, *SubscriberMessage)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*StatusUpdate)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(subscribermessage.FieldStatusUpdateID)
+	}
+	query.Where(predicate.SubscriberMessage(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(statusupdate.MessagesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.StatusUpdateID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "status_update_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "status_update_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

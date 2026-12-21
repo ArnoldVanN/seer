@@ -101,6 +101,13 @@ export function SiteForm({
                 hint="Identity provider groups that may use the site, one per line. Empty allows every signed-in user."
               />
             )}
+            {!isPrivate && (
+              <CheckField
+                name="emailSubscribers"
+                label="Email subscribers"
+                hint="Visitors subscribe to the site's incident updates by email on its Subscribe page. Needs smtp in the config file."
+              />
+            )}
           </Section>
 
           <Section title="Dashboards">

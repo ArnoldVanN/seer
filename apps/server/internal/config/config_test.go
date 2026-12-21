@@ -477,3 +477,41 @@ func TestNetwork(t *testing.T) {
 		t.Error("guard without restricted mode")
 	}
 }
+
+func TestSubscribers(t *testing.T) {
+	const smtp = "smtp: { host: mail.test, from: status@acme.test }\n"
+	ok := []string{
+		smtp + "sites:\n  - { key: acme, hosts: [status.acme.test], dashboards: [{ key: main }], subscribers: { email: true } }\n",
+		smtp + "server: { publicUrl: \"https://status.acme.test\" }\nsubscribers: { email: true }\n",
+		"subscribers: {}\n",
+	}
+	for _, in := range ok {
+		if _, err := Parse([]byte(in)); err != nil {
+			t.Errorf("%s: %v", in, err)
+		}
+	}
+	bad := []struct{ in, want string }{
+		{"sites:\n  - { key: acme, hosts: [status.acme.test], subscribers: { email: true } }\n", "sites[0] (acme): subscribers.email needs smtp"},
+		{smtp + "sites:\n  - { key: acme, subscribers: { email: true } }\n", "subscribers.email needs the site's hosts or server.publicUrl"},
+		{smtp + "subscribers: { email: true }\n", "subscribers.email needs the site's hosts"},
+		{smtp + "sites:\n  - { key: acme, hosts: [a.test], private: true, subscribers: { email: true } }\n", "a private site can't have subscribers"},
+		{smtp + "server: { publicUrl: status.acme.test }\n", "server.publicUrl"},
+	}
+	for _, c := range bad {
+		_, err := Parse([]byte(c.in))
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: err = %v, want %q", c.in, err, c.want)
+		}
+	}
+	// The implicit site takes the top-level setting and is named by it.
+	cfg, err := Parse([]byte(smtp + "server: { publicUrl: \"https://status.acme.test\" }\nsubscribers: { email: true }\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Sites[0].Subscribers.Email {
+		t.Error("the implicit site doesn't take email subscribers")
+	}
+	if _, err := Parse([]byte(smtp + "subscribers: { email: true }\n")); err == nil || strings.Contains(err.Error(), "sites[0]") {
+		t.Errorf("err = %v, want it to name the top-level subscribers", err)
+	}
+}

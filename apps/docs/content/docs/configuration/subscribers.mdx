@@ -1,0 +1,88 @@
+---
+title: Subscribers
+description: Visitors follow a site's incidents by email or with a feed reader.
+---
+
+Every public site has a Subscribe page at `/subscribe`, linked under its
+dashboards and from its incident history. It lists the site's feeds, and once
+enabled, takes email subscribers.
+
+## Feeds
+
+`/incidents/feed.atom` and `/incidents/feed.rss` list the site's 20 newest
+incidents and announcements, each with its whole timeline. A new update
+changes the entry's updated time. The feeds need no setting, and show only
+what the site's public incident history shows. Status pages also link them
+in their `<head>`, so feed readers find them from any page's URL.
+
+## Email
+
+```yaml
+server:
+  publicUrl: https://status.acme.com   # only for a site without hosts
+
+smtp:
+  host: smtp.acme.com
+  from: Acme Status <status@acme.com>
+
+sites:
+  - key: acme
+    hosts: [status.acme.com]
+    subscribers:
+      email: true
+```
+
+A config without `sites` sets it at the top level, as `subscribers: { email: true }`.
+API sites set `subscribers.email` in the [admin API](/docs/admin-api), or
+under *Email subscribers* in the config editor's site form.
+
+Subscribing takes two steps, so nobody can sign up an address that isn't
+theirs:
+
+1. The visitor enters their address on the Subscribe page, and Seer emails
+   them a confirmation link. Asking again within an hour sends no second
+   email, and the page answers the same whether the address is new or
+   already subscribed.
+2. The link opens a page with a *Confirm subscription* button. Opening the
+   link alone confirms nothing, since mail scanners open links too.
+   Unconfirmed addresses get no updates and are deleted a week after their
+   last confirmation email.
+
+From then on, every incident and update posted on the site is emailed to the
+subscriber, if the site's public pages show it. An incident that affects only
+endpoints on private dashboards isn't sent. A scheduled announcement is sent
+when it starts, and moving its start moves the email. Whether the public pages
+show the incident is checked again when the email is sent. Uncheck *Email subscribers* when posting, or set `silent` in
+the admin API, to post an update without emailing it, such as a typo fix.
+
+Each email has an unsubscribe link, and `List-Unsubscribe` headers that mail
+clients show as an unsubscribe button. The config editor's *Subscribers* page
+lists a site's subscribers and removes them.
+
+| Setting | |
+|---|---|
+| `subscribers.email` | Visitors subscribe by email. Needs `smtp`, and isn't allowed on a private site. |
+| `server.publicUrl` | Base of the links in emails of a site without `hosts`. Sites with hosts link to `https://` and their first host. |
+
+### Delivery
+
+Emails are queued in Postgres in the same transaction as the update, and sent
+by the workers like [alerts](/docs/configuration/alerting#delivery): a failed
+send is retried with backoff, up to 10 attempts, and a worker dying mid-send
+loses nothing. Each subscriber gets their emails in order. Subscriber emails
+are sent separately from alerts, so a long backlog doesn't delay an alert.
+A worker sends up to 50 emails in one SMTP session before it reconnects,
+since many servers limit the messages of a session. If the server can't be
+reached, the worker stops and tries the next email within 5 seconds.
+
+Deleting an API site deletes its subscribers, so a later site with the same
+key doesn't email them. A site removed from the config files keeps its
+subscribers for when it's added back, but sends them nothing until then. A new
+API site with its key deletes them.
+
+The links never come from the request's hostname, which a visitor controls,
+so a confirmation email can't be made to link elsewhere. The API sends at
+most 100 confirmation emails per site per hour, and accepts 5 subscribe
+requests per client address per 15 minutes. The client address is the last
+`X-Forwarded-For` entry, so the proxy in front of Seer must append one. IPv6
+addresses count per /64.

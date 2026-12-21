@@ -50,6 +50,8 @@ export const newIncidentSchema = z
     timezone: zone,
     start: time,
     end: time,
+    // Emails the first update to the site's subscribers.
+    notify: z.boolean(),
   })
   .superRefine((f, ctx) => {
     if (f.kind === "incident" && f.status === "none")
@@ -69,6 +71,7 @@ export const emptyIncident = (site: string): NewIncidentFields => ({
   timezone: "UTC",
   start: "",
   end: "",
+  notify: true,
 })
 
 export const detailsSchema = z
@@ -105,6 +108,8 @@ export const updateSchema = z.object({
   timezone: zone,
   // Empty is now for a new update, and keeps an edited update's time.
   postedAt: time,
+  // New updates only: emails the update to the site's subscribers.
+  notify: z.boolean(),
 })
 
 export type UpdateFields = z.infer<typeof updateSchema>

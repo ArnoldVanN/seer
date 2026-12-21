@@ -403,6 +403,7 @@ var (
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"config", "api"}, Default: "config"},
 		{Name: "origin", Type: field.TypeString, Default: ""},
 		{Name: "gitops", Type: field.TypeBytes, Nullable: true},
+		{Name: "subscribers", Type: field.TypeBytes, Nullable: true},
 	}
 	// SitesTable holds the schema information for the "sites" table.
 	SitesTable = &schema.Table{
@@ -436,6 +437,67 @@ var (
 				Name:    "statusupdate_incident_id_posted_at",
 				Unique:  false,
 				Columns: []*schema.Column{StatusUpdatesColumns[4], StatusUpdatesColumns[3]},
+			},
+		},
+	}
+	// SubscribersColumns holds the columns for the "subscribers" table.
+	SubscribersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "site", Type: field.TypeString},
+		{Name: "email", Type: field.TypeString},
+		{Name: "token", Type: field.TypeString, Unique: true},
+		{Name: "confirmed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "confirm_sent_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// SubscribersTable holds the schema information for the "subscribers" table.
+	SubscribersTable = &schema.Table{
+		Name:       "subscribers",
+		Columns:    SubscribersColumns,
+		PrimaryKey: []*schema.Column{SubscribersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "subscriber_site_email",
+				Unique:  true,
+				Columns: []*schema.Column{SubscribersColumns[1], SubscribersColumns[2]},
+			},
+		},
+	}
+	// SubscriberMessagesColumns holds the columns for the "subscriber_messages" table.
+	SubscriberMessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"confirm", "update"}},
+		{Name: "attempts", Type: field.TypeInt, Default: 0},
+		{Name: "next_attempt_at", Type: field.TypeTime},
+		{Name: "last_error", Type: field.TypeString, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "status_update_id", Type: field.TypeInt, Nullable: true},
+		{Name: "subscriber_id", Type: field.TypeInt},
+	}
+	// SubscriberMessagesTable holds the schema information for the "subscriber_messages" table.
+	SubscriberMessagesTable = &schema.Table{
+		Name:       "subscriber_messages",
+		Columns:    SubscriberMessagesColumns,
+		PrimaryKey: []*schema.Column{SubscriberMessagesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "subscriber_messages_status_updates_messages",
+				Columns:    []*schema.Column{SubscriberMessagesColumns[6]},
+				RefColumns: []*schema.Column{StatusUpdatesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "subscriber_messages_subscribers_messages",
+				Columns:    []*schema.Column{SubscriberMessagesColumns[7]},
+				RefColumns: []*schema.Column{SubscribersColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "subscribermessage_subscriber_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{SubscriberMessagesColumns[7], SubscriberMessagesColumns[0]},
 			},
 		},
 	}
@@ -494,6 +556,8 @@ var (
 		SessionsTable,
 		SitesTable,
 		StatusUpdatesTable,
+		SubscribersTable,
+		SubscriberMessagesTable,
 		UsersTable,
 		WorkersTable,
 	}
@@ -505,4 +569,6 @@ func init() {
 	ResultsTable.ForeignKeys[0].RefTable = EndpointsTable
 	RollupsTable.ForeignKeys[0].RefTable = EndpointsTable
 	StatusUpdatesTable.ForeignKeys[0].RefTable = IncidentsTable
+	SubscriberMessagesTable.ForeignKeys[0].RefTable = StatusUpdatesTable
+	SubscriberMessagesTable.ForeignKeys[1].RefTable = SubscribersTable
 }

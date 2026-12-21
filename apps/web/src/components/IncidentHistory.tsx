@@ -39,7 +39,14 @@ export function IncidentHistory({
         <Link href={linkBase || "/"} className="seer-back text-sm text-muted-foreground hover:text-foreground">
           ← Back
         </Link>
-        <h1 className="seer-dashboard-title mt-3 text-2xl font-semibold">Incident history</h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="seer-dashboard-title text-2xl font-semibold">Incident history</h1>
+          {linkBase === "" && (
+            <Button asChild variant="outline" size="sm" className="seer-subscribe-link">
+              <Link href="/subscribe">Subscribe</Link>
+            </Button>
+          )}
+        </div>
       </div>
       {months.length === 0 && <EmptyState>{paged ? "No older incidents." : "No incidents reported."}</EmptyState>}
       {months.map((m) => (

@@ -378,7 +378,9 @@ type CreateIncidentRequest struct {
 	// schedules it.
 	StartedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	// Announcements only.
-	EndsAt        *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	EndsAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	// Doesn't email the first update to the site's subscribers.
+	Silent        bool `protobuf:"varint,9,opt,name=silent,proto3" json:"silent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -467,6 +469,13 @@ func (x *CreateIncidentRequest) GetEndsAt() *timestamppb.Timestamp {
 		return x.EndsAt
 	}
 	return nil
+}
+
+func (x *CreateIncidentRequest) GetSilent() bool {
+	if x != nil {
+		return x.Silent
+	}
+	return false
 }
 
 type CreateIncidentResponse struct {
@@ -725,7 +734,9 @@ type PostStatusUpdateRequest struct {
 	Message string            `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
 	// Unset is now. It can't be in the future, or before the incident's latest
 	// update.
-	PostedAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=posted_at,json=postedAt,proto3" json:"posted_at,omitempty"`
+	PostedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=posted_at,json=postedAt,proto3" json:"posted_at,omitempty"`
+	// Doesn't email the update to the site's subscribers.
+	Silent        bool `protobuf:"varint,5,opt,name=silent,proto3" json:"silent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -786,6 +797,13 @@ func (x *PostStatusUpdateRequest) GetPostedAt() *timestamppb.Timestamp {
 		return x.PostedAt
 	}
 	return nil
+}
+
+func (x *PostStatusUpdateRequest) GetSilent() bool {
+	if x != nil {
+		return x.Silent
+	}
+	return false
 }
 
 type PostStatusUpdateResponse struct {
@@ -1066,7 +1084,7 @@ const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\x12GetIncidentRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"J\n" +
 	"\x13GetIncidentResponse\x123\n" +
-	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"\xda\x02\n" +
+	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"\xf2\x02\n" +
 	"\x15CreateIncidentRequest\x12\x12\n" +
 	"\x04site\x18\x01 \x01(\tR\x04site\x120\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1c.seer.common.v1.IncidentKindR\x04kind\x12\x14\n" +
@@ -1076,7 +1094,8 @@ const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\amessage\x18\x06 \x01(\tR\amessage\x129\n" +
 	"\n" +
 	"started_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x123\n" +
-	"\aends_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\"M\n" +
+	"\aends_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x12\x16\n" +
+	"\x06silent\x18\t \x01(\bR\x06silent\"M\n" +
 	"\x16CreateIncidentResponse\x123\n" +
 	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"\xd0\x01\n" +
 	"\x13EditIncidentRequest\x12\x0e\n" +
@@ -1090,13 +1109,14 @@ const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"'\n" +
 	"\x15DeleteIncidentRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x18\n" +
-	"\x16DeleteIncidentResponse\"\xc5\x01\n" +
+	"\x16DeleteIncidentResponse\"\xdd\x01\n" +
 	"\x17PostStatusUpdateRequest\x12\x1f\n" +
 	"\vincident_id\x18\x01 \x01(\x03R\n" +
 	"incidentId\x126\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.seer.common.v1.IncidentStatusR\x06status\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
-	"\tposted_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bpostedAt\"O\n" +
+	"\tposted_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bpostedAt\x12\x16\n" +
+	"\x06silent\x18\x05 \x01(\bR\x06silent\"O\n" +
 	"\x18PostStatusUpdateResponse\x123\n" +
 	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"\xb4\x01\n" +
 	"\x17EditStatusUpdateRequest\x12\x0e\n" +

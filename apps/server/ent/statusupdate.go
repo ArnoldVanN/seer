@@ -36,9 +36,11 @@ type StatusUpdate struct {
 type StatusUpdateEdges struct {
 	// Incident holds the value of the incident edge.
 	Incident *Incident `json:"incident,omitempty"`
+	// Messages holds the value of the messages edge.
+	Messages []*SubscriberMessage `json:"messages,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // IncidentOrErr returns the Incident value or an error if the edge
@@ -50,6 +52,15 @@ func (e StatusUpdateEdges) IncidentOrErr() (*Incident, error) {
 		return nil, &NotFoundError{label: incident.Label}
 	}
 	return nil, &NotLoadedError{edge: "incident"}
+}
+
+// MessagesOrErr returns the Messages value or an error if the edge
+// was not loaded in eager-loading.
+func (e StatusUpdateEdges) MessagesOrErr() ([]*SubscriberMessage, error) {
+	if e.loadedTypes[1] {
+		return e.Messages, nil
+	}
+	return nil, &NotLoadedError{edge: "messages"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -124,6 +135,11 @@ func (_m *StatusUpdate) Value(name string) (ent.Value, error) {
 // QueryIncident queries the "incident" edge of the StatusUpdate entity.
 func (_m *StatusUpdate) QueryIncident() *IncidentQuery {
 	return NewStatusUpdateClient(_m.config).QueryIncident(_m)
+}
+
+// QueryMessages queries the "messages" edge of the StatusUpdate entity.
+func (_m *StatusUpdate) QueryMessages() *SubscriberMessageQuery {
+	return NewStatusUpdateClient(_m.config).QueryMessages(_m)
 }
 
 // Update returns a builder for updating this StatusUpdate.

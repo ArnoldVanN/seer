@@ -42,7 +42,12 @@ type Service struct {
 	Sessions *session.Store
 	// Created on first use when nil.
 	Maintenance *maintenance.Cache
-	private     bool
+	// Called after queueing an email, so a worker on this replica sends it
+	// before its next poll. Nil on an API-only replica.
+	Wake    func()
+	private bool
+
+	subscribeLimit *clientLimit
 
 	once sync.Once
 }
@@ -89,11 +94,11 @@ var (
 )
 
 func NewPublic(d *db.DB, bus *events.Bus, st *sites.Store) *Service {
-	return &Service{DB: d, Bus: bus, Sites: st}
+	return &Service{DB: d, Bus: bus, Sites: st, subscribeLimit: newSubscribeLimit()}
 }
 
 func NewPrivate(d *db.DB, bus *events.Bus, st *sites.Store, sessions *session.Store) *Service {
-	return &Service{DB: d, Bus: bus, Sites: st, Sessions: sessions, private: true}
+	return &Service{DB: d, Bus: bus, Sites: st, Sessions: sessions, private: true, subscribeLimit: newSubscribeLimit()}
 }
 
 var errNotFound = connect.NewError(connect.CodeNotFound, errors.New("not found"))
@@ -438,7 +443,8 @@ func (s *Service) GetSiteConfig(ctx context.Context, _ *connect.Request[commonv1
 		Footer:      ui.Footer,
 		FooterLinks: links(ui.FooterLinks),
 		// Unset and false both keep the credit.
-		HidePoweredBy: ui.HidePoweredBy != nil && *ui.HidePoweredBy,
+		HidePoweredBy:    ui.HidePoweredBy != nil && *ui.HidePoweredBy,
+		EmailSubscribers: cur.Subscribers.Email && !cur.Private,
 	}
 	return connect.NewResponse(&commonv1.GetSiteConfigResponse{Site: site}), nil
 }

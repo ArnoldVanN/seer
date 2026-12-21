@@ -6,6 +6,7 @@ import { SiteFooter, SiteFooterFallback } from "@/components/SiteFooter"
 import { SiteHeader, SiteHeaderFallback } from "@/components/SiteHeader"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { currentSite } from "@/lib/data"
+import { FEEDS } from "@/lib/feed"
 import "./globals.css"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
@@ -17,6 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: site?.title ?? "Status",
     description: site?.description || undefined,
     icons: [{ url: site?.faviconUrl ?? "/seer-icon.svg" }],
+    // Feed readers find the incident feeds from any page.
+    alternates:
+      site && !site.private
+        ? { types: Object.fromEntries(FEEDS.map((f) => [f.type, [{ url: f.path, title: `${site.title} incidents` }]])) }
+        : undefined,
   }
 }
 

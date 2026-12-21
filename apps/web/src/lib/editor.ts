@@ -48,6 +48,8 @@ export const editIncidentHref = (base: string, id: string) => `${incidentsHref(b
 
 export const newIncidentHref = (base: string) => `${incidentsHref(base)}/${NEW}`
 
+export const subscribersHref = (base: string) => `${base}/subscribers`
+
 export const targetsHref = (base: string) => `${base}/targets`
 
 export const targetHref = (base: string, ref: string) => `${targetsHref(base)}/${refPath(ref)}`
@@ -61,6 +63,7 @@ export const secretsHref = (base: string) => `${base}/secrets`
 export const CONFIG_SECTIONS = [
   { id: "endpoints", label: "Endpoints", href: (base: string) => base },
   { id: "incidents", label: "Incidents", href: incidentsHref },
+  { id: "subscribers", label: "Subscribers", href: subscribersHref },
   { id: "dashboards", label: "Dashboards", href: dashboardsHref },
   { id: "sites", label: "Sites", href: sitesHref },
   { id: "templates", label: "Check templates", href: templatesHref },

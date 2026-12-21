@@ -49,6 +49,7 @@ export function Timeline({ incident: i }: { incident: IncidentView }) {
                   message: u.message,
                   timezone: "UTC",
                   postedAt: toLocal(new Date(u.postedAt), "UTC"),
+                  notify: false,
                 }}
                 onDone={() => setEditing(null)}
               />

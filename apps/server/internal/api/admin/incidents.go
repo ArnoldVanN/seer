@@ -17,6 +17,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/incidents"
 	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
@@ -138,6 +139,7 @@ func (s IncidentService) CreateIncident(ctx context.Context, req *connect.Reques
 	}
 
 	var id int
+	queued := false
 	err = s.tx(ctx, func(tx *ent.Tx) error {
 		in, err := tx.Incident.Create().
 			SetSite(m.Site).
@@ -152,14 +154,25 @@ func (s IncidentService) CreateIncident(ctx context.Context, req *connect.Reques
 			return err
 		}
 		id = in.ID
-		if err := tx.StatusUpdate.Create().SetIncidentID(in.ID).SetStatus(status).SetMessage(message).SetPostedAt(posted).Exec(ctx); err != nil {
+		u, err := tx.StatusUpdate.Create().SetIncidentID(in.ID).SetStatus(status).SetMessage(message).SetPostedAt(posted).Save(ctx)
+		if err != nil {
 			return err
 		}
-		return incidents.Sync(ctx, tx, in.ID)
+		if err := incidents.Sync(ctx, tx, in.ID); err != nil {
+			return err
+		}
+		if m.Silent {
+			return nil
+		}
+		// A scheduled announcement's email is sent when it starts, when its
+		// page is shown.
+		queued, err = s.queueUpdate(ctx, tx, in.ID, u.ID, later(started, now))
+		return err
 	})
 	if err != nil {
 		return nil, err
 	}
+	s.wake(queued)
 	in, err := s.load(ctx, s.DB.Ent, id)
 	if err != nil {
 		return nil, err
@@ -202,6 +215,16 @@ func (s IncidentService) EditIncident(ctx context.Context, req *connect.Request[
 		if err := up.Exec(ctx); err != nil {
 			return err
 		}
+		if !started.Equal(cur.StartedAt) {
+			// Emails wait for a scheduled announcement to start.
+			if _, err := tx.ExecContext(ctx, `
+UPDATE subscriber_messages SET next_attempt_at = $2
+WHERE attempts = 0
+  AND status_update_id IN (SELECT id FROM status_updates WHERE incident_id = $1)`,
+				cur.ID, later(started, time.Now())); err != nil {
+				return fmt.Errorf("reschedule subscriber emails: %w", err)
+			}
+		}
 		out, err = s.load(ctx, tx.Client(), cur.ID)
 		return err
 	})
@@ -221,6 +244,7 @@ func (s IncidentService) DeleteIncident(ctx context.Context, req *connect.Reques
 func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Request[adminv1.PostStatusUpdateRequest]) (*connect.Response[adminv1.PostStatusUpdateResponse], error) {
 	m := req.Msg
 	var out *ent.Incident
+	queued := false
 	err := s.tx(ctx, func(tx *ent.Tx) error {
 		cur, err := s.lockAndLoad(ctx, tx, int(m.IncidentId))
 		if err != nil {
@@ -246,11 +270,19 @@ func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Requ
 		if len(errs) > 0 {
 			return invalid(errs)
 		}
-		if err := tx.StatusUpdate.Create().SetIncidentID(cur.ID).SetStatus(status).SetMessage(message).SetPostedAt(posted).Exec(ctx); err != nil {
+		u, err := tx.StatusUpdate.Create().SetIncidentID(cur.ID).SetStatus(status).SetMessage(message).SetPostedAt(posted).Save(ctx)
+		if err != nil {
 			return err
 		}
 		if err := incidents.Sync(ctx, tx, cur.ID); err != nil {
 			return err
+		}
+		if !m.Silent {
+			// An update to a scheduled announcement is sent when it starts,
+			// after the first update.
+			if queued, err = s.queueUpdate(ctx, tx, cur.ID, u.ID, later(cur.StartedAt, time.Now())); err != nil {
+				return err
+			}
 		}
 		out, err = s.load(ctx, tx.Client(), cur.ID)
 		return err
@@ -258,6 +290,7 @@ func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Requ
 	if err != nil {
 		return nil, err
 	}
+	s.wake(queued)
 	return connect.NewResponse(&adminv1.PostStatusUpdateResponse{Incident: incidentToProto(out)}), nil
 }
 
@@ -331,6 +364,49 @@ func (s IncidentService) DeleteStatusUpdate(ctx context.Context, req *connect.Re
 		resp.Incident = incidentToProto(out)
 	}
 	return connect.NewResponse(resp), nil
+}
+
+// queueUpdate queues an email of status update updateID to every confirmed
+// subscriber of the incident's site, sent from at on. It queues none when
+// the site takes no email subscribers, or its public page doesn't show the
+// incident. It reports whether it queued any.
+func (s IncidentService) queueUpdate(ctx context.Context, tx *ent.Tx, id, updateID int, at time.Time) (bool, error) {
+	if s.Sites == nil {
+		return false, nil
+	}
+	in, err := s.load(ctx, tx.Client(), id)
+	if err != nil {
+		return false, err
+	}
+	st, err := s.Sites.ByKey(ctx, in.Site)
+	if err != nil || st == nil || !st.Subscribers.Email || st.Private {
+		return false, err
+	}
+	if ok, err := status.PublicShows(ctx, s.DB, st, in); err != nil || !ok {
+		return false, err
+	}
+	res, err := tx.ExecContext(ctx, `
+INSERT INTO subscriber_messages (subscriber_id, kind, status_update_id, attempts, next_attempt_at, last_error, created_at)
+SELECT id, 'update', $1, 0, $2, '', now() FROM subscribers
+WHERE site = $3 AND confirmed_at IS NOT NULL`, updateID, at, in.Site)
+	if err != nil {
+		return false, fmt.Errorf("queue subscriber emails: %w", err)
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
+func later(a, b time.Time) time.Time {
+	if a.After(b) {
+		return a
+	}
+	return b
+}
+
+func (s *Service) wake(queued bool) {
+	if queued && s.Wake != nil {
+		s.Wake()
+	}
 }
 
 // tx runs fn in a transaction, and rolls it back when fn fails.

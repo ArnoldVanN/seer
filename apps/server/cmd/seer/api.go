@@ -20,6 +20,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/subscribers"
 	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
 	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
@@ -33,19 +34,21 @@ import (
 )
 
 // startAPI serves the public port, and the private port when anything is
-// enabled on it. disp is nil on an API-only replica.
-func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, siteStore *sites.Store, disp *notify.Dispatcher, sec *secrets.Store) error {
+// enabled on it. disp and mail are nil on an API-only replica.
+func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Config, siteStore *sites.Store, disp *notify.Dispatcher, mail *subscribers.Sender, sec *secrets.Store) error {
 	bus := events.NewBus(d.DSN)
 	g.Go(func() error { bus.Run(ctx); return nil })
 
 	public := http.NewServeMux()
-	public.Handle(publicv1connect.NewStatusServiceHandler(status.NewPublic(d, bus, siteStore)))
+	pub := status.NewPublic(d, bus, siteStore)
+	pub.Wake = mail.Wake
+	public.Handle(publicv1connect.NewStatusServiceHandler(pub))
 	ping := push.New(d, &scheduler.Recorder{DB: d, Notify: disp})
 	ping.Secrets = sec
 	public.Handle(push.Path, ping)
 	serve(ctx, g, "public", cfg.Server.PublicPort, withCORS(status.WithSite(siteStore, public), cfg.Server.CORSOrigins))
 
-	private, err := privateHandler(d, cfg, bus, siteStore, sec)
+	private, err := privateHandler(d, cfg, bus, siteStore, sec, mail)
 	if err != nil {
 		return err
 	}
@@ -57,7 +60,7 @@ func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Conf
 
 // privateHandler returns nil when neither server.internalJwtSecret nor
 // server.adminApiKeys is set.
-func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store, sec *secrets.Store) (http.Handler, error) {
+func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store, sec *secrets.Store, mail *subscribers.Sender) (http.Handler, error) {
 	secret, keys := cfg.Server.InternalJWTSecret, cfg.Server.AdminAPIKeys
 	sessionStore, people := session.New(d), users.New(d)
 	private := http.NewServeMux()
@@ -85,11 +88,12 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	// The admin API isn't scoped to a site, so it skips WithSite.
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
-	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore, Restricted: cfg.Server.Network.Restricted}
+	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore, Restricted: cfg.Server.Network.Restricted, Wake: mail.Wake}
 	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor))
 	root.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
 	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewIncidentServiceHandler(admin.IncidentService{Service: svc}, editors))
+	root.Handle(adminv1connect.NewSubscriberServiceHandler(admin.SubscriberService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewUserServiceHandler(
 		&admin.UserService{Users: people, Sessions: sessionStore},

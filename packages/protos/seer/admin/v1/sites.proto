@@ -26,6 +26,17 @@ message Site {
   // windows and alert targets from, and that the config editor proposes the
   // site's changes to.
   SiteGitOps gitops = 8;
+  SiteSubscribers subscribers = 9;
+}
+
+// How visitors may subscribe to the site's incident updates. The Atom and
+// RSS feeds need no setting.
+message SiteSubscribers {
+  // Visitors subscribe with their email address, and confirm it from the
+  // email seer sends them. Needs smtp in the config file, and the site's
+  // hosts or server.publicUrl for the links in the emails. Not on a private
+  // site.
+  bool email = 1;
 }
 
 message SiteGitOps {

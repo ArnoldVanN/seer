@@ -55,6 +55,14 @@ const (
 	// StatusServiceWatchStatusProcedure is the fully-qualified name of the StatusService's WatchStatus
 	// RPC.
 	StatusServiceWatchStatusProcedure = "/seer.public.v1.StatusService/WatchStatus"
+	// StatusServiceSubscribeProcedure is the fully-qualified name of the StatusService's Subscribe RPC.
+	StatusServiceSubscribeProcedure = "/seer.public.v1.StatusService/Subscribe"
+	// StatusServiceConfirmSubscriptionProcedure is the fully-qualified name of the StatusService's
+	// ConfirmSubscription RPC.
+	StatusServiceConfirmSubscriptionProcedure = "/seer.public.v1.StatusService/ConfirmSubscription"
+	// StatusServiceUnsubscribeProcedure is the fully-qualified name of the StatusService's Unsubscribe
+	// RPC.
+	StatusServiceUnsubscribeProcedure = "/seer.public.v1.StatusService/Unsubscribe"
 )
 
 // StatusServiceClient is a client for the seer.public.v1.StatusService service.
@@ -69,6 +77,18 @@ type StatusServiceClient interface {
 	// NOT_FOUND for an incident of another site, or one the caller can't see.
 	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest]) (*connect.ServerStreamForClient[v1.StatusEvent], error)
+	// Emails a link that confirms the subscription to the site's incident
+	// updates. The response is the same whether the address is new, waiting
+	// for confirmation or already subscribed, so it doesn't tell callers who
+	// subscribes. FAILED_PRECONDITION when the site doesn't take email
+	// subscribers.
+	Subscribe(context.Context, *connect.Request[v11.SubscribeRequest]) (*connect.Response[v11.SubscribeResponse], error)
+	// NOT_FOUND for a token no subscriber of the site has, such as one whose
+	// confirmation expired.
+	ConfirmSubscription(context.Context, *connect.Request[v11.ConfirmSubscriptionRequest]) (*connect.Response[v11.ConfirmSubscriptionResponse], error)
+	// Unsubscribing with an unknown token is not an error, so a second click
+	// on the link succeeds too.
+	Unsubscribe(context.Context, *connect.Request[v11.UnsubscribeRequest]) (*connect.Response[v11.UnsubscribeResponse], error)
 }
 
 // NewStatusServiceClient constructs a client for the seer.public.v1.StatusService service. By
@@ -130,18 +150,39 @@ func NewStatusServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(statusServiceMethods.ByName("WatchStatus")),
 			connect.WithClientOptions(opts...),
 		),
+		subscribe: connect.NewClient[v11.SubscribeRequest, v11.SubscribeResponse](
+			httpClient,
+			baseURL+StatusServiceSubscribeProcedure,
+			connect.WithSchema(statusServiceMethods.ByName("Subscribe")),
+			connect.WithClientOptions(opts...),
+		),
+		confirmSubscription: connect.NewClient[v11.ConfirmSubscriptionRequest, v11.ConfirmSubscriptionResponse](
+			httpClient,
+			baseURL+StatusServiceConfirmSubscriptionProcedure,
+			connect.WithSchema(statusServiceMethods.ByName("ConfirmSubscription")),
+			connect.WithClientOptions(opts...),
+		),
+		unsubscribe: connect.NewClient[v11.UnsubscribeRequest, v11.UnsubscribeResponse](
+			httpClient,
+			baseURL+StatusServiceUnsubscribeProcedure,
+			connect.WithSchema(statusServiceMethods.ByName("Unsubscribe")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
 // statusServiceClient implements StatusServiceClient.
 type statusServiceClient struct {
-	getSiteConfig      *connect.Client[v1.GetSiteConfigRequest, v1.GetSiteConfigResponse]
-	listDashboards     *connect.Client[v1.ListDashboardsRequest, v1.ListDashboardsResponse]
-	getDashboard       *connect.Client[v1.GetDashboardRequest, v1.GetDashboardResponse]
-	getEndpointHistory *connect.Client[v1.GetEndpointHistoryRequest, v1.GetEndpointHistoryResponse]
-	listIncidents      *connect.Client[v1.ListIncidentsRequest, v1.ListIncidentsResponse]
-	getIncident        *connect.Client[v1.GetIncidentRequest, v1.GetIncidentResponse]
-	watchStatus        *connect.Client[v1.WatchStatusRequest, v1.StatusEvent]
+	getSiteConfig       *connect.Client[v1.GetSiteConfigRequest, v1.GetSiteConfigResponse]
+	listDashboards      *connect.Client[v1.ListDashboardsRequest, v1.ListDashboardsResponse]
+	getDashboard        *connect.Client[v1.GetDashboardRequest, v1.GetDashboardResponse]
+	getEndpointHistory  *connect.Client[v1.GetEndpointHistoryRequest, v1.GetEndpointHistoryResponse]
+	listIncidents       *connect.Client[v1.ListIncidentsRequest, v1.ListIncidentsResponse]
+	getIncident         *connect.Client[v1.GetIncidentRequest, v1.GetIncidentResponse]
+	watchStatus         *connect.Client[v1.WatchStatusRequest, v1.StatusEvent]
+	subscribe           *connect.Client[v11.SubscribeRequest, v11.SubscribeResponse]
+	confirmSubscription *connect.Client[v11.ConfirmSubscriptionRequest, v11.ConfirmSubscriptionResponse]
+	unsubscribe         *connect.Client[v11.UnsubscribeRequest, v11.UnsubscribeResponse]
 }
 
 // GetSiteConfig calls seer.public.v1.StatusService.GetSiteConfig.
@@ -179,6 +220,21 @@ func (c *statusServiceClient) WatchStatus(ctx context.Context, req *connect.Requ
 	return c.watchStatus.CallServerStream(ctx, req)
 }
 
+// Subscribe calls seer.public.v1.StatusService.Subscribe.
+func (c *statusServiceClient) Subscribe(ctx context.Context, req *connect.Request[v11.SubscribeRequest]) (*connect.Response[v11.SubscribeResponse], error) {
+	return c.subscribe.CallUnary(ctx, req)
+}
+
+// ConfirmSubscription calls seer.public.v1.StatusService.ConfirmSubscription.
+func (c *statusServiceClient) ConfirmSubscription(ctx context.Context, req *connect.Request[v11.ConfirmSubscriptionRequest]) (*connect.Response[v11.ConfirmSubscriptionResponse], error) {
+	return c.confirmSubscription.CallUnary(ctx, req)
+}
+
+// Unsubscribe calls seer.public.v1.StatusService.Unsubscribe.
+func (c *statusServiceClient) Unsubscribe(ctx context.Context, req *connect.Request[v11.UnsubscribeRequest]) (*connect.Response[v11.UnsubscribeResponse], error) {
+	return c.unsubscribe.CallUnary(ctx, req)
+}
+
 // StatusServiceHandler is an implementation of the seer.public.v1.StatusService service.
 type StatusServiceHandler interface {
 	// Branding and routing settings for the web app.
@@ -191,6 +247,18 @@ type StatusServiceHandler interface {
 	// NOT_FOUND for an incident of another site, or one the caller can't see.
 	GetIncident(context.Context, *connect.Request[v1.GetIncidentRequest]) (*connect.Response[v1.GetIncidentResponse], error)
 	WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest], *connect.ServerStream[v1.StatusEvent]) error
+	// Emails a link that confirms the subscription to the site's incident
+	// updates. The response is the same whether the address is new, waiting
+	// for confirmation or already subscribed, so it doesn't tell callers who
+	// subscribes. FAILED_PRECONDITION when the site doesn't take email
+	// subscribers.
+	Subscribe(context.Context, *connect.Request[v11.SubscribeRequest]) (*connect.Response[v11.SubscribeResponse], error)
+	// NOT_FOUND for a token no subscriber of the site has, such as one whose
+	// confirmation expired.
+	ConfirmSubscription(context.Context, *connect.Request[v11.ConfirmSubscriptionRequest]) (*connect.Response[v11.ConfirmSubscriptionResponse], error)
+	// Unsubscribing with an unknown token is not an error, so a second click
+	// on the link succeeds too.
+	Unsubscribe(context.Context, *connect.Request[v11.UnsubscribeRequest]) (*connect.Response[v11.UnsubscribeResponse], error)
 }
 
 // NewStatusServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -248,6 +316,24 @@ func NewStatusServiceHandler(svc StatusServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(statusServiceMethods.ByName("WatchStatus")),
 		connect.WithHandlerOptions(opts...),
 	)
+	statusServiceSubscribeHandler := connect.NewUnaryHandler(
+		StatusServiceSubscribeProcedure,
+		svc.Subscribe,
+		connect.WithSchema(statusServiceMethods.ByName("Subscribe")),
+		connect.WithHandlerOptions(opts...),
+	)
+	statusServiceConfirmSubscriptionHandler := connect.NewUnaryHandler(
+		StatusServiceConfirmSubscriptionProcedure,
+		svc.ConfirmSubscription,
+		connect.WithSchema(statusServiceMethods.ByName("ConfirmSubscription")),
+		connect.WithHandlerOptions(opts...),
+	)
+	statusServiceUnsubscribeHandler := connect.NewUnaryHandler(
+		StatusServiceUnsubscribeProcedure,
+		svc.Unsubscribe,
+		connect.WithSchema(statusServiceMethods.ByName("Unsubscribe")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/seer.public.v1.StatusService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case StatusServiceGetSiteConfigProcedure:
@@ -264,6 +350,12 @@ func NewStatusServiceHandler(svc StatusServiceHandler, opts ...connect.HandlerOp
 			statusServiceGetIncidentHandler.ServeHTTP(w, r)
 		case StatusServiceWatchStatusProcedure:
 			statusServiceWatchStatusHandler.ServeHTTP(w, r)
+		case StatusServiceSubscribeProcedure:
+			statusServiceSubscribeHandler.ServeHTTP(w, r)
+		case StatusServiceConfirmSubscriptionProcedure:
+			statusServiceConfirmSubscriptionHandler.ServeHTTP(w, r)
+		case StatusServiceUnsubscribeProcedure:
+			statusServiceUnsubscribeHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -299,4 +391,16 @@ func (UnimplementedStatusServiceHandler) GetIncident(context.Context, *connect.R
 
 func (UnimplementedStatusServiceHandler) WatchStatus(context.Context, *connect.Request[v1.WatchStatusRequest], *connect.ServerStream[v1.StatusEvent]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.WatchStatus is not implemented"))
+}
+
+func (UnimplementedStatusServiceHandler) Subscribe(context.Context, *connect.Request[v11.SubscribeRequest]) (*connect.Response[v11.SubscribeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.Subscribe is not implemented"))
+}
+
+func (UnimplementedStatusServiceHandler) ConfirmSubscription(context.Context, *connect.Request[v11.ConfirmSubscriptionRequest]) (*connect.Response[v11.ConfirmSubscriptionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.ConfirmSubscription is not implemented"))
+}
+
+func (UnimplementedStatusServiceHandler) Unsubscribe(context.Context, *connect.Request[v11.UnsubscribeRequest]) (*connect.Response[v11.UnsubscribeResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("seer.public.v1.StatusService.Unsubscribe is not implemented"))
 }

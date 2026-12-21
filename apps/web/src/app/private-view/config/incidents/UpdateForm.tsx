@@ -11,7 +11,7 @@ import type { IncidentView } from "@/lib/types"
 import { editUpdate, postUpdate } from "./actions"
 import { ANNOUNCEMENT_STATUS_OPTIONS, INCIDENT_STATUS_OPTIONS, useBrowserZone, zoneHint } from "./fields"
 
-const { TextField, SelectField } = formFields<UpdateFields>()
+const { TextField, SelectField, CheckField } = formFields<UpdateFields>()
 
 // Posts a new update to the incident, or edits the update with id.
 export function UpdateForm({
@@ -46,7 +46,7 @@ export function UpdateForm({
           })
         : await postUpdate(incidentId, fields)
       if (res.error) return setError(res.error)
-      if (!id) form.reset({ ...fields, message: "", postedAt: "" })
+      if (!id) form.reset({ ...fields, message: "", postedAt: "", notify: true })
       onDone?.()
     }),
   )
@@ -68,6 +68,13 @@ export function UpdateForm({
             hint={id ? `Empty keeps its time. ${zoneHint(timezone)}` : `Empty is now. ${zoneHint(timezone)}`}
           />
           <TextField name="message" label="Message" wide multiline />
+          {!id && (
+            <CheckField
+              name="notify"
+              label="Email subscribers"
+              hint="Emails the update to the site's subscribers, if the site takes them and its public page shows the incident."
+            />
+          )}
           {error && (
             <Alert variant="destructive" className="sm:col-span-2">
               <AlertDescription className="whitespace-pre-line">{error}</AlertDescription>

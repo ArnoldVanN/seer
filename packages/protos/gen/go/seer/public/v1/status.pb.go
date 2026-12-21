@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
+	sync "sync"
 	unsafe "unsafe"
 )
 
@@ -21,11 +22,271 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type SubscribeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubscribeRequest) Reset() {
+	*x = SubscribeRequest{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubscribeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubscribeRequest) ProtoMessage() {}
+
+func (x *SubscribeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubscribeRequest.ProtoReflect.Descriptor instead.
+func (*SubscribeRequest) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *SubscribeRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type SubscribeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SubscribeResponse) Reset() {
+	*x = SubscribeResponse{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubscribeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubscribeResponse) ProtoMessage() {}
+
+func (x *SubscribeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubscribeResponse.ProtoReflect.Descriptor instead.
+func (*SubscribeResponse) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{1}
+}
+
+type ConfirmSubscriptionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// From the link in the confirmation email.
+	Token         string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmSubscriptionRequest) Reset() {
+	*x = ConfirmSubscriptionRequest{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmSubscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmSubscriptionRequest) ProtoMessage() {}
+
+func (x *ConfirmSubscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmSubscriptionRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmSubscriptionRequest) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ConfirmSubscriptionRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type ConfirmSubscriptionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmSubscriptionResponse) Reset() {
+	*x = ConfirmSubscriptionResponse{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmSubscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmSubscriptionResponse) ProtoMessage() {}
+
+func (x *ConfirmSubscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmSubscriptionResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmSubscriptionResponse) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ConfirmSubscriptionResponse) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type UnsubscribeRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// From the link in any email sent to the subscriber.
+	Token         string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnsubscribeRequest) Reset() {
+	*x = UnsubscribeRequest{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnsubscribeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnsubscribeRequest) ProtoMessage() {}
+
+func (x *UnsubscribeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnsubscribeRequest.ProtoReflect.Descriptor instead.
+func (*UnsubscribeRequest) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UnsubscribeRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type UnsubscribeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnsubscribeResponse) Reset() {
+	*x = UnsubscribeResponse{}
+	mi := &file_seer_public_v1_status_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnsubscribeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnsubscribeResponse) ProtoMessage() {}
+
+func (x *UnsubscribeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_public_v1_status_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnsubscribeResponse.ProtoReflect.Descriptor instead.
+func (*UnsubscribeResponse) Descriptor() ([]byte, []int) {
+	return file_seer_public_v1_status_proto_rawDescGZIP(), []int{5}
+}
+
 var File_seer_public_v1_status_proto protoreflect.FileDescriptor
 
 const file_seer_public_v1_status_proto_rawDesc = "" +
 	"\n" +
-	"\x1bseer/public/v1/status.proto\x12\x0eseer.public.v1\x1a\x1bseer/common/v1/common.proto2\xbc\x05\n" +
+	"\x1bseer/public/v1/status.proto\x12\x0eseer.public.v1\x1a\x1bseer/common/v1/common.proto\"(\n" +
+	"\x10SubscribeRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"\x13\n" +
+	"\x11SubscribeResponse\"2\n" +
+	"\x1aConfirmSubscriptionRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"3\n" +
+	"\x1bConfirmSubscriptionResponse\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\"*\n" +
+	"\x12UnsubscribeRequest\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\x15\n" +
+	"\x13UnsubscribeResponse2\xd6\a\n" +
 	"\rStatusService\x12a\n" +
 	"\rGetSiteConfig\x12$.seer.common.v1.GetSiteConfigRequest\x1a%.seer.common.v1.GetSiteConfigResponse\"\x03\x90\x02\x01\x12d\n" +
 	"\x0eListDashboards\x12%.seer.common.v1.ListDashboardsRequest\x1a&.seer.common.v1.ListDashboardsResponse\"\x03\x90\x02\x01\x12^\n" +
@@ -33,42 +294,70 @@ const file_seer_public_v1_status_proto_rawDesc = "" +
 	"\x12GetEndpointHistory\x12).seer.common.v1.GetEndpointHistoryRequest\x1a*.seer.common.v1.GetEndpointHistoryResponse\"\x03\x90\x02\x01\x12a\n" +
 	"\rListIncidents\x12$.seer.common.v1.ListIncidentsRequest\x1a%.seer.common.v1.ListIncidentsResponse\"\x03\x90\x02\x01\x12[\n" +
 	"\vGetIncident\x12\".seer.common.v1.GetIncidentRequest\x1a#.seer.common.v1.GetIncidentResponse\"\x03\x90\x02\x01\x12P\n" +
-	"\vWatchStatus\x12\".seer.common.v1.WatchStatusRequest\x1a\x1b.seer.common.v1.StatusEvent0\x01B\xc8\x01\n" +
+	"\vWatchStatus\x12\".seer.common.v1.WatchStatusRequest\x1a\x1b.seer.common.v1.StatusEvent0\x01\x12P\n" +
+	"\tSubscribe\x12 .seer.public.v1.SubscribeRequest\x1a!.seer.public.v1.SubscribeResponse\x12n\n" +
+	"\x13ConfirmSubscription\x12*.seer.public.v1.ConfirmSubscriptionRequest\x1a+.seer.public.v1.ConfirmSubscriptionResponse\x12V\n" +
+	"\vUnsubscribe\x12\".seer.public.v1.UnsubscribeRequest\x1a#.seer.public.v1.UnsubscribeResponseB\xc8\x01\n" +
 	"\x12com.seer.public.v1B\vStatusProtoP\x01ZIgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1;publicv1\xa2\x02\x03SPX\xaa\x02\x0eSeer.Public.V1\xca\x02\x0fSeer\\Public_\\V1\xe2\x02\x1bSeer\\Public_\\V1\\GPBMetadata\xea\x02\x10Seer::Public::V1b\x06proto3"
 
+var (
+	file_seer_public_v1_status_proto_rawDescOnce sync.Once
+	file_seer_public_v1_status_proto_rawDescData []byte
+)
+
+func file_seer_public_v1_status_proto_rawDescGZIP() []byte {
+	file_seer_public_v1_status_proto_rawDescOnce.Do(func() {
+		file_seer_public_v1_status_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_seer_public_v1_status_proto_rawDesc), len(file_seer_public_v1_status_proto_rawDesc)))
+	})
+	return file_seer_public_v1_status_proto_rawDescData
+}
+
+var file_seer_public_v1_status_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_seer_public_v1_status_proto_goTypes = []any{
-	(*v1.GetSiteConfigRequest)(nil),       // 0: seer.common.v1.GetSiteConfigRequest
-	(*v1.ListDashboardsRequest)(nil),      // 1: seer.common.v1.ListDashboardsRequest
-	(*v1.GetDashboardRequest)(nil),        // 2: seer.common.v1.GetDashboardRequest
-	(*v1.GetEndpointHistoryRequest)(nil),  // 3: seer.common.v1.GetEndpointHistoryRequest
-	(*v1.ListIncidentsRequest)(nil),       // 4: seer.common.v1.ListIncidentsRequest
-	(*v1.GetIncidentRequest)(nil),         // 5: seer.common.v1.GetIncidentRequest
-	(*v1.WatchStatusRequest)(nil),         // 6: seer.common.v1.WatchStatusRequest
-	(*v1.GetSiteConfigResponse)(nil),      // 7: seer.common.v1.GetSiteConfigResponse
-	(*v1.ListDashboardsResponse)(nil),     // 8: seer.common.v1.ListDashboardsResponse
-	(*v1.GetDashboardResponse)(nil),       // 9: seer.common.v1.GetDashboardResponse
-	(*v1.GetEndpointHistoryResponse)(nil), // 10: seer.common.v1.GetEndpointHistoryResponse
-	(*v1.ListIncidentsResponse)(nil),      // 11: seer.common.v1.ListIncidentsResponse
-	(*v1.GetIncidentResponse)(nil),        // 12: seer.common.v1.GetIncidentResponse
-	(*v1.StatusEvent)(nil),                // 13: seer.common.v1.StatusEvent
+	(*SubscribeRequest)(nil),              // 0: seer.public.v1.SubscribeRequest
+	(*SubscribeResponse)(nil),             // 1: seer.public.v1.SubscribeResponse
+	(*ConfirmSubscriptionRequest)(nil),    // 2: seer.public.v1.ConfirmSubscriptionRequest
+	(*ConfirmSubscriptionResponse)(nil),   // 3: seer.public.v1.ConfirmSubscriptionResponse
+	(*UnsubscribeRequest)(nil),            // 4: seer.public.v1.UnsubscribeRequest
+	(*UnsubscribeResponse)(nil),           // 5: seer.public.v1.UnsubscribeResponse
+	(*v1.GetSiteConfigRequest)(nil),       // 6: seer.common.v1.GetSiteConfigRequest
+	(*v1.ListDashboardsRequest)(nil),      // 7: seer.common.v1.ListDashboardsRequest
+	(*v1.GetDashboardRequest)(nil),        // 8: seer.common.v1.GetDashboardRequest
+	(*v1.GetEndpointHistoryRequest)(nil),  // 9: seer.common.v1.GetEndpointHistoryRequest
+	(*v1.ListIncidentsRequest)(nil),       // 10: seer.common.v1.ListIncidentsRequest
+	(*v1.GetIncidentRequest)(nil),         // 11: seer.common.v1.GetIncidentRequest
+	(*v1.WatchStatusRequest)(nil),         // 12: seer.common.v1.WatchStatusRequest
+	(*v1.GetSiteConfigResponse)(nil),      // 13: seer.common.v1.GetSiteConfigResponse
+	(*v1.ListDashboardsResponse)(nil),     // 14: seer.common.v1.ListDashboardsResponse
+	(*v1.GetDashboardResponse)(nil),       // 15: seer.common.v1.GetDashboardResponse
+	(*v1.GetEndpointHistoryResponse)(nil), // 16: seer.common.v1.GetEndpointHistoryResponse
+	(*v1.ListIncidentsResponse)(nil),      // 17: seer.common.v1.ListIncidentsResponse
+	(*v1.GetIncidentResponse)(nil),        // 18: seer.common.v1.GetIncidentResponse
+	(*v1.StatusEvent)(nil),                // 19: seer.common.v1.StatusEvent
 }
 var file_seer_public_v1_status_proto_depIdxs = []int32{
-	0,  // 0: seer.public.v1.StatusService.GetSiteConfig:input_type -> seer.common.v1.GetSiteConfigRequest
-	1,  // 1: seer.public.v1.StatusService.ListDashboards:input_type -> seer.common.v1.ListDashboardsRequest
-	2,  // 2: seer.public.v1.StatusService.GetDashboard:input_type -> seer.common.v1.GetDashboardRequest
-	3,  // 3: seer.public.v1.StatusService.GetEndpointHistory:input_type -> seer.common.v1.GetEndpointHistoryRequest
-	4,  // 4: seer.public.v1.StatusService.ListIncidents:input_type -> seer.common.v1.ListIncidentsRequest
-	5,  // 5: seer.public.v1.StatusService.GetIncident:input_type -> seer.common.v1.GetIncidentRequest
-	6,  // 6: seer.public.v1.StatusService.WatchStatus:input_type -> seer.common.v1.WatchStatusRequest
-	7,  // 7: seer.public.v1.StatusService.GetSiteConfig:output_type -> seer.common.v1.GetSiteConfigResponse
-	8,  // 8: seer.public.v1.StatusService.ListDashboards:output_type -> seer.common.v1.ListDashboardsResponse
-	9,  // 9: seer.public.v1.StatusService.GetDashboard:output_type -> seer.common.v1.GetDashboardResponse
-	10, // 10: seer.public.v1.StatusService.GetEndpointHistory:output_type -> seer.common.v1.GetEndpointHistoryResponse
-	11, // 11: seer.public.v1.StatusService.ListIncidents:output_type -> seer.common.v1.ListIncidentsResponse
-	12, // 12: seer.public.v1.StatusService.GetIncident:output_type -> seer.common.v1.GetIncidentResponse
-	13, // 13: seer.public.v1.StatusService.WatchStatus:output_type -> seer.common.v1.StatusEvent
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
+	6,  // 0: seer.public.v1.StatusService.GetSiteConfig:input_type -> seer.common.v1.GetSiteConfigRequest
+	7,  // 1: seer.public.v1.StatusService.ListDashboards:input_type -> seer.common.v1.ListDashboardsRequest
+	8,  // 2: seer.public.v1.StatusService.GetDashboard:input_type -> seer.common.v1.GetDashboardRequest
+	9,  // 3: seer.public.v1.StatusService.GetEndpointHistory:input_type -> seer.common.v1.GetEndpointHistoryRequest
+	10, // 4: seer.public.v1.StatusService.ListIncidents:input_type -> seer.common.v1.ListIncidentsRequest
+	11, // 5: seer.public.v1.StatusService.GetIncident:input_type -> seer.common.v1.GetIncidentRequest
+	12, // 6: seer.public.v1.StatusService.WatchStatus:input_type -> seer.common.v1.WatchStatusRequest
+	0,  // 7: seer.public.v1.StatusService.Subscribe:input_type -> seer.public.v1.SubscribeRequest
+	2,  // 8: seer.public.v1.StatusService.ConfirmSubscription:input_type -> seer.public.v1.ConfirmSubscriptionRequest
+	4,  // 9: seer.public.v1.StatusService.Unsubscribe:input_type -> seer.public.v1.UnsubscribeRequest
+	13, // 10: seer.public.v1.StatusService.GetSiteConfig:output_type -> seer.common.v1.GetSiteConfigResponse
+	14, // 11: seer.public.v1.StatusService.ListDashboards:output_type -> seer.common.v1.ListDashboardsResponse
+	15, // 12: seer.public.v1.StatusService.GetDashboard:output_type -> seer.common.v1.GetDashboardResponse
+	16, // 13: seer.public.v1.StatusService.GetEndpointHistory:output_type -> seer.common.v1.GetEndpointHistoryResponse
+	17, // 14: seer.public.v1.StatusService.ListIncidents:output_type -> seer.common.v1.ListIncidentsResponse
+	18, // 15: seer.public.v1.StatusService.GetIncident:output_type -> seer.common.v1.GetIncidentResponse
+	19, // 16: seer.public.v1.StatusService.WatchStatus:output_type -> seer.common.v1.StatusEvent
+	1,  // 17: seer.public.v1.StatusService.Subscribe:output_type -> seer.public.v1.SubscribeResponse
+	3,  // 18: seer.public.v1.StatusService.ConfirmSubscription:output_type -> seer.public.v1.ConfirmSubscriptionResponse
+	5,  // 19: seer.public.v1.StatusService.Unsubscribe:output_type -> seer.public.v1.UnsubscribeResponse
+	10, // [10:20] is the sub-list for method output_type
+	0,  // [0:10] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -85,12 +374,13 @@ func file_seer_public_v1_status_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_public_v1_status_proto_rawDesc), len(file_seer_public_v1_status_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   0,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_seer_public_v1_status_proto_goTypes,
 		DependencyIndexes: file_seer_public_v1_status_proto_depIdxs,
+		MessageInfos:      file_seer_public_v1_status_proto_msgTypes,
 	}.Build()
 	File_seer_public_v1_status_proto = out.File
 	file_seer_public_v1_status_proto_goTypes = nil

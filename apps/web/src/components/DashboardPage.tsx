@@ -71,10 +71,16 @@ export function DashboardPage({
           </>
         }
       />
-      <p className="seer-history-link mt-8 text-center text-sm">
+      <p className="seer-history-link mt-8 flex justify-center gap-4 text-sm">
         <Link href={historyHref(linkBase)} className="text-muted-foreground hover:text-foreground hover:underline">
           Incident history
         </Link>
+        {/* Subscribers get what the public pages show. */}
+        {linkBase === "" && (
+          <Link href="/subscribe" className="seer-subscribe-link text-muted-foreground hover:text-foreground hover:underline">
+            Subscribe to updates
+          </Link>
+        )}
       </p>
     </>
   )

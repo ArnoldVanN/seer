@@ -13,7 +13,9 @@ service IncidentService {
   rpc ListIncidents(ListIncidentsRequest) returns (ListIncidentsResponse);
   // NOT_FOUND for an unknown ID.
   rpc GetIncident(GetIncidentRequest) returns (GetIncidentResponse);
-  // Creates the incident with its first status update.
+  // Creates the incident with its first status update, and emails it to the
+  // site's subscribers when the public status page shows the incident. A
+  // scheduled announcement's email is sent when it starts.
   rpc CreateIncident(CreateIncidentRequest) returns (CreateIncidentResponse);
   // Replaces the incident's title, affected endpoints and times. Its
   // updates are changed with the calls below.
@@ -22,7 +24,8 @@ service IncidentService {
   // error.
   rpc DeleteIncident(DeleteIncidentRequest) returns (DeleteIncidentResponse);
   // Adds an update. Its status becomes the incident's: RESOLVED resolves
-  // the incident, and any other status opens it again.
+  // the incident, and any other status opens it again. The update is
+  // emailed to subscribers like CreateIncident's first update.
   rpc PostStatusUpdate(PostStatusUpdateRequest) returns (PostStatusUpdateResponse);
   // Replaces an update's status, message and time. The incident takes the
   // status of its latest update.
@@ -96,6 +99,8 @@ message CreateIncidentRequest {
   google.protobuf.Timestamp started_at = 7;
   // Announcements only.
   google.protobuf.Timestamp ends_at = 8;
+  // Doesn't email the first update to the site's subscribers.
+  bool silent = 9;
 }
 
 message CreateIncidentResponse {
@@ -132,6 +137,8 @@ message PostStatusUpdateRequest {
   // Unset is now. It can't be in the future, or before the incident's latest
   // update.
   google.protobuf.Timestamp posted_at = 4;
+  // Doesn't email the update to the site's subscribers.
+  bool silent = 5;
 }
 
 message PostStatusUpdateResponse {

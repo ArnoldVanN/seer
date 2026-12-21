@@ -334,6 +334,10 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 				return err
 			}
 		}
+		subs, err := st.Subscribers.Stored()
+		if err != nil {
+			return err
+		}
 		err = tx.Site.Create().
 			SetKey(st.Key).
 			SetPosition(i).
@@ -345,6 +349,7 @@ func applySites(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
 			SetAllowedGroups(st.AllowedGroups).
 			SetUI(ui).
 			SetGitops(repo).
+			SetSubscribers(subs).
 			SetOrigin(cfg.OriginOf(config.KindSite, st.Key)).
 			SetSource(site.SourceConfig).
 			OnConflict(

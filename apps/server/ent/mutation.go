@@ -30,6 +30,8 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 )
@@ -59,6 +61,8 @@ const (
 	TypeSession           = "Session"
 	TypeSite              = "Site"
 	TypeStatusUpdate      = "StatusUpdate"
+	TypeSubscriber        = "Subscriber"
+	TypeSubscriberMessage = "SubscriberMessage"
 	TypeUser              = "User"
 	TypeWorker            = "Worker"
 )
@@ -11851,6 +11855,7 @@ type SiteMutation struct {
 	source               *site.Source
 	origin               *string
 	gitops               *[]byte
+	subscribers          *[]byte
 	clearedFields        map[string]struct{}
 	done                 bool
 	oldValue             func(context.Context) (*Site, error)
@@ -12507,6 +12512,55 @@ func (m *SiteMutation) ResetGitops() {
 	delete(m.clearedFields, site.FieldGitops)
 }
 
+// SetSubscribers sets the "subscribers" field.
+func (m *SiteMutation) SetSubscribers(b []byte) {
+	m.subscribers = &b
+}
+
+// Subscribers returns the value of the "subscribers" field in the mutation.
+func (m *SiteMutation) Subscribers() (r []byte, exists bool) {
+	v := m.subscribers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscribers returns the old "subscribers" field's value of the Site entity.
+// If the Site object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SiteMutation) OldSubscribers(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscribers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscribers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscribers: %w", err)
+	}
+	return oldValue.Subscribers, nil
+}
+
+// ClearSubscribers clears the value of the "subscribers" field.
+func (m *SiteMutation) ClearSubscribers() {
+	m.subscribers = nil
+	m.clearedFields[site.FieldSubscribers] = struct{}{}
+}
+
+// SubscribersCleared returns if the "subscribers" field was cleared in this mutation.
+func (m *SiteMutation) SubscribersCleared() bool {
+	_, ok := m.clearedFields[site.FieldSubscribers]
+	return ok
+}
+
+// ResetSubscribers resets all changes to the "subscribers" field.
+func (m *SiteMutation) ResetSubscribers() {
+	m.subscribers = nil
+	delete(m.clearedFields, site.FieldSubscribers)
+}
+
 // Where appends a list predicates to the SiteMutation builder.
 func (m *SiteMutation) Where(ps ...predicate.Site) {
 	m.predicates = append(m.predicates, ps...)
@@ -12541,7 +12595,7 @@ func (m *SiteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SiteMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.key != nil {
 		fields = append(fields, site.FieldKey)
 	}
@@ -12578,6 +12632,9 @@ func (m *SiteMutation) Fields() []string {
 	if m.gitops != nil {
 		fields = append(fields, site.FieldGitops)
 	}
+	if m.subscribers != nil {
+		fields = append(fields, site.FieldSubscribers)
+	}
 	return fields
 }
 
@@ -12610,6 +12667,8 @@ func (m *SiteMutation) Field(name string) (ent.Value, bool) {
 		return m.Origin()
 	case site.FieldGitops:
 		return m.Gitops()
+	case site.FieldSubscribers:
+		return m.Subscribers()
 	}
 	return nil, false
 }
@@ -12643,6 +12702,8 @@ func (m *SiteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldOrigin(ctx)
 	case site.FieldGitops:
 		return m.OldGitops(ctx)
+	case site.FieldSubscribers:
+		return m.OldSubscribers(ctx)
 	}
 	return nil, fmt.Errorf("unknown Site field %s", name)
 }
@@ -12736,6 +12797,13 @@ func (m *SiteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetGitops(v)
 		return nil
+	case site.FieldSubscribers:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscribers(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)
 }
@@ -12793,6 +12861,9 @@ func (m *SiteMutation) ClearedFields() []string {
 	if m.FieldCleared(site.FieldGitops) {
 		fields = append(fields, site.FieldGitops)
 	}
+	if m.FieldCleared(site.FieldSubscribers) {
+		fields = append(fields, site.FieldSubscribers)
+	}
 	return fields
 }
 
@@ -12818,6 +12889,9 @@ func (m *SiteMutation) ClearField(name string) error {
 		return nil
 	case site.FieldGitops:
 		m.ClearGitops()
+		return nil
+	case site.FieldSubscribers:
+		m.ClearSubscribers()
 		return nil
 	}
 	return fmt.Errorf("unknown Site nullable field %s", name)
@@ -12862,6 +12936,9 @@ func (m *SiteMutation) ResetField(name string) error {
 		return nil
 	case site.FieldGitops:
 		m.ResetGitops()
+		return nil
+	case site.FieldSubscribers:
+		m.ResetSubscribers()
 		return nil
 	}
 	return fmt.Errorf("unknown Site field %s", name)
@@ -12927,6 +13004,9 @@ type StatusUpdateMutation struct {
 	clearedFields   map[string]struct{}
 	incident        *int
 	clearedincident bool
+	messages        map[int64]struct{}
+	removedmessages map[int64]struct{}
+	clearedmessages bool
 	done            bool
 	oldValue        func(context.Context) (*StatusUpdate, error)
 	predicates      []predicate.StatusUpdate
@@ -13201,6 +13281,60 @@ func (m *StatusUpdateMutation) ResetIncident() {
 	m.clearedincident = false
 }
 
+// AddMessageIDs adds the "messages" edge to the SubscriberMessage entity by ids.
+func (m *StatusUpdateMutation) AddMessageIDs(ids ...int64) {
+	if m.messages == nil {
+		m.messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.messages[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMessages clears the "messages" edge to the SubscriberMessage entity.
+func (m *StatusUpdateMutation) ClearMessages() {
+	m.clearedmessages = true
+}
+
+// MessagesCleared reports if the "messages" edge to the SubscriberMessage entity was cleared.
+func (m *StatusUpdateMutation) MessagesCleared() bool {
+	return m.clearedmessages
+}
+
+// RemoveMessageIDs removes the "messages" edge to the SubscriberMessage entity by IDs.
+func (m *StatusUpdateMutation) RemoveMessageIDs(ids ...int64) {
+	if m.removedmessages == nil {
+		m.removedmessages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.messages, ids[i])
+		m.removedmessages[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMessages returns the removed IDs of the "messages" edge to the SubscriberMessage entity.
+func (m *StatusUpdateMutation) RemovedMessagesIDs() (ids []int64) {
+	for id := range m.removedmessages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MessagesIDs returns the "messages" edge IDs in the mutation.
+func (m *StatusUpdateMutation) MessagesIDs() (ids []int64) {
+	for id := range m.messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMessages resets all changes to the "messages" edge.
+func (m *StatusUpdateMutation) ResetMessages() {
+	m.messages = nil
+	m.clearedmessages = false
+	m.removedmessages = nil
+}
+
 // Where appends a list predicates to the StatusUpdateMutation builder.
 func (m *StatusUpdateMutation) Where(ps ...predicate.StatusUpdate) {
 	m.predicates = append(m.predicates, ps...)
@@ -13388,9 +13522,12 @@ func (m *StatusUpdateMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *StatusUpdateMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.incident != nil {
 		edges = append(edges, statusupdate.EdgeIncident)
+	}
+	if m.messages != nil {
+		edges = append(edges, statusupdate.EdgeMessages)
 	}
 	return edges
 }
@@ -13403,27 +13540,47 @@ func (m *StatusUpdateMutation) AddedIDs(name string) []ent.Value {
 		if id := m.incident; id != nil {
 			return []ent.Value{*id}
 		}
+	case statusupdate.EdgeMessages:
+		ids := make([]ent.Value, 0, len(m.messages))
+		for id := range m.messages {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *StatusUpdateMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
+	if m.removedmessages != nil {
+		edges = append(edges, statusupdate.EdgeMessages)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *StatusUpdateMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case statusupdate.EdgeMessages:
+		ids := make([]ent.Value, 0, len(m.removedmessages))
+		for id := range m.removedmessages {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *StatusUpdateMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedincident {
 		edges = append(edges, statusupdate.EdgeIncident)
+	}
+	if m.clearedmessages {
+		edges = append(edges, statusupdate.EdgeMessages)
 	}
 	return edges
 }
@@ -13434,6 +13591,8 @@ func (m *StatusUpdateMutation) EdgeCleared(name string) bool {
 	switch name {
 	case statusupdate.EdgeIncident:
 		return m.clearedincident
+	case statusupdate.EdgeMessages:
+		return m.clearedmessages
 	}
 	return false
 }
@@ -13456,8 +13615,1555 @@ func (m *StatusUpdateMutation) ResetEdge(name string) error {
 	case statusupdate.EdgeIncident:
 		m.ResetIncident()
 		return nil
+	case statusupdate.EdgeMessages:
+		m.ResetMessages()
+		return nil
 	}
 	return fmt.Errorf("unknown StatusUpdate edge %s", name)
+}
+
+// SubscriberMutation represents an operation that mutates the Subscriber nodes in the graph.
+type SubscriberMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *int
+	site            *string
+	email           *string
+	token           *string
+	confirmed_at    *time.Time
+	confirm_sent_at *time.Time
+	created_at      *time.Time
+	clearedFields   map[string]struct{}
+	messages        map[int64]struct{}
+	removedmessages map[int64]struct{}
+	clearedmessages bool
+	done            bool
+	oldValue        func(context.Context) (*Subscriber, error)
+	predicates      []predicate.Subscriber
+}
+
+var _ ent.Mutation = (*SubscriberMutation)(nil)
+
+// subscriberOption allows management of the mutation configuration using functional options.
+type subscriberOption func(*SubscriberMutation)
+
+// newSubscriberMutation creates new mutation for the Subscriber entity.
+func newSubscriberMutation(c config, op Op, opts ...subscriberOption) *SubscriberMutation {
+	m := &SubscriberMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSubscriber,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSubscriberID sets the ID field of the mutation.
+func withSubscriberID(id int) subscriberOption {
+	return func(m *SubscriberMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Subscriber
+		)
+		m.oldValue = func(ctx context.Context) (*Subscriber, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Subscriber.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSubscriber sets the old Subscriber of the mutation.
+func withSubscriber(node *Subscriber) subscriberOption {
+	return func(m *SubscriberMutation) {
+		m.oldValue = func(context.Context) (*Subscriber, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SubscriberMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SubscriberMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SubscriberMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SubscriberMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Subscriber.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSite sets the "site" field.
+func (m *SubscriberMutation) SetSite(s string) {
+	m.site = &s
+}
+
+// Site returns the value of the "site" field in the mutation.
+func (m *SubscriberMutation) Site() (r string, exists bool) {
+	v := m.site
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSite returns the old "site" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldSite(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSite is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSite requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSite: %w", err)
+	}
+	return oldValue.Site, nil
+}
+
+// ResetSite resets all changes to the "site" field.
+func (m *SubscriberMutation) ResetSite() {
+	m.site = nil
+}
+
+// SetEmail sets the "email" field.
+func (m *SubscriberMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *SubscriberMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *SubscriberMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetToken sets the "token" field.
+func (m *SubscriberMutation) SetToken(s string) {
+	m.token = &s
+}
+
+// Token returns the value of the "token" field in the mutation.
+func (m *SubscriberMutation) Token() (r string, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToken returns the old "token" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldToken(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToken: %w", err)
+	}
+	return oldValue.Token, nil
+}
+
+// ResetToken resets all changes to the "token" field.
+func (m *SubscriberMutation) ResetToken() {
+	m.token = nil
+}
+
+// SetConfirmedAt sets the "confirmed_at" field.
+func (m *SubscriberMutation) SetConfirmedAt(t time.Time) {
+	m.confirmed_at = &t
+}
+
+// ConfirmedAt returns the value of the "confirmed_at" field in the mutation.
+func (m *SubscriberMutation) ConfirmedAt() (r time.Time, exists bool) {
+	v := m.confirmed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfirmedAt returns the old "confirmed_at" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldConfirmedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfirmedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmedAt: %w", err)
+	}
+	return oldValue.ConfirmedAt, nil
+}
+
+// ClearConfirmedAt clears the value of the "confirmed_at" field.
+func (m *SubscriberMutation) ClearConfirmedAt() {
+	m.confirmed_at = nil
+	m.clearedFields[subscriber.FieldConfirmedAt] = struct{}{}
+}
+
+// ConfirmedAtCleared returns if the "confirmed_at" field was cleared in this mutation.
+func (m *SubscriberMutation) ConfirmedAtCleared() bool {
+	_, ok := m.clearedFields[subscriber.FieldConfirmedAt]
+	return ok
+}
+
+// ResetConfirmedAt resets all changes to the "confirmed_at" field.
+func (m *SubscriberMutation) ResetConfirmedAt() {
+	m.confirmed_at = nil
+	delete(m.clearedFields, subscriber.FieldConfirmedAt)
+}
+
+// SetConfirmSentAt sets the "confirm_sent_at" field.
+func (m *SubscriberMutation) SetConfirmSentAt(t time.Time) {
+	m.confirm_sent_at = &t
+}
+
+// ConfirmSentAt returns the value of the "confirm_sent_at" field in the mutation.
+func (m *SubscriberMutation) ConfirmSentAt() (r time.Time, exists bool) {
+	v := m.confirm_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConfirmSentAt returns the old "confirm_sent_at" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldConfirmSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConfirmSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConfirmSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConfirmSentAt: %w", err)
+	}
+	return oldValue.ConfirmSentAt, nil
+}
+
+// ClearConfirmSentAt clears the value of the "confirm_sent_at" field.
+func (m *SubscriberMutation) ClearConfirmSentAt() {
+	m.confirm_sent_at = nil
+	m.clearedFields[subscriber.FieldConfirmSentAt] = struct{}{}
+}
+
+// ConfirmSentAtCleared returns if the "confirm_sent_at" field was cleared in this mutation.
+func (m *SubscriberMutation) ConfirmSentAtCleared() bool {
+	_, ok := m.clearedFields[subscriber.FieldConfirmSentAt]
+	return ok
+}
+
+// ResetConfirmSentAt resets all changes to the "confirm_sent_at" field.
+func (m *SubscriberMutation) ResetConfirmSentAt() {
+	m.confirm_sent_at = nil
+	delete(m.clearedFields, subscriber.FieldConfirmSentAt)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SubscriberMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SubscriberMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SubscriberMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// AddMessageIDs adds the "messages" edge to the SubscriberMessage entity by ids.
+func (m *SubscriberMutation) AddMessageIDs(ids ...int64) {
+	if m.messages == nil {
+		m.messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.messages[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMessages clears the "messages" edge to the SubscriberMessage entity.
+func (m *SubscriberMutation) ClearMessages() {
+	m.clearedmessages = true
+}
+
+// MessagesCleared reports if the "messages" edge to the SubscriberMessage entity was cleared.
+func (m *SubscriberMutation) MessagesCleared() bool {
+	return m.clearedmessages
+}
+
+// RemoveMessageIDs removes the "messages" edge to the SubscriberMessage entity by IDs.
+func (m *SubscriberMutation) RemoveMessageIDs(ids ...int64) {
+	if m.removedmessages == nil {
+		m.removedmessages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.messages, ids[i])
+		m.removedmessages[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMessages returns the removed IDs of the "messages" edge to the SubscriberMessage entity.
+func (m *SubscriberMutation) RemovedMessagesIDs() (ids []int64) {
+	for id := range m.removedmessages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MessagesIDs returns the "messages" edge IDs in the mutation.
+func (m *SubscriberMutation) MessagesIDs() (ids []int64) {
+	for id := range m.messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMessages resets all changes to the "messages" edge.
+func (m *SubscriberMutation) ResetMessages() {
+	m.messages = nil
+	m.clearedmessages = false
+	m.removedmessages = nil
+}
+
+// Where appends a list predicates to the SubscriberMutation builder.
+func (m *SubscriberMutation) Where(ps ...predicate.Subscriber) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SubscriberMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SubscriberMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Subscriber, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SubscriberMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SubscriberMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Subscriber).
+func (m *SubscriberMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SubscriberMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.site != nil {
+		fields = append(fields, subscriber.FieldSite)
+	}
+	if m.email != nil {
+		fields = append(fields, subscriber.FieldEmail)
+	}
+	if m.token != nil {
+		fields = append(fields, subscriber.FieldToken)
+	}
+	if m.confirmed_at != nil {
+		fields = append(fields, subscriber.FieldConfirmedAt)
+	}
+	if m.confirm_sent_at != nil {
+		fields = append(fields, subscriber.FieldConfirmSentAt)
+	}
+	if m.created_at != nil {
+		fields = append(fields, subscriber.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SubscriberMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case subscriber.FieldSite:
+		return m.Site()
+	case subscriber.FieldEmail:
+		return m.Email()
+	case subscriber.FieldToken:
+		return m.Token()
+	case subscriber.FieldConfirmedAt:
+		return m.ConfirmedAt()
+	case subscriber.FieldConfirmSentAt:
+		return m.ConfirmSentAt()
+	case subscriber.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SubscriberMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case subscriber.FieldSite:
+		return m.OldSite(ctx)
+	case subscriber.FieldEmail:
+		return m.OldEmail(ctx)
+	case subscriber.FieldToken:
+		return m.OldToken(ctx)
+	case subscriber.FieldConfirmedAt:
+		return m.OldConfirmedAt(ctx)
+	case subscriber.FieldConfirmSentAt:
+		return m.OldConfirmSentAt(ctx)
+	case subscriber.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Subscriber field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SubscriberMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case subscriber.FieldSite:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSite(v)
+		return nil
+	case subscriber.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case subscriber.FieldToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToken(v)
+		return nil
+	case subscriber.FieldConfirmedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmedAt(v)
+		return nil
+	case subscriber.FieldConfirmSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConfirmSentAt(v)
+		return nil
+	case subscriber.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Subscriber field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SubscriberMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SubscriberMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SubscriberMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Subscriber numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SubscriberMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(subscriber.FieldConfirmedAt) {
+		fields = append(fields, subscriber.FieldConfirmedAt)
+	}
+	if m.FieldCleared(subscriber.FieldConfirmSentAt) {
+		fields = append(fields, subscriber.FieldConfirmSentAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SubscriberMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SubscriberMutation) ClearField(name string) error {
+	switch name {
+	case subscriber.FieldConfirmedAt:
+		m.ClearConfirmedAt()
+		return nil
+	case subscriber.FieldConfirmSentAt:
+		m.ClearConfirmSentAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Subscriber nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SubscriberMutation) ResetField(name string) error {
+	switch name {
+	case subscriber.FieldSite:
+		m.ResetSite()
+		return nil
+	case subscriber.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case subscriber.FieldToken:
+		m.ResetToken()
+		return nil
+	case subscriber.FieldConfirmedAt:
+		m.ResetConfirmedAt()
+		return nil
+	case subscriber.FieldConfirmSentAt:
+		m.ResetConfirmSentAt()
+		return nil
+	case subscriber.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Subscriber field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SubscriberMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.messages != nil {
+		edges = append(edges, subscriber.EdgeMessages)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SubscriberMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case subscriber.EdgeMessages:
+		ids := make([]ent.Value, 0, len(m.messages))
+		for id := range m.messages {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SubscriberMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedmessages != nil {
+		edges = append(edges, subscriber.EdgeMessages)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SubscriberMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case subscriber.EdgeMessages:
+		ids := make([]ent.Value, 0, len(m.removedmessages))
+		for id := range m.removedmessages {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SubscriberMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedmessages {
+		edges = append(edges, subscriber.EdgeMessages)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SubscriberMutation) EdgeCleared(name string) bool {
+	switch name {
+	case subscriber.EdgeMessages:
+		return m.clearedmessages
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SubscriberMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Subscriber unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SubscriberMutation) ResetEdge(name string) error {
+	switch name {
+	case subscriber.EdgeMessages:
+		m.ResetMessages()
+		return nil
+	}
+	return fmt.Errorf("unknown Subscriber edge %s", name)
+}
+
+// SubscriberMessageMutation represents an operation that mutates the SubscriberMessage nodes in the graph.
+type SubscriberMessageMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *int64
+	kind                 *subscribermessage.Kind
+	attempts             *int
+	addattempts          *int
+	next_attempt_at      *time.Time
+	last_error           *string
+	created_at           *time.Time
+	clearedFields        map[string]struct{}
+	subscriber           *int
+	clearedsubscriber    bool
+	status_update        *int
+	clearedstatus_update bool
+	done                 bool
+	oldValue             func(context.Context) (*SubscriberMessage, error)
+	predicates           []predicate.SubscriberMessage
+}
+
+var _ ent.Mutation = (*SubscriberMessageMutation)(nil)
+
+// subscribermessageOption allows management of the mutation configuration using functional options.
+type subscribermessageOption func(*SubscriberMessageMutation)
+
+// newSubscriberMessageMutation creates new mutation for the SubscriberMessage entity.
+func newSubscriberMessageMutation(c config, op Op, opts ...subscribermessageOption) *SubscriberMessageMutation {
+	m := &SubscriberMessageMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSubscriberMessage,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSubscriberMessageID sets the ID field of the mutation.
+func withSubscriberMessageID(id int64) subscribermessageOption {
+	return func(m *SubscriberMessageMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SubscriberMessage
+		)
+		m.oldValue = func(ctx context.Context) (*SubscriberMessage, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SubscriberMessage.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSubscriberMessage sets the old SubscriberMessage of the mutation.
+func withSubscriberMessage(node *SubscriberMessage) subscribermessageOption {
+	return func(m *SubscriberMessageMutation) {
+		m.oldValue = func(context.Context) (*SubscriberMessage, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SubscriberMessageMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SubscriberMessageMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SubscriberMessage entities.
+func (m *SubscriberMessageMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SubscriberMessageMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SubscriberMessageMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SubscriberMessage.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSubscriberID sets the "subscriber_id" field.
+func (m *SubscriberMessageMutation) SetSubscriberID(i int) {
+	m.subscriber = &i
+}
+
+// SubscriberID returns the value of the "subscriber_id" field in the mutation.
+func (m *SubscriberMessageMutation) SubscriberID() (r int, exists bool) {
+	v := m.subscriber
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriberID returns the old "subscriber_id" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldSubscriberID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriberID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriberID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriberID: %w", err)
+	}
+	return oldValue.SubscriberID, nil
+}
+
+// ResetSubscriberID resets all changes to the "subscriber_id" field.
+func (m *SubscriberMessageMutation) ResetSubscriberID() {
+	m.subscriber = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *SubscriberMessageMutation) SetKind(s subscribermessage.Kind) {
+	m.kind = &s
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *SubscriberMessageMutation) Kind() (r subscribermessage.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldKind(ctx context.Context) (v subscribermessage.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *SubscriberMessageMutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetStatusUpdateID sets the "status_update_id" field.
+func (m *SubscriberMessageMutation) SetStatusUpdateID(i int) {
+	m.status_update = &i
+}
+
+// StatusUpdateID returns the value of the "status_update_id" field in the mutation.
+func (m *SubscriberMessageMutation) StatusUpdateID() (r int, exists bool) {
+	v := m.status_update
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatusUpdateID returns the old "status_update_id" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldStatusUpdateID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatusUpdateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatusUpdateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatusUpdateID: %w", err)
+	}
+	return oldValue.StatusUpdateID, nil
+}
+
+// ClearStatusUpdateID clears the value of the "status_update_id" field.
+func (m *SubscriberMessageMutation) ClearStatusUpdateID() {
+	m.status_update = nil
+	m.clearedFields[subscribermessage.FieldStatusUpdateID] = struct{}{}
+}
+
+// StatusUpdateIDCleared returns if the "status_update_id" field was cleared in this mutation.
+func (m *SubscriberMessageMutation) StatusUpdateIDCleared() bool {
+	_, ok := m.clearedFields[subscribermessage.FieldStatusUpdateID]
+	return ok
+}
+
+// ResetStatusUpdateID resets all changes to the "status_update_id" field.
+func (m *SubscriberMessageMutation) ResetStatusUpdateID() {
+	m.status_update = nil
+	delete(m.clearedFields, subscribermessage.FieldStatusUpdateID)
+}
+
+// SetAttempts sets the "attempts" field.
+func (m *SubscriberMessageMutation) SetAttempts(i int) {
+	m.attempts = &i
+	m.addattempts = nil
+}
+
+// Attempts returns the value of the "attempts" field in the mutation.
+func (m *SubscriberMessageMutation) Attempts() (r int, exists bool) {
+	v := m.attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAttempts returns the old "attempts" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAttempts: %w", err)
+	}
+	return oldValue.Attempts, nil
+}
+
+// AddAttempts adds i to the "attempts" field.
+func (m *SubscriberMessageMutation) AddAttempts(i int) {
+	if m.addattempts != nil {
+		*m.addattempts += i
+	} else {
+		m.addattempts = &i
+	}
+}
+
+// AddedAttempts returns the value that was added to the "attempts" field in this mutation.
+func (m *SubscriberMessageMutation) AddedAttempts() (r int, exists bool) {
+	v := m.addattempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAttempts resets all changes to the "attempts" field.
+func (m *SubscriberMessageMutation) ResetAttempts() {
+	m.attempts = nil
+	m.addattempts = nil
+}
+
+// SetNextAttemptAt sets the "next_attempt_at" field.
+func (m *SubscriberMessageMutation) SetNextAttemptAt(t time.Time) {
+	m.next_attempt_at = &t
+}
+
+// NextAttemptAt returns the value of the "next_attempt_at" field in the mutation.
+func (m *SubscriberMessageMutation) NextAttemptAt() (r time.Time, exists bool) {
+	v := m.next_attempt_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNextAttemptAt returns the old "next_attempt_at" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldNextAttemptAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNextAttemptAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNextAttemptAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextAttemptAt: %w", err)
+	}
+	return oldValue.NextAttemptAt, nil
+}
+
+// ResetNextAttemptAt resets all changes to the "next_attempt_at" field.
+func (m *SubscriberMessageMutation) ResetNextAttemptAt() {
+	m.next_attempt_at = nil
+}
+
+// SetLastError sets the "last_error" field.
+func (m *SubscriberMessageMutation) SetLastError(s string) {
+	m.last_error = &s
+}
+
+// LastError returns the value of the "last_error" field in the mutation.
+func (m *SubscriberMessageMutation) LastError() (r string, exists bool) {
+	v := m.last_error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastError returns the old "last_error" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldLastError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastError: %w", err)
+	}
+	return oldValue.LastError, nil
+}
+
+// ResetLastError resets all changes to the "last_error" field.
+func (m *SubscriberMessageMutation) ResetLastError() {
+	m.last_error = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SubscriberMessageMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SubscriberMessageMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SubscriberMessage entity.
+// If the SubscriberMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMessageMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SubscriberMessageMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// ClearSubscriber clears the "subscriber" edge to the Subscriber entity.
+func (m *SubscriberMessageMutation) ClearSubscriber() {
+	m.clearedsubscriber = true
+	m.clearedFields[subscribermessage.FieldSubscriberID] = struct{}{}
+}
+
+// SubscriberCleared reports if the "subscriber" edge to the Subscriber entity was cleared.
+func (m *SubscriberMessageMutation) SubscriberCleared() bool {
+	return m.clearedsubscriber
+}
+
+// SubscriberIDs returns the "subscriber" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SubscriberID instead. It exists only for internal usage by the builders.
+func (m *SubscriberMessageMutation) SubscriberIDs() (ids []int) {
+	if id := m.subscriber; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSubscriber resets all changes to the "subscriber" edge.
+func (m *SubscriberMessageMutation) ResetSubscriber() {
+	m.subscriber = nil
+	m.clearedsubscriber = false
+}
+
+// ClearStatusUpdate clears the "status_update" edge to the StatusUpdate entity.
+func (m *SubscriberMessageMutation) ClearStatusUpdate() {
+	m.clearedstatus_update = true
+	m.clearedFields[subscribermessage.FieldStatusUpdateID] = struct{}{}
+}
+
+// StatusUpdateCleared reports if the "status_update" edge to the StatusUpdate entity was cleared.
+func (m *SubscriberMessageMutation) StatusUpdateCleared() bool {
+	return m.StatusUpdateIDCleared() || m.clearedstatus_update
+}
+
+// StatusUpdateIDs returns the "status_update" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// StatusUpdateID instead. It exists only for internal usage by the builders.
+func (m *SubscriberMessageMutation) StatusUpdateIDs() (ids []int) {
+	if id := m.status_update; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetStatusUpdate resets all changes to the "status_update" edge.
+func (m *SubscriberMessageMutation) ResetStatusUpdate() {
+	m.status_update = nil
+	m.clearedstatus_update = false
+}
+
+// Where appends a list predicates to the SubscriberMessageMutation builder.
+func (m *SubscriberMessageMutation) Where(ps ...predicate.SubscriberMessage) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SubscriberMessageMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SubscriberMessageMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SubscriberMessage, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SubscriberMessageMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SubscriberMessageMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SubscriberMessage).
+func (m *SubscriberMessageMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SubscriberMessageMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.subscriber != nil {
+		fields = append(fields, subscribermessage.FieldSubscriberID)
+	}
+	if m.kind != nil {
+		fields = append(fields, subscribermessage.FieldKind)
+	}
+	if m.status_update != nil {
+		fields = append(fields, subscribermessage.FieldStatusUpdateID)
+	}
+	if m.attempts != nil {
+		fields = append(fields, subscribermessage.FieldAttempts)
+	}
+	if m.next_attempt_at != nil {
+		fields = append(fields, subscribermessage.FieldNextAttemptAt)
+	}
+	if m.last_error != nil {
+		fields = append(fields, subscribermessage.FieldLastError)
+	}
+	if m.created_at != nil {
+		fields = append(fields, subscribermessage.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SubscriberMessageMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case subscribermessage.FieldSubscriberID:
+		return m.SubscriberID()
+	case subscribermessage.FieldKind:
+		return m.Kind()
+	case subscribermessage.FieldStatusUpdateID:
+		return m.StatusUpdateID()
+	case subscribermessage.FieldAttempts:
+		return m.Attempts()
+	case subscribermessage.FieldNextAttemptAt:
+		return m.NextAttemptAt()
+	case subscribermessage.FieldLastError:
+		return m.LastError()
+	case subscribermessage.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SubscriberMessageMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case subscribermessage.FieldSubscriberID:
+		return m.OldSubscriberID(ctx)
+	case subscribermessage.FieldKind:
+		return m.OldKind(ctx)
+	case subscribermessage.FieldStatusUpdateID:
+		return m.OldStatusUpdateID(ctx)
+	case subscribermessage.FieldAttempts:
+		return m.OldAttempts(ctx)
+	case subscribermessage.FieldNextAttemptAt:
+		return m.OldNextAttemptAt(ctx)
+	case subscribermessage.FieldLastError:
+		return m.OldLastError(ctx)
+	case subscribermessage.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown SubscriberMessage field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SubscriberMessageMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case subscribermessage.FieldSubscriberID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriberID(v)
+		return nil
+	case subscribermessage.FieldKind:
+		v, ok := value.(subscribermessage.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case subscribermessage.FieldStatusUpdateID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatusUpdateID(v)
+		return nil
+	case subscribermessage.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAttempts(v)
+		return nil
+	case subscribermessage.FieldNextAttemptAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNextAttemptAt(v)
+		return nil
+	case subscribermessage.FieldLastError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastError(v)
+		return nil
+	case subscribermessage.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SubscriberMessageMutation) AddedFields() []string {
+	var fields []string
+	if m.addattempts != nil {
+		fields = append(fields, subscribermessage.FieldAttempts)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SubscriberMessageMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case subscribermessage.FieldAttempts:
+		return m.AddedAttempts()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SubscriberMessageMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case subscribermessage.FieldAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAttempts(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SubscriberMessageMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(subscribermessage.FieldStatusUpdateID) {
+		fields = append(fields, subscribermessage.FieldStatusUpdateID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SubscriberMessageMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SubscriberMessageMutation) ClearField(name string) error {
+	switch name {
+	case subscribermessage.FieldStatusUpdateID:
+		m.ClearStatusUpdateID()
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SubscriberMessageMutation) ResetField(name string) error {
+	switch name {
+	case subscribermessage.FieldSubscriberID:
+		m.ResetSubscriberID()
+		return nil
+	case subscribermessage.FieldKind:
+		m.ResetKind()
+		return nil
+	case subscribermessage.FieldStatusUpdateID:
+		m.ResetStatusUpdateID()
+		return nil
+	case subscribermessage.FieldAttempts:
+		m.ResetAttempts()
+		return nil
+	case subscribermessage.FieldNextAttemptAt:
+		m.ResetNextAttemptAt()
+		return nil
+	case subscribermessage.FieldLastError:
+		m.ResetLastError()
+		return nil
+	case subscribermessage.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SubscriberMessageMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.subscriber != nil {
+		edges = append(edges, subscribermessage.EdgeSubscriber)
+	}
+	if m.status_update != nil {
+		edges = append(edges, subscribermessage.EdgeStatusUpdate)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SubscriberMessageMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case subscribermessage.EdgeSubscriber:
+		if id := m.subscriber; id != nil {
+			return []ent.Value{*id}
+		}
+	case subscribermessage.EdgeStatusUpdate:
+		if id := m.status_update; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SubscriberMessageMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SubscriberMessageMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SubscriberMessageMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedsubscriber {
+		edges = append(edges, subscribermessage.EdgeSubscriber)
+	}
+	if m.clearedstatus_update {
+		edges = append(edges, subscribermessage.EdgeStatusUpdate)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SubscriberMessageMutation) EdgeCleared(name string) bool {
+	switch name {
+	case subscribermessage.EdgeSubscriber:
+		return m.clearedsubscriber
+	case subscribermessage.EdgeStatusUpdate:
+		return m.clearedstatus_update
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SubscriberMessageMutation) ClearEdge(name string) error {
+	switch name {
+	case subscribermessage.EdgeSubscriber:
+		m.ClearSubscriber()
+		return nil
+	case subscribermessage.EdgeStatusUpdate:
+		m.ClearStatusUpdate()
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SubscriberMessageMutation) ResetEdge(name string) error {
+	switch name {
+	case subscribermessage.EdgeSubscriber:
+		m.ResetSubscriber()
+		return nil
+	case subscribermessage.EdgeStatusUpdate:
+		m.ResetStatusUpdate()
+		return nil
+	}
+	return fmt.Errorf("unknown SubscriberMessage edge %s", name)
 }
 
 // UserMutation represents an operation that mutates the User nodes in the graph.

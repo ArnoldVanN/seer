@@ -15,7 +15,7 @@ pnpm dev
 
 `pnpm dev` starts Postgres (docker, :5433), applies migrations, seeds a year
 of fake history for the `demo-api` endpoint, then runs the Go server
-(`seer all` with `seer.example.yaml`), the Next.js dev server, the protos
+(`seer all` with `seer.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
 watcher and this docs site together. Regenerate the demo history with
 `cd apps/server && go run ./cmd/seed -force`; skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
@@ -27,6 +27,7 @@ watcher and this docs site together. Regenerate the demo history with
 | Docs | http://localhost:3200 |
 | Public / private API | :18080 / :18081 |
 | Health, metrics | http://localhost:19090/metrics |
+| Emails (Mailpit) | http://localhost:8025 |
 
 ### Git mode
 

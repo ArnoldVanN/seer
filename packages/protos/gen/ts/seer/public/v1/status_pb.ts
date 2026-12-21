@@ -2,16 +2,171 @@
 // @generated from file seer/public/v1/status.proto (package seer.public.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
+import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { GetDashboardRequestSchema, GetDashboardResponseSchema, GetEndpointHistoryRequestSchema, GetEndpointHistoryResponseSchema, GetIncidentRequestSchema, GetIncidentResponseSchema, GetSiteConfigRequestSchema, GetSiteConfigResponseSchema, ListDashboardsRequestSchema, ListDashboardsResponseSchema, ListIncidentsRequestSchema, ListIncidentsResponseSchema, StatusEventSchema, WatchStatusRequestSchema } from "../../common/v1/common_pb";
 import { file_seer_common_v1_common } from "../../common/v1/common_pb";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file seer/public/v1/status.proto.
  */
 export const file_seer_public_v1_status: GenFile = /*@__PURE__*/
-  fileDesc("ChtzZWVyL3B1YmxpYy92MS9zdGF0dXMucHJvdG8SDnNlZXIucHVibGljLnYxMrwFCg1TdGF0dXNTZXJ2aWNlEmEKDUdldFNpdGVDb25maWcSJC5zZWVyLmNvbW1vbi52MS5HZXRTaXRlQ29uZmlnUmVxdWVzdBolLnNlZXIuY29tbW9uLnYxLkdldFNpdGVDb25maWdSZXNwb25zZSIDkAIBEmQKDkxpc3REYXNoYm9hcmRzEiUuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXF1ZXN0GiYuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZSIDkAIBEl4KDEdldERhc2hib2FyZBIjLnNlZXIuY29tbW9uLnYxLkdldERhc2hib2FyZFJlcXVlc3QaJC5zZWVyLmNvbW1vbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZSIDkAIBEnAKEkdldEVuZHBvaW50SGlzdG9yeRIpLnNlZXIuY29tbW9uLnYxLkdldEVuZHBvaW50SGlzdG9yeVJlcXVlc3QaKi5zZWVyLmNvbW1vbi52MS5HZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZSIDkAIBEmEKDUxpc3RJbmNpZGVudHMSJC5zZWVyLmNvbW1vbi52MS5MaXN0SW5jaWRlbnRzUmVxdWVzdBolLnNlZXIuY29tbW9uLnYxLkxpc3RJbmNpZGVudHNSZXNwb25zZSIDkAIBElsKC0dldEluY2lkZW50EiIuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXF1ZXN0GiMuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXNwb25zZSIDkAIBElAKC1dhdGNoU3RhdHVzEiIuc2Vlci5jb21tb24udjEuV2F0Y2hTdGF0dXNSZXF1ZXN0Ghsuc2Vlci5jb21tb24udjEuU3RhdHVzRXZlbnQwAWIGcHJvdG8z", [file_seer_common_v1_common]);
+  fileDesc("ChtzZWVyL3B1YmxpYy92MS9zdGF0dXMucHJvdG8SDnNlZXIucHVibGljLnYxIiEKEFN1YnNjcmliZVJlcXVlc3QSDQoFZW1haWwYASABKAkiEwoRU3Vic2NyaWJlUmVzcG9uc2UiKwoaQ29uZmlybVN1YnNjcmlwdGlvblJlcXVlc3QSDQoFdG9rZW4YASABKAkiLAobQ29uZmlybVN1YnNjcmlwdGlvblJlc3BvbnNlEg0KBWVtYWlsGAEgASgJIiMKElVuc3Vic2NyaWJlUmVxdWVzdBINCgV0b2tlbhgBIAEoCSIVChNVbnN1YnNjcmliZVJlc3BvbnNlMtYHCg1TdGF0dXNTZXJ2aWNlEmEKDUdldFNpdGVDb25maWcSJC5zZWVyLmNvbW1vbi52MS5HZXRTaXRlQ29uZmlnUmVxdWVzdBolLnNlZXIuY29tbW9uLnYxLkdldFNpdGVDb25maWdSZXNwb25zZSIDkAIBEmQKDkxpc3REYXNoYm9hcmRzEiUuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXF1ZXN0GiYuc2Vlci5jb21tb24udjEuTGlzdERhc2hib2FyZHNSZXNwb25zZSIDkAIBEl4KDEdldERhc2hib2FyZBIjLnNlZXIuY29tbW9uLnYxLkdldERhc2hib2FyZFJlcXVlc3QaJC5zZWVyLmNvbW1vbi52MS5HZXREYXNoYm9hcmRSZXNwb25zZSIDkAIBEnAKEkdldEVuZHBvaW50SGlzdG9yeRIpLnNlZXIuY29tbW9uLnYxLkdldEVuZHBvaW50SGlzdG9yeVJlcXVlc3QaKi5zZWVyLmNvbW1vbi52MS5HZXRFbmRwb2ludEhpc3RvcnlSZXNwb25zZSIDkAIBEmEKDUxpc3RJbmNpZGVudHMSJC5zZWVyLmNvbW1vbi52MS5MaXN0SW5jaWRlbnRzUmVxdWVzdBolLnNlZXIuY29tbW9uLnYxLkxpc3RJbmNpZGVudHNSZXNwb25zZSIDkAIBElsKC0dldEluY2lkZW50EiIuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXF1ZXN0GiMuc2Vlci5jb21tb24udjEuR2V0SW5jaWRlbnRSZXNwb25zZSIDkAIBElAKC1dhdGNoU3RhdHVzEiIuc2Vlci5jb21tb24udjEuV2F0Y2hTdGF0dXNSZXF1ZXN0Ghsuc2Vlci5jb21tb24udjEuU3RhdHVzRXZlbnQwARJQCglTdWJzY3JpYmUSIC5zZWVyLnB1YmxpYy52MS5TdWJzY3JpYmVSZXF1ZXN0GiEuc2Vlci5wdWJsaWMudjEuU3Vic2NyaWJlUmVzcG9uc2USbgoTQ29uZmlybVN1YnNjcmlwdGlvbhIqLnNlZXIucHVibGljLnYxLkNvbmZpcm1TdWJzY3JpcHRpb25SZXF1ZXN0Gisuc2Vlci5wdWJsaWMudjEuQ29uZmlybVN1YnNjcmlwdGlvblJlc3BvbnNlElYKC1Vuc3Vic2NyaWJlEiIuc2Vlci5wdWJsaWMudjEuVW5zdWJzY3JpYmVSZXF1ZXN0GiMuc2Vlci5wdWJsaWMudjEuVW5zdWJzY3JpYmVSZXNwb25zZWIGcHJvdG8z", [file_seer_common_v1_common]);
+
+/**
+ * @generated from message seer.public.v1.SubscribeRequest
+ */
+export type SubscribeRequest = Message<"seer.public.v1.SubscribeRequest"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * @generated from message seer.public.v1.SubscribeRequest
+ */
+export type SubscribeRequestJson = {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email?: string;
+};
+
+/**
+ * Describes the message seer.public.v1.SubscribeRequest.
+ * Use `create(SubscribeRequestSchema)` to create a new message.
+ */
+export const SubscribeRequestSchema: GenMessage<SubscribeRequest, {jsonType: SubscribeRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 0);
+
+/**
+ * @generated from message seer.public.v1.SubscribeResponse
+ */
+export type SubscribeResponse = Message<"seer.public.v1.SubscribeResponse"> & {
+};
+
+/**
+ * @generated from message seer.public.v1.SubscribeResponse
+ */
+export type SubscribeResponseJson = {
+};
+
+/**
+ * Describes the message seer.public.v1.SubscribeResponse.
+ * Use `create(SubscribeResponseSchema)` to create a new message.
+ */
+export const SubscribeResponseSchema: GenMessage<SubscribeResponse, {jsonType: SubscribeResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 1);
+
+/**
+ * @generated from message seer.public.v1.ConfirmSubscriptionRequest
+ */
+export type ConfirmSubscriptionRequest = Message<"seer.public.v1.ConfirmSubscriptionRequest"> & {
+  /**
+   * From the link in the confirmation email.
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * @generated from message seer.public.v1.ConfirmSubscriptionRequest
+ */
+export type ConfirmSubscriptionRequestJson = {
+  /**
+   * From the link in the confirmation email.
+   *
+   * @generated from field: string token = 1;
+   */
+  token?: string;
+};
+
+/**
+ * Describes the message seer.public.v1.ConfirmSubscriptionRequest.
+ * Use `create(ConfirmSubscriptionRequestSchema)` to create a new message.
+ */
+export const ConfirmSubscriptionRequestSchema: GenMessage<ConfirmSubscriptionRequest, {jsonType: ConfirmSubscriptionRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 2);
+
+/**
+ * @generated from message seer.public.v1.ConfirmSubscriptionResponse
+ */
+export type ConfirmSubscriptionResponse = Message<"seer.public.v1.ConfirmSubscriptionResponse"> & {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email: string;
+};
+
+/**
+ * @generated from message seer.public.v1.ConfirmSubscriptionResponse
+ */
+export type ConfirmSubscriptionResponseJson = {
+  /**
+   * @generated from field: string email = 1;
+   */
+  email?: string;
+};
+
+/**
+ * Describes the message seer.public.v1.ConfirmSubscriptionResponse.
+ * Use `create(ConfirmSubscriptionResponseSchema)` to create a new message.
+ */
+export const ConfirmSubscriptionResponseSchema: GenMessage<ConfirmSubscriptionResponse, {jsonType: ConfirmSubscriptionResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 3);
+
+/**
+ * @generated from message seer.public.v1.UnsubscribeRequest
+ */
+export type UnsubscribeRequest = Message<"seer.public.v1.UnsubscribeRequest"> & {
+  /**
+   * From the link in any email sent to the subscriber.
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+};
+
+/**
+ * @generated from message seer.public.v1.UnsubscribeRequest
+ */
+export type UnsubscribeRequestJson = {
+  /**
+   * From the link in any email sent to the subscriber.
+   *
+   * @generated from field: string token = 1;
+   */
+  token?: string;
+};
+
+/**
+ * Describes the message seer.public.v1.UnsubscribeRequest.
+ * Use `create(UnsubscribeRequestSchema)` to create a new message.
+ */
+export const UnsubscribeRequestSchema: GenMessage<UnsubscribeRequest, {jsonType: UnsubscribeRequestJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 4);
+
+/**
+ * @generated from message seer.public.v1.UnsubscribeResponse
+ */
+export type UnsubscribeResponse = Message<"seer.public.v1.UnsubscribeResponse"> & {
+};
+
+/**
+ * @generated from message seer.public.v1.UnsubscribeResponse
+ */
+export type UnsubscribeResponseJson = {
+};
+
+/**
+ * Describes the message seer.public.v1.UnsubscribeResponse.
+ * Use `create(UnsubscribeResponseSchema)` to create a new message.
+ */
+export const UnsubscribeResponseSchema: GenMessage<UnsubscribeResponse, {jsonType: UnsubscribeResponseJson}> = /*@__PURE__*/
+  messageDesc(file_seer_public_v1_status, 5);
 
 /**
  * Served on the public port. Only returns dashboards with public visibility,
@@ -81,6 +236,42 @@ export const StatusService: GenService<{
     methodKind: "server_streaming";
     input: typeof WatchStatusRequestSchema;
     output: typeof StatusEventSchema;
+  },
+  /**
+   * Emails a link that confirms the subscription to the site's incident
+   * updates. The response is the same whether the address is new, waiting
+   * for confirmation or already subscribed, so it doesn't tell callers who
+   * subscribes. FAILED_PRECONDITION when the site doesn't take email
+   * subscribers.
+   *
+   * @generated from rpc seer.public.v1.StatusService.Subscribe
+   */
+  subscribe: {
+    methodKind: "unary";
+    input: typeof SubscribeRequestSchema;
+    output: typeof SubscribeResponseSchema;
+  },
+  /**
+   * NOT_FOUND for a token no subscriber of the site has, such as one whose
+   * confirmation expired.
+   *
+   * @generated from rpc seer.public.v1.StatusService.ConfirmSubscription
+   */
+  confirmSubscription: {
+    methodKind: "unary";
+    input: typeof ConfirmSubscriptionRequestSchema;
+    output: typeof ConfirmSubscriptionResponseSchema;
+  },
+  /**
+   * Unsubscribing with an unknown token is not an error, so a second click
+   * on the link succeeds too.
+   *
+   * @generated from rpc seer.public.v1.StatusService.Unsubscribe
+   */
+  unsubscribe: {
+    methodKind: "unary";
+    input: typeof UnsubscribeRequestSchema;
+    output: typeof UnsubscribeResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_seer_public_v1_status, 0);

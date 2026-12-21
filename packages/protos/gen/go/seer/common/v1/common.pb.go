@@ -2033,8 +2033,10 @@ type SiteConfig struct {
 	Footer        string  `protobuf:"bytes,11,opt,name=footer,proto3" json:"footer,omitempty"`
 	FooterLinks   []*Link `protobuf:"bytes,12,rep,name=footer_links,json=footerLinks,proto3" json:"footer_links,omitempty"`
 	HidePoweredBy bool    `protobuf:"varint,13,opt,name=hide_powered_by,json=hidePoweredBy,proto3" json:"hide_powered_by,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Visitors can subscribe to the site's incident updates by email.
+	EmailSubscribers bool `protobuf:"varint,14,opt,name=email_subscribers,json=emailSubscribers,proto3" json:"email_subscribers,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *SiteConfig) Reset() {
@@ -2154,6 +2156,13 @@ func (x *SiteConfig) GetFooterLinks() []*Link {
 func (x *SiteConfig) GetHidePoweredBy() bool {
 	if x != nil {
 		return x.HidePoweredBy
+	}
+	return false
+}
+
+func (x *SiteConfig) GetEmailSubscribers() bool {
+	if x != nil {
+		return x.EmailSubscribers
 	}
 	return false
 }
@@ -2364,7 +2373,7 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"\vStatusEvent\x12I\n" +
 	"\x0fendpoint_update\x18\x01 \x01(\v2\x1e.seer.common.v1.EndpointUpdateH\x00R\x0eendpointUpdate\x129\n" +
 	"\theartbeat\x18\x02 \x01(\v2\x19.seer.common.v1.HeartbeatH\x00R\theartbeatB\a\n" +
-	"\x05event\"\xa4\x03\n" +
+	"\x05event\"\xd1\x03\n" +
 	"\n" +
 	"SiteConfig\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
@@ -2383,7 +2392,8 @@ const file_seer_common_v1_common_proto_rawDesc = "" +
 	"hasPrivate\x12\x16\n" +
 	"\x06footer\x18\v \x01(\tR\x06footer\x127\n" +
 	"\ffooter_links\x18\f \x03(\v2\x14.seer.common.v1.LinkR\vfooterLinks\x12&\n" +
-	"\x0fhide_powered_by\x18\r \x01(\bR\rhidePoweredBy\"\x16\n" +
+	"\x0fhide_powered_by\x18\r \x01(\bR\rhidePoweredBy\x12+\n" +
+	"\x11email_subscribers\x18\x0e \x01(\bR\x10emailSubscribers\"\x16\n" +
 	"\x14GetSiteConfigRequest\"G\n" +
 	"\x15GetSiteConfigResponse\x12.\n" +
 	"\x04site\x18\x01 \x01(\v2\x1a.seer.common.v1.SiteConfigR\x04site*\x7f\n" +

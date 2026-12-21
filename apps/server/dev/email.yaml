@@ -1,0 +1,12 @@
+# Mailpit from docker-compose.dev.yml, for pnpm dev. Its inbox is at
+# http://localhost:8025.
+server:
+  publicUrl: http://localhost:3100
+
+smtp:
+  host: localhost
+  port: 1025
+  from: "Acme Status <status@acme.test>"
+
+subscribers:
+  email: true

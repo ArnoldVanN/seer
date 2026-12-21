@@ -113,6 +113,8 @@ export type SiteView = {
   private: boolean
   // At least one private dashboard is served under the private path prefix.
   hasPrivate: boolean
+  // Visitors can subscribe to incident updates by email.
+  emailSubscribers: boolean
 }
 
 export const RANGES = ["24h", "7d", "30d", "90d", "1y"] as const

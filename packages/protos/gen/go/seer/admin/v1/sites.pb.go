@@ -42,7 +42,8 @@ type Site struct {
 	// The repository seer pulls the site's dashboards, endpoints, maintenance
 	// windows and alert targets from, and that the config editor proposes the
 	// site's changes to.
-	Gitops        *SiteGitOps `protobuf:"bytes,8,opt,name=gitops,proto3" json:"gitops,omitempty"`
+	Gitops        *SiteGitOps      `protobuf:"bytes,8,opt,name=gitops,proto3" json:"gitops,omitempty"`
+	Subscribers   *SiteSubscribers `protobuf:"bytes,9,opt,name=subscribers,proto3" json:"subscribers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -133,6 +134,63 @@ func (x *Site) GetGitops() *SiteGitOps {
 	return nil
 }
 
+func (x *Site) GetSubscribers() *SiteSubscribers {
+	if x != nil {
+		return x.Subscribers
+	}
+	return nil
+}
+
+// How visitors may subscribe to the site's incident updates. The Atom and
+// RSS feeds need no setting.
+type SiteSubscribers struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Visitors subscribe with their email address, and confirm it from the
+	// email seer sends them. Needs smtp in the config file, and the site's
+	// hosts or server.publicUrl for the links in the emails. Not on a private
+	// site.
+	Email         bool `protobuf:"varint,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteSubscribers) Reset() {
+	*x = SiteSubscribers{}
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteSubscribers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteSubscribers) ProtoMessage() {}
+
+func (x *SiteSubscribers) ProtoReflect() protoreflect.Message {
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteSubscribers.ProtoReflect.Descriptor instead.
+func (*SiteSubscribers) Descriptor() ([]byte, []int) {
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *SiteSubscribers) GetEmail() bool {
+	if x != nil {
+		return x.Email
+	}
+	return false
+}
+
 type SiteGitOps struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// owner/name.
@@ -158,7 +216,7 @@ type SiteGitOps struct {
 
 func (x *SiteGitOps) Reset() {
 	*x = SiteGitOps{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[1]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -170,7 +228,7 @@ func (x *SiteGitOps) String() string {
 func (*SiteGitOps) ProtoMessage() {}
 
 func (x *SiteGitOps) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[1]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -183,7 +241,7 @@ func (x *SiteGitOps) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteGitOps.ProtoReflect.Descriptor instead.
 func (*SiteGitOps) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{1}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SiteGitOps) GetRepo() string {
@@ -250,7 +308,7 @@ type SiteUI struct {
 
 func (x *SiteUI) Reset() {
 	*x = SiteUI{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[2]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -262,7 +320,7 @@ func (x *SiteUI) String() string {
 func (*SiteUI) ProtoMessage() {}
 
 func (x *SiteUI) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[2]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -275,7 +333,7 @@ func (x *SiteUI) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteUI.ProtoReflect.Descriptor instead.
 func (*SiteUI) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{2}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SiteUI) GetTitle() string {
@@ -363,7 +421,7 @@ type PutSiteRequest struct {
 
 func (x *PutSiteRequest) Reset() {
 	*x = PutSiteRequest{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[3]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -375,7 +433,7 @@ func (x *PutSiteRequest) String() string {
 func (*PutSiteRequest) ProtoMessage() {}
 
 func (x *PutSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[3]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -388,7 +446,7 @@ func (x *PutSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSiteRequest.ProtoReflect.Descriptor instead.
 func (*PutSiteRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{3}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PutSiteRequest) GetSite() *Site {
@@ -423,7 +481,7 @@ type PutSiteResponse struct {
 
 func (x *PutSiteResponse) Reset() {
 	*x = PutSiteResponse{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[4]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -435,7 +493,7 @@ func (x *PutSiteResponse) String() string {
 func (*PutSiteResponse) ProtoMessage() {}
 
 func (x *PutSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[4]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +506,7 @@ func (x *PutSiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutSiteResponse.ProtoReflect.Descriptor instead.
 func (*PutSiteResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{4}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *PutSiteResponse) GetSite() *Site {
@@ -477,7 +535,7 @@ type DeleteSiteRequest struct {
 
 func (x *DeleteSiteRequest) Reset() {
 	*x = DeleteSiteRequest{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[5]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -489,7 +547,7 @@ func (x *DeleteSiteRequest) String() string {
 func (*DeleteSiteRequest) ProtoMessage() {}
 
 func (x *DeleteSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[5]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -502,7 +560,7 @@ func (x *DeleteSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSiteRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSiteRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{5}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteSiteRequest) GetKey() string {
@@ -529,7 +587,7 @@ type DeleteSiteResponse struct {
 
 func (x *DeleteSiteResponse) Reset() {
 	*x = DeleteSiteResponse{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[6]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -541,7 +599,7 @@ func (x *DeleteSiteResponse) String() string {
 func (*DeleteSiteResponse) ProtoMessage() {}
 
 func (x *DeleteSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[6]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -554,7 +612,7 @@ func (x *DeleteSiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSiteResponse.ProtoReflect.Descriptor instead.
 func (*DeleteSiteResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{6}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteSiteResponse) GetProposedIn() *PullRequest {
@@ -572,7 +630,7 @@ type ListSitesRequest struct {
 
 func (x *ListSitesRequest) Reset() {
 	*x = ListSitesRequest{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[7]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -584,7 +642,7 @@ func (x *ListSitesRequest) String() string {
 func (*ListSitesRequest) ProtoMessage() {}
 
 func (x *ListSitesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[7]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -597,7 +655,7 @@ func (x *ListSitesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSitesRequest.ProtoReflect.Descriptor instead.
 func (*ListSitesRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{7}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{8}
 }
 
 type ListSitesResponse struct {
@@ -609,7 +667,7 @@ type ListSitesResponse struct {
 
 func (x *ListSitesResponse) Reset() {
 	*x = ListSitesResponse{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[8]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -621,7 +679,7 @@ func (x *ListSitesResponse) String() string {
 func (*ListSitesResponse) ProtoMessage() {}
 
 func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[8]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -634,7 +692,7 @@ func (x *ListSitesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSitesResponse.ProtoReflect.Descriptor instead.
 func (*ListSitesResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{8}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ListSitesResponse) GetSites() []*Item {
@@ -653,7 +711,7 @@ type GetSiteRequest struct {
 
 func (x *GetSiteRequest) Reset() {
 	*x = GetSiteRequest{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[9]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -665,7 +723,7 @@ func (x *GetSiteRequest) String() string {
 func (*GetSiteRequest) ProtoMessage() {}
 
 func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[9]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -678,7 +736,7 @@ func (x *GetSiteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteRequest) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{9}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetSiteRequest) GetKey() string {
@@ -705,7 +763,7 @@ type GetSiteResponse struct {
 
 func (x *GetSiteResponse) Reset() {
 	*x = GetSiteResponse{}
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[10]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -717,7 +775,7 @@ func (x *GetSiteResponse) String() string {
 func (*GetSiteResponse) ProtoMessage() {}
 
 func (x *GetSiteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_seer_admin_v1_sites_proto_msgTypes[10]
+	mi := &file_seer_admin_v1_sites_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -730,7 +788,7 @@ func (x *GetSiteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteResponse.ProtoReflect.Descriptor instead.
 func (*GetSiteResponse) Descriptor() ([]byte, []int) {
-	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{10}
+	return file_seer_admin_v1_sites_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetSiteResponse) GetSite() *Site {
@@ -765,7 +823,7 @@ var File_seer_admin_v1_sites_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_sites_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/sites.proto\x12\rseer.admin.v1\x1a\x1aseer/admin/v1/gitops.proto\x1a\x19seer/admin/v1/items.proto\x1a\x1bseer/common/v1/common.proto\"\x90\x02\n" +
+	"\x19seer/admin/v1/sites.proto\x12\rseer.admin.v1\x1a\x1aseer/admin/v1/gitops.proto\x1a\x19seer/admin/v1/items.proto\x1a\x1bseer/common/v1/common.proto\"\xd2\x02\n" +
 	"\x04Site\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05hosts\x18\x02 \x03(\tR\x05hosts\x12\x1e\n" +
@@ -776,7 +834,10 @@ const file_seer_admin_v1_sites_proto_rawDesc = "" +
 	"\aprivate\x18\x05 \x01(\bR\aprivate\x12%\n" +
 	"\x0eallowed_groups\x18\x06 \x03(\tR\rallowedGroups\x12%\n" +
 	"\x02ui\x18\a \x01(\v2\x15.seer.admin.v1.SiteUIR\x02ui\x121\n" +
-	"\x06gitops\x18\b \x01(\v2\x19.seer.admin.v1.SiteGitOpsR\x06gitops\"\x98\x01\n" +
+	"\x06gitops\x18\b \x01(\v2\x19.seer.admin.v1.SiteGitOpsR\x06gitops\x12@\n" +
+	"\vsubscribers\x18\t \x01(\v2\x1e.seer.admin.v1.SiteSubscribersR\vsubscribers\"'\n" +
+	"\x0fSiteSubscribers\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\bR\x05email\"\x98\x01\n" +
 	"\n" +
 	"SiteGitOps\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x12\n" +
@@ -841,41 +902,43 @@ func file_seer_admin_v1_sites_proto_rawDescGZIP() []byte {
 	return file_seer_admin_v1_sites_proto_rawDescData
 }
 
-var file_seer_admin_v1_sites_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_seer_admin_v1_sites_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_seer_admin_v1_sites_proto_goTypes = []any{
 	(*Site)(nil),               // 0: seer.admin.v1.Site
-	(*SiteGitOps)(nil),         // 1: seer.admin.v1.SiteGitOps
-	(*SiteUI)(nil),             // 2: seer.admin.v1.SiteUI
-	(*PutSiteRequest)(nil),     // 3: seer.admin.v1.PutSiteRequest
-	(*PutSiteResponse)(nil),    // 4: seer.admin.v1.PutSiteResponse
-	(*DeleteSiteRequest)(nil),  // 5: seer.admin.v1.DeleteSiteRequest
-	(*DeleteSiteResponse)(nil), // 6: seer.admin.v1.DeleteSiteResponse
-	(*ListSitesRequest)(nil),   // 7: seer.admin.v1.ListSitesRequest
-	(*ListSitesResponse)(nil),  // 8: seer.admin.v1.ListSitesResponse
-	(*GetSiteRequest)(nil),     // 9: seer.admin.v1.GetSiteRequest
-	(*GetSiteResponse)(nil),    // 10: seer.admin.v1.GetSiteResponse
-	(*v1.Link)(nil),            // 11: seer.common.v1.Link
-	(*PullRequest)(nil),        // 12: seer.admin.v1.PullRequest
-	(*Item)(nil),               // 13: seer.admin.v1.Item
-	(Source)(0),                // 14: seer.admin.v1.Source
+	(*SiteSubscribers)(nil),    // 1: seer.admin.v1.SiteSubscribers
+	(*SiteGitOps)(nil),         // 2: seer.admin.v1.SiteGitOps
+	(*SiteUI)(nil),             // 3: seer.admin.v1.SiteUI
+	(*PutSiteRequest)(nil),     // 4: seer.admin.v1.PutSiteRequest
+	(*PutSiteResponse)(nil),    // 5: seer.admin.v1.PutSiteResponse
+	(*DeleteSiteRequest)(nil),  // 6: seer.admin.v1.DeleteSiteRequest
+	(*DeleteSiteResponse)(nil), // 7: seer.admin.v1.DeleteSiteResponse
+	(*ListSitesRequest)(nil),   // 8: seer.admin.v1.ListSitesRequest
+	(*ListSitesResponse)(nil),  // 9: seer.admin.v1.ListSitesResponse
+	(*GetSiteRequest)(nil),     // 10: seer.admin.v1.GetSiteRequest
+	(*GetSiteResponse)(nil),    // 11: seer.admin.v1.GetSiteResponse
+	(*v1.Link)(nil),            // 12: seer.common.v1.Link
+	(*PullRequest)(nil),        // 13: seer.admin.v1.PullRequest
+	(*Item)(nil),               // 14: seer.admin.v1.Item
+	(Source)(0),                // 15: seer.admin.v1.Source
 }
 var file_seer_admin_v1_sites_proto_depIdxs = []int32{
-	2,  // 0: seer.admin.v1.Site.ui:type_name -> seer.admin.v1.SiteUI
-	1,  // 1: seer.admin.v1.Site.gitops:type_name -> seer.admin.v1.SiteGitOps
-	11, // 2: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
-	0,  // 3: seer.admin.v1.PutSiteRequest.site:type_name -> seer.admin.v1.Site
-	0,  // 4: seer.admin.v1.PutSiteResponse.site:type_name -> seer.admin.v1.Site
-	12, // 5: seer.admin.v1.PutSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	12, // 6: seer.admin.v1.DeleteSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	13, // 7: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
-	0,  // 8: seer.admin.v1.GetSiteResponse.site:type_name -> seer.admin.v1.Site
-	14, // 9: seer.admin.v1.GetSiteResponse.source:type_name -> seer.admin.v1.Source
-	12, // 10: seer.admin.v1.GetSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	3,  // 0: seer.admin.v1.Site.ui:type_name -> seer.admin.v1.SiteUI
+	2,  // 1: seer.admin.v1.Site.gitops:type_name -> seer.admin.v1.SiteGitOps
+	1,  // 2: seer.admin.v1.Site.subscribers:type_name -> seer.admin.v1.SiteSubscribers
+	12, // 3: seer.admin.v1.SiteUI.footer_links:type_name -> seer.common.v1.Link
+	0,  // 4: seer.admin.v1.PutSiteRequest.site:type_name -> seer.admin.v1.Site
+	0,  // 5: seer.admin.v1.PutSiteResponse.site:type_name -> seer.admin.v1.Site
+	13, // 6: seer.admin.v1.PutSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	13, // 7: seer.admin.v1.DeleteSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	14, // 8: seer.admin.v1.ListSitesResponse.sites:type_name -> seer.admin.v1.Item
+	0,  // 9: seer.admin.v1.GetSiteResponse.site:type_name -> seer.admin.v1.Site
+	15, // 10: seer.admin.v1.GetSiteResponse.source:type_name -> seer.admin.v1.Source
+	13, // 11: seer.admin.v1.GetSiteResponse.proposed_in:type_name -> seer.admin.v1.PullRequest
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_sites_proto_init() }
@@ -885,14 +948,14 @@ func file_seer_admin_v1_sites_proto_init() {
 	}
 	file_seer_admin_v1_gitops_proto_init()
 	file_seer_admin_v1_items_proto_init()
-	file_seer_admin_v1_sites_proto_msgTypes[2].OneofWrappers = []any{}
+	file_seer_admin_v1_sites_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_seer_admin_v1_sites_proto_rawDesc), len(file_seer_admin_v1_sites_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

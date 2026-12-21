@@ -3,6 +3,7 @@ package config
 import (
 	"bytes"
 	"cmp"
+	"encoding/json"
 	"fmt"
 	"net"
 	"os"
@@ -57,6 +58,45 @@ type Site struct {
 	// endpoints, maintenance windows and alert targets. The config editor
 	// proposes changes to the site's items there.
 	GitOps *GitOps `yaml:"gitops,omitempty"`
+	// How visitors may subscribe to the site's incidents and their updates.
+	Subscribers Subscribers `yaml:"subscribers,omitempty"`
+}
+
+// Subscribers enables the ways visitors subscribe to a site's incident
+// updates. The Atom and RSS feeds need no setting.
+type Subscribers struct {
+	// Visitors subscribe with their email address, and confirm it from the
+	// email seer sends them. Needs smtp.
+	Email bool `yaml:"email,omitempty" json:"email,omitempty"`
+}
+
+// Stored is the setting as the site's row stores it: JSON, or nothing when
+// it enables nothing.
+func (s Subscribers) Stored() ([]byte, error) {
+	if s == (Subscribers{}) {
+		return nil, nil
+	}
+	return json.Marshal(s)
+}
+
+// ValidateSubscribers checks the subscribers setting of a site, named field
+// in errors. hasURL reports whether the links in its emails have a base: the
+// site's first host, or server.publicUrl.
+func ValidateSubscribers(field string, s Subscribers, private, hasURL bool, smtp *SMTP) []error {
+	if !s.Email {
+		return nil
+	}
+	var errs []error
+	if private {
+		errs = append(errs, fmt.Errorf("%s: a private site can't have subscribers", field))
+	}
+	if smtp == nil {
+		errs = append(errs, fmt.Errorf("%s.email needs smtp", field))
+	}
+	if !hasURL {
+		errs = append(errs, fmt.Errorf("%s.email needs the site's hosts or server.publicUrl, for the links in its emails", field))
+	}
+	return errs
 }
 
 // SiteDashboard is a site's dashboards entry: a key, or a full definition.
@@ -203,7 +243,7 @@ func (c *Config) applySiteDefaults(keepImplicit bool) {
 		}
 	}
 	if len(c.Sites) == 0 || keepImplicit {
-		c.Sites = append([]Site{{Key: "default", Dashboards: top, TopLevelDashboards: true}}, c.Sites...)
+		c.Sites = append([]Site{{Key: "default", Dashboards: top, TopLevelDashboards: true, Subscribers: c.Subscribers}}, c.Sites...)
 	}
 	for i := range c.Sites {
 		s := &c.Sites[i]
@@ -333,6 +373,12 @@ func (c *Config) validateSites(apiSites []string) []error {
 			errs = append(errs, fmt.Errorf("%s: allowedGroups needs private: true", where))
 		}
 		errs = append(errs, s.GitOps.Validate(fmt.Sprintf("sites.%s.gitops", s.Key))...)
+		field := where + ": subscribers"
+		if s.TopLevelDashboards {
+			// The implicit site, which takes the top-level setting.
+			field = "subscribers"
+		}
+		errs = append(errs, ValidateSubscribers(field, s.Subscribers, s.Private, len(s.Hosts) > 0 || c.Server.PublicURL != "", c.SMTP)...)
 		// resolveRefs checked these.
 		for _, d := range s.Dashboards {
 			onSite[d] = true

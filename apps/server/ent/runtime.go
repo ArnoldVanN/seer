@@ -22,6 +22,8 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 )
 
@@ -355,6 +357,42 @@ func init() {
 	statusupdateDescPostedAt := statusupdateFields[3].Descriptor()
 	// statusupdate.DefaultPostedAt holds the default value on creation for the posted_at field.
 	statusupdate.DefaultPostedAt = statusupdateDescPostedAt.Default.(func() time.Time)
+	subscriberFields := schema.Subscriber{}.Fields()
+	_ = subscriberFields
+	// subscriberDescSite is the schema descriptor for site field.
+	subscriberDescSite := subscriberFields[0].Descriptor()
+	// subscriber.SiteValidator is a validator for the "site" field. It is called by the builders before save.
+	subscriber.SiteValidator = subscriberDescSite.Validators[0].(func(string) error)
+	// subscriberDescEmail is the schema descriptor for email field.
+	subscriberDescEmail := subscriberFields[1].Descriptor()
+	// subscriber.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	subscriber.EmailValidator = subscriberDescEmail.Validators[0].(func(string) error)
+	// subscriberDescToken is the schema descriptor for token field.
+	subscriberDescToken := subscriberFields[2].Descriptor()
+	// subscriber.TokenValidator is a validator for the "token" field. It is called by the builders before save.
+	subscriber.TokenValidator = subscriberDescToken.Validators[0].(func(string) error)
+	// subscriberDescCreatedAt is the schema descriptor for created_at field.
+	subscriberDescCreatedAt := subscriberFields[5].Descriptor()
+	// subscriber.DefaultCreatedAt holds the default value on creation for the created_at field.
+	subscriber.DefaultCreatedAt = subscriberDescCreatedAt.Default.(func() time.Time)
+	subscribermessageFields := schema.SubscriberMessage{}.Fields()
+	_ = subscribermessageFields
+	// subscribermessageDescAttempts is the schema descriptor for attempts field.
+	subscribermessageDescAttempts := subscribermessageFields[4].Descriptor()
+	// subscribermessage.DefaultAttempts holds the default value on creation for the attempts field.
+	subscribermessage.DefaultAttempts = subscribermessageDescAttempts.Default.(int)
+	// subscribermessageDescNextAttemptAt is the schema descriptor for next_attempt_at field.
+	subscribermessageDescNextAttemptAt := subscribermessageFields[5].Descriptor()
+	// subscribermessage.DefaultNextAttemptAt holds the default value on creation for the next_attempt_at field.
+	subscribermessage.DefaultNextAttemptAt = subscribermessageDescNextAttemptAt.Default.(func() time.Time)
+	// subscribermessageDescLastError is the schema descriptor for last_error field.
+	subscribermessageDescLastError := subscribermessageFields[6].Descriptor()
+	// subscribermessage.DefaultLastError holds the default value on creation for the last_error field.
+	subscribermessage.DefaultLastError = subscribermessageDescLastError.Default.(string)
+	// subscribermessageDescCreatedAt is the schema descriptor for created_at field.
+	subscribermessageDescCreatedAt := subscribermessageFields[7].Descriptor()
+	// subscribermessage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	subscribermessage.DefaultCreatedAt = subscribermessageDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()
 	_ = userFields
 	// userDescEmail is the schema descriptor for email field.

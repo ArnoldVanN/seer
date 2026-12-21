@@ -28,6 +28,8 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/session"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
 	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
 	"github.com/ArnoldVanN/seer/apps/server/ent/user"
 	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
 )
@@ -106,6 +108,8 @@ func checkColumn(t, c string) error {
 			session.Table:           session.ValidColumn,
 			site.Table:              site.ValidColumn,
 			statusupdate.Table:      statusupdate.ValidColumn,
+			subscriber.Table:        subscriber.ValidColumn,
+			subscribermessage.Table: subscribermessage.ValidColumn,
 			user.Table:              user.ValidColumn,
 			worker.Table:            worker.ValidColumn,
 		})

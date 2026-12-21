@@ -11,6 +11,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/incidents"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
@@ -277,4 +278,18 @@ func onDashboard(d *ent.Dashboard) func(ref string) bool {
 		}
 	}
 	return func(ref string) bool { return refs[ref] }
+}
+
+// PublicShows reports whether the public status page of site shows inc to
+// visitors who aren't signed in, the audience of the site's subscribers.
+func PublicShows(ctx context.Context, d *db.DB, site *sites.Site, inc *ent.Incident) (bool, error) {
+	pub := &Service{DB: d}
+	a, err := pub.audience(ctx, site)
+	if err != nil {
+		return false, err
+	}
+	if err := pub.load(ctx, a, []*ent.Incident{inc}); err != nil {
+		return false, err
+	}
+	return a.view(inc) != nil, nil
 }

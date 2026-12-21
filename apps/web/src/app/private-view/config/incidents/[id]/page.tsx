@@ -100,7 +100,7 @@ async function EditIncident({ params }: PageProps<"/private-view/config/incident
             key={freshFormKey()}
             kind={i.kind}
             incidentId={i.id}
-            initial={{ status: nextStatus(i), message: "", timezone: "UTC", postedAt: "" }}
+            initial={{ status: nextStatus(i), message: "", timezone: "UTC", postedAt: "", notify: true }}
           />
         </CardContent>
       </Card>
