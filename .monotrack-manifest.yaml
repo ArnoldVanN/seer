@@ -1,5 +1,5 @@
 pending:
     - project: seer
-      tag: v0.3.3
-      oldVersion: v0.3.2
-      newVersion: v0.3.3
+      tag: v0.3.4
+      oldVersion: v0.3.3
+      newVersion: v0.3.4
