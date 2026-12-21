@@ -1,5 +1,24 @@
 # Changelog
 
+## [v0.3.1](https://github.com/ArnoldVanN/seer/compare/v0.3.0...v0.3.1) - 2026-12-21
+
+### Features
+
+- admin status service for private dashboards ([#71](https://github.com/ArnoldVanN/seer/pull/71)) ([fd03c4f](https://github.com/ArnoldVanN/seer/commit/fd03c4fb61a069e54ff35fafe79162f6c34e3e0c))
+- guard the powered by footer css ([#70](https://github.com/ArnoldVanN/seer/pull/70)) ([1d317bc](https://github.com/ArnoldVanN/seer/commit/1d317bc4bb01e644a3b2f7e55ed115aad5d5a271))
+- rotate SEER_SECRETS_KEY automatically ([#67](https://github.com/ArnoldVanN/seer/pull/67)) ([3e25e15](https://github.com/ArnoldVanN/seer/commit/3e25e1584cdc1ad3c98a037eb6be32474047f8a5))
+- email subscribers and incident feeds ([#63](https://github.com/ArnoldVanN/seer/pull/63)) ([d1ae9d2](https://github.com/ArnoldVanN/seer/commit/d1ae9d20e0498a5319e8fb45a7474126c4f33c90))
+
+### Bug Fixes
+
+- **deps:** update all non-major dependencies ([#64](https://github.com/ArnoldVanN/seer/pull/64)) ([f84e752](https://github.com/ArnoldVanN/seer/commit/f84e75210f67341c7b79624bf63b4e7a79eab98c))
+
+### Other
+
+- **deps:** update dependency node to v26 ([#69](https://github.com/ArnoldVanN/seer/pull/69)) ([d5e5300](https://github.com/ArnoldVanN/seer/commit/d5e530047c5805b675eb1771af2f8a184151d46f))
+- **deps:** update dependency eslint to v10 ([#68](https://github.com/ArnoldVanN/seer/pull/68)) ([19ceec8](https://github.com/ArnoldVanN/seer/commit/19ceec88eb60cc2a7283bf74a76ee6e5b09971c8))
+- **deps:** update azure/setup-helm action to v5 ([#65](https://github.com/ArnoldVanN/seer/pull/65)) ([2bdc7bf](https://github.com/ArnoldVanN/seer/commit/2bdc7bff232b054c58798b138ea687db0efb9107))
+
 ## [v0.3.0](https://github.com/ArnoldVanN/seer/compare/v0.2.0...v0.3.0) - 2026-12-20
 
 ### ⚠ Breaking Changes
