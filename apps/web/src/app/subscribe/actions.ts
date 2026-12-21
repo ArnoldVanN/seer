@@ -19,6 +19,7 @@ export async function subscribe(_: SubscribeState, form: FormData): Promise<Subs
       case Code.InvalidArgument:
         return { error: "Enter an email address like name@example.com.", email }
       case Code.FailedPrecondition:
+        if (atSubscriberLimit(err)) return { error: SUBSCRIBER_LIMIT, email }
         return { error: "This status page doesn't take email subscribers.", email }
       case Code.ResourceExhausted:
         return { error: "Too many subscription requests. Try again later.", email }
@@ -26,6 +27,12 @@ export async function subscribe(_: SubscribeState, form: FormData): Promise<Subs
     throw err
   }
   return { sent: true, email }
+}
+
+const SUBSCRIBER_LIMIT = "This status page has reached its limit of email subscribers."
+
+function atSubscriberLimit(err: ConnectError) {
+  return err.code === Code.FailedPrecondition && err.rawMessage.startsWith("subscriber limit")
 }
 
 export type TokenState = { done?: boolean; email?: string; error?: string }
@@ -40,6 +47,7 @@ export async function confirmSubscription(_: TokenState, form: FormData): Promis
     if (err instanceof ConnectError && err.code === Code.NotFound) {
       return { error: "This link has expired. Subscribe again to get a new one." }
     }
+    if (err instanceof ConnectError && atSubscriberLimit(err)) return { error: SUBSCRIBER_LIMIT }
     throw err
   }
 }

@@ -256,7 +256,7 @@ func siteFromProto(in *adminv1.Site) (config.Site, config.UI, []error) {
 		Private:       in.Private,
 		AllowedGroups: in.AllowedGroups,
 		PublicOnly:    in.PublicOnly,
-		Subscribers:   config.Subscribers{Email: in.GetSubscribers().GetEmail()},
+		Subscribers:   config.Subscribers{Email: in.GetSubscribers().GetEmail(), Max: int(in.GetSubscribers().GetMax())},
 	}
 	var errs []error
 	if !config.ValidKey(st.Key) {
@@ -379,7 +379,7 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 			HidePoweredBy: own.HidePoweredBy,
 		},
 		Gitops:      gitopsToProto(st.GitOps),
-		Subscribers: &adminv1.SiteSubscribers{Email: st.Subscribers.Email},
+		Subscribers: &adminv1.SiteSubscribers{Email: st.Subscribers.Email, Max: int32(st.Subscribers.Max)},
 	}
 }
 

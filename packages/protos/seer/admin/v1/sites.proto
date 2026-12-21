@@ -41,6 +41,11 @@ message SiteSubscribers {
   // hosts or server.publicUrl for the links in the emails. Not on a private
   // site.
   bool email = 1;
+  // The most confirmed email subscribers the site takes. At the limit, seer
+  // refuses new subscriptions and confirmations, and emails incident
+  // updates to the earliest confirmed subscribers up to the limit. 0 is no
+  // limit.
+  int32 max = 2;
 }
 
 message SiteGitOps {

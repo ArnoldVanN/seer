@@ -160,7 +160,12 @@ type SiteSubscribers struct {
 	// email seer sends them. Needs smtp in the config file, and the site's
 	// hosts or server.publicUrl for the links in the emails. Not on a private
 	// site.
-	Email         bool `protobuf:"varint,1,opt,name=email,proto3" json:"email,omitempty"`
+	Email bool `protobuf:"varint,1,opt,name=email,proto3" json:"email,omitempty"`
+	// The most confirmed email subscribers the site takes. At the limit, seer
+	// refuses new subscriptions and confirmations, and emails incident
+	// updates to the earliest confirmed subscribers up to the limit. 0 is no
+	// limit.
+	Max           int32 `protobuf:"varint,2,opt,name=max,proto3" json:"max,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -200,6 +205,13 @@ func (x *SiteSubscribers) GetEmail() bool {
 		return x.Email
 	}
 	return false
+}
+
+func (x *SiteSubscribers) GetMax() int32 {
+	if x != nil {
+		return x.Max
+	}
+	return 0
 }
 
 type SiteGitOps struct {
@@ -849,9 +861,10 @@ const file_seer_admin_v1_sites_proto_rawDesc = "" +
 	"\vsubscribers\x18\t \x01(\v2\x1e.seer.admin.v1.SiteSubscribersR\vsubscribers\x12\x1f\n" +
 	"\vpublic_only\x18\n" +
 	" \x01(\bR\n" +
-	"publicOnly\"'\n" +
+	"publicOnly\"9\n" +
 	"\x0fSiteSubscribers\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\bR\x05email\"\x98\x01\n" +
+	"\x05email\x18\x01 \x01(\bR\x05email\x12\x10\n" +
+	"\x03max\x18\x02 \x01(\x05R\x03max\"\x98\x01\n" +
 	"\n" +
 	"SiteGitOps\x12\x12\n" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x12\n" +

@@ -49,9 +49,9 @@ export function SiteForm({
   })
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string>()
-  const [key, allDashboards, isPrivate, publicOnly] = useWatch({
+  const [key, allDashboards, isPrivate, publicOnly, emailSubscribers] = useWatch({
     control: form.control,
-    name: ["key", "allDashboards", "private", "publicOnly"],
+    name: ["key", "allDashboards", "private", "publicOnly", "emailSubscribers"],
   })
   const proposesNew = useProposesNew()
   const propose = existing ? proposeExisting : proposesNew
@@ -127,6 +127,14 @@ export function SiteForm({
                 name="emailSubscribers"
                 label="Email subscribers"
                 hint="Visitors subscribe to the site's incident updates by email on its Subscribe page. Needs smtp in the config file."
+              />
+            )}
+            {!isPrivate && emailSubscribers && (
+              <TextField
+                name="maxSubscribers"
+                label="Most subscribers"
+                inputMode="numeric"
+                hint="At this many confirmed subscribers, the Subscribe page refuses new addresses. Empty is no limit."
               />
             )}
           </Section>

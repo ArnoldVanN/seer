@@ -38,6 +38,7 @@ ui:
 # server.publicUrl for the links in the emails of a site without hosts.
 # subscribers:
 #   email: true
+#   max: 1000   # the most confirmed subscribers. 0 is no limit.
 
 # Where alerts are sent: https://seer.arnovannieuwenhuyzen.com/docs/configuration/alerting
 # alertTargets:

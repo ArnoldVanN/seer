@@ -14,6 +14,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent"
 	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
 	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
+	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
 	publicv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1"
 )
 
@@ -38,6 +39,20 @@ var errTooManySubscriptions = connect.NewError(connect.CodeResourceExhausted, er
 
 var errNoEmailSubscribers = connect.NewError(connect.CodeFailedPrecondition, errors.New("this site doesn't take email subscribers"))
 
+// The web app tells this error apart from errNoEmailSubscribers by its
+// "subscriber limit" prefix.
+var errSubscriberLimit = connect.NewError(connect.CodeFailedPrecondition, errors.New("subscriber limit: this site has reached its limit of email subscribers"))
+
+// full reports whether the site has as many confirmed subscribers as
+// subscribers.max allows.
+func full(ctx context.Context, c *ent.Client, site *sites.Site) (bool, error) {
+	if site.Subscribers.Max <= 0 {
+		return false, nil
+	}
+	n, err := c.Subscriber.Query().Where(subscriber.Site(site.Key), subscriber.ConfirmedAtNotNil()).Count(ctx)
+	return n >= site.Subscribers.Max, err
+}
+
 func (s *Service) Subscribe(ctx context.Context, req *connect.Request[publicv1.SubscribeRequest]) (*connect.Response[publicv1.SubscribeResponse], error) {
 	site, err := s.siteFrom(ctx)
 	if err != nil {
@@ -49,6 +64,11 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[publicv1.S
 	email, err := normalizeEmail(req.Msg.Email)
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	if isFull, err := full(ctx, s.DB.Ent, site); err != nil {
+		return nil, err
+	} else if isFull {
+		return nil, errSubscriberLimit
 	}
 	now := time.Now()
 	if s.subscribeLimit.limited(clientAddress(req.Header(), req.Peer().Addr), now) {
@@ -123,7 +143,26 @@ func (s *Service) ConfirmSubscription(ctx context.Context, req *connect.Request[
 		return nil, err
 	}
 	if row.ConfirmedAt == nil {
-		if err := s.DB.Ent.Subscriber.UpdateOne(row).SetConfirmedAt(time.Now()).Exec(ctx); err != nil {
+		site, err := s.Sites.ByKey(ctx, row.Site)
+		if err != nil {
+			return nil, err
+		}
+		err = s.tx(ctx, func(tx *ent.Tx) error {
+			if site != nil && site.Subscribers.Max > 0 {
+				// Serializes confirmations per site until commit, so two at
+				// once can't both pass the count below.
+				if _, err := tx.ExecContext(ctx, "SELECT pg_advisory_xact_lock(hashtext('subscribers:' || $1))", site.Key); err != nil {
+					return err
+				}
+				if isFull, err := full(ctx, tx.Client(), site); err != nil {
+					return err
+				} else if isFull {
+					return errSubscriberLimit
+				}
+			}
+			return tx.Subscriber.UpdateOne(row).SetConfirmedAt(time.Now()).Exec(ctx)
+		})
+		if err != nil {
 			return nil, err
 		}
 	}
