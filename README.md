@@ -163,7 +163,6 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 - [ ] MySQL support
 - [ ] Sync config with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
 - [ ] GitOps webhook: apply a push or merge to the repository at once, with the webhook's signature verified, instead of at the next one-minute poll
-- [ ] Map an OIDC claim to groups, so `allowedGroups` can follow an identity provider's claim
 - [ ] Keep session groups current: refresh them with the provider's refresh token, and end sessions on OIDC back-channel logout
 - [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites
 - [ ] Tests: OIDC against a real provider, Gateway API on kind, Playwright, scale

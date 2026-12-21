@@ -18,8 +18,9 @@ import (
 )
 
 const (
-	// TTL is how long a session lasts from sign-in.
-	TTL = 8 * time.Hour
+	// DefaultTTL is how long a session lasts from sign-in unless
+	// server.sessionTtl sets it.
+	DefaultTTL = 8 * time.Hour
 	// last_seen_at is only written this often, not on every call.
 	touchEvery = 5 * time.Minute
 	// Longer user agents are truncated.
@@ -31,10 +32,12 @@ var ErrInvalid = errors.New("session expired or revoked")
 
 type Store struct {
 	db *db.DB
+	// How long a session lasts from sign-in.
+	TTL time.Duration
 }
 
 func New(d *db.DB) *Store {
-	return &Store{db: d}
+	return &Store{db: d, TTL: DefaultTTL}
 }
 
 // Hash is what the sessions table is keyed by.
@@ -71,7 +74,7 @@ func (s *Store) Create(ctx context.Context, u User, userAgent, ip string) (strin
 		SetGroups(u.Groups).
 		SetUserAgent(userAgent).
 		SetIP(ip).
-		SetExpiresAt(time.Now().Add(TTL)).
+		SetExpiresAt(time.Now().Add(s.TTL)).
 		Save(ctx)
 	if err != nil {
 		return "", nil, err

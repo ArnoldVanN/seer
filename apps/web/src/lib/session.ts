@@ -1,5 +1,6 @@
 import "server-only"
 import { createHash } from "node:crypto"
+import { timestampDate } from "@bufbuild/protobuf/wkt"
 import { Code, ConnectError } from "@connectrpc/connect"
 import { EncryptJWT, jwtDecrypt } from "jose"
 import { cookies } from "next/headers"
@@ -26,18 +27,16 @@ export type Viewer = {
 }
 
 export const SESSION_COOKIE = "seer_session"
-// Matches the API's session lifetime.
-const SESSION_TTL_SECONDS = 8 * 60 * 60
 
 function key(): Uint8Array {
   return createHash("sha256").update(env.sessionSecret()).digest()
 }
 
-async function seal(sid: string): Promise<string> {
+async function seal(sid: string, expires: Date): Promise<string> {
   return new EncryptJWT({ sid })
     .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_TTL_SECONDS}s`)
+    .setExpirationTime(expires)
     .encrypt(key())
 }
 
@@ -52,14 +51,15 @@ export async function sessionId(cookie: string | undefined): Promise<string | nu
   }
 }
 
-// Starts a session for a signed-in user and returns the cookie value. Email
-// and username are stored so an admin can tell who a session belongs to. Pass
-// email only when the provider verified it.
+// Starts a session for a signed-in user and returns the cookie value and when
+// it expires, which the API's server.sessionTtl decides. Email and username
+// are stored so an admin can tell who a session belongs to. Pass email only
+// when the provider verified it.
 export async function createSession(
   user: { sub: string; name: string; groups: string[]; email?: string; username?: string },
   headers: Headers,
-): Promise<string> {
-  const { id } = await sessionClient().createSession({
+): Promise<{ value: string; expires: Date }> {
+  const { id, session } = await sessionClient().createSession({
     subject: user.sub,
     name: user.name,
     groups: user.groups,
@@ -68,7 +68,9 @@ export async function createSession(
     userAgent: headers.get("user-agent") ?? "",
     ip: clientAddress(headers),
   })
-  return seal(id)
+  if (!session?.expiresAt) throw new Error("the API returned a session without an expiry")
+  const expires = timestampDate(session.expiresAt)
+  return { value: await seal(id, expires), expires }
 }
 
 // Revokes the session a cookie names. An unknown session is not an error.
@@ -77,12 +79,14 @@ export async function revokeSession(cookie: string | undefined) {
   if (id) await sessionClient().revokeSession({ id })
 }
 
-export const sessionCookieOptions = (secure: boolean) => ({
+// maxAge, not expires, so a browser with a wrong clock still keeps the cookie
+// for the session's length.
+export const sessionCookieOptions = (secure: boolean, expires: Date) => ({
   httpOnly: true,
   sameSite: "lax" as const,
   secure,
   path: "/",
-  maxAge: SESSION_TTL_SECONDS,
+  maxAge: Math.max(0, Math.floor((expires.getTime() - Date.now()) / 1000)),
 })
 
 // The signed-in viewer, or null when signed out or the session expired or was

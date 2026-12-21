@@ -63,6 +63,7 @@ func startAPI(ctx context.Context, g *errgroup.Group, d *db.DB, cfg *config.Conf
 func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *sites.Store, sec *secrets.Store, mail *subscribers.Sender) (http.Handler, error) {
 	secret, keys := cfg.Server.InternalJWTSecret, cfg.Server.AdminAPIKeys
 	sessionStore, people := session.New(d), users.New(d)
+	sessionStore.TTL = cfg.Server.SessionTTL.D()
 	private := http.NewServeMux()
 	var signed *auth.Signed
 	if secret == "" {
