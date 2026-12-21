@@ -43,7 +43,7 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[publicv1.S
 	if err != nil {
 		return nil, err
 	}
-	if s.private || site.Private || !site.Subscribers.Email {
+	if s.access != publicAccess || site.Private || !site.Subscribers.Email {
 		return nil, errNoEmailSubscribers
 	}
 	email, err := normalizeEmail(req.Msg.Email)
@@ -112,7 +112,7 @@ func (s *Service) Subscribe(ctx context.Context, req *connect.Request[publicv1.S
 // request's site, so links in emails keep working after the site's hosts
 // change. Unsubscribe does too.
 func (s *Service) ConfirmSubscription(ctx context.Context, req *connect.Request[publicv1.ConfirmSubscriptionRequest]) (*connect.Response[publicv1.ConfirmSubscriptionResponse], error) {
-	if s.private || req.Msg.Token == "" {
+	if s.access != publicAccess || req.Msg.Token == "" {
 		return nil, errNotFound
 	}
 	row, err := s.DB.Ent.Subscriber.Query().Where(subscriber.Token(req.Msg.Token)).Only(ctx)
@@ -131,7 +131,7 @@ func (s *Service) ConfirmSubscription(ctx context.Context, req *connect.Request[
 }
 
 func (s *Service) Unsubscribe(ctx context.Context, req *connect.Request[publicv1.UnsubscribeRequest]) (*connect.Response[publicv1.UnsubscribeResponse], error) {
-	if s.private {
+	if s.access != publicAccess {
 		return nil, errNotFound
 	}
 	if req.Msg.Token != "" {

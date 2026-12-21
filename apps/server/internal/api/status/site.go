@@ -2,7 +2,11 @@ package status
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
+
+	"connectrpc.com/connect"
 
 	"github.com/rs/zerolog/log"
 
@@ -54,4 +58,50 @@ func (s *Service) siteFrom(ctx context.Context) (*sites.Site, error) {
 		return nil, errNotFound
 	}
 	return cur, nil
+}
+
+// RequireSite takes the site from SiteHeader alone, for callers that aren't a
+// page on a hostname, such as the admin API. A call without the header fails
+// with INVALID_ARGUMENT, and one naming an unknown site with NOT_FOUND.
+func RequireSite(st *sites.Store) connect.Interceptor { return requireSite{st} }
+
+type requireSite struct{ st *sites.Store }
+
+func (i requireSite) resolve(ctx context.Context, h http.Header) (context.Context, error) {
+	key := h.Get(SiteHeader)
+	if key == "" {
+		return nil, connect.NewError(connect.CodeInvalidArgument, errors.New("name the site in the "+SiteHeader+" header"))
+	}
+	site, err := i.st.ByKey(ctx, key)
+	if err != nil {
+		return nil, connect.NewError(connect.CodeUnavailable, fmt.Errorf("resolve site: %w", err))
+	}
+	if site == nil {
+		return nil, connect.NewError(connect.CodeNotFound, fmt.Errorf("no site %s", key))
+	}
+	return context.WithValue(ctx, siteKey{}, site), nil
+}
+
+func (i requireSite) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
+	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+		ctx, err := i.resolve(ctx, req.Header())
+		if err != nil {
+			return nil, err
+		}
+		return next(ctx, req)
+	}
+}
+
+func (i requireSite) WrapStreamingClient(next connect.StreamingClientFunc) connect.StreamingClientFunc {
+	return next
+}
+
+func (i requireSite) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
+	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
+		ctx, err := i.resolve(ctx, conn.RequestHeader())
+		if err != nil {
+			return err
+		}
+		return next(ctx, conn)
+	}
 }

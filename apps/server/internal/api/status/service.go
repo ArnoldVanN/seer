@@ -1,6 +1,6 @@
 // Package status implements the status services that dashboards read. One
-// Service type serves both ports, and the private flag decides whether
-// private dashboards are visible.
+// Service type serves the public port, the private port and the admin API,
+// and its access decides which dashboards are visible.
 package status
 
 import (
@@ -29,6 +29,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/events"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
 	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/private/v1/privatev1connect"
 	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1/publicv1connect"
@@ -38,14 +39,15 @@ type Service struct {
 	DB    *db.DB
 	Bus   *events.Bus
 	Sites *sites.Store
-	// Private port only: open streams check their session again on refresh.
+	// Open streams check their session again on refresh. Nil on the public
+	// port, where no call carries a session.
 	Sessions *session.Store
 	// Created on first use when nil.
 	Maintenance *maintenance.Cache
 	// Called after queueing an email, so a worker on this replica sends it
 	// before its next poll. Nil on an API-only replica.
-	Wake    func()
-	private bool
+	Wake   func()
+	access access
 
 	subscribeLimit *clientLimit
 
@@ -88,9 +90,24 @@ func notices(site *sites.Site, set *maintenance.Set, eps []*ent.Endpoint, now ti
 	return out
 }
 
+// access is who the service answers, which decides what it shows.
+type access int
+
+const (
+	// Anyone, on the public port: public dashboards, and check errors only
+	// as a category.
+	publicAccess access = iota
+	// Signed-in viewers on the private port: also the private dashboards
+	// their groups allow.
+	viewerAccess
+	// Callers of the admin API: every dashboard of the site.
+	adminAccess
+)
+
 var (
 	_ publicv1connect.StatusServiceHandler         = (*Service)(nil)
 	_ privatev1connect.PrivateStatusServiceHandler = (*Service)(nil)
+	_ adminv1connect.AdminStatusServiceHandler     = (*Service)(nil)
 )
 
 func NewPublic(d *db.DB, bus *events.Bus, st *sites.Store) *Service {
@@ -98,7 +115,12 @@ func NewPublic(d *db.DB, bus *events.Bus, st *sites.Store) *Service {
 }
 
 func NewPrivate(d *db.DB, bus *events.Bus, st *sites.Store, sessions *session.Store) *Service {
-	return &Service{DB: d, Bus: bus, Sites: st, Sessions: sessions, private: true, subscribeLimit: newSubscribeLimit()}
+	return &Service{DB: d, Bus: bus, Sites: st, Sessions: sessions, access: viewerAccess, subscribeLimit: newSubscribeLimit()}
+}
+
+// NewAdmin serves AdminStatusService. Its handler needs RequireSite.
+func NewAdmin(d *db.DB, bus *events.Bus, st *sites.Store, sessions *session.Store) *Service {
+	return &Service{DB: d, Bus: bus, Sites: st, Sessions: sessions, access: adminAccess, subscribeLimit: newSubscribeLimit()}
 }
 
 var errNotFound = connect.NewError(connect.CodeNotFound, errors.New("not found"))
@@ -119,10 +141,13 @@ func (s *Service) canView(ctx context.Context, site *sites.Site, d *ent.Dashboar
 	return s.allowed(ctx, d.AllowedGroups)
 }
 
-// allowed reports whether the caller is signed in (private port only) and in
-// one of groups. Empty groups admits any signed-in caller.
+// allowed reports whether the caller is the admin API, or a signed-in viewer
+// in one of groups. Empty groups admits any signed-in viewer.
 func (s *Service) allowed(ctx context.Context, groups []string) bool {
-	if !s.private {
+	switch s.access {
+	case adminAccess:
+		return true
+	case publicAccess:
 		return false
 	}
 	v, ok := auth.FromContext(ctx)
@@ -387,7 +412,7 @@ func (s *Service) GetEndpointHistory(ctx context.Context, req *connect.Request[c
 // the target URL (and any token in its query), internal addresses and
 // values from the response body.
 func (s *Service) resultError(err string) string {
-	if s.private || err == "" {
+	if s.access != publicAccess || err == "" {
 		return err
 	}
 	return publicError(err)
@@ -449,10 +474,10 @@ func (s *Service) GetSiteConfig(ctx context.Context, _ *connect.Request[commonv1
 	return connect.NewResponse(&commonv1.GetSiteConfigResponse{Site: site}), nil
 }
 
-const (
-	heartbeatEvery   = 15 * time.Second
-	refreshKeysEvery = 30 * time.Second
-)
+const heartbeatEvery = 15 * time.Second
+
+// A var so tests can shorten it.
+var refreshKeysEvery = 30 * time.Second
 
 func (s *Service) WatchStatus(ctx context.Context, req *connect.Request[commonv1.WatchStatusRequest], stream *connect.ServerStream[commonv1.StatusEvent]) error {
 	site, err := s.siteFrom(ctx)
@@ -527,11 +552,12 @@ func (s *Service) WatchStatus(ctx context.Context, req *connect.Request[commonv1
 	}
 }
 
-// sessionActive checks a private caller's session again: the interceptor only
-// checks it when a stream opens.
+// sessionActive checks a viewer's session again: the interceptor only checks
+// it when a stream opens. Admin streams opened with a web app session token
+// carry a viewer too, while admin API keys carry none.
 func (s *Service) sessionActive(ctx context.Context) error {
 	v, ok := auth.FromContext(ctx)
-	if !s.private || !ok {
+	if !ok || v.SessionID == "" {
 		return nil
 	}
 	_, err := s.Sessions.Active(ctx, v.SessionID)
