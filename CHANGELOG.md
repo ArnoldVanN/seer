@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.4](https://github.com/ArnoldVanN/seer/compare/v0.3.3...v0.3.4) - 2026-12-21
+
+### Features
+
+- limit a site's confirmed email subscribers ([#79](https://github.com/ArnoldVanN/seer/pull/79)) ([ff0515a](https://github.com/ArnoldVanN/seer/commit/ff0515abb7993c836c38dc8d3107cb5654937e5a))
+
 ## [v0.3.3](https://github.com/ArnoldVanN/seer/compare/v0.3.2...v0.3.3) - 2026-12-21
 
 ### Features
