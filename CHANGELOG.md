@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.2](https://github.com/ArnoldVanN/seer/compare/v0.3.1...v0.3.2) - 2026-12-21
+
+### Bug Fixes
+
+- **docker:** install corepack, which node 26 no longer bundles ([3d88693](https://github.com/ArnoldVanN/seer/commit/3d8869333e8015c184dcb8d19a50d051cdcfd380))
+
 ## [v0.3.1](https://github.com/ArnoldVanN/seer/compare/v0.3.0...v0.3.1) - 2026-12-21
 
 ### Features
