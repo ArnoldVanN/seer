@@ -8,7 +8,7 @@ COPY apps/docs/package.json apps/docs/
 RUN pnpm install --frozen-lockfile --filter docs
 
 COPY apps/docs/ apps/docs/
-ARG SITE_URL=https://seer.arnovannieuwenhuyzen.com
+ARG SITE_URL=https://seer.heraldly.app
 ENV NEXT_TELEMETRY_DISABLED=1 SITE_URL=$SITE_URL
 RUN cd apps/docs && pnpm build
 

@@ -9,7 +9,7 @@
 
 Highly available, self-hosted status pages and uptime monitoring.
 
-**📖 Documentation: [seer.arnovannieuwenhuyzen.com/docs](https://seer.arnovannieuwenhuyzen.com/docs)**
+**📖 Documentation: [seer.heraldly.app/docs](https://seer.heraldly.app/docs)**
 [![Docs status](https://status.arnovannieuwenhuyzen.com/badge/seer-arnovannieuwenhuyzen-com?label=docs)](https://status.arnovannieuwenhuyzen.com/e/seer-arnovannieuwenhuyzen-com)
 
 Seer checks your endpoints (HTTP, TCP, DNS, ICMP, SSH, TLS, WebSocket, gRPC),
@@ -91,12 +91,12 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 7d"
 ```
 
-The [documentation](https://seer.arnovannieuwenhuyzen.com/docs) covers the rest:
+The [documentation](https://seer.heraldly.app/docs) covers the rest:
 
-- [Configuration reference](https://seer.arnovannieuwenhuyzen.com/docs/configuration): every option
-- [Theming](https://seer.arnovannieuwenhuyzen.com/docs/theming): custom CSS variables and class names
-- [Push endpoints](https://seer.arnovannieuwenhuyzen.com/docs/push): monitor jobs and services that ping Seer instead of being checked
-- [Architecture](https://seer.arnovannieuwenhuyzen.com/docs/architecture): how sharding and HA work
+- [Configuration reference](https://seer.heraldly.app/docs/configuration): every option
+- [Theming](https://seer.heraldly.app/docs/theming): custom CSS variables and class names
+- [Push endpoints](https://seer.heraldly.app/docs/push): monitor jobs and services that ping Seer instead of being checked
+- [Architecture](https://seer.heraldly.app/docs/architecture): how sharding and HA work
 
 The docs site is built from `apps/docs`.
 
