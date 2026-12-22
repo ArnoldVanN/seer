@@ -3,6 +3,7 @@ syntax = "proto3";
 package seer.admin.v1;
 
 import "google/protobuf/timestamp.proto";
+import "seer/admin/v1/options.proto";
 
 // Lists and removes the email subscribers of a site's incident updates.
 // Visitors subscribe on the status page. Served on the private port next to
@@ -10,7 +11,12 @@ import "google/protobuf/timestamp.proto";
 service SubscriberService {
   rpc ListSubscribers(ListSubscribersRequest) returns (ListSubscribersResponse);
   // Deleting a missing ID is not an error.
-  rpc DeleteSubscriber(DeleteSubscriberRequest) returns (DeleteSubscriberResponse);
+  rpc DeleteSubscriber(DeleteSubscriberRequest) returns (DeleteSubscriberResponse) {
+    option (audit) = {
+      kind: "subscriber"
+      key: "id"
+    };
+  }
 }
 
 message Subscriber {

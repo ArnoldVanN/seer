@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "google/protobuf/descriptor.proto";
+
+// How the audit log records a call that writes. The server records every
+// method that has it, and a test fails for a write without it.
+message AuditOptions {
+  // The kind of item the call changes, as AuditEntry.kind names it.
+  string kind = 1;
+  // Dotted path of the field in the request that holds the item's key, such
+  // as endpoint.key, or id.
+  string key = 2;
+  // Dotted path of the field in the request that holds the item's site.
+  // Empty for items without one, and for sites.
+  string site = 3;
+  // For calls that create the item: the path of its key in the response
+  // instead, such as incident.id.
+  string key_from_response = 4;
+  // The entry's action, for calls that aren't a put or delete. Delete
+  // methods record a delete, and the rest a create or update.
+  string action = 5;
+}
+
+extend google.protobuf.MethodOptions {
+  AuditOptions audit = 50000;
+}

@@ -1,0 +1,59 @@
+---
+title: Audit log
+description: Who changed which site, endpoint, dashboard, user or secret, and what changed.
+---
+
+Seer records every change to its definitions, users and secrets. Admins see the log under **Audit log** in the web app's menu, and on each site's settings page.
+
+## What's recorded
+
+Each entry names who made the change, the item and the fields that changed, such as an endpoint's interval going from `1m0s` to `30s`.
+
+| Changed through                                   | Recorded as                                           |
+| ------------------------------------------------- | ----------------------------------------------------- |
+| The config editor                                 | The signed-in user                                    |
+| The [admin API](/docs/admin-api)                  | The API key, by the first 8 hex digits of its SHA-256 |
+| The config files                                  | Config file                                           |
+| A [GitOps](/docs/configuration/gitops) repository | The repository's owner/name                           |
+
+Entries cover sites, dashboards, endpoints, alert targets, maintenance windows, check templates, secrets, incidents and their updates, subscribers, and users' roles, blocking and sessions. A change proposed to a GitOps repository is recorded with a link to its pull request, and the change itself is recorded once config sync applies it.
+
+A write that changes nothing, such as a reconcile loop sending the same definition again, records nothing.
+
+## Secrets
+
+Entries never hold the values of secret fields: endpoint header values, bodies and push tokens, alert target URLs and header values, site repository tokens and secret values. They record only that the field changed. A field that references a secret as `${secret:NAME}` also counts as changed when the secret's value is replaced.
+
+## Sites
+
+Every entry carries the site its item belongs to. Filter the log by site, or by **Deployment-wide** for items that belong to no site, such as users, check templates, and alert targets and secrets of the deployment.
+
+Only admins can read the log, since an editor's role covers every site.
+
+## Limitations
+
+Changes through the admin API are compared from reads just before and after each call, outside the call's transaction. When two writes to the same item overlap, each entry can list the other's changes too. An entry whose item couldn't be read beforehand is recorded as **Saved**, without its fields.
+
+## Failures
+
+An entry is written after its change commits, so a failure to write it never fails the change. It's logged, and counted in the `seer_audit_record_failures_total` metric on the ops port, by `stage`:
+
+| Stage         | What happened                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `load_before` | The item couldn't be read before the write. The entry is recorded as **Saved**, without its fields. |
+| `load_after`  | The item couldn't be read after the write. The entry is lost.                                       |
+| `write`       | Writing the entry failed. The entry is lost.                                                        |
+
+Config sync writes its entries in the sync's own transaction, so a failed entry fails the sync, which is retried on the next pass.
+
+## Retention
+
+Entries are deleted after `storage.retention.audit`, one year by default:
+
+```yaml
+storage:
+  retention:
+    audit: 90d
+```
+
+The log is also available through `AuditService.ListAuditEntries` on the private port, with an admin API key.

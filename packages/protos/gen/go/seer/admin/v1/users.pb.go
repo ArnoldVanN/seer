@@ -672,7 +672,7 @@ var File_seer_admin_v1_users_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_users_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/users.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\xdb\x02\n" +
+	"\x19seer/admin/v1/users.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/admin/v1/options.proto\x1a\x1bseer/common/v1/common.proto\"\xdb\x02\n" +
 	"\x04User\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -714,13 +714,16 @@ const file_seer_admin_v1_users_proto_rawDesc = "" +
 	"\x19RevokeUserSessionsRequest\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\"6\n" +
 	"\x1aRevokeUserSessionsResponse\x12\x18\n" +
-	"\arevoked\x18\x01 \x01(\x05R\arevoked2\xc7\x03\n" +
+	"\arevoked\x18\x01 \x01(\x05R\arevoked2\x98\x04\n" +
 	"\vUserService\x12N\n" +
 	"\tListUsers\x12\x1f.seer.admin.v1.ListUsersRequest\x1a .seer.admin.v1.ListUsersResponse\x12H\n" +
-	"\aGetUser\x12\x1d.seer.admin.v1.GetUserRequest\x1a\x1e.seer.admin.v1.GetUserResponse\x12T\n" +
-	"\vSetUserRole\x12!.seer.admin.v1.SetUserRoleRequest\x1a\".seer.admin.v1.SetUserRoleResponse\x12]\n" +
-	"\x0eSetUserBlocked\x12$.seer.admin.v1.SetUserBlockedRequest\x1a%.seer.admin.v1.SetUserBlockedResponse\x12i\n" +
-	"\x12RevokeUserSessions\x12(.seer.admin.v1.RevokeUserSessionsRequest\x1a).seer.admin.v1.RevokeUserSessionsResponseB\xbe\x01\n" +
+	"\aGetUser\x12\x1d.seer.admin.v1.GetUserRequest\x1a\x1e.seer.admin.v1.GetUserResponse\x12i\n" +
+	"\vSetUserRole\x12!.seer.admin.v1.SetUserRoleRequest\x1a\".seer.admin.v1.SetUserRoleResponse\"\x13\x82\xb5\x18\x0f\n" +
+	"\x04user\x12\asubject\x12r\n" +
+	"\x0eSetUserBlocked\x12$.seer.admin.v1.SetUserBlockedRequest\x1a%.seer.admin.v1.SetUserBlockedResponse\"\x13\x82\xb5\x18\x0f\n" +
+	"\x04user\x12\asubject\x12\x8f\x01\n" +
+	"\x12RevokeUserSessions\x12(.seer.admin.v1.RevokeUserSessionsRequest\x1a).seer.admin.v1.RevokeUserSessionsResponse\"$\x82\xb5\x18 \n" +
+	"\x04user\x12\asubject*\x0frevoke_sessionsB\xbe\x01\n" +
 	"\x11com.seer.admin.v1B\n" +
 	"UsersProtoP\x01ZGgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1;adminv1\xa2\x02\x03SAX\xaa\x02\rSeer.Admin.V1\xca\x02\rSeer\\Admin\\V1\xe2\x02\x19Seer\\Admin\\V1\\GPBMetadata\xea\x02\x0fSeer::Admin::V1b\x06proto3"
 
@@ -788,6 +791,7 @@ func file_seer_admin_v1_users_proto_init() {
 	if File_seer_admin_v1_users_proto != nil {
 		return
 	}
+	file_seer_admin_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

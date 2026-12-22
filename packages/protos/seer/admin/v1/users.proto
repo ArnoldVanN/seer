@@ -3,6 +3,7 @@ syntax = "proto3";
 package seer.admin.v1;
 
 import "google/protobuf/timestamp.proto";
+import "seer/admin/v1/options.proto";
 import "seer/common/v1/common.proto";
 
 // Manages who may do what in the web app. Users are created on their first
@@ -17,12 +18,28 @@ service UserService {
   rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
   // One user with their active sessions. NOT_FOUND for an unknown subject.
   rpc GetUser(GetUserRequest) returns (GetUserResponse);
-  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse);
+  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+    };
+  }
   // Blocking also revokes the user's sessions, and refuses their sign-ins
   // until they're unblocked.
-  rpc SetUserBlocked(SetUserBlockedRequest) returns (SetUserBlockedResponse);
+  rpc SetUserBlocked(SetUserBlockedRequest) returns (SetUserBlockedResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+    };
+  }
   // Signs the user out everywhere.
-  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse);
+  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+      action: "revoke_sessions"
+    };
+  }
 }
 
 message User {

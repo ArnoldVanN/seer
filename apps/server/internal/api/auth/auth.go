@@ -26,6 +26,7 @@ const (
 
 type Viewer struct {
 	Subject string
+	Name    string
 	Groups  []string
 	// The session the call was made in, to check it again on long streams.
 	SessionID string
@@ -75,7 +76,7 @@ func viewer(ctx context.Context, secret string, sessions *session.Store, header 
 	if err != nil {
 		return Viewer{}, connect.NewError(connect.CodeUnavailable, err)
 	}
-	return Viewer{Subject: s.Subject, Groups: s.Groups, SessionID: c.SessionID}, nil
+	return Viewer{Subject: s.Subject, Name: s.Name, Groups: s.Groups, SessionID: c.SessionID}, nil
 }
 
 // NewWebInterceptor accepts the web app's own tokens.

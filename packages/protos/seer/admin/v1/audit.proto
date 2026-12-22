@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package seer.admin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Reads the audit log: who changed the sites, dashboards, endpoints, alert
+// targets, maintenance windows, check templates, secrets, incidents,
+// subscribers and users, and what they changed. Changes through the admin API
+// and the config editor name the user or API key, and changes config sync
+// applies from the config files or a GitOps repository name the system.
+// Served on the private port next to UserService, with the same access.
+//
+// Entries never hold the values of secret fields, such as header values,
+// alert target URLs and push tokens, only that they changed. They outlive
+// the items they name, and are deleted after storage.retention.audit.
+service AuditService {
+  rpc ListAuditEntries(ListAuditEntriesRequest) returns (ListAuditEntriesResponse);
+}
+
+enum ActorKind {
+  ACTOR_KIND_UNSPECIFIED = 0;
+  // A user signed in to the web app.
+  ACTOR_KIND_USER = 1;
+  // A caller with one of server.adminApiKeys.
+  ACTOR_KIND_API_KEY = 2;
+  // Config sync, applying the config files or a GitOps repository.
+  ACTOR_KIND_SYSTEM = 3;
+}
+
+message Actor {
+  ActorKind kind = 1;
+  // A user's session subject, the first 8 hex digits of an API key's
+  // SHA-256, "config" for the config files, or a GitOps repository's
+  // owner/name.
+  string id = 2;
+  // A user's name when the entry was written.
+  string name = 3;
+}
+
+message AuditChange {
+  // Dotted path of the field in the item's definition, such as interval or
+  // headers.Authorization.
+  string field = 1;
+  // JSON-encoded values, empty where the field was unset.
+  string old_value = 2;
+  string new_value = 3;
+  // A secret field, whose values are never stored.
+  bool redacted = 4;
+}
+
+message AuditEntry {
+  int64 id = 1;
+  google.protobuf.Timestamp at = 2;
+  Actor actor = 3;
+  // create, update, delete or propose, or revoke_sessions for a user.
+  string action = 4;
+  // site, dashboard, endpoint, alert_target, maintenance_window,
+  // check_template, secret, incident, status_update, subscriber or user.
+  string kind = 5;
+  // The item's key, a secret's name, a user's subject, or the ID of an
+  // incident, status update or subscriber.
+  string key = 6;
+  // The site the item belongs to, the site's own key for a site, and empty
+  // for deployment-wide items.
+  string site = 7;
+  // The item's name or title when the entry was written.
+  string name = 8;
+  repeated AuditChange changes = 9;
+  // Proposals only: the GitOps pull request the change was committed to.
+  string proposed_in = 10;
+}
+
+message ListAuditEntriesRequest {
+  // Only the entries of this site's items.
+  string site = 1;
+  // Only the entries of deployment-wide items, which have no site. Ignored
+  // when site is set.
+  bool deployment_only = 2;
+  // Only the entries of this actor, by Actor.id.
+  string actor = 3;
+  // Only the entries of this kind of item.
+  string kind = 4;
+  // Only the entries of the item with this key. Use with kind.
+  string key = 5;
+  // Default 50, at most 500.
+  int32 page_size = 6;
+  string page_token = 7;
+}
+
+message ListAuditEntriesResponse {
+  // Newest first.
+  repeated AuditEntry entries = 1;
+  string next_page_token = 2;
+}

@@ -71,6 +71,8 @@ type Retention struct {
 	Rollup5m Duration `yaml:"rollup5m,omitempty"`
 	Rollup1h Duration `yaml:"rollup1h,omitempty"`
 	Rollup1d Duration `yaml:"rollup1d,omitempty"`
+	// Audit log entries.
+	Audit Duration `yaml:"audit,omitempty"`
 }
 
 type Server struct {
@@ -481,6 +483,9 @@ func (c *Config) applyDefaults(keep implicit) {
 		r.Rollup1h = Duration(2 * 365 * 24 * time.Hour)
 	}
 	// Rollup1d stays 0: kept forever.
+	if r.Audit == 0 {
+		r.Audit = Duration(365 * 24 * time.Hour)
+	}
 
 	// Env overrides the file, so the same config runs next to other local
 	// services or on remapped ports.

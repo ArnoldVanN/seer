@@ -5,6 +5,8 @@ import { requireViewerWith, type Viewer, viewerWith } from "./session"
 
 export const usersBase = () => `${privateBase()}/users`
 
+export const auditBase = () => `${privateBase()}/audit`
+
 export const userHref = (base: string, subject: string) => `${base}/${encodeURIComponent(subject)}`
 
 export const NO_ADMIN_ACCESS = "Your account can't manage users. Ask an admin for the admin role."

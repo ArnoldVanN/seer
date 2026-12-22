@@ -9,6 +9,7 @@ storage:
     rollup5m: 90d
     rollup1h: 2y
     # rollup1d: 0 keeps daily history forever
+    audit: 1y
 
 server:
   publicPort: 8080

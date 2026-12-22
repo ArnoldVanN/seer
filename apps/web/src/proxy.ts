@@ -12,7 +12,7 @@ import { siteAccess } from "./lib/site-lookup"
 // Pages check the session themselves. This only redirects early when there's
 // no session cookie at all.
 
-const MANAGEMENT = ["/config", "/users"]
+const MANAGEMENT = ["/config", "/users", "/audit"]
 
 const SHARED = ["/rpc", "/custom.css", "/healthz", "/badge", "/push"]
 
@@ -51,9 +51,9 @@ export async function proxy(req: NextRequest) {
   if (site?.publicOnly) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }
-  // The config editor and user management aren't dashboards, so they're
-  // served even on sites without private dashboards. Their pages check the
-  // session themselves.
+  // The config editor, user management and the audit log aren't dashboards,
+  // so they're served even on sites without private dashboards. Their pages
+  // check the session themselves.
   const isManagement = MANAGEMENT.some((p) => isUnder(pathname, prefix + p))
   if (site && !site.private && !site.hasPrivate && !isManagement) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))

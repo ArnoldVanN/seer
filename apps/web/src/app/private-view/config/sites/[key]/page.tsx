@@ -1,6 +1,7 @@
 import { Code, ConnectError } from "@connectrpc/connect"
 import { refSet } from "@/lib/refs"
 import { GitBranchIcon, LockIcon } from "lucide-react"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { DashboardSkeleton } from "@/components/DashboardPage"
@@ -8,8 +9,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { adminClient } from "@/lib/api"
 import { currentSite } from "@/lib/data"
 import { configBase, freshFormKey, gitRepos, requireEditor, siteHref, sitesHref } from "@/lib/editor"
+import { canManageUsers } from "@/lib/roles"
 import { rowOrigin } from "@/lib/row-origin"
 import { siteToFields } from "@/lib/site-form"
+import { auditBase } from "@/lib/user-admin"
 import { GitBanner } from "../../GitBanner"
 import { GitModeProvider } from "../../git-mode"
 import { NotEditor } from "../../NotEditor"
@@ -47,7 +50,14 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
   return (
     <GitModeProvider repos={repos}>
       <div className="seer-config grid max-w-3xl gap-6">
-        <h1 className="text-2xl font-semibold wrap-anywhere">{got.site.ui?.title || key}</h1>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl font-semibold wrap-anywhere">{got.site.ui?.title || key}</h1>
+          {canManageUsers(viewer.role) && (
+            <Link href={`${auditBase()}?site=${encodeURIComponent(key)}`} className="text-sm underline">
+              Audit log
+            </Link>
+          )}
+        </div>
         {fromConfig && (
           <Alert variant="destructive">
             <LockIcon />

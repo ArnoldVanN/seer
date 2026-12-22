@@ -30,7 +30,7 @@ func (s SubscriberService) ListSubscribers(ctx context.Context, req *connect.Req
 		return nil, err
 	}
 	if m.PageToken != "" {
-		before, err := subscriberCursor(m.PageToken)
+		before, err := idCursor(m.PageToken)
 		if err != nil {
 			return nil, invalid([]error{err})
 		}
@@ -69,9 +69,8 @@ func (s SubscriberService) DeleteSubscriber(ctx context.Context, req *connect.Re
 	return connect.NewResponse(&adminv1.DeleteSubscriberResponse{}), nil
 }
 
-// subscriberCursor reads a page token: the ID of the last subscriber of the
-// page before.
-func subscriberCursor(token string) (int, error) {
+// idCursor reads a page token: the ID of the last row of the page before.
+func idCursor(token string) (int, error) {
 	bad := errors.New("invalid page_token")
 	raw, err := base64.RawURLEncoding.DecodeString(token)
 	if err != nil {

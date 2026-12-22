@@ -807,8 +807,10 @@ func (x *PostStatusUpdateRequest) GetSilent() bool {
 }
 
 type PostStatusUpdateResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Incident      *Incident              `protobuf:"bytes,1,opt,name=incident,proto3" json:"incident,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Incident *Incident              `protobuf:"bytes,1,opt,name=incident,proto3" json:"incident,omitempty"`
+	// The update posted.
+	Update        *v1.StatusUpdate `protobuf:"bytes,2,opt,name=update,proto3" json:"update,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -846,6 +848,13 @@ func (*PostStatusUpdateResponse) Descriptor() ([]byte, []int) {
 func (x *PostStatusUpdateResponse) GetIncident() *Incident {
 	if x != nil {
 		return x.Incident
+	}
+	return nil
+}
+
+func (x *PostStatusUpdateResponse) GetUpdate() *v1.StatusUpdate {
+	if x != nil {
+		return x.Update
 	}
 	return nil
 }
@@ -1057,7 +1066,7 @@ var File_seer_admin_v1_incidents_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\n" +
-	"\x1dseer/admin/v1/incidents.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/common/v1/common.proto\"\xb8\x03\n" +
+	"\x1dseer/admin/v1/incidents.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/admin/v1/options.proto\x1a\x1bseer/common/v1/common.proto\"\xb8\x03\n" +
 	"\bIncident\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04site\x18\x02 \x01(\tR\x04site\x120\n" +
@@ -1116,9 +1125,10 @@ const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.seer.common.v1.IncidentStatusR\x06status\x12\x18\n" +
 	"\amessage\x18\x03 \x01(\tR\amessage\x127\n" +
 	"\tposted_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\bpostedAt\x12\x16\n" +
-	"\x06silent\x18\x05 \x01(\bR\x06silent\"O\n" +
+	"\x06silent\x18\x05 \x01(\bR\x06silent\"\x85\x01\n" +
 	"\x18PostStatusUpdateResponse\x123\n" +
-	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\"\xb4\x01\n" +
+	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident\x124\n" +
+	"\x06update\x18\x02 \x01(\v2\x1c.seer.common.v1.StatusUpdateR\x06update\"\xb4\x01\n" +
 	"\x17EditStatusUpdateRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x126\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.seer.common.v1.IncidentStatusR\x06status\x12\x18\n" +
@@ -1129,16 +1139,22 @@ const file_seer_admin_v1_incidents_proto_rawDesc = "" +
 	"\x19DeleteStatusUpdateRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"Q\n" +
 	"\x1aDeleteStatusUpdateResponse\x123\n" +
-	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident2\x8f\x06\n" +
+	"\bincident\x18\x01 \x01(\v2\x17.seer.admin.v1.IncidentR\bincident2\xaf\a\n" +
 	"\x0fIncidentService\x12Z\n" +
 	"\rListIncidents\x12#.seer.admin.v1.ListIncidentsRequest\x1a$.seer.admin.v1.ListIncidentsResponse\x12T\n" +
-	"\vGetIncident\x12!.seer.admin.v1.GetIncidentRequest\x1a\".seer.admin.v1.GetIncidentResponse\x12]\n" +
-	"\x0eCreateIncident\x12$.seer.admin.v1.CreateIncidentRequest\x1a%.seer.admin.v1.CreateIncidentResponse\x12W\n" +
-	"\fEditIncident\x12\".seer.admin.v1.EditIncidentRequest\x1a#.seer.admin.v1.EditIncidentResponse\x12]\n" +
-	"\x0eDeleteIncident\x12$.seer.admin.v1.DeleteIncidentRequest\x1a%.seer.admin.v1.DeleteIncidentResponse\x12c\n" +
-	"\x10PostStatusUpdate\x12&.seer.admin.v1.PostStatusUpdateRequest\x1a'.seer.admin.v1.PostStatusUpdateResponse\x12c\n" +
-	"\x10EditStatusUpdate\x12&.seer.admin.v1.EditStatusUpdateRequest\x1a'.seer.admin.v1.EditStatusUpdateResponse\x12i\n" +
-	"\x12DeleteStatusUpdate\x12(.seer.admin.v1.DeleteStatusUpdateRequest\x1a).seer.admin.v1.DeleteStatusUpdateResponseB\xc2\x01\n" +
+	"\vGetIncident\x12!.seer.admin.v1.GetIncidentRequest\x1a\".seer.admin.v1.GetIncidentResponse\x12\x80\x01\n" +
+	"\x0eCreateIncident\x12$.seer.admin.v1.CreateIncidentRequest\x1a%.seer.admin.v1.CreateIncidentResponse\"!\x82\xb5\x18\x1d\n" +
+	"\bincident\x1a\x04site\"\vincident.id\x12k\n" +
+	"\fEditIncident\x12\".seer.admin.v1.EditIncidentRequest\x1a#.seer.admin.v1.EditIncidentResponse\"\x12\x82\xb5\x18\x0e\n" +
+	"\bincident\x12\x02id\x12q\n" +
+	"\x0eDeleteIncident\x12$.seer.admin.v1.DeleteIncidentRequest\x1a%.seer.admin.v1.DeleteIncidentResponse\"\x12\x82\xb5\x18\x0e\n" +
+	"\bincident\x12\x02id\x12\x83\x01\n" +
+	"\x10PostStatusUpdate\x12&.seer.admin.v1.PostStatusUpdateRequest\x1a'.seer.admin.v1.PostStatusUpdateResponse\"\x1e\x82\xb5\x18\x1a\n" +
+	"\rstatus_update\"\tupdate.id\x12|\n" +
+	"\x10EditStatusUpdate\x12&.seer.admin.v1.EditStatusUpdateRequest\x1a'.seer.admin.v1.EditStatusUpdateResponse\"\x17\x82\xb5\x18\x13\n" +
+	"\rstatus_update\x12\x02id\x12\x82\x01\n" +
+	"\x12DeleteStatusUpdate\x12(.seer.admin.v1.DeleteStatusUpdateRequest\x1a).seer.admin.v1.DeleteStatusUpdateResponse\"\x17\x82\xb5\x18\x13\n" +
+	"\rstatus_update\x12\x02idB\xc2\x01\n" +
 	"\x11com.seer.admin.v1B\x0eIncidentsProtoP\x01ZGgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1;adminv1\xa2\x02\x03SAX\xaa\x02\rSeer.Admin.V1\xca\x02\rSeer\\Admin\\V1\xe2\x02\x19Seer\\Admin\\V1\\GPBMetadata\xea\x02\x0fSeer::Admin::V1b\x06proto3"
 
 var (
@@ -1197,31 +1213,32 @@ var file_seer_admin_v1_incidents_proto_depIdxs = []int32{
 	18, // 16: seer.admin.v1.PostStatusUpdateRequest.status:type_name -> seer.common.v1.IncidentStatus
 	19, // 17: seer.admin.v1.PostStatusUpdateRequest.posted_at:type_name -> google.protobuf.Timestamp
 	0,  // 18: seer.admin.v1.PostStatusUpdateResponse.incident:type_name -> seer.admin.v1.Incident
-	18, // 19: seer.admin.v1.EditStatusUpdateRequest.status:type_name -> seer.common.v1.IncidentStatus
-	19, // 20: seer.admin.v1.EditStatusUpdateRequest.posted_at:type_name -> google.protobuf.Timestamp
-	0,  // 21: seer.admin.v1.EditStatusUpdateResponse.incident:type_name -> seer.admin.v1.Incident
-	0,  // 22: seer.admin.v1.DeleteStatusUpdateResponse.incident:type_name -> seer.admin.v1.Incident
-	1,  // 23: seer.admin.v1.IncidentService.ListIncidents:input_type -> seer.admin.v1.ListIncidentsRequest
-	3,  // 24: seer.admin.v1.IncidentService.GetIncident:input_type -> seer.admin.v1.GetIncidentRequest
-	5,  // 25: seer.admin.v1.IncidentService.CreateIncident:input_type -> seer.admin.v1.CreateIncidentRequest
-	7,  // 26: seer.admin.v1.IncidentService.EditIncident:input_type -> seer.admin.v1.EditIncidentRequest
-	9,  // 27: seer.admin.v1.IncidentService.DeleteIncident:input_type -> seer.admin.v1.DeleteIncidentRequest
-	11, // 28: seer.admin.v1.IncidentService.PostStatusUpdate:input_type -> seer.admin.v1.PostStatusUpdateRequest
-	13, // 29: seer.admin.v1.IncidentService.EditStatusUpdate:input_type -> seer.admin.v1.EditStatusUpdateRequest
-	15, // 30: seer.admin.v1.IncidentService.DeleteStatusUpdate:input_type -> seer.admin.v1.DeleteStatusUpdateRequest
-	2,  // 31: seer.admin.v1.IncidentService.ListIncidents:output_type -> seer.admin.v1.ListIncidentsResponse
-	4,  // 32: seer.admin.v1.IncidentService.GetIncident:output_type -> seer.admin.v1.GetIncidentResponse
-	6,  // 33: seer.admin.v1.IncidentService.CreateIncident:output_type -> seer.admin.v1.CreateIncidentResponse
-	8,  // 34: seer.admin.v1.IncidentService.EditIncident:output_type -> seer.admin.v1.EditIncidentResponse
-	10, // 35: seer.admin.v1.IncidentService.DeleteIncident:output_type -> seer.admin.v1.DeleteIncidentResponse
-	12, // 36: seer.admin.v1.IncidentService.PostStatusUpdate:output_type -> seer.admin.v1.PostStatusUpdateResponse
-	14, // 37: seer.admin.v1.IncidentService.EditStatusUpdate:output_type -> seer.admin.v1.EditStatusUpdateResponse
-	16, // 38: seer.admin.v1.IncidentService.DeleteStatusUpdate:output_type -> seer.admin.v1.DeleteStatusUpdateResponse
-	31, // [31:39] is the sub-list for method output_type
-	23, // [23:31] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	20, // 19: seer.admin.v1.PostStatusUpdateResponse.update:type_name -> seer.common.v1.StatusUpdate
+	18, // 20: seer.admin.v1.EditStatusUpdateRequest.status:type_name -> seer.common.v1.IncidentStatus
+	19, // 21: seer.admin.v1.EditStatusUpdateRequest.posted_at:type_name -> google.protobuf.Timestamp
+	0,  // 22: seer.admin.v1.EditStatusUpdateResponse.incident:type_name -> seer.admin.v1.Incident
+	0,  // 23: seer.admin.v1.DeleteStatusUpdateResponse.incident:type_name -> seer.admin.v1.Incident
+	1,  // 24: seer.admin.v1.IncidentService.ListIncidents:input_type -> seer.admin.v1.ListIncidentsRequest
+	3,  // 25: seer.admin.v1.IncidentService.GetIncident:input_type -> seer.admin.v1.GetIncidentRequest
+	5,  // 26: seer.admin.v1.IncidentService.CreateIncident:input_type -> seer.admin.v1.CreateIncidentRequest
+	7,  // 27: seer.admin.v1.IncidentService.EditIncident:input_type -> seer.admin.v1.EditIncidentRequest
+	9,  // 28: seer.admin.v1.IncidentService.DeleteIncident:input_type -> seer.admin.v1.DeleteIncidentRequest
+	11, // 29: seer.admin.v1.IncidentService.PostStatusUpdate:input_type -> seer.admin.v1.PostStatusUpdateRequest
+	13, // 30: seer.admin.v1.IncidentService.EditStatusUpdate:input_type -> seer.admin.v1.EditStatusUpdateRequest
+	15, // 31: seer.admin.v1.IncidentService.DeleteStatusUpdate:input_type -> seer.admin.v1.DeleteStatusUpdateRequest
+	2,  // 32: seer.admin.v1.IncidentService.ListIncidents:output_type -> seer.admin.v1.ListIncidentsResponse
+	4,  // 33: seer.admin.v1.IncidentService.GetIncident:output_type -> seer.admin.v1.GetIncidentResponse
+	6,  // 34: seer.admin.v1.IncidentService.CreateIncident:output_type -> seer.admin.v1.CreateIncidentResponse
+	8,  // 35: seer.admin.v1.IncidentService.EditIncident:output_type -> seer.admin.v1.EditIncidentResponse
+	10, // 36: seer.admin.v1.IncidentService.DeleteIncident:output_type -> seer.admin.v1.DeleteIncidentResponse
+	12, // 37: seer.admin.v1.IncidentService.PostStatusUpdate:output_type -> seer.admin.v1.PostStatusUpdateResponse
+	14, // 38: seer.admin.v1.IncidentService.EditStatusUpdate:output_type -> seer.admin.v1.EditStatusUpdateResponse
+	16, // 39: seer.admin.v1.IncidentService.DeleteStatusUpdate:output_type -> seer.admin.v1.DeleteStatusUpdateResponse
+	32, // [32:40] is the sub-list for method output_type
+	24, // [24:32] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_seer_admin_v1_incidents_proto_init() }
@@ -1229,6 +1246,7 @@ func file_seer_admin_v1_incidents_proto_init() {
 	if File_seer_admin_v1_incidents_proto != nil {
 		return
 	}
+	file_seer_admin_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

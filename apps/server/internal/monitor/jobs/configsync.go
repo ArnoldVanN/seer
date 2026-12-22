@@ -19,6 +19,7 @@ import (
 	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
 	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
 	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
 	"github.com/ArnoldVanN/seer/apps/server/internal/config"
 	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
@@ -79,7 +80,7 @@ func syncConfig(ctx context.Context, d *db.DB, local *config.Config, generation 
 		if err != nil {
 			return err
 		}
-		if err := apply(ctx, tx, cfg); err != nil {
+		if err := applyAudited(ctx, tx, cfg); err != nil {
 			tx.Rollback() //nolint:errcheck
 			return err
 		}
@@ -114,6 +115,30 @@ func fromRepos(ctx context.Context, d *db.DB) (bool, error) {
 		}
 	}
 	return false, nil
+}
+
+// applyAudited applies cfg and records what it changed in the audit log.
+func applyAudited(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
+	before, err := audit.LoadConfigRows(ctx, tx.Client())
+	if err != nil {
+		return err
+	}
+	if err := apply(ctx, tx, cfg); err != nil {
+		return err
+	}
+	after, err := audit.LoadConfigRows(ctx, tx.Client())
+	if err != nil {
+		return err
+	}
+	sources, err := tx.GitSource.Query().All(ctx)
+	if err != nil {
+		return err
+	}
+	repos := map[string]string{}
+	for _, s := range sources {
+		repos[s.Key] = s.Repo
+	}
+	return audit.Record(ctx, tx.Client(), audit.ConfigChanges(before, after, repos)...)
 }
 
 func apply(ctx context.Context, tx *ent.Tx, cfg *config.Config) error {
