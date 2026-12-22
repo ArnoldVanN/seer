@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.3.6](https://github.com/ArnoldVanN/seer/compare/v0.3.5...v0.3.6) - 2026-12-22
+
+### Features
+
+- add an audit log ([#86](https://github.com/ArnoldVanN/seer/pull/86)) ([b2ac4e6](https://github.com/ArnoldVanN/seer/commit/b2ac4e6bcb95a3908365a6bb591efea708692ac7))
+
+### Other
+
+- update seer docs domain name ([#84](https://github.com/ArnoldVanN/seer/pull/84)) ([f61a83f](https://github.com/ArnoldVanN/seer/commit/f61a83f99863b94e19136430d66852ad4fc938d3))
+
 ## [v0.3.5](https://github.com/ArnoldVanN/seer/compare/v0.3.4...v0.3.5) - 2026-12-21
 
 ### Bug Fixes
