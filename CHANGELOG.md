@@ -8,7 +8,6 @@
 
 ### Other
 
-- update seer docs domain name ([#85](https://github.com/ArnoldVanN/seer/pull/85)) ([4e07b0d](https://github.com/ArnoldVanN/seer/commit/4e07b0d64d30b53a002a97ed316580239ab78473))
 - update seer docs domain name ([#84](https://github.com/ArnoldVanN/seer/pull/84)) ([f61a83f](https://github.com/ArnoldVanN/seer/commit/f61a83f99863b94e19136430d66852ad4fc938d3))
 
 ## [v0.3.5](https://github.com/ArnoldVanN/seer/compare/v0.3.4...v0.3.5) - 2026-12-21
