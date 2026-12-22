@@ -24,31 +24,45 @@ var File_seer_admin_v1_admin_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a!seer/admin/v1/alert_targets.proto\x1a#seer/admin/v1/check_templates.proto\x1a\x1eseer/admin/v1/dashboards.proto\x1a\x1dseer/admin/v1/endpoints.proto\x1a\x1fseer/admin/v1/maintenance.proto\x1a\x19seer/admin/v1/sites.proto2\xa0\x12\n" +
-	"\fAdminService\x12H\n" +
-	"\aPutSite\x12\x1d.seer.admin.v1.PutSiteRequest\x1a\x1e.seer.admin.v1.PutSiteResponse\x12Q\n" +
+	"\x19seer/admin/v1/admin.proto\x12\rseer.admin.v1\x1a!seer/admin/v1/alert_targets.proto\x1a#seer/admin/v1/check_templates.proto\x1a\x1eseer/admin/v1/dashboards.proto\x1a\x1dseer/admin/v1/endpoints.proto\x1a\x1fseer/admin/v1/maintenance.proto\x1a\x1bseer/admin/v1/options.proto\x1a\x19seer/admin/v1/sites.proto2\xc6\x15\n" +
+	"\fAdminService\x12^\n" +
+	"\aPutSite\x12\x1d.seer.admin.v1.PutSiteRequest\x1a\x1e.seer.admin.v1.PutSiteResponse\"\x14\x82\xb5\x18\x10\n" +
+	"\x04site\x12\bsite.key\x12b\n" +
 	"\n" +
-	"DeleteSite\x12 .seer.admin.v1.DeleteSiteRequest\x1a!.seer.admin.v1.DeleteSiteResponse\x12N\n" +
+	"DeleteSite\x12 .seer.admin.v1.DeleteSiteRequest\x1a!.seer.admin.v1.DeleteSiteResponse\"\x0f\x82\xb5\x18\v\n" +
+	"\x04site\x12\x03key\x12N\n" +
 	"\tListSites\x12\x1f.seer.admin.v1.ListSitesRequest\x1a .seer.admin.v1.ListSitesResponse\x12H\n" +
-	"\aGetSite\x12\x1d.seer.admin.v1.GetSiteRequest\x1a\x1e.seer.admin.v1.GetSiteResponse\x12W\n" +
-	"\fPutDashboard\x12\".seer.admin.v1.PutDashboardRequest\x1a#.seer.admin.v1.PutDashboardResponse\x12`\n" +
-	"\x0fDeleteDashboard\x12%.seer.admin.v1.DeleteDashboardRequest\x1a&.seer.admin.v1.DeleteDashboardResponse\x12]\n" +
+	"\aGetSite\x12\x1d.seer.admin.v1.GetSiteRequest\x1a\x1e.seer.admin.v1.GetSiteResponse\x12\x87\x01\n" +
+	"\fPutDashboard\x12\".seer.admin.v1.PutDashboardRequest\x1a#.seer.admin.v1.PutDashboardResponse\".\x82\xb5\x18*\n" +
+	"\tdashboard\x12\rdashboard.key\x1a\x0edashboard.site\x12|\n" +
+	"\x0fDeleteDashboard\x12%.seer.admin.v1.DeleteDashboardRequest\x1a&.seer.admin.v1.DeleteDashboardResponse\"\x1a\x82\xb5\x18\x16\n" +
+	"\tdashboard\x12\x03key\x1a\x04site\x12]\n" +
 	"\x0eListDashboards\x12$.seer.admin.v1.ListDashboardsRequest\x1a%.seer.admin.v1.ListDashboardsResponse\x12W\n" +
-	"\fGetDashboard\x12\".seer.admin.v1.GetDashboardRequest\x1a#.seer.admin.v1.GetDashboardResponse\x12T\n" +
-	"\vPutEndpoint\x12!.seer.admin.v1.PutEndpointRequest\x1a\".seer.admin.v1.PutEndpointResponse\x12]\n" +
-	"\x0eDeleteEndpoint\x12$.seer.admin.v1.DeleteEndpointRequest\x1a%.seer.admin.v1.DeleteEndpointResponse\x12Z\n" +
+	"\fGetDashboard\x12\".seer.admin.v1.GetDashboardRequest\x1a#.seer.admin.v1.GetDashboardResponse\x12\x81\x01\n" +
+	"\vPutEndpoint\x12!.seer.admin.v1.PutEndpointRequest\x1a\".seer.admin.v1.PutEndpointResponse\"+\x82\xb5\x18'\n" +
+	"\bendpoint\x12\fendpoint.key\x1a\rendpoint.site\x12x\n" +
+	"\x0eDeleteEndpoint\x12$.seer.admin.v1.DeleteEndpointRequest\x1a%.seer.admin.v1.DeleteEndpointResponse\"\x19\x82\xb5\x18\x15\n" +
+	"\bendpoint\x12\x03key\x1a\x04site\x12Z\n" +
 	"\rListEndpoints\x12#.seer.admin.v1.ListEndpointsRequest\x1a$.seer.admin.v1.ListEndpointsResponse\x12T\n" +
-	"\vGetEndpoint\x12!.seer.admin.v1.GetEndpointRequest\x1a\".seer.admin.v1.GetEndpointResponse\x12]\n" +
-	"\x0ePutAlertTarget\x12$.seer.admin.v1.PutAlertTargetRequest\x1a%.seer.admin.v1.PutAlertTargetResponse\x12f\n" +
-	"\x11DeleteAlertTarget\x12'.seer.admin.v1.DeleteAlertTargetRequest\x1a(.seer.admin.v1.DeleteAlertTargetResponse\x12c\n" +
+	"\vGetEndpoint\x12!.seer.admin.v1.GetEndpointRequest\x1a\".seer.admin.v1.GetEndpointResponse\x12\x8a\x01\n" +
+	"\x0ePutAlertTarget\x12$.seer.admin.v1.PutAlertTargetRequest\x1a%.seer.admin.v1.PutAlertTargetResponse\"+\x82\xb5\x18'\n" +
+	"\falert_target\x12\n" +
+	"target.key\x1a\vtarget.site\x12\x85\x01\n" +
+	"\x11DeleteAlertTarget\x12'.seer.admin.v1.DeleteAlertTargetRequest\x1a(.seer.admin.v1.DeleteAlertTargetResponse\"\x1d\x82\xb5\x18\x19\n" +
+	"\falert_target\x12\x03key\x1a\x04site\x12c\n" +
 	"\x10ListAlertTargets\x12&.seer.admin.v1.ListAlertTargetsRequest\x1a'.seer.admin.v1.ListAlertTargetsResponse\x12]\n" +
-	"\x0eGetAlertTarget\x12$.seer.admin.v1.GetAlertTargetRequest\x1a%.seer.admin.v1.GetAlertTargetResponse\x12o\n" +
-	"\x14PutMaintenanceWindow\x12*.seer.admin.v1.PutMaintenanceWindowRequest\x1a+.seer.admin.v1.PutMaintenanceWindowResponse\x12x\n" +
-	"\x17DeleteMaintenanceWindow\x12-.seer.admin.v1.DeleteMaintenanceWindowRequest\x1a..seer.admin.v1.DeleteMaintenanceWindowResponse\x12u\n" +
+	"\x0eGetAlertTarget\x12$.seer.admin.v1.GetAlertTargetRequest\x1a%.seer.admin.v1.GetAlertTargetResponse\x12\xa2\x01\n" +
+	"\x14PutMaintenanceWindow\x12*.seer.admin.v1.PutMaintenanceWindowRequest\x1a+.seer.admin.v1.PutMaintenanceWindowResponse\"1\x82\xb5\x18-\n" +
+	"\x12maintenance_window\x12\n" +
+	"window.key\x1a\vwindow.site\x12\x9d\x01\n" +
+	"\x17DeleteMaintenanceWindow\x12-.seer.admin.v1.DeleteMaintenanceWindowRequest\x1a..seer.admin.v1.DeleteMaintenanceWindowResponse\"#\x82\xb5\x18\x1f\n" +
+	"\x12maintenance_window\x12\x03key\x1a\x04site\x12u\n" +
 	"\x16ListMaintenanceWindows\x12,.seer.admin.v1.ListMaintenanceWindowsRequest\x1a-.seer.admin.v1.ListMaintenanceWindowsResponse\x12o\n" +
-	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12c\n" +
-	"\x10PutCheckTemplate\x12&.seer.admin.v1.PutCheckTemplateRequest\x1a'.seer.admin.v1.PutCheckTemplateResponse\x12l\n" +
-	"\x13DeleteCheckTemplate\x12).seer.admin.v1.DeleteCheckTemplateRequest\x1a*.seer.admin.v1.DeleteCheckTemplateResponse\x12i\n" +
+	"\x14GetMaintenanceWindow\x12*.seer.admin.v1.GetMaintenanceWindowRequest\x1a+.seer.admin.v1.GetMaintenanceWindowResponse\x12\x87\x01\n" +
+	"\x10PutCheckTemplate\x12&.seer.admin.v1.PutCheckTemplateRequest\x1a'.seer.admin.v1.PutCheckTemplateResponse\"\"\x82\xb5\x18\x1e\n" +
+	"\x0echeck_template\x12\ftemplate.key\x12\x87\x01\n" +
+	"\x13DeleteCheckTemplate\x12).seer.admin.v1.DeleteCheckTemplateRequest\x1a*.seer.admin.v1.DeleteCheckTemplateResponse\"\x19\x82\xb5\x18\x15\n" +
+	"\x0echeck_template\x12\x03key\x12i\n" +
 	"\x12ListCheckTemplates\x12(.seer.admin.v1.ListCheckTemplatesRequest\x1a).seer.admin.v1.ListCheckTemplatesResponse\x12c\n" +
 	"\x10GetCheckTemplate\x12&.seer.admin.v1.GetCheckTemplateRequest\x1a'.seer.admin.v1.GetCheckTemplateResponseB\xbe\x01\n" +
 	"\x11com.seer.admin.v1B\n" +
@@ -170,6 +184,7 @@ func file_seer_admin_v1_admin_proto_init() {
 	file_seer_admin_v1_dashboards_proto_init()
 	file_seer_admin_v1_endpoints_proto_init()
 	file_seer_admin_v1_maintenance_proto_init()
+	file_seer_admin_v1_options_proto_init()
 	file_seer_admin_v1_sites_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{

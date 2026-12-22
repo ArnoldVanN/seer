@@ -164,7 +164,8 @@ tags `vX.Y.Z` and publishes the images, the Helm chart
 - [ ] Sync config with a GitOps repo (open PRs from the editor, transfer endpoints between the editor and the repo)
 - [ ] GitOps webhook: apply a push or merge to the repository at once, with the webhook's signature verified, instead of at the next one-minute poll
 - [ ] Keep session groups current: refresh them with the provider's refresh token, and end sessions on OIDC back-channel logout
-- [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites
+- [ ] Site-scoped editors: give a user editor rights on specific sites only, next to the global editor role. API calls check the site of what they change, and lists only show rows on those sites. Their editors then see their sites' audit log
+- [ ] Audit log in the write's transaction: the admin API's entries are diffed from reads before and after the call, outside its transaction, so two writes to the same item at once can each list the other's changes. Take the reads and write the entry inside each handler's transaction
 - [ ] Tests: OIDC against a real provider, Gateway API on kind, Playwright, scale
 
 ## License

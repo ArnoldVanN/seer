@@ -90,7 +90,8 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	root := http.NewServeMux()
 	root.Handle("/", status.WithSite(siteStore, private))
 	svc := &admin.Service{DB: d, SMTP: cfg.SMTP, GitOps: gitops.New(d, cfg, sec), Secrets: sec, Sites: siteStore, Restricted: cfg.Server.Network.Restricted, Wake: mail.Wake}
-	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor))
+	audited := admin.AuditInterceptor(d.Ent)
+	editors := connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Editor), audited)
 	root.Handle(adminv1connect.NewAdminServiceHandler(svc, editors))
 	root.Handle(adminv1connect.NewSecretServiceHandler(admin.SecretService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewIncidentServiceHandler(admin.IncidentService{Service: svc}, editors))
@@ -104,6 +105,10 @@ func privateHandler(d *db.DB, cfg *config.Config, bus *events.Bus, siteStore *si
 	root.Handle(adminv1connect.NewGitOpsServiceHandler(admin.GitOpsService{Service: svc}, editors))
 	root.Handle(adminv1connect.NewUserServiceHandler(
 		&admin.UserService{Users: people, Sessions: sessionStore},
+		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Admin), audited),
+	))
+	root.Handle(adminv1connect.NewAuditServiceHandler(
+		admin.AuditService{Ent: d.Ent},
 		connect.WithInterceptors(auth.NewAdminInterceptor(keys, signed, users.Admin)),
 	))
 	return root, nil

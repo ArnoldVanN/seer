@@ -244,6 +244,7 @@ func (s IncidentService) DeleteIncident(ctx context.Context, req *connect.Reques
 func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Request[adminv1.PostStatusUpdateRequest]) (*connect.Response[adminv1.PostStatusUpdateResponse], error) {
 	m := req.Msg
 	var out *ent.Incident
+	var updateID int
 	queued := false
 	err := s.tx(ctx, func(tx *ent.Tx) error {
 		cur, err := s.lockAndLoad(ctx, tx, int(m.IncidentId))
@@ -274,6 +275,7 @@ func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Requ
 		if err != nil {
 			return err
 		}
+		updateID = u.ID
 		if err := incidents.Sync(ctx, tx, cur.ID); err != nil {
 			return err
 		}
@@ -291,7 +293,13 @@ func (s IncidentService) PostStatusUpdate(ctx context.Context, req *connect.Requ
 		return nil, err
 	}
 	s.wake(queued)
-	return connect.NewResponse(&adminv1.PostStatusUpdateResponse{Incident: incidentToProto(out)}), nil
+	resp := &adminv1.PostStatusUpdateResponse{Incident: incidentToProto(out)}
+	for _, u := range resp.Incident.Updates {
+		if u.Id == int64(updateID) {
+			resp.Update = u
+		}
+	}
+	return connect.NewResponse(resp), nil
 }
 
 func (s IncidentService) EditStatusUpdate(ctx context.Context, req *connect.Request[adminv1.EditStatusUpdateRequest]) (*connect.Response[adminv1.EditStatusUpdateResponse], error) {

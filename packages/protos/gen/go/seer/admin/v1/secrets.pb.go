@@ -542,7 +542,7 @@ var File_seer_admin_v1_secrets_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_secrets_proto_rawDesc = "" +
 	"\n" +
-	"\x1bseer/admin/v1/secrets.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x01\n" +
+	"\x1bseer/admin/v1/secrets.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/admin/v1/options.proto\"\x9e\x01\n" +
 	"\x06Secret\x12\x12\n" +
 	"\x04site\x18\x01 \x01(\tR\x04site\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x129\n" +
@@ -576,11 +576,13 @@ const file_seer_admin_v1_secrets_proto_rawDesc = "" +
 	"\x13DeleteSecretRequest\x12\x12\n" +
 	"\x04site\x18\x01 \x01(\tR\x04site\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\x16\n" +
-	"\x14DeleteSecretResponse2\x8e\x02\n" +
+	"\x14DeleteSecretResponse2\xc2\x02\n" +
 	"\rSecretService\x12T\n" +
-	"\vListSecrets\x12!.seer.admin.v1.ListSecretsRequest\x1a\".seer.admin.v1.ListSecretsResponse\x12N\n" +
-	"\tPutSecret\x12\x1f.seer.admin.v1.PutSecretRequest\x1a .seer.admin.v1.PutSecretResponse\x12W\n" +
-	"\fDeleteSecret\x12\".seer.admin.v1.DeleteSecretRequest\x1a#.seer.admin.v1.DeleteSecretResponseB\xc0\x01\n" +
+	"\vListSecrets\x12!.seer.admin.v1.ListSecretsRequest\x1a\".seer.admin.v1.ListSecretsResponse\x12h\n" +
+	"\tPutSecret\x12\x1f.seer.admin.v1.PutSecretRequest\x1a .seer.admin.v1.PutSecretResponse\"\x18\x82\xb5\x18\x14\n" +
+	"\x06secret\x12\x04name\x1a\x04site\x12q\n" +
+	"\fDeleteSecret\x12\".seer.admin.v1.DeleteSecretRequest\x1a#.seer.admin.v1.DeleteSecretResponse\"\x18\x82\xb5\x18\x14\n" +
+	"\x06secret\x12\x04name\x1a\x04siteB\xc0\x01\n" +
 	"\x11com.seer.admin.v1B\fSecretsProtoP\x01ZGgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1;adminv1\xa2\x02\x03SAX\xaa\x02\rSeer.Admin.V1\xca\x02\rSeer\\Admin\\V1\xe2\x02\x19Seer\\Admin\\V1\\GPBMetadata\xea\x02\x0fSeer::Admin::V1b\x06proto3"
 
 var (
@@ -632,6 +634,7 @@ func file_seer_admin_v1_secrets_proto_init() {
 	if File_seer_admin_v1_secrets_proto != nil {
 		return
 	}
+	file_seer_admin_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

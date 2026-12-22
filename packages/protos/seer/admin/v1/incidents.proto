@@ -3,6 +3,7 @@ syntax = "proto3";
 package seer.admin.v1;
 
 import "google/protobuf/timestamp.proto";
+import "seer/admin/v1/options.proto";
 import "seer/common/v1/common.proto";
 
 // Posts incidents and announcements, and their status updates, on a site's
@@ -16,23 +17,54 @@ service IncidentService {
   // Creates the incident with its first status update, and emails it to the
   // site's subscribers when the public status page shows the incident. A
   // scheduled announcement's email is sent when it starts.
-  rpc CreateIncident(CreateIncidentRequest) returns (CreateIncidentResponse);
+  rpc CreateIncident(CreateIncidentRequest) returns (CreateIncidentResponse) {
+    option (audit) = {
+      kind: "incident"
+      key_from_response: "incident.id"
+      site: "site"
+    };
+  }
   // Replaces the incident's title, affected endpoints and times. Its
   // updates are changed with the calls below.
-  rpc EditIncident(EditIncidentRequest) returns (EditIncidentResponse);
+  rpc EditIncident(EditIncidentRequest) returns (EditIncidentResponse) {
+    option (audit) = {
+      kind: "incident"
+      key: "id"
+    };
+  }
   // Deletes the incident and its updates. Deleting a missing ID is not an
   // error.
-  rpc DeleteIncident(DeleteIncidentRequest) returns (DeleteIncidentResponse);
+  rpc DeleteIncident(DeleteIncidentRequest) returns (DeleteIncidentResponse) {
+    option (audit) = {
+      kind: "incident"
+      key: "id"
+    };
+  }
   // Adds an update. Its status becomes the incident's: RESOLVED resolves
   // the incident, and any other status opens it again. The update is
   // emailed to subscribers like CreateIncident's first update.
-  rpc PostStatusUpdate(PostStatusUpdateRequest) returns (PostStatusUpdateResponse);
+  rpc PostStatusUpdate(PostStatusUpdateRequest) returns (PostStatusUpdateResponse) {
+    option (audit) = {
+      kind: "status_update"
+      key_from_response: "update.id"
+    };
+  }
   // Replaces an update's status, message and time. The incident takes the
   // status of its latest update.
-  rpc EditStatusUpdate(EditStatusUpdateRequest) returns (EditStatusUpdateResponse);
+  rpc EditStatusUpdate(EditStatusUpdateRequest) returns (EditStatusUpdateResponse) {
+    option (audit) = {
+      kind: "status_update"
+      key: "id"
+    };
+  }
   // FAILED_PRECONDITION for an incident's only update. Deleting a missing ID
   // is not an error.
-  rpc DeleteStatusUpdate(DeleteStatusUpdateRequest) returns (DeleteStatusUpdateResponse);
+  rpc DeleteStatusUpdate(DeleteStatusUpdateRequest) returns (DeleteStatusUpdateResponse) {
+    option (audit) = {
+      kind: "status_update"
+      key: "id"
+    };
+  }
 }
 
 message Incident {
@@ -143,6 +175,8 @@ message PostStatusUpdateRequest {
 
 message PostStatusUpdateResponse {
   Incident incident = 1;
+  // The update posted.
+  seer.common.v1.StatusUpdate update = 2;
 }
 
 message EditStatusUpdateRequest {

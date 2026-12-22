@@ -47,14 +47,15 @@ separately, [through environment variables](/docs/configuration/web).
 
 ## storage
 
-| Key                  | Default        |                             |
-| -------------------- | -------------- | --------------------------- |
-| `type`               | `postgres`     | Only Postgres for now.      |
-| `dsn`                | `$SEER_DB_DSN` | Postgres connection string. |
-| `retention.raw`      | `14d`          | Individual check results.   |
-| `retention.rollup5m` | `90d`          | 5-minute aggregates.        |
-| `retention.rollup1h` | `2y`           | Hourly aggregates.          |
-| `retention.rollup1d` | `0` (forever)  | Daily aggregates.           |
+| Key                  | Default        |                                       |
+| -------------------- | -------------- | ------------------------------------- |
+| `type`               | `postgres`     | Only Postgres for now.                |
+| `dsn`                | `$SEER_DB_DSN` | Postgres connection string.           |
+| `retention.raw`      | `14d`          | Individual check results.             |
+| `retention.rollup5m` | `90d`          | 5-minute aggregates.                  |
+| `retention.rollup1h` | `2y`           | Hourly aggregates.                    |
+| `retention.rollup1d` | `0` (forever)  | Daily aggregates.                     |
+| `retention.audit`    | `1y`           | [Audit log](/docs/audit-log) entries. |
 
 Durations take Go units plus `d`, `w` and `y` (365 days).
 

@@ -114,6 +114,13 @@ func Retention(ctx context.Context, d *db.DB, r config.Retention, liveTimeout ti
 			return fmt.Errorf("rollups %s: %w", res, err)
 		}
 	}
+	if r.Audit > 0 {
+		if err := deleteBatched(ctx, d,
+			`DELETE FROM audit_entries WHERE id IN (SELECT id FROM audit_entries WHERE at < $1 LIMIT `+fmt.Sprint(deleteBatch)+`)`,
+			now.Add(-r.Audit.D())); err != nil {
+			return fmt.Errorf("audit entries: %w", err)
+		}
+	}
 	// Sends give up within an hour, so events still queued after a day were
 	// never claimed, such as while no worker was running.
 	res, err := d.SQL.ExecContext(ctx, `DELETE FROM notifications WHERE created_at < $1`, now.Add(-24*time.Hour))

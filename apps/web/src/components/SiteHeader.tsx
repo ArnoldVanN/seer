@@ -59,8 +59,12 @@ function navFor(site: SiteView | null, viewer: Viewer) {
       })
     : []
   const users = `${prefix}/users`
+  const audit = `${prefix}/audit`
   const admin: NavItem[] = canManageUsers(viewer.role)
-    ? [{ label: "Users", href: users, exact: [], under: [users] }]
+    ? [
+        { label: "Users", href: users, exact: [], under: [users] },
+        { label: "Audit log", href: audit, exact: [], under: [audit] },
+      ]
     : []
 
   return {

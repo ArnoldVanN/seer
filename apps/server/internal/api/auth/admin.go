@@ -11,6 +11,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/rs/zerolog/log"
 
+	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
 	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
 )
@@ -28,15 +29,18 @@ type Signed struct {
 // bearer token, or with signed set, the viewer token of a user with role
 // need or higher.
 type AdminInterceptor struct {
-	hashes [][32]byte
-	signed *Signed
-	need   users.Role
+	hashes       [][32]byte
+	fingerprints []string
+	signed       *Signed
+	need         users.Role
 }
 
 func NewAdminInterceptor(keys []string, signed *Signed, need users.Role) *AdminInterceptor {
 	i := &AdminInterceptor{signed: signed, need: need}
 	for _, k := range keys {
-		i.hashes = append(i.hashes, sha256.Sum256([]byte(k)))
+		h := sha256.Sum256([]byte(k))
+		i.hashes = append(i.hashes, h)
+		i.fingerprints = append(i.fingerprints, audit.KeyFingerprint(h))
 	}
 	return i
 }
@@ -50,12 +54,15 @@ func (i *AdminInterceptor) check(ctx context.Context, header, procedure string) 
 		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("missing bearer token"))
 	}
 	got := sha256.Sum256([]byte(raw))
-	match := 0
-	for _, h := range i.hashes {
-		match |= subtle.ConstantTimeCompare(got[:], h[:])
+	match, which := 0, 0
+	for n, h := range i.hashes {
+		eq := subtle.ConstantTimeCompare(got[:], h[:])
+		match |= eq
+		which = subtle.ConstantTimeSelect(eq, n, which)
 	}
 	if match == 1 {
-		return ctx, nil
+		fp := i.fingerprints[which]
+		return audit.WithActor(ctx, audit.Actor{Kind: audit.ActorAPIKey, ID: fp, Name: "API key " + fp}), nil
 	}
 	if i.signed == nil {
 		return nil, connect.NewError(connect.CodeUnauthenticated, errors.New("invalid admin API key"))
@@ -78,6 +85,7 @@ func (i *AdminInterceptor) check(ctx context.Context, header, procedure string) 
 	if writes(procedure) {
 		log.Info().Str("subject", v.Subject).Str("call", procedure).Msg("changed in the web app")
 	}
+	ctx = audit.WithActor(ctx, audit.Actor{Kind: audit.ActorUser, ID: v.Subject, Name: v.Name})
 	return context.WithValue(ctx, ctxKey{}, v), nil
 }
 

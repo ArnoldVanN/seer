@@ -308,7 +308,7 @@ var File_seer_admin_v1_subscribers_proto protoreflect.FileDescriptor
 
 const file_seer_admin_v1_subscribers_proto_rawDesc = "" +
 	"\n" +
-	"\x1fseer/admin/v1/subscribers.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc0\x01\n" +
+	"\x1fseer/admin/v1/subscribers.proto\x12\rseer.admin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bseer/admin/v1/options.proto\"\xc0\x01\n" +
 	"\n" +
 	"Subscriber\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
@@ -328,10 +328,12 @@ const file_seer_admin_v1_subscribers_proto_rawDesc = "" +
 	"\tconfirmed\x18\x03 \x01(\x03R\tconfirmed\")\n" +
 	"\x17DeleteSubscriberRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\"\x1a\n" +
-	"\x18DeleteSubscriberResponse2\xda\x01\n" +
+	"\x18DeleteSubscriberResponse2\xf0\x01\n" +
 	"\x11SubscriberService\x12`\n" +
-	"\x0fListSubscribers\x12%.seer.admin.v1.ListSubscribersRequest\x1a&.seer.admin.v1.ListSubscribersResponse\x12c\n" +
-	"\x10DeleteSubscriber\x12&.seer.admin.v1.DeleteSubscriberRequest\x1a'.seer.admin.v1.DeleteSubscriberResponseB\xc4\x01\n" +
+	"\x0fListSubscribers\x12%.seer.admin.v1.ListSubscribersRequest\x1a&.seer.admin.v1.ListSubscribersResponse\x12y\n" +
+	"\x10DeleteSubscriber\x12&.seer.admin.v1.DeleteSubscriberRequest\x1a'.seer.admin.v1.DeleteSubscriberResponse\"\x14\x82\xb5\x18\x10\n" +
+	"\n" +
+	"subscriber\x12\x02idB\xc4\x01\n" +
 	"\x11com.seer.admin.v1B\x10SubscribersProtoP\x01ZGgithub.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1;adminv1\xa2\x02\x03SAX\xaa\x02\rSeer.Admin.V1\xca\x02\rSeer\\Admin\\V1\xe2\x02\x19Seer\\Admin\\V1\\GPBMetadata\xea\x02\x0fSeer::Admin::V1b\x06proto3"
 
 var (
@@ -375,6 +377,7 @@ func file_seer_admin_v1_subscribers_proto_init() {
 	if File_seer_admin_v1_subscribers_proto != nil {
 		return
 	}
+	file_seer_admin_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

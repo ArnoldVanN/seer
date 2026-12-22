@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/seer/apps/server/ent/auditentry"
 	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
 	"github.com/ArnoldVanN/seer/apps/server/ent/configversion"
 	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
@@ -52,6 +53,32 @@ func init() {
 	alerttarget.DefaultUpdatedAt = alerttargetDescUpdatedAt.Default.(func() time.Time)
 	// alerttarget.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	alerttarget.UpdateDefaultUpdatedAt = alerttargetDescUpdatedAt.UpdateDefault.(func() time.Time)
+	auditentryFields := schema.AuditEntry{}.Fields()
+	_ = auditentryFields
+	// auditentryDescAt is the schema descriptor for at field.
+	auditentryDescAt := auditentryFields[0].Descriptor()
+	// auditentry.DefaultAt holds the default value on creation for the at field.
+	auditentry.DefaultAt = auditentryDescAt.Default.(func() time.Time)
+	// auditentryDescActor is the schema descriptor for actor field.
+	auditentryDescActor := auditentryFields[2].Descriptor()
+	// auditentry.DefaultActor holds the default value on creation for the actor field.
+	auditentry.DefaultActor = auditentryDescActor.Default.(string)
+	// auditentryDescActorName is the schema descriptor for actor_name field.
+	auditentryDescActorName := auditentryFields[3].Descriptor()
+	// auditentry.DefaultActorName holds the default value on creation for the actor_name field.
+	auditentry.DefaultActorName = auditentryDescActorName.Default.(string)
+	// auditentryDescSite is the schema descriptor for site field.
+	auditentryDescSite := auditentryFields[7].Descriptor()
+	// auditentry.DefaultSite holds the default value on creation for the site field.
+	auditentry.DefaultSite = auditentryDescSite.Default.(string)
+	// auditentryDescName is the schema descriptor for name field.
+	auditentryDescName := auditentryFields[8].Descriptor()
+	// auditentry.DefaultName holds the default value on creation for the name field.
+	auditentry.DefaultName = auditentryDescName.Default.(string)
+	// auditentryDescProposedIn is the schema descriptor for proposed_in field.
+	auditentryDescProposedIn := auditentryFields[10].Descriptor()
+	// auditentry.DefaultProposedIn holds the default value on creation for the proposed_in field.
+	auditentry.DefaultProposedIn = auditentryDescProposedIn.Default.(string)
 	checktemplateFields := schema.CheckTemplate{}.Fields()
 	_ = checktemplateFields
 	// checktemplateDescKey is the schema descriptor for key field.
