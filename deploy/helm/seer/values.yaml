@@ -14,7 +14,7 @@ imagePullSecrets: []
 mode: split
 
 # -- seer.yaml contents (ui, sites, dashboards, endpoints, retention). See
-# https://seer.arnovannieuwenhuyzen.com/docs/configuration. storage.dsn and
+# https://seer.heraldly.app/docs/configuration. storage.dsn and
 # server.internalJwtSecret are injected from secrets, and server ports are set
 # by the chart; leave them out. httpRoute.hostnames defaults to every site's
 # hosts.
@@ -28,7 +28,7 @@ config:
   #    interval: 30s
   #    conditions: ["[STATUS] == 200"]
 
-# -- Custom CSS loaded after the built-in theme. See https://seer.arnovannieuwenhuyzen.com/docs/theming
+# -- Custom CSS loaded after the built-in theme. See https://seer.heraldly.app/docs/theming
 customCss: ""
 
 # -- Extra files in the config ConfigMap, mounted at /config/<name>. Ones

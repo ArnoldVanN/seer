@@ -1,4 +1,4 @@
-# Example config. Every option is documented at https://seer.arnovannieuwenhuyzen.com/docs/configuration
+# Example config. Every option is documented at https://seer.heraldly.app/docs/configuration
 
 storage:
   type: postgres
@@ -40,21 +40,21 @@ ui:
 #   email: true
 #   max: 1000   # the most confirmed subscribers. 0 is no limit.
 
-# Where alerts are sent: https://seer.arnovannieuwenhuyzen.com/docs/configuration/alerting
+# Where alerts are sent: https://seer.heraldly.app/docs/configuration/alerting
 # alertTargets:
 #   - key: ops-slack
 #     type: slack
 #     url: ${SLACK_WEBHOOK_URL}
 
 # Definitions pulled from a git repository, where the config editor proposes
-# its changes as a pull request: https://seer.arnovannieuwenhuyzen.com/docs/configuration/gitops
+# its changes as a pull request: https://seer.heraldly.app/docs/configuration/gitops
 # gitops:
 #   repo: acme/home-ops
 #   path: seer/editor.yaml
 #   token: ${SEER_GITOPS_TOKEN}
 
 # Several status pages from one deployment, each on its own hostname:
-# https://seer.arnovannieuwenhuyzen.com/docs/configuration/sites
+# https://seer.heraldly.app/docs/configuration/sites
 
 dashboards:
   - key: status
