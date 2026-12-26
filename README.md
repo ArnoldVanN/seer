@@ -10,7 +10,6 @@
 Highly available, self-hosted status pages and uptime monitoring.
 
 **📖 Documentation: [argus.arguscloud.app/docs](https://argus.arguscloud.app/docs)**
-[![Docs status](https://status.arnovannieuwenhuyzen.com/badge/argus-arnovannieuwenhuyzen-com?label=docs)](https://status.arnovannieuwenhuyzen.com/e/argus-arnovannieuwenhuyzen-com)
 
 Argus checks your endpoints (HTTP, TCP, DNS, ICMP, SSH, TLS, WebSocket, gRPC),
 accepts heartbeats, and serves a public status page, plus private dashboards

@@ -1,5 +1,7 @@
 # Build from the repo root: docker build -f apps/docs/Dockerfile .
-FROM node:26-bookworm-slim AS build
+# The static export is the same on every architecture, so it's built once on
+# the runner's own platform instead of under emulation.
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS build
 RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /src
 
