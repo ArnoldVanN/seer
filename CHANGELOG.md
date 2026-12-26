@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.4.0](https://github.com/ArnoldVanN/argus/compare/v0.3.6...v0.4.0) - 2026-12-26
+
+### ⚠ Breaking Changes
+
+- rename Seer to Argus ([c8ae2cb](https://github.com/ArnoldVanN/argus/commit/c8ae2cb2135d14868f84b8514b982414bc642c97))
+  > every Seer name changed and none of the old names are kept as aliases. Configs, environment variables, custom CSS, dashboards built on the metrics and RPC clients must switch to the Argus names.
+
 ## [v0.3.6](https://github.com/ArnoldVanN/seer/compare/v0.3.5...v0.3.6) - 2026-12-22
 
 ### Features
