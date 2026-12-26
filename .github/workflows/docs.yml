@@ -32,7 +32,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/seer-docs
+          images: ghcr.io/${{ github.repository_owner }}/argus-docs
           tags: |
             type=raw,value=main-{{sha}}-{{date 'X'}}
             type=raw,value=latest
@@ -44,6 +44,6 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: SITE_URL=${{ vars.DOCS_URL || 'https://seer.heraldly.app' }}
+          build-args: SITE_URL=${{ vars.DOCS_URL || 'https://argus.arguscloud.app' }}
           cache-from: type=gha,scope=docs
           cache-to: type=gha,mode=max,scope=docs

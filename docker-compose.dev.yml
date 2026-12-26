@@ -3,15 +3,15 @@ services:
   postgres:
     image: postgres:18
     environment:
-      POSTGRES_USER: seer
-      POSTGRES_PASSWORD: seer
-      POSTGRES_DB: seer
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: argus
+      POSTGRES_DB: argus
     ports:
       - "5433:5432"
     volumes:
-      - seer-dev-db:/var/lib/postgresql
+      - argus-dev-db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U seer -d seer"]
+      test: ["CMD-SHELL", "pg_isready -U argus -d argus"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -23,4 +23,4 @@ services:
       - "8025:8025"
 
 volumes:
-  seer-dev-db:
+  argus-dev-db:

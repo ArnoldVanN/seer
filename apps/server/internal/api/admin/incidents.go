@@ -12,17 +12,17 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/incidents"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/status"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/incidents"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
 )
 
 type IncidentService struct{ *Service }

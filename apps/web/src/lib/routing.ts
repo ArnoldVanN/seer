@@ -5,7 +5,7 @@ export const PRIVATE_ROUTE = "/private-view"
 
 // Path prefix for private dashboards on every site, e.g. /internal.
 export function privateBase(): string {
-  return (process.env.SEER_PRIVATE_PATH_PREFIX || "/internal").replace(/\/$/, "")
+  return (process.env.ARGUS_PRIVATE_PATH_PREFIX || "/internal").replace(/\/$/, "")
 }
 
 // Whether path is base or below it.

@@ -47,7 +47,7 @@ export function NewIncidentForm({
   return (
     <ReadOnly.Provider value={pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title={kind === "announcement" ? "Announcement" : "Incident"}>
             <SelectField name="kind" label="Type" options={KIND_OPTIONS} />
             {sites.length > 1 && <SelectField name="site" label="Site" options={sites} />}
@@ -101,7 +101,7 @@ export function NewIncidentForm({
             </Alert>
           )}
           <div className="flex gap-3">
-            <Button type="submit" className="seer-button" disabled={pending}>
+            <Button type="submit" className="argus-button" disabled={pending}>
               {pending ? "Posting…" : kind === "announcement" ? "Post announcement" : "Post incident"}
             </Button>
             <Button asChild variant="outline">

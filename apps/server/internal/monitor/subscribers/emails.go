@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/incidents"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/incidents"
 )
 
 // subscription is what emails to one subscriber of a site link to.
@@ -92,7 +92,7 @@ func (m mailBody) encode(from, to string, id int64, at time.Time) []byte {
 	header("To", to)
 	header("Subject", mime.QEncoding.Encode("utf-8", m.subject))
 	header("Date", at.Format(time.RFC1123Z))
-	domain := "seer.invalid"
+	domain := "argus.invalid"
 	if a, err := mail.ParseAddress(from); err == nil {
 		if _, d, ok := strings.Cut(a.Address, "@"); ok {
 			domain = d

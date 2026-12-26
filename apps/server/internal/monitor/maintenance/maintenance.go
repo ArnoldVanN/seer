@@ -10,8 +10,8 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 type window struct {

@@ -6,23 +6,23 @@ import "github.com/prometheus/client_golang/prometheus"
 // scrape every worker pod to get all of them.
 var (
 	endpointUp = prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name: "seer_endpoint_up",
+		Name: "argus_endpoint_up",
 		Help: "1 if the endpoint's last check succeeded, 0 otherwise.",
 	}, []string{"key", "site"})
 	endpointResponse = prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name: "seer_endpoint_response_seconds",
+		Name: "argus_endpoint_response_seconds",
 		Help: "Response time of the endpoint's last check.",
 	}, []string{"key", "site"})
 	checksTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
-		Name: "seer_checks_total",
+		Name: "argus_checks_total",
 		Help: "Checks run by this worker.",
 	}, []string{"key", "site", "success"})
 	ownedEndpoints = prometheus.NewGauge(prometheus.GaugeOpts{
-		Name: "seer_worker_owned_endpoints",
+		Name: "argus_worker_owned_endpoints",
 		Help: "Endpoints this worker currently owns.",
 	})
 	liveWorkers = prometheus.NewGauge(prometheus.GaugeOpts{
-		Name: "seer_live_workers",
+		Name: "argus_live_workers",
 		Help: "Workers this worker currently sees as live.",
 	})
 )

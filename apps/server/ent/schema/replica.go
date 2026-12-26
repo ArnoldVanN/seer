@@ -6,8 +6,8 @@ import (
 	"entgo.io/ent/schema/index"
 )
 
-// Replica is a live seer process, API or worker. Each one heartbeats its
-// row, so a SEER_SECRETS_KEY rotation can wait until every replica has the
+// Replica is a live argus process, API or worker. Each one heartbeats its
+// row, so a ARGUS_SECRETS_KEY rotation can wait until every replica has the
 // new key.
 type Replica struct {
 	ent.Schema
@@ -18,7 +18,7 @@ func (Replica) Fields() []ent.Field {
 		field.String("id").Immutable(),
 		field.String("hostname"),
 		field.String("key_id").Default("").
-			Comment("Fingerprint of the replica's SEER_SECRETS_KEY, empty without one."),
+			Comment("Fingerprint of the replica's ARGUS_SECRETS_KEY, empty without one."),
 		field.Time("last_heartbeat"),
 	}
 }

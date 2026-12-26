@@ -1,6 +1,6 @@
 // Shields-style SVG badges for embedding in READMEs and other sites. They're
 // shown outside the status page, so colors are fixed hex values (the Tailwind
-// shades the --seer-* defaults use) rather than the theme's CSS variables.
+// shades the --argus-* defaults use) rather than the theme's CSS variables.
 
 export const BADGE_COLORS = {
   up: "#16a34a",

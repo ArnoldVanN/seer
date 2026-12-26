@@ -13,15 +13,15 @@ import (
 	"connectrpc.com/connect"
 	"github.com/golang-jwt/jwt/v5"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/session"
 )
 
 const (
 	// Audience of tokens for a viewer's calls. They name a session, and the
 	// viewer's groups come from it.
-	Audience = "seer-private"
+	Audience = "argus-private"
 	// WebAudience is for the web app's own calls to the session service.
-	WebAudience = "seer-web"
+	WebAudience = "argus-web"
 )
 
 type Viewer struct {

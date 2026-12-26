@@ -9,16 +9,16 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/sessions"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
-	privatev1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/private/v1"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/auth"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/sessions"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/users"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
+	privatev1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/private/v1"
 )
 
 func TestUsers(t *testing.T) {

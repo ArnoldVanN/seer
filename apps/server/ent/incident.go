@@ -10,7 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
 )
 
 // Incident is the model entity for the Incident schema.

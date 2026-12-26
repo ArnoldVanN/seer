@@ -18,7 +18,7 @@ async function Content({ searchParams }: PageProps<"/subscribe/unsubscribe">) {
   const { token } = await searchParams
   const site = await currentSite()
   return (
-    <Card className="seer-subscribe-unsubscribe mx-auto mt-12 max-w-sm">
+    <Card className="argus-subscribe-unsubscribe mx-auto mt-12 max-w-sm">
       <CardHeader>
         <CardTitle className="text-xl">Unsubscribe</CardTitle>
         <CardDescription>Stop email updates about incidents on {site.title}.</CardDescription>

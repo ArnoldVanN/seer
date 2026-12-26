@@ -54,7 +54,7 @@ export function DetailsForm({
   return (
     <ReadOnly.Provider value={pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title="Details" defaultOpen={false}>
             <TextField name="title" label="Title" wide />
             <KeyListField
@@ -75,7 +75,7 @@ export function DetailsForm({
               />
             )}
             <div className="flex items-center gap-3 sm:col-span-2">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? "Saving…" : "Save details"}
               </Button>
               {saved && !form.formState.isDirty && <span className="text-sm text-muted-foreground">Saved.</span>}

@@ -1,5 +1,5 @@
 {
-  "name": "seer",
+  "name": "argus",
   "private": true,
   "version": "0.0.0",
   "description": "Highly available, self-hosted status pages and uptime monitoring",

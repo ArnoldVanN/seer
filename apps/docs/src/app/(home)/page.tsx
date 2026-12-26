@@ -38,10 +38,10 @@ export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col items-center px-4 py-16 md:py-24">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/seer-logo.svg" alt="" width={96} height={96} className="mb-6 dark:hidden" />
+      <img src="/argus-logo.svg" alt="" width={96} height={96} className="mb-6 dark:hidden" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/seer-logo-white.svg" alt="" width={96} height={96} className="mb-6 hidden dark:block" />
-      <h1 className="mb-4 text-center text-4xl font-bold tracking-tight md:text-5xl">Seer</h1>
+      <img src="/argus-logo-white.svg" alt="" width={96} height={96} className="mb-6 hidden dark:block" />
+      <h1 className="mb-4 text-center text-4xl font-bold tracking-tight md:text-5xl">Argus</h1>
       <p className="mb-8 max-w-xl text-center text-lg text-fd-muted-foreground">
         Highly available, self-hosted status pages and uptime monitoring. Configured from one YAML file; every replica
         is stateless.

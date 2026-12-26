@@ -26,7 +26,7 @@ export type Viewer = {
   role: Role
 }
 
-export const SESSION_COOKIE = "seer_session"
+export const SESSION_COOKIE = "argus_session"
 
 function key(): Uint8Array {
   return createHash("sha256").update(env.sessionSecret()).digest()

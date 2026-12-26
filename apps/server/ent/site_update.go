@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
 )
 
 // SiteUpdate is the builder for updating Site entities.

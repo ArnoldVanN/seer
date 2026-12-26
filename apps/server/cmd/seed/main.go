@@ -2,9 +2,9 @@
 // so every chart range has something to show, and adds test users for the
 // users pages. Run by scripts/dev-db-up.sh.
 //
-//	go run ./cmd/seed [-config ../../seer.example.yaml] [-force]
+//	go run ./cmd/seed [-config ../../argus.example.yaml] [-force]
 //
-// SEER_DB_DSN defaults to the dev database from scripts/dev-db-up.sh.
+// ARGUS_DB_DSN defaults to the dev database from scripts/dev-db-up.sh.
 //
 // It skips if the endpoint already has history, unless -force, which deletes
 // and regenerates it. Test users that already exist are left unchanged.
@@ -21,15 +21,15 @@ import (
 	"os"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/result"
-	"github.com/ArnoldVanN/seer/apps/server/ent/rollup"
-	"github.com/ArnoldVanN/seer/apps/server/ent/user"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/cluster"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/result"
+	"github.com/ArnoldVanN/argus/apps/server/ent/rollup"
+	"github.com/ArnoldVanN/argus/apps/server/ent/user"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/cluster"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 const (
@@ -60,14 +60,14 @@ var incidents = []incident{
 }
 
 func main() {
-	configPath := flag.String("config", "../../seer.example.yaml", "config file the demo endpoint is defined in")
+	configPath := flag.String("config", "../../argus.example.yaml", "config file the demo endpoint is defined in")
 	force := flag.Bool("force", false, "delete and regenerate existing demo history")
 	flag.Parse()
 	ctx := context.Background()
 
 	// Dev-only tool, so default to the scripts/dev-db-up.sh database.
-	if os.Getenv("SEER_DB_DSN") == "" {
-		if err := os.Setenv("SEER_DB_DSN", "postgres://seer:seer@localhost:5433/seer?sslmode=disable"); err != nil {
+	if os.Getenv("ARGUS_DB_DSN") == "" {
+		if err := os.Setenv("ARGUS_DB_DSN", "postgres://argus:argus@localhost:5433/argus?sslmode=disable"); err != nil {
 			log.Fatal(err)
 		}
 	}

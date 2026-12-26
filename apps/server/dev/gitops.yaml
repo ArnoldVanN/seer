@@ -1,6 +1,6 @@
 # Git mode against cmd/fakegit, for pnpm dev:gitops.
 gitops:
   repo: dev/ops
-  path: seer/editor.yaml
+  path: argus/editor.yaml
   apiUrl: http://localhost:18099
   token: dev

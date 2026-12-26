@@ -10,14 +10,14 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
 )
 
 type siteKey struct{}
 
 // SiteHeader lets the web app name the site directly. Browsers calling /rpc
 // don't send it, so for them the site comes from the hostname.
-const SiteHeader = "X-Seer-Site"
+const SiteHeader = "X-Argus-Site"
 
 // WithSite resolves which site a request is for and stores it in the
 // context. Sites scope what's listed, not who may see it: on the public port

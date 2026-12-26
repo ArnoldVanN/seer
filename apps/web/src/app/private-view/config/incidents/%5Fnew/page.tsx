@@ -23,7 +23,7 @@ async function NewIncident() {
   const api = adminClient(viewer)
   const [{ endpoints }, { sites }] = await Promise.all([api.listEndpoints({}), api.listSites({})])
   return (
-    <div className="seer-config grid max-w-3xl gap-6">
+    <div className="argus-config grid max-w-3xl gap-6">
       <h1 className="text-2xl font-semibold">New incident</h1>
       <NewIncidentForm
         key={freshFormKey()}

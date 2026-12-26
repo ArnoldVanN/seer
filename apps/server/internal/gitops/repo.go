@@ -1,6 +1,6 @@
 // Package gitops pulls definitions from a git repository and proposes config
 // editor changes to it, as commits to one pull request that stays open until
-// it's merged or closed. Seer owns one file in the repository.
+// it's merged or closed. Argus owns one file in the repository.
 package gitops
 
 import (
@@ -18,13 +18,13 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 // Deployment is the source key of the repository under gitops in the config
@@ -37,7 +37,7 @@ type Content struct {
 	Data []byte
 }
 
-// Effective parses seer's config files together with the sources' files,
+// Effective parses argus's config files together with the sources' files,
 // marking each definition from a source with its key. Items can be on
 // apiSites, the sites the admin API created, which a site's repository can
 // belong to.
@@ -80,7 +80,7 @@ func Effective(local []config.File, apiSites []string, sources ...Content) (*con
 				continue
 			}
 			for _, f := range config.RestrictedClient(e.Client) {
-				errs = append(errs, fmt.Errorf("gitops %s: endpoint %s: %s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", src, config.Ref(e.Site, e.Key), f))
+				errs = append(errs, fmt.Errorf("gitops %s: endpoint %s: %s isn't allowed in restricted network mode. Define the endpoint in argus's config files instead", src, config.Ref(e.Site, e.Key), f))
 			}
 		}
 		if len(errs) > 0 {
@@ -225,10 +225,10 @@ func sameSource(row *ent.GitSource, g *config.GitOps) bool {
 type Repos struct {
 	db      *db.DB
 	secrets *secrets.Store
-	// Limits the addresses of the repositories not configured in seer's
+	// Limits the addresses of the repositories not configured in argus's
 	// config files. Nil without restricted network mode.
 	guard *netguard.Guard
-	// Seer's config files, which a repository's file must parse with.
+	// Argus's config files, which a repository's file must parse with.
 	local []config.File
 	// Keys the config files define, which only change there.
 	elsewhere map[string]bool
@@ -286,7 +286,7 @@ func (rs *Repos) Deployment() *Repo {
 	return rs.deployment
 }
 
-// Elsewhere reports whether seer's config files define kind with ref, so it
+// Elsewhere reports whether argus's config files define kind with ref, so it
 // can only change there.
 func (rs *Repos) Elsewhere(kind config.Kind, ref string) bool {
 	return rs != nil && rs.elsewhere[config.OriginKey(kind, ref)]
@@ -323,7 +323,7 @@ func (rs *Repos) siteRepo(row *ent.Site) (*Repo, error) {
 	}
 	guard := rs.guard
 	if row.Source == site.SourceConfig && row.Origin == "" {
-		// From seer's config files, which the operator writes.
+		// From argus's config files, which the operator writes.
 		guard = nil
 		if t, ok := rs.tokens[row.Key]; ok {
 			g.Token = t
@@ -386,7 +386,7 @@ func (rs *Repos) For(ctx context.Context, site string) (*Repo, error) {
 	return rs.Deployment(), nil
 }
 
-// Source returns the repository with the source key, or nil for seer's
+// Source returns the repository with the source key, or nil for argus's
 // config files and for a source that's no longer configured.
 func (rs *Repos) Source(ctx context.Context, key string) (*Repo, error) {
 	if key == Deployment {
@@ -398,7 +398,7 @@ func (rs *Repos) Source(ctx context.Context, key string) (*Repo, error) {
 	return nil, nil
 }
 
-// Repo is one repository and the file seer owns in it.
+// Repo is one repository and the file argus owns in it.
 type Repo struct {
 	// The source key its definitions' rows record as their origin.
 	key string
@@ -421,7 +421,7 @@ type pendingState struct {
 }
 
 // pendingTTL bounds how stale Pending's answer is when the pull request
-// changes outside seer, such as a merge or a commit pushed to its branch.
+// changes outside argus, such as a merge or a commit pushed to its branch.
 const pendingTTL = 5 * time.Second
 
 func configRefs(cfg *config.Config) map[config.Kind][]string {
@@ -479,8 +479,8 @@ func (r *Repo) Error(ctx context.Context) (string, error) {
 	return row.Error, nil
 }
 
-// Pending returns the open pull request and seer's file as the pull request
-// has it. Without a pull request, it's the file seer last applied, which
+// Pending returns the open pull request and argus's file as the pull request
+// has it. Without a pull request, it's the file argus last applied, which
 // Postgres holds. Either way the definitions are as written, without the
 // defaults config sync stores.
 func (r *Repo) Pending(ctx context.Context) (*PR, *Doc, error) {
@@ -555,7 +555,7 @@ func (r *Repo) Pull(ctx context.Context) (bool, error) {
 	if !found && row != nil && !moved && len(row.Content) > 0 {
 		// Applying a missing file would remove everything it defined, so a
 		// moved or deleted file keeps the last one until the path is fixed.
-		invalid = fmt.Sprintf("%s isn't on %s. Seer keeps the last version it applied. To remove what it defines, empty the file instead", r.cfg.Path, r.cfg.Branch)
+		invalid = fmt.Sprintf("%s isn't on %s. Argus keeps the last version it applied. To remove what it defines, empty the file instead", r.cfg.Path, r.cfg.Branch)
 	} else if err := r.Validate(ctx, data); err != nil {
 		invalid = err.Error()
 		log.Warn().Err(err).Str("commit", head).Msg("gitops file at the branch's head is invalid, keeping the last valid one")
@@ -661,11 +661,11 @@ func (r *Repo) propose(ctx context.Context, message string, change Change) (*PR,
 	if pr != nil {
 		return pr, nil
 	}
-	return r.gh.createPR(ctx, r.cfg.PRBranch, r.cfg.Branch, "Config changes from the seer editor",
-		"Changes made in seer's config editor. Edits made there before this is merged are added to this pull request.")
+	return r.gh.createPR(ctx, r.cfg.PRBranch, r.cfg.Branch, "Config changes from the argus editor",
+		"Changes made in argus's config editor. Edits made there before this is merged are added to this pull request.")
 }
 
-// Read returns seer's file as the open pull request has it, or else as the
+// Read returns argus's file as the open pull request has it, or else as the
 // branch has it.
 func (r *Repo) Read(ctx context.Context) (*Doc, error) {
 	pr, err := r.PR(ctx)
@@ -684,18 +684,18 @@ func (r *Repo) Read(ctx context.Context) (*Doc, error) {
 }
 
 // Validate checks that the file holds only definitions, that it parses
-// with seer's config files, and that the secrets it references exist: the
+// with argus's config files, and that the secrets it references exist: the
 // deployment's for the deployment's repository, the site's for a site's. A
 // site's file is checked with the applied files of the deployment's
 // repository, which may define the site, and of the other sites. A key one
 // of those already defines would otherwise pass here and make config sync
 // leave out whichever of the two files comes later. ${VAR} isn't expanded in a repository's file,
-// since anyone who can write to it could send seer's environment out in a
+// since anyone who can write to it could send argus's environment out in a
 // URL.
 func (r *Repo) Validate(ctx context.Context, data []byte) error {
 	var errs []error
 	if names := envRefs(string(data)); len(names) > 0 {
-		errs = append(errs, fmt.Errorf("%s: the repository can't read seer's environment. Store the value as a secret in seer and reference it as ${secret:NAME}", strings.Join(names, ", ")))
+		errs = append(errs, fmt.Errorf("%s: the repository can't read argus's environment. Store the value as a secret in argus and reference it as ${secret:NAME}", strings.Join(names, ", ")))
 	}
 	apiKeys, _, err := apiSites(ctx, r.rs.db)
 	if err != nil {
@@ -834,7 +834,7 @@ func (rs *Repos) Clash(ctx context.Context, site string, g config.GitOps) error 
 		if o.PRBranch == g.PRBranch {
 			errs = append(errs, fmt.Errorf("gitops.prBranch: %s in %s is also the pull request branch of %s", g.PRBranch, g.Repo, r.name()))
 		}
-		// Seer force-resets a pull request branch, which would discard the
+		// Argus force-resets a pull request branch, which would discard the
 		// other repository's commits.
 		if g.PRBranch == o.Branch {
 			errs = append(errs, fmt.Errorf("gitops.prBranch: %s in %s is the branch %s reads", g.PRBranch, g.Repo, r.name()))

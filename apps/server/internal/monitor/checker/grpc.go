@@ -18,9 +18,9 @@ import (
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // probeGRPC calls the standard gRPC health service (grpc.health.v1) at
@@ -52,7 +52,7 @@ func probeGRPC(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *
 	var blocked atomic.Bool
 	opts := []grpc.DialOption{
 		grpc.WithTransportCredentials(creds),
-		grpc.WithUserAgent("seer/1.0"),
+		grpc.WithUserAgent("argus/1.0"),
 		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
 			conn, err := d.DialContext(ctx, "tcp", addr)
 			if err == nil {

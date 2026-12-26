@@ -26,7 +26,7 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
   const notice = noticeFor(await searchParams)
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="templates" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -36,7 +36,7 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
             template changes only endpoints created after the edit.
           </p>
         </div>
-        <Button asChild className="seer-button">
+        <Button asChild className="argus-button">
           <Link href={newTemplateHref(base)}>New template</Link>
         </Button>
       </div>
@@ -48,7 +48,7 @@ async function Templates({ searchParams }: PageProps<"/private-view/config/templ
       {templates.length === 0 ? (
         <EmptyState>No check templates. New endpoints start from the endpoint form&apos;s defaults.</EmptyState>
       ) : (
-        <Table className="seer-config-table">
+        <Table className="argus-config-table">
           <TableHeader>
             <TableRow>
               <TableHead>Template</TableHead>

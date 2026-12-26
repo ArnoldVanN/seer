@@ -9,8 +9,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/ent/statusupdate"
 )
 
 // StatusUpdate is the model entity for the StatusUpdate schema.

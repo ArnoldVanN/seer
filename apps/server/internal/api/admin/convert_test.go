@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 func TestEndpointClientOptionsRoundTrip(t *testing.T) {

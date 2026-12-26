@@ -6,7 +6,7 @@ WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/protos/package.json packages/protos/
 COPY apps/web/package.json apps/web/
-RUN pnpm install --frozen-lockfile --filter web... --filter @seer/protos
+RUN pnpm install --frozen-lockfile --filter web... --filter @argus/protos
 
 COPY packages/protos/ packages/protos/
 RUN cd packages/protos && pnpm build

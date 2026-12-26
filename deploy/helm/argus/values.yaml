@@ -1,0 +1,256 @@
+# -- Image settings. Tags default to the chart's appVersion.
+image:
+  server:
+    repository: ghcr.io/arnoldvann/argus-server
+    tag: ""
+  web:
+    repository: ghcr.io/arnoldvann/argus-web
+    tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# -- "split" runs separate api and worker Deployments (scale them on their
+# own); "combined" runs one Deployment of `argus all`.
+mode: split
+
+# -- argus.yaml contents (ui, sites, dashboards, endpoints, retention). See
+# https://argus.arguscloud.app/docs/configuration. storage.dsn and
+# server.internalJwtSecret are injected from secrets, and server ports are set
+# by the chart; leave them out. httpRoute.hostnames defaults to every site's
+# hosts.
+config:
+  ui:
+    title: Status
+  endpoints: []
+  #  - key: example
+  #    name: Example
+  #    url: https://example.com
+  #    interval: 30s
+  #    conditions: ["[STATUS] == 200"]
+
+# -- Custom CSS loaded after the built-in theme. See https://argus.arguscloud.app/docs/theming
+customCss: ""
+
+# -- Extra files in the config ConfigMap, mounted at /config/<name>. Ones
+# ending in .yaml or .yml are config files, merged with config above, e.g.
+#   files: { endpoints-media.yaml: "endpoints: [...]" }
+# Others are for CSS referenced by customCssFile on sites or dashboards, e.g.
+#   files: { aquila.css: "..." }   and   customCssFile: /config/aquila.css
+# With Flux, fill them from files in your repo with valuesFrom.
+files: {}
+
+# -- Your Postgres (bring your own DB). Set dsn, or point at an existing secret.
+database:
+  dsn: ""
+  existingSecret: ""
+  existingSecretKey: dsn
+
+# -- Keys the web app and the API use. The chart generates each empty key
+# and keeps it across upgrades.
+secrets:
+  # -- An existing Secret to read the keys from instead, with the keys
+  # internal-jwt-secret, session-secret and optionally secrets-key and
+  # secrets-key-previous.
+  existingSecret: ""
+  # -- Signs the tokens the web app sends to the API.
+  internalJwtSecret: ""
+  # -- Encrypts the web app's session cookie.
+  sessionSecret: ""
+  # -- ARGUS_SECRETS_KEY, which encrypts the secrets store. Losing it makes
+  # the stored secrets unreadable. helm template and Argo CD render without
+  # access to the cluster, so the chart can't generate this key there. Set
+  # secretsKey or existingSecret when deploying with them, or the secrets
+  # store is disabled.
+  secretsKey: ""
+  # -- The key secretsKey replaces, set while rotating ARGUS_SECRETS_KEY so
+  # secrets it encrypted stay readable until argus re-encrypts them. Omit it
+  # again once the editor's Secrets page shows that the rotation is complete.
+  # With existingSecret, the key secrets-key-previous.
+  previousSecretsKey: ""
+
+# -- Sign-in for private dashboards. Configure OIDC, the admin account, or both.
+auth:
+  oidc:
+    issuer: ""
+    clientId: ""
+    clientSecret: ""
+    # Or read clientSecret from an existing secret (key: client-secret).
+    existingSecret: ""
+    scopes: "openid profile email"
+    # A claim name, or a dotted path such as realm_access.roles.
+    groupsClaim: groups
+    # Who may sign in: any of these groups, or a verified email on these
+    # domains. Both empty admits everyone the provider authenticates, so set
+    # one unless the provider already restricts who can use the app.
+    allowedGroups: []
+    allowedDomains: []
+    # Button label on the login page.
+    name: SSO
+  admin:
+    username: ""
+    # Set one of password or passwordHash. A password is stored in the chart's
+    # secret; prefer existingSecret so it isn't in your values at all.
+    password: ""
+    # bcrypt hash: node -e "console.log(require('bcryptjs').hashSync('pw', 10))"
+    passwordHash: ""
+    # Or read the account from an existing secret (keys: username, and
+    # password or password-hash). A username set above overrides the secret's.
+    existingSecret: ""
+    groups: [admin]
+
+# -- Admin API on the private port, for a service that creates sites,
+# dashboards and endpoints at runtime. Off unless existingSecret is set.
+adminApi:
+  # Secret with the key under api-key (`openssl rand -hex 32`).
+  existingSecret: ""
+  # NetworkPolicy peers allowed on the private port besides web pods.
+  allowFrom: []
+
+# -- Where private dashboards are served: under a path on the public host, or
+# on their own host (which then needs its own hostname on the HTTPRoute).
+privateDashboards:
+  pathPrefix: /internal
+
+# -- Settings shared by the api, worker and combined pods.
+server:
+  # Extra env vars, e.g. secrets that ${VAR} references in config expand to:
+  #   - name: DISCORD_WEBHOOK_URL
+  #     valueFrom: { secretKeyRef: { name: discord-webhook, key: url } }
+  extraEnv: []
+  # Extra volumes, e.g. client certificates for an endpoint's client.tls:
+  #   extraVolumes:
+  #     - name: client-certs
+  #       secret: { secretName: argus-client-certs }
+  #   extraVolumeMounts:
+  #     - { name: client-certs, mountPath: /etc/argus/certs, readOnly: true }
+  extraVolumes: []
+  extraVolumeMounts: []
+
+api:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  hpa:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+worker:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { memory: 256Mi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  # ICMP checks use unprivileged ping. If your nodes don't allow it, set
+  # privilegedIcmp to add NET_RAW instead.
+  privilegedIcmp: false
+
+# Used when mode is combined.
+combined:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { memory: 384Mi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  hpa:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  # Treat every request as https for sign-in redirect URIs and secure cookies.
+  # Set it when TLS ends before your proxy and it doesn't forward
+  # X-Forwarded-Proto: https.
+  forceHttps: false
+  extraEnv: []
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+# -- Spread replicas across nodes and zones.
+topologySpread:
+  enabled: true
+
+# -- Apply migrations in a pre-upgrade Job. Pods also migrate on startup under
+# a lock, which covers first installs.
+migrations:
+  job: true
+
+# -- Gateway API routing. Ingress isn't templated; add one via extraObjects if
+# you need it.
+httpRoute:
+  enabled: false
+  annotations: {}
+  parentRefs: []
+  #  - name: public-gateway
+  #    namespace: gateway-system
+  #    sectionName: https
+  # Defaults to the hosts of every site in config.sites.
+  hostnames: []
+  #  - status.example.com
+  # -- Send /rpc straight to the API (recommended). When false, the web app
+  # proxies /rpc itself.
+  directRpc: true
+
+metrics:
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+
+# -- Only let web pods reach the private API port. The public API and metrics
+# ports stay open.
+networkPolicy:
+  enabled: true
+  # Limits where the server pods connect to: cluster DNS, Postgres, public
+  # addresses, and the rules in extraEgress. Private, link-local (with the
+  # cloud metadata service) and carrier-grade NAT ranges are left out, so
+  # checks can't reach the cluster's network. It backs up
+  # server.network.restricted in the config, for a deployment whose admin
+  # API serves people who don't run its network.
+  egress:
+    enabled: false
+    # -- NetworkPolicy peers where Postgres runs. Required with egress.
+    #   - podSelector: { matchLabels: { app.kubernetes.io/name: postgresql } }
+    database: []
+    databasePort: 5432
+    # -- Peers of the cluster's DNS.
+    dns:
+      - namespaceSelector:
+          matchLabels: { kubernetes.io/metadata.name: kube-system }
+        podSelector:
+          matchLabels: { k8s-app: kube-dns }
+    # -- More egress rules, such as an SMTP relay inside the cluster.
+    extraEgress: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+# -- Extra manifests rendered with the release (templated).
+extraObjects: []

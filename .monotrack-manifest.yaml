@@ -1,5 +1,5 @@
 pending:
-    - project: seer
+    - project: argus
       tag: v0.3.6
       oldVersion: v0.3.5
       newVersion: v0.3.6

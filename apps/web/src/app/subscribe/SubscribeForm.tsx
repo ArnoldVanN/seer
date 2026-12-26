@@ -11,7 +11,7 @@ export function SubscribeForm() {
   const [state, action, pending] = useActionState<SubscribeState, FormData>(subscribe, {})
   if (state.sent) {
     return (
-      <Alert className="seer-subscribe-sent">
+      <Alert className="argus-subscribe-sent">
         <AlertDescription>
           Check the inbox of {state.email} for a link that confirms the subscription. Updates are sent once it&apos;s
           confirmed.
@@ -20,7 +20,7 @@ export function SubscribeForm() {
     )
   }
   return (
-    <form action={action} className="seer-form grid gap-4">
+    <form action={action} className="argus-form grid gap-4">
       <div className="grid gap-2">
         <Label htmlFor="email">Email address</Label>
         <Input
@@ -38,7 +38,7 @@ export function SubscribeForm() {
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" className="seer-button w-full" disabled={pending}>
+      <Button type="submit" className="argus-button w-full" disabled={pending}>
         {pending ? "Subscribing…" : "Subscribe"}
       </Button>
     </form>

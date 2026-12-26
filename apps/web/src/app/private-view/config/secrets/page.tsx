@@ -32,14 +32,14 @@ async function Secrets() {
   ])
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="secrets" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Secrets</h1>
           <p className="text-sm text-muted-foreground">
             Credentials that definitions reference as {"${secret:NAME}"}, in endpoint URLs, bodies, tokens and headers,
-            and in alert target URLs and headers. Seer stores them encrypted, and their values can&apos;t be read back.
+            and in alert target URLs and headers. Argus stores them encrypted, and their values can&apos;t be read back.
             A token, webhook URL or credential header pasted into a form is stored here automatically.
           </p>
         </div>
@@ -49,7 +49,7 @@ async function Secrets() {
         <Alert>
           <KeyRoundIcon />
           <AlertDescription>
-            Seer has no secrets store because SEER_SECRETS_KEY isn&apos;t set in its environment. Set it to a random
+            Argus has no secrets store because ARGUS_SECRETS_KEY isn&apos;t set in its environment. Set it to a random
             value of at least 32 characters, such as the output of openssl rand -base64 32. Until then, the editor
             stores credentials unencrypted, and {"${secret:NAME}"} references don&apos;t resolve.
           </AlertDescription>

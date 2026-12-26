@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // hostPort strips a scheme like tcp:// or icmp:// if present.

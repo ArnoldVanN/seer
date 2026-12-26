@@ -1,0 +1,54 @@
+storage:
+  retention:
+    raw: 14d
+
+ui:
+  title: Argus demo
+  description: Three replicas, one Postgres
+  homeUrl: https://github.com/ArnoldVanN/argus
+
+# For alerts, uncomment this target and the alerts of the postgres endpoint,
+# and set SLACK_WEBHOOK_URL before running docker compose up.
+# alertTargets:
+#   - { key: slack, type: slack, url: "${SLACK_WEBHOOK_URL}" }
+
+dashboards:
+  - key: status
+    title: Status
+    visibility: public
+    sections:
+      - { title: Web, endpoints: [web-health] }
+      - { title: API, endpoints: [httpbin, api-replicas] }
+  - key: ops
+    title: Operations
+    visibility: private
+    sections:
+      - { title: Web, endpoints: [web-health] }
+      - { title: API, endpoints: [httpbin, api-replicas] }
+      - { title: Infrastructure, endpoints: [postgres] }
+
+endpoints:
+  - key: web-health
+    name: Status page
+    url: http://web:3000/healthz
+    interval: 10s
+    conditions: ["[STATUS] == 200", "[RESPONSE_TIME] < 1000"]
+
+  - key: httpbin
+    name: httpbin
+    url: https://httpbin.org/status/200
+    interval: 30s
+    conditions: ["[STATUS] == 200"]
+
+  - key: api-replicas
+    name: Argus API (round robin)
+    url: http://argus:9090/readyz
+    interval: 10s
+    conditions: ["[STATUS] == 200"]
+
+  - key: postgres
+    name: Postgres
+    url: tcp://postgres:5432
+    interval: 10s
+    conditions: ["[CONNECTED] == true"]
+    # alerts: [{ target: slack, failureThreshold: 2, successThreshold: 1 }]

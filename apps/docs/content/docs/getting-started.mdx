@@ -1,11 +1,11 @@
 ---
 title: Getting started
-description: Run the HA demo locally, or install Seer on Kubernetes.
+description: Run the HA demo locally, or install Argus on Kubernetes.
 ---
 
 ## Docker Compose
 
-The compose demo runs three Seer replicas against one Postgres, plus the web
+The compose demo runs three Argus replicas against one Postgres, plus the web
 app:
 
 ```sh
@@ -20,7 +20,7 @@ Open [localhost:3000](http://localhost:3000) for the public page and
 `docker kill` one of the replicas and the page keeps updating: its endpoints
 move to the others within ~15s.
 
-Endpoints and dashboards live in `deploy/compose/seer.yaml`. Edit it and
+Endpoints and dashboards live in `deploy/compose/argus.yaml`. Edit it and
 restart the stack to pick up changes.
 
 ## Kubernetes
@@ -28,8 +28,8 @@ restart the stack to pick up changes.
 Install the Helm chart against your own Postgres:
 
 ```sh
-helm install seer oci://ghcr.io/arnoldvann/charts/seer \
-  --set database.dsn='postgres://user:pass@db:5432/seer' \
+helm install argus oci://ghcr.io/arnoldvann/charts/argus \
+  --set database.dsn='postgres://user:pass@db:5432/argus' \
   --set httpRoute.enabled=true \
   --set 'httpRoute.parentRefs[0].name=my-gateway' \
   --set 'httpRoute.hostnames[0]=status.example.com' \

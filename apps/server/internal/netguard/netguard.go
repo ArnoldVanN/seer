@@ -106,7 +106,7 @@ func (g *Guard) Dialer() *net.Dialer {
 }
 
 // Transport returns a copy of http.DefaultTransport whose connections only
-// use allowed addresses. With a Guard it ignores the proxy settings in seer's
+// use allowed addresses. With a Guard it ignores the proxy settings in argus's
 // environment, since a proxy would connect in the guard's place.
 func (g *Guard) Transport() *http.Transport {
 	t := http.DefaultTransport.(*http.Transport).Clone()

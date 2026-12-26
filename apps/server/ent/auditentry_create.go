@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/auditentry"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent/auditentry"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 // AuditEntryCreate is the builder for creating a AuditEntry entity.

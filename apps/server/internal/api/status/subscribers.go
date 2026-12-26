@@ -11,11 +11,11 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
-	publicv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscribermessage"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
+	publicv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/public/v1"
 )
 
 const (

@@ -39,7 +39,7 @@ under _Email subscribers_ in the config editor's site form.
 Subscribing takes two steps, so nobody can sign up an address that isn't
 theirs:
 
-1. The visitor enters their address on the Subscribe page, and Seer emails
+1. The visitor enters their address on the Subscribe page, and Argus emails
    them a confirmation link. Asking again within an hour sends no second
    email, and the page answers the same whether the address is new or
    already subscribed.
@@ -91,5 +91,5 @@ The links never come from the request's hostname, which a visitor controls,
 so a confirmation email can't be made to link elsewhere. The API sends at
 most 100 confirmation emails per site per hour, and accepts 5 subscribe
 requests per client address per 15 minutes. The client address is the last
-`X-Forwarded-For` entry, so the proxy in front of Seer must append one. IPv6
+`X-Forwarded-For` entry, so the proxy in front of Argus must append one. IPv6
 addresses count per /64.

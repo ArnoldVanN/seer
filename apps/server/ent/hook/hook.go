@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
 )
 
 // The AlertTargetFunc type is an adapter to allow the use of ordinary

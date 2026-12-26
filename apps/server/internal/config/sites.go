@@ -17,7 +17,7 @@ import (
 
 // Site is a status page on its own hostnames, with its own branding and set
 // of dashboards. One deployment can serve several. Its items' keys are its
-// own, and seer's config files can share an item between sites by naming it
+// own, and argus's config files can share an item between sites by naming it
 // as site/key. An endpoint shown on two sites is still checked once.
 type Site struct {
 	Key   string   `yaml:"key,omitempty"`
@@ -71,10 +71,10 @@ type Site struct {
 // updates. The Atom and RSS feeds need no setting.
 type Subscribers struct {
 	// Visitors subscribe with their email address, and confirm it from the
-	// email seer sends them. Needs smtp.
+	// email argus sends them. Needs smtp.
 	Email bool `yaml:"email,omitempty" json:"email,omitempty"`
 	// The most confirmed email subscribers the site takes. At the limit,
-	// seer refuses new subscriptions and confirmations, and emails incident
+	// argus refuses new subscriptions and confirmations, and emails incident
 	// updates to the earliest confirmed subscribers up to the limit. 0 is no
 	// limit.
 	Max int `yaml:"max,omitempty" json:"max,omitempty"`
@@ -148,7 +148,7 @@ func (s *SiteDashboard) UnmarshalYAML(n *yaml.Node) error {
 
 // flattenSites moves site-owned endpoints, dashboards, maintenance windows
 // and alert targets into the top-level lists, marked with their site, so the
-// rest of seer sees one list of each. Top-level dashboards that name a site
+// rest of argus sees one list of each. Top-level dashboards that name a site
 // are added to its dashboards, after the ones nested under it. It runs before
 // defaults and validation.
 func (c *Config) flattenSites() []error {

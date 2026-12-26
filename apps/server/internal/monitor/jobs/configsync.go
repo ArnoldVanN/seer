@@ -13,16 +13,16 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/maintenancewindow"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/audit"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 // SyncConfig writes the sites, endpoints, dashboards, maintenance windows

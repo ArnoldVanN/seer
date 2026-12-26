@@ -4,13 +4,13 @@ description: How stateless replicas share checks, alerts and live updates.
 ---
 
 ```
- status.example.com ──► Gateway ──┬─ /rpc ────► seer :8080 public API
+ status.example.com ──► Gateway ──┬─ /rpc ────► argus :8080 public API
  internal.example.com ────────────┤
-                                  └─ / ───────► web (Next.js) ──► seer :8081 private API
- seer workers ───────────────────────────────────────────────────► Postgres
+                                  └─ / ───────► web (Next.js) ──► argus :8081 private API
+ argus workers ───────────────────────────────────────────────────► Postgres
 ```
 
-One Go binary runs as `seer api`, `seer worker`, or `seer all`. No replica
+One Go binary runs as `argus api`, `argus worker`, or `argus all`. No replica
 keeps state; Postgres is the only shared thing.
 
 ## Three ports
@@ -25,7 +25,7 @@ keeps state; Postgres is the only shared thing.
   session service. Every call needs a 60-second HS256 token that the web app
   signs with the shared secret. A viewer's token names their session, which
   the API checks is still active and reads their groups from; the web app's
-  own token (audience `seer-web`) only opens the session service. Never route
+  own token (audience `argus-web`) only opens the session service. Never route
   it from outside the cluster.
 - **9090 ops:** health checks and Prometheus metrics.
 
@@ -57,7 +57,7 @@ replica can run them, one at a time.
 
 ## Live updates
 
-After storing a result, the worker sends `NOTIFY seer_results`. Every API
+After storing a result, the worker sends `NOTIFY argus_results`. Every API
 replica holds one `LISTEN` connection and pushes matching updates to its
 `WatchStatus` streams, so a browser connected to any replica sees results from
 every worker. Streams send a heartbeat every 15s to keep proxies from closing
@@ -85,7 +85,7 @@ For more, there are two routes (the first is planned, the second works today):
 - **TimescaleDB:** same Postgres DSN, with the results table as a hypertable
   and compression for long raw retention.
 - **Prometheus / VictoriaMetrics / Mimir:** each worker exports
-  `seer_endpoint_up`, `seer_endpoint_response_seconds` and `seer_checks_total`
+  `argus_endpoint_up`, `argus_endpoint_response_seconds` and `argus_checks_total`
   for the endpoints it owns, labeled with the endpoint's `key` and `site`
   (empty at the top level). Scrape every worker pod (the chart's
   ServiceMonitor does) and build Grafana dashboards on your own TSDB.

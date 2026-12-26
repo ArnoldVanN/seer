@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/replica"
+	"github.com/ArnoldVanN/argus/apps/server/ent/replica"
 )
 
 // Replica is the model entity for the Replica schema.
@@ -19,7 +19,7 @@ type Replica struct {
 	ID string `json:"id,omitempty"`
 	// Hostname holds the value of the "hostname" field.
 	Hostname string `json:"hostname,omitempty"`
-	// Fingerprint of the replica's SEER_SECRETS_KEY, empty without one.
+	// Fingerprint of the replica's ARGUS_SECRETS_KEY, empty without one.
 	KeyID string `json:"key_id,omitempty"`
 	// LastHeartbeat holds the value of the "last_heartbeat" field.
 	LastHeartbeat time.Time `json:"last_heartbeat,omitempty"`

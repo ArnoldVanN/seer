@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscribermessage"
 )
 
 // SubscriberCreate is the builder for creating a Subscriber entity.

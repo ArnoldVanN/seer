@@ -74,7 +74,7 @@ export function SiteForm({
   return (
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title="Site">
             <TextField
               name="key"
@@ -192,7 +192,7 @@ export function SiteForm({
               multiline
               hint="One per line: the name, then the URL. Replaces the top-level footer links when set."
             />
-            <SelectField name="poweredBy" label='"Powered by Seer" credit' options={POWERED_BY_OPTIONS} />
+            <SelectField name="poweredBy" label='"Powered by Argus" credit' options={POWERED_BY_OPTIONS} />
           </Section>
 
           <Section title="Custom CSS" defaultOpen={initial.customCss !== ""}>
@@ -209,26 +209,26 @@ export function SiteForm({
 
           <Section title="Repository" defaultOpen={initial.repo !== ""}>
             <p className="text-sm text-muted-foreground sm:col-span-2">
-              Seer pulls the site&apos;s dashboards, endpoints, maintenance windows and alert targets from a file in
+              Argus pulls the site&apos;s dashboards, endpoints, maintenance windows and alert targets from a file in
               this repository, and the editor proposes changes to them as a pull request. The file holds only the
               site&apos;s items, without their site. A site without a repository leaves the Repository field empty.
             </p>
             <TextField name="repo" label="Repository" optional mono hint="owner/name, such as acme/status." />
-            <TextField name="repoPath" label="File" mono hint="Relative to the repository root, such as seer.yaml." />
+            <TextField name="repoPath" label="File" mono hint="Relative to the repository root, such as argus.yaml." />
             <TextField
               name="repoBranch"
               label="Branch"
               optional
               mono
               placeholder="main"
-              hint="The branch seer pulls from, and that pull requests merge into."
+              hint="The branch argus pulls from, and that pull requests merge into."
             />
             <TextField
               name="repoPrBranch"
               label="Pull request branch"
               optional
               mono
-              placeholder={`seer/${key || "<site>"}`}
+              placeholder={`argus/${key || "<site>"}`}
             />
             <TextField
               name="repoApiUrl"
@@ -245,8 +245,8 @@ export function SiteForm({
               mono
               hint={`Needs read and write access to the repository's contents and pull requests. ${
                 propose
-                  ? "Seer stores a pasted token as one of the deployment's secrets, and the repository gets a ${secret:NAME} reference to it."
-                  : "Seer stores a pasted token as one of the site's secrets."
+                  ? "Argus stores a pasted token as one of the deployment's secrets, and the repository gets a ${secret:NAME} reference to it."
+                  : "Argus stores a pasted token as one of the site's secrets."
               } Empty keeps the saved token.`}
             />
           </Section>
@@ -258,7 +258,7 @@ export function SiteForm({
           )}
           {!readOnly && (
             <div className="flex gap-3">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">

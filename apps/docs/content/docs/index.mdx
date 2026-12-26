@@ -3,7 +3,7 @@ title: Introduction
 description: Highly available, self-hosted status pages and uptime monitoring.
 ---
 
-Seer checks your endpoints (HTTP, TCP, DNS, ICMP) and serves a public status
+Argus checks your endpoints (HTTP, TCP, DNS, ICMP) and serves a public status
 page, plus private dashboards for your team. It's configured from one YAML
 file, like [Gatus](https://github.com/TwiN/gatus), but every replica is
 stateless, so you can run as many as you want:
@@ -25,7 +25,7 @@ stateless, so you can run as many as you want:
 
 ## A first config
 
-```yaml title="seer.yaml"
+```yaml title="argus.yaml"
 dashboards:
   - { key: status, title: Status, visibility: public, sections: [{ title: API, endpoints: [api] }] }
   - { key: ops, title: Operations, visibility: private, allowedGroups: [sre], sections: [{ endpoints: [api] }] }
@@ -47,7 +47,7 @@ endpoints:
     href="/docs/getting-started"
     description="Run the HA demo with Docker Compose, or install on Kubernetes."
   />
-  <Card title="Configuration" href="/docs/configuration" description="Every key in seer.yaml." />
+  <Card title="Configuration" href="/docs/configuration" description="Every key in argus.yaml." />
   <Card
     title="Authentication"
     href="/docs/authentication"

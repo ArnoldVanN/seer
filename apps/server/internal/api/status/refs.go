@@ -1,12 +1,12 @@
 package status
 
 import (
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
 )
 
 func dashboardRef(d *ent.Dashboard) string { return config.Ref(d.Site, d.Key) }

@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.

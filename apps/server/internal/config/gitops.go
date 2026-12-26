@@ -10,8 +10,8 @@ import (
 	"strings"
 )
 
-// GitOps names a repository seer pulls definitions from, and that the config
-// editor proposes its changes to as a pull request. Seer owns one file in
+// GitOps names a repository argus pulls definitions from, and that the config
+// editor proposes its changes to as a pull request. Argus owns one file in
 // it, which holds only definitions. The deployment's repository, under gitops
 // at the top level, can define sites, dashboards, endpoints, maintenance
 // windows and alert targets. A site's repository, under gitops on the site,
@@ -20,11 +20,11 @@ import (
 type GitOps struct {
 	// owner/name.
 	Repo string `yaml:"repo"`
-	// The file seer owns, relative to the repository root.
+	// The file argus owns, relative to the repository root.
 	Path string `yaml:"path"`
-	// The branch seer pulls from, and that pull requests merge into.
+	// The branch argus pulls from, and that pull requests merge into.
 	Branch string `yaml:"branch"`
-	// The branch of seer's pull request. Every change is committed to it
+	// The branch of argus's pull request. Every change is committed to it
 	// until the pull request is merged or closed.
 	PRBranch string `yaml:"prBranch"`
 	// A GitHub-compatible REST API.
@@ -43,7 +43,7 @@ const SourceDeployment = "deployment"
 func SiteSource(site string) string { return "site:" + site }
 
 // SourceSite returns the site whose repository source is, or "" for the
-// deployment's repository and for seer's config files.
+// deployment's repository and for argus's config files.
 func SourceSite(source string) string {
 	site, _ := strings.CutPrefix(source, "site:")
 	if site == source {
@@ -55,7 +55,7 @@ func SourceSite(source string) string {
 var repoPattern = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
 
 // ApplyDefaults gives a site's repository the pull request branch
-// seer/<site>, so it can share a repository with the deployment's.
+// argus/<site>, so it can share a repository with the deployment's.
 func (g *GitOps) ApplyDefaults(site string) {
 	if g == nil {
 		return
@@ -64,9 +64,9 @@ func (g *GitOps) ApplyDefaults(site string) {
 		g.Branch = "main"
 	}
 	if g.PRBranch == "" {
-		g.PRBranch = "seer/editor"
+		g.PRBranch = "argus/editor"
 		if site != "" {
-			g.PRBranch = "seer/" + site
+			g.PRBranch = "argus/" + site
 		}
 	}
 	if g.APIURL == "" {
@@ -150,7 +150,7 @@ func (c *Config) validateSources() []error {
 		}
 		branches[repo+" "+g.PRBranch] = k
 	}
-	// Seer force-resets a pull request branch, which would discard the
+	// Argus force-resets a pull request branch, which would discard the
 	// commits of a source that reads it.
 	for _, k := range slices.Sorted(maps.Keys(sources)) {
 		g := sources[k]

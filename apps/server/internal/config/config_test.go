@@ -28,8 +28,8 @@ func TestParseDuration(t *testing.T) {
 }
 
 func TestExampleConfig(t *testing.T) {
-	t.Setenv("SEER_DB_DSN", "postgres://x")
-	raw, err := os.ReadFile("../../../../seer.example.yaml")
+	t.Setenv("ARGUS_DB_DSN", "postgres://x")
+	raw, err := os.ReadFile("../../../../argus.example.yaml")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,7 +140,7 @@ endpoints:
 
 func TestAlertTargets(t *testing.T) {
 	c, err := Parse([]byte(`
-smtp: { host: smtp.test, from: "Seer <seer@acme.test>" }
+smtp: { host: smtp.test, from: "Argus <argus@acme.test>" }
 alertTargets:
   - { key: hook, type: webhook, url: https://hooks.test }
   - { key: ops, type: email, to: [ops@acme.test] }

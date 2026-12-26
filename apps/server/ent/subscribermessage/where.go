@@ -7,7 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
 )
 
 // ID filters vertices based on their ID field.

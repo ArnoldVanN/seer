@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 // pki is a throwaway CA with a server certificate for localhost and
@@ -37,7 +37,7 @@ func newPKI(t *testing.T) *pki {
 	caKey := genKey(t)
 	caTmpl := &x509.Certificate{
 		SerialNumber:          big.NewInt(1),
-		Subject:               pkix.Name{CommonName: "seer test CA"},
+		Subject:               pkix.Name{CommonName: "argus test CA"},
 		NotBefore:             time.Now().Add(-time.Hour),
 		NotAfter:              time.Now().Add(365 * 24 * time.Hour),
 		IsCA:                  true,

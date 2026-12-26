@@ -31,7 +31,7 @@ async function NewEndpoint() {
   ])
   return (
     <GitModeProvider repos={repos}>
-      <div className="seer-config grid max-w-3xl gap-6">
+      <div className="argus-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">New endpoint</h1>
         <EndpointForm
           key={freshFormKey()}

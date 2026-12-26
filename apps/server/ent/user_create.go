@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/user"
+	"github.com/ArnoldVanN/argus/apps/server/ent/user"
 )
 
 // UserCreate is the builder for creating a User entity.

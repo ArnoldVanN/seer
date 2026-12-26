@@ -7,7 +7,7 @@ import { formatInstant } from "@/components/format"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { adminClient, incidentClient } from "@/lib/api"
 import { toIncident } from "@/lib/convert"
-import type { Item } from "@seer/protos/items"
+import type { Item } from "@argus/protos/items"
 import { requestHost } from "@/lib/data"
 import { privateBase } from "@/lib/routing"
 import type { IncidentView } from "@/lib/types"
@@ -71,9 +71,9 @@ async function EditIncident({ params }: PageProps<"/private-view/config/incident
   const kind = i.kind === "announcement" ? "Announcement" : "Incident"
 
   return (
-    <div className="seer-config grid max-w-3xl gap-6">
+    <div className="argus-config grid max-w-3xl gap-6">
       <div>
-        <Link href={incidentsHref(base)} className="seer-back text-sm text-muted-foreground hover:text-foreground">
+        <Link href={incidentsHref(base)} className="argus-back text-sm text-muted-foreground hover:text-foreground">
           ← Incidents
         </Link>
         <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{i.title}</h1>

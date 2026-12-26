@@ -31,7 +31,7 @@ type Props = {
   propose?: boolean
   // The repository an existing item is defined in.
   repo?: string
-  // Seer has a secrets store.
+  // Argus has a secrets store.
   secrets?: boolean
   // Keys of every site.
   sites: string[]
@@ -78,7 +78,7 @@ export function TargetForm({
   return (
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title="Target">
             <TextField
               name="key"
@@ -157,7 +157,7 @@ export function TargetForm({
           )}
           {!readOnly && (
             <div className="flex gap-3">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">

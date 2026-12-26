@@ -11,15 +11,15 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/push"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/scheduler"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/push"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/scheduler"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
 )
 
 func TestEditorSecrets(t *testing.T) {
@@ -181,7 +181,7 @@ func TestEditorSecrets(t *testing.T) {
 		t.Errorf("creating a taken name: %v", err)
 	}
 
-	// Without SEER_SECRETS_KEY, the editor stores values as before.
+	// Without ARGUS_SECRETS_KEY, the editor stores values as before.
 	plain := &admin.Service{DB: d}
 	if _, err := plain.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Endpoint: &adminv1.Endpoint{Key: "nokey", Type: "push", Token: "0123456789abcdef0123"}})); err != nil {
 		t.Fatal(err)

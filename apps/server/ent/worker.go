@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/worker"
+	"github.com/ArnoldVanN/argus/apps/server/ent/worker"
 )
 
 // Worker is the model entity for the Worker schema.

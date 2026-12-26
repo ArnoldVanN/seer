@@ -87,7 +87,7 @@ export function SecretTable({ rows }: { rows: SecretRow[] }) {
     getSortedRowModel: getSortedRowModel(),
   })
 
-  return <SortableTable table={table} className="seer-config-table" empty="No secrets." />
+  return <SortableTable table={table} className="argus-config-table" empty="No secrets." />
 }
 
 function RowActions({ row }: { row: SecretRow }) {
@@ -133,7 +133,7 @@ function DeleteDialog({
         <DialogHeader>
           <DialogTitle>Delete {row.name}</DialogTitle>
           <DialogDescription>
-            The value is deleted for good. Seer refuses while a definition in the {secretScope(row.site)} scope
+            The value is deleted for good. Argus refuses while a definition in the {secretScope(row.site)} scope
             references it.
           </DialogDescription>
         </DialogHeader>

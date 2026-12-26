@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type CheckTemplate, CheckTemplateSchema } from "@seer/protos/check-templates"
+import { type CheckTemplate, CheckTemplateSchema } from "@argus/protos/check-templates"
 import { emptyEndpoint, type EndpointFields, endpointToFields, fieldsToEndpoint } from "./endpoint-form"
 
 // A check template as the forms use it. fields holds its settings, with the

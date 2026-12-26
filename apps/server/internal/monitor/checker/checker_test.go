@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 func TestHTTP(t *testing.T) {

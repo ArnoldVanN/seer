@@ -34,15 +34,15 @@ export function IncidentHistory({
     months.at(-1)!.incidents.push(i)
   }
   return (
-    <div className="seer-incident-history space-y-8">
+    <div className="argus-incident-history space-y-8">
       <div>
-        <Link href={linkBase || "/"} className="seer-back text-sm text-muted-foreground hover:text-foreground">
+        <Link href={linkBase || "/"} className="argus-back text-sm text-muted-foreground hover:text-foreground">
           ← Back
         </Link>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="seer-dashboard-title text-2xl font-semibold">Incident history</h1>
+          <h1 className="argus-dashboard-title text-2xl font-semibold">Incident history</h1>
           {linkBase === "" && (
-            <Button asChild variant="outline" size="sm" className="seer-subscribe-link">
+            <Button asChild variant="outline" size="sm" className="argus-subscribe-link">
               <Link href="/subscribe">Subscribe</Link>
             </Button>
           )}
@@ -50,14 +50,14 @@ export function IncidentHistory({
       </div>
       {months.length === 0 && <EmptyState>{paged ? "No older incidents." : "No incidents reported."}</EmptyState>}
       {months.map((m) => (
-        <section key={m.title} className="seer-incident-month space-y-3">
+        <section key={m.title} className="argus-incident-month space-y-3">
           <h2 className="text-sm font-medium text-muted-foreground">{m.title}</h2>
           <Card className="py-0">
             <ul className="divide-y">
               {m.incidents.map((i) => (
                 <li
                   key={i.id}
-                  className="seer-incident-entry space-y-1 px-4 py-3.5"
+                  className="argus-incident-entry space-y-1 px-4 py-3.5"
                   data-kind={i.kind}
                   data-status={i.status ?? undefined}
                 >
@@ -65,7 +65,7 @@ export function IncidentHistory({
                     <Link href={incidentHref(linkBase, i.id)} className="font-medium wrap-anywhere hover:underline">
                       {i.title}
                     </Link>
-                    <span className="seer-incident-status text-xs font-medium" data-status={i.status ?? undefined}>
+                    <span className="argus-incident-status text-xs font-medium" data-status={i.status ?? undefined}>
                       {i.kind === "announcement" ? "Announcement" : statusLabel(i.kind, i.status)}
                     </span>
                   </div>
@@ -90,7 +90,7 @@ export function IncidentHistory({
         </section>
       ))}
       {(nextPageToken || paged) && (
-        <nav className="seer-pagination flex justify-center gap-2" aria-label="Pages">
+        <nav className="argus-pagination flex justify-center gap-2" aria-label="Pages">
           {paged && (
             <Button asChild variant="outline" size="sm">
               <Link href={historyHref(linkBase)}>Newest</Link>

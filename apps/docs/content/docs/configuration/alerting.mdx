@@ -23,7 +23,7 @@ endpoints:
 ```
 
 Keep webhook URLs out of the file as [secrets](/docs/configuration/secrets),
-referenced as `${secret:NAME}`, which seer stores encrypted and resolves when
+referenced as `${secret:NAME}`, which argus stores encrypted and resolves when
 it sends an alert. Environment variables work too: `${VAR}` references are
 expanded when the file is read, and config sync stores targets in Postgres
 with their URLs and headers expanded, so anyone who can read the database or
@@ -91,10 +91,10 @@ alert but before it marked it sent, another worker sends it again.
 alertTargets:
   - key: ops-hook
     type: webhook
-    url: https://hooks.acme.com/seer
+    url: https://hooks.acme.com/argus
     method: POST
     headers:
-      Authorization: Bearer ${SEER_WEBHOOK_TOKEN}
+      Authorization: Bearer ${ARGUS_WEBHOOK_TOKEN}
 ```
 
 The body is the event as JSON:
@@ -119,7 +119,7 @@ defined in, and is omitted at the top level. `kind` is `triggered` or
 `resolved`. A triggered event lists the conditions that failed, with the
 value each one saw, how many checks in a row failed, and `error` if the check
 couldn't reach the endpoint at all. A resolved event has none of those, but
-has `downSince` when Seer knows when the endpoint went down. Any non-2xx
+has `downSince` when Argus knows when the endpoint went down. Any non-2xx
 response counts as a failure.
 
 Slack, Discord and email show the same details as fields. Their titles start
@@ -155,9 +155,9 @@ A channel webhook, from the channel's _Integrations_ settings.
 smtp:
   host: smtp.acme.com
   port: 587
-  username: seer@acme.com
+  username: argus@acme.com
   password: ${SMTP_PASSWORD}
-  from: Seer <seer@acme.com>
+  from: Argus <argus@acme.com>
 
 alertTargets:
   - key: oncall

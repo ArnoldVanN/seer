@@ -10,8 +10,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/auditentry"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent/auditentry"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 // AuditEntry is the model entity for the AuditEntry schema.

@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/configversion"
+	"github.com/ArnoldVanN/argus/apps/server/ent/configversion"
 )
 
 // ConfigVersion is the model entity for the ConfigVersion schema.

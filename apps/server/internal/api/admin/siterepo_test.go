@@ -7,15 +7,15 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
 )
 
 // A site from the admin API can have a repository, whose token is a
@@ -32,7 +32,7 @@ func TestPutSiteRepo(t *testing.T) {
 	put := func(token string) error {
 		_, err := s.PutSite(ctx, connect.NewRequest(&adminv1.PutSiteRequest{Site: &adminv1.Site{
 			Key: "acme", Hosts: []string{"acme.test"},
-			Gitops: &adminv1.SiteGitOps{Repo: "acme/status", Path: "seer.yaml", Token: token},
+			Gitops: &adminv1.SiteGitOps{Repo: "acme/status", Path: "argus.yaml", Token: token},
 		}}))
 		return err
 	}
@@ -65,7 +65,7 @@ func TestPutSiteRepo(t *testing.T) {
 		return got.Msg.Site.Gitops
 	}
 	g := get()
-	if g.GetToken() != "${secret:ACME_GITOPS_TOKEN}" || g.GetBranch() != "main" || g.GetPrBranch() != "seer/acme" || g.GetApiUrl() != "https://api.github.com" {
+	if g.GetToken() != "${secret:ACME_GITOPS_TOKEN}" || g.GetBranch() != "main" || g.GetPrBranch() != "argus/acme" || g.GetApiUrl() != "https://api.github.com" {
 		t.Errorf("gitops = %+v", g)
 	}
 	if v, err := sec.Resolve(ctx, "acme", g.GetToken()); err != nil || v != "ghp_pasted" {
@@ -95,7 +95,7 @@ func TestPutSiteRepo(t *testing.T) {
 }
 
 // GetSite blanks a config site's token, which config sync stores expanded
-// from seer's environment. An API site's repository can't take another
+// from argus's environment. An API site's repository can't take another
 // repository's file or pull request branch. An API site the deployment's
 // repository still has items on can't be deleted.
 func TestSiteRepoGuards(t *testing.T) {
@@ -103,12 +103,12 @@ func TestSiteRepoGuards(t *testing.T) {
 	ctx := context.Background()
 	ops := gitopstest.New(t, "acme/ops", nil)
 	cfg, err := config.Parse([]byte(`
-gitops: { repo: acme/ops, path: seer.yaml, apiUrl: ` + ops.URL + `, token: t }
+gitops: { repo: acme/ops, path: argus.yaml, apiUrl: ` + ops.URL + `, token: t }
 endpoints: [{ key: web, url: https://web.test, conditions: ["[STATUS] == 200"] }]
 dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 sites:
   - key: acme
-    gitops: { repo: acme/status, path: seer.yaml, token: ghp_expanded }
+    gitops: { repo: acme/status, path: argus.yaml, token: ghp_expanded }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -137,7 +137,7 @@ sites:
 		_, err := s.PutSite(ctx, connect.NewRequest(&adminv1.PutSiteRequest{Site: &adminv1.Site{Key: "beta", Hosts: []string{"beta.test"}, Gitops: g}}))
 		return err
 	}
-	if err := put(&adminv1.SiteGitOps{Repo: "acme/ops", Path: "seer.yaml", ApiUrl: ops.URL, PrBranch: "seer/editor", Token: "${secret:T}"}); connect.CodeOf(err) != connect.CodeInvalidArgument ||
+	if err := put(&adminv1.SiteGitOps{Repo: "acme/ops", Path: "argus.yaml", ApiUrl: ops.URL, PrBranch: "argus/editor", Token: "${secret:T}"}); connect.CodeOf(err) != connect.CodeInvalidArgument ||
 		!strings.Contains(err.Error(), "also the file of the deployment's repository") || !strings.Contains(err.Error(), "also the pull request branch of the deployment's repository") {
 		t.Errorf("the deployment's file and branch: %v", err)
 	}
@@ -145,7 +145,7 @@ sites:
 		!strings.Contains(err.Error(), "is the branch the deployment's repository reads") {
 		t.Errorf("the deployment's branch as the pull request branch: %v", err)
 	}
-	if err := put(&adminv1.SiteGitOps{Repo: "acme/ops", Path: "beta.yaml", ApiUrl: ops.URL, Branch: "seer/editor", Token: "${secret:T}"}); connect.CodeOf(err) != connect.CodeInvalidArgument ||
+	if err := put(&adminv1.SiteGitOps{Repo: "acme/ops", Path: "beta.yaml", ApiUrl: ops.URL, Branch: "argus/editor", Token: "${secret:T}"}); connect.CodeOf(err) != connect.CodeInvalidArgument ||
 		!strings.Contains(err.Error(), "is the pull request branch of the deployment's repository") {
 		t.Errorf("the deployment's pull request branch as the branch: %v", err)
 	}
@@ -153,7 +153,7 @@ sites:
 		t.Errorf("another file in the deployment's repository: %v", err)
 	}
 
-	d.Ent.GitSource.Create().SetKey(gitops.Deployment).SetRepo("acme/ops").SetPath("seer.yaml").SetBranch("main").
+	d.Ent.GitSource.Create().SetKey(gitops.Deployment).SetRepo("acme/ops").SetPath("argus.yaml").SetBranch("main").
 		SetCommit("c1").SetContentCommit("c1").SetContent([]byte(`endpoints: [{ key: b, site: beta, type: push, token: 0123456789abcdef }]`)).ExecX(ctx)
 	if _, err := s.DeleteSite(ctx, connect.NewRequest(&adminv1.DeleteSiteRequest{Key: "beta"})); connect.CodeOf(err) != connect.CodeFailedPrecondition || !strings.Contains(err.Error(), "endpoint b") {
 		t.Errorf("delete a site the deployment's repository uses: %v", err)

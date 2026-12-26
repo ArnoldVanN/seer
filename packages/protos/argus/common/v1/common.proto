@@ -1,0 +1,310 @@
+syntax = "proto3";
+
+package argus.common.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_UP = 1;
+  STATUS_DOWN = 2;
+  // Configured but not checked yet.
+  STATUS_UNKNOWN = 3;
+  // Checks are stopped on purpose, so no results are recorded.
+  STATUS_PAUSED = 4;
+  // In a maintenance window: checks run but don't count toward uptime or
+  // alert.
+  STATUS_MAINTENANCE = 5;
+}
+
+// What a signed-in user may change in the web app.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  // Sees private dashboards their groups allow, nothing more.
+  ROLE_NONE = 1;
+  // Uses the config editor.
+  ROLE_EDITOR = 2;
+  // Uses the config editor and manages users.
+  ROLE_ADMIN = 3;
+}
+
+enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_PRIVATE = 2;
+}
+
+// HistoryRange picks both the window and the bucket size of the history bars.
+// Bucket sizes keep every range at roughly the same number of bars.
+enum HistoryRange {
+  HISTORY_RANGE_UNSPECIFIED = 0;
+  // 144 10-minute buckets.
+  HISTORY_RANGE_24H = 1;
+  // 168 1-hour buckets.
+  HISTORY_RANGE_7D = 2;
+  // 180 4-hour buckets.
+  HISTORY_RANGE_30D = 3;
+  // 180 12-hour buckets.
+  HISTORY_RANGE_90D = 4;
+  // 183 2-day buckets.
+  HISTORY_RANGE_1Y = 5;
+}
+
+message HistoryBucket {
+  google.protobuf.Timestamp start = 1;
+  int64 checks = 2;
+  int64 successes = 3;
+  // Response times of the bucket's successful checks, in milliseconds, or 0
+  // when there are none. A failure's time is only how long it took to fail.
+  double avg_response_time_ms = 4;
+  int64 min_response_time_ms = 5;
+  int64 max_response_time_ms = 6;
+  // Checks during maintenance, which checks and successes omit.
+  int64 maintenance = 7;
+}
+
+message Link {
+  string name = 1;
+  string url = 2;
+}
+
+message Endpoint {
+  // The endpoint's ref as the request's site names it: its key when it's the
+  // site's own or a top-level endpoint, site/key for another site's. Keys of
+  // dashboards and maintenance windows below are refs in the same way.
+  string key = 1;
+  string name = 2;
+  Status status = 3;
+  google.protobuf.Timestamp last_checked_at = 4;
+  int64 last_response_time_ms = 5;
+  // Uptime over the requested history range, 0..1.
+  double uptime = 6;
+  repeated HistoryBucket history = 7;
+  string description = 8;
+  repeated Link links = 9;
+}
+
+// A titled part of a dashboard.
+message Section {
+  // Empty for an untitled section.
+  string title = 1;
+  repeated Endpoint endpoints = 2;
+}
+
+message DashboardSummary {
+  string key = 1;
+  string title = 2;
+  Visibility visibility = 3;
+}
+
+message Dashboard {
+  string key = 1;
+  string title = 2;
+  Visibility visibility = 3;
+  repeated Section sections = 4;
+  // CSS for this dashboard's page, after the site's.
+  string custom_css = 5;
+  string description = 6;
+  // The range the history covers: the requested one, or the dashboard's
+  // default when the request left it unspecified.
+  HistoryRange history_range = 7;
+  // Maintenance in progress or starting within a week that covers any of
+  // the dashboard's endpoints, soonest first.
+  repeated MaintenanceNotice maintenance = 8;
+  // Open incidents and announcements of the site that affect any of the
+  // dashboard's endpoints or name no endpoints, newest first.
+  repeated Incident incidents = 9;
+}
+
+enum IncidentKind {
+  INCIDENT_KIND_UNSPECIFIED = 0;
+  // Something is wrong. Its updates move it through the statuses below.
+  INCIDENT_KIND_INCIDENT = 1;
+  // A notice for the site's visitors, e.g. about a change. Its updates
+  // have no status, except RESOLVED on the update that ends it.
+  INCIDENT_KIND_ANNOUNCEMENT = 2;
+}
+
+enum IncidentStatus {
+  INCIDENT_STATUS_UNSPECIFIED = 0;
+  INCIDENT_STATUS_INVESTIGATING = 1;
+  INCIDENT_STATUS_IDENTIFIED = 2;
+  INCIDENT_STATUS_MONITORING = 3;
+  // Resolves an incident, or ends an announcement.
+  INCIDENT_STATUS_RESOLVED = 4;
+}
+
+// One entry of an incident's timeline.
+message StatusUpdate {
+  int64 id = 1;
+  // The incident's status from this update on.
+  IncidentStatus status = 2;
+  string message = 3;
+  google.protobuf.Timestamp posted_at = 4;
+}
+
+message AffectedEndpoint {
+  // A ref, as in Endpoint.key.
+  string key = 1;
+  string name = 2;
+  // False while the endpoint is disabled. Its page isn't served then.
+  bool enabled = 3;
+}
+
+// An incident or announcement posted by hand on a site. Status pages show it
+// while it's open: from started_at until it's resolved, or for an
+// announcement, until ends_at.
+message Incident {
+  int64 id = 1;
+  IncidentKind kind = 2;
+  string title = 3;
+  // The latest update's status.
+  IncidentStatus status = 4;
+  google.protobuf.Timestamp started_at = 5;
+  // Set once it's resolved, or ended.
+  google.protobuf.Timestamp resolved_at = 6;
+  // Announcements only: when they stop being shown, unless an update ends
+  // them sooner.
+  google.protobuf.Timestamp ends_at = 7;
+  // The affected endpoints the caller can see. An incident whose endpoints
+  // are all hidden from the caller isn't returned at all.
+  repeated AffectedEndpoint endpoints = 8;
+  // Newest first.
+  repeated StatusUpdate updates = 9;
+}
+
+// One occurrence of a maintenance window.
+message MaintenanceNotice {
+  string key = 1;
+  string title = 2;
+  string description = 3;
+  google.protobuf.Timestamp start = 4;
+  // Unset while the window has no planned end.
+  google.protobuf.Timestamp end = 5;
+  // Refs of the endpoints it covers, among those in the response.
+  repeated string endpoint_keys = 6;
+}
+
+message Result {
+  google.protobuf.Timestamp checked_at = 1;
+  bool success = 2;
+  int64 response_time_ms = 3;
+  string error = 4;
+  // Checked during maintenance, so it doesn't count toward uptime.
+  bool maintenance = 5;
+}
+
+message ListDashboardsRequest {}
+
+message ListDashboardsResponse {
+  repeated DashboardSummary dashboards = 1;
+}
+
+message GetDashboardRequest {
+  // A ref, as in Endpoint.key.
+  string key = 1;
+  HistoryRange history_range = 2;
+}
+
+message GetDashboardResponse {
+  Dashboard dashboard = 1;
+}
+
+message GetEndpointHistoryRequest {
+  // A ref, as in Endpoint.key.
+  string key = 1;
+  HistoryRange history_range = 2;
+}
+
+message GetEndpointHistoryResponse {
+  Endpoint endpoint = 1;
+  // Most recent raw results, newest first.
+  repeated Result recent_results = 2;
+  // Like Dashboard.maintenance, for this endpoint.
+  repeated MaintenanceNotice maintenance = 3;
+  // Open incidents that affect this endpoint, newest first.
+  repeated Incident incidents = 4;
+}
+
+message ListIncidentsRequest {
+  // Up to 100. 0 means 20.
+  int32 page_size = 1;
+  // From the previous response, to read the next page.
+  string page_token = 2;
+}
+
+message ListIncidentsResponse {
+  // The site's incidents and announcements that have started, newest first.
+  repeated Incident incidents = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message GetIncidentRequest {
+  int64 id = 1;
+}
+
+message GetIncidentResponse {
+  Incident incident = 1;
+}
+
+message WatchStatusRequest {
+  // A ref, as in Endpoint.key.
+  string dashboard_key = 1;
+}
+
+message EndpointUpdate {
+  string key = 1;
+  Status status = 2;
+  google.protobuf.Timestamp checked_at = 3;
+  int64 response_time_ms = 4;
+  bool success = 5;
+}
+
+message Heartbeat {
+  google.protobuf.Timestamp at = 1;
+}
+
+message StatusEvent {
+  oneof event {
+    EndpointUpdate endpoint_update = 1;
+    // Sent every 15s so proxies keep the stream open.
+    Heartbeat heartbeat = 2;
+  }
+}
+
+message SiteConfig {
+  string title = 1;
+  string description = 2;
+  // Empty shows the default Argus logo and "none" hides it.
+  string logo_url = 3;
+  string favicon_url = 4;
+  // User CSS, loaded after the built-in styles.
+  string custom_css = 5;
+  // Logo for dark mode. Empty uses logo_url.
+  string logo_dark_url = 6;
+  // Where the logo links to, e.g. the main site. Empty links to the status page.
+  string home_url = 7;
+  // The site this config is for. See Config.sites.
+  string key = 8;
+  // Everything on the site needs sign-in, public dashboards included.
+  bool private = 9;
+  // The site lists at least one private dashboard and isn't public_only, so
+  // its private path prefix serves at least one page.
+  bool has_private = 10;
+  // Footer text and links, shown above the "Powered by Argus" credit.
+  string footer = 11;
+  repeated Link footer_links = 12;
+  bool hide_powered_by = 13;
+  // Visitors can subscribe to the site's incident updates by email.
+  bool email_subscribers = 14;
+  // The site's hosts serve only what visitors see: no private dashboards,
+  // sign-in, config editor or user management.
+  bool public_only = 15;
+}
+
+message GetSiteConfigRequest {}
+
+message GetSiteConfigResponse {
+  SiteConfig site = 1;
+}

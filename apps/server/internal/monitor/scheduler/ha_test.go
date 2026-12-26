@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/result"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/result"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/checker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
 type recordingNotifier struct {
@@ -264,7 +264,7 @@ func TestPushHA(t *testing.T) {
 	wctx, cancel := context.WithCancel(ctx)
 	for range 2 {
 		disp := testDispatcher(t, d, rec)
-		pinger.Notify = disp // as in `seer all`; API-only replicas wait for the poll
+		pinger.Notify = disp // as in `argus all`; API-only replicas wait for the poll
 		w := NewWorker(d, &Recorder{DB: d, Notify: disp})
 		wg.Add(2)
 		go func() { defer wg.Done(); disp.Run(wctx) }()

@@ -18,7 +18,7 @@ async function Content({ searchParams }: PageProps<"/subscribe/confirm">) {
   const { token } = await searchParams
   const site = await currentSite()
   return (
-    <Card className="seer-subscribe-confirm mx-auto mt-12 max-w-sm">
+    <Card className="argus-subscribe-confirm mx-auto mt-12 max-w-sm">
       <CardHeader>
         <CardTitle className="text-xl">Confirm your subscription</CardTitle>
         <CardDescription>Confirm that you want email updates about incidents on {site.title}.</CardDescription>

@@ -17,7 +17,7 @@ import (
 type File struct {
 	Name string
 	Data []byte
-	// A repository's file. Its writers mustn't read seer's environment, so
+	// A repository's file. Its writers mustn't read argus's environment, so
 	// ${VAR} isn't expanded. The implicit site and dashboard the other files
 	// get stay next to the sites and dashboards it adds.
 	Repo bool

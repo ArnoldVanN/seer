@@ -9,13 +9,13 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/events"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/public/v1/publicv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/events"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/public/v1/publicv1connect"
 )
 
 // Two sites with the same keys each see their own items under the bare

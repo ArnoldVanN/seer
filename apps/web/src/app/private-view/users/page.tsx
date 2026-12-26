@@ -23,7 +23,7 @@ async function Users() {
   const { users } = await userClient(viewer).listUsers({})
 
   return (
-    <div className="seer-users grid gap-6">
+    <div className="argus-users grid gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Users</h1>
         <p className="text-sm text-muted-foreground">

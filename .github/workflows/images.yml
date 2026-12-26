@@ -49,7 +49,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository_owner }}/seer-${{ matrix.image }}
+          images: ghcr.io/${{ github.repository_owner }}/argus-${{ matrix.image }}
           tags: |
             type=semver,pattern={{version}},value=${{ inputs.version }},enable=${{ env.RELEASE }}
             type=semver,pattern={{major}}.{{minor}},value=${{ inputs.version }},enable=${{ env.RELEASE }}

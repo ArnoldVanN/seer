@@ -10,9 +10,9 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/internal/audit"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
 )
 
 // AuditInterceptor records the admin API's writes in the audit log. It runs
@@ -23,7 +23,7 @@ import (
 // failed.
 //
 // Entries are written after the call returns, outside its transaction. A
-// failed entry is logged and counted in seer_audit_record_failures_total,
+// failed entry is logged and counted in argus_audit_record_failures_total,
 // and the change stays.
 func AuditInterceptor(c *ent.Client) connect.Interceptor {
 	return auditInterceptor{c: c}

@@ -10,7 +10,7 @@ export function GitBanner({ git }: { git: GitMode | null }) {
   return (
     <>
       {pr && (
-        <Alert className="seer-git-banner">
+        <Alert className="argus-git-banner">
           <GitPullRequestIcon />
           <AlertTitle>Changes waiting for review</AlertTitle>
           <AlertDescription>
@@ -18,7 +18,7 @@ export function GitBanner({ git }: { git: GitMode | null }) {
               <a href={pr.url} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">
                 Pull request #{pr.number}
               </a>{" "}
-              into {git.repo} has changes from the editor that aren&apos;t merged yet. Seer applies them once it&apos;s
+              into {git.repo} has changes from the editor that aren&apos;t merged yet. Argus applies them once it&apos;s
               merged.
             </p>
           </AlertDescription>
@@ -30,7 +30,7 @@ export function GitBanner({ git }: { git: GitMode | null }) {
           <AlertTitle>The file on {git.branch} isn&apos;t applied</AlertTitle>
           <AlertDescription className="whitespace-pre-line">
             {git.error}
-            {"\n"}Seer keeps using the last valid version until the file is fixed.
+            {"\n"}Argus keeps using the last valid version until the file is fixed.
           </AlertDescription>
         </Alert>
       )}

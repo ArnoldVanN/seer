@@ -8,7 +8,7 @@ import { sameOrigin } from "@/lib/origin"
 // Browsers can't reach the private port, so private live updates come through
 // here: check the session cookie, attach an internal token, stream the result.
 // Only WatchStatus is exposed; private pages load everything else server-side.
-const ALLOWED = new Set(["seer.private.v1.PrivateStatusService/WatchStatus"])
+const ALLOWED = new Set(["argus.private.v1.PrivateStatusService/WatchStatus"])
 
 async function handle(req: NextRequest, ctx: RouteContext<"/private-rpc/[...path]">) {
   const { path } = await ctx.params

@@ -9,25 +9,25 @@ import (
 
 	"connectrpc.com/connect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/admin"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/admin"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/auth"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/users"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
 )
 
 func TestPropose(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	const path = "seer/editor.yaml"
+	const path = "argus/editor.yaml"
 	gh := gitopstest.New(t, "acme/ops", nil)
 	cfg, err := config.Parse([]byte(`
 gitops: { repo: acme/ops, path: ` + path + `, apiUrl: ` + gh.URL + `, token: t }
@@ -146,7 +146,7 @@ endpoints:
 	if err != nil || ref.Endpoint.Url != "https://api.test/?key=${secret:PUSH}" {
 		t.Errorf("proposed url = %q, %v", ref.GetEndpoint().GetUrl(), err)
 	}
-	file := gh.File("seer/editor", path)
+	file := gh.File("argus/editor", path)
 	if !strings.Contains(file, "${secret:HOOK_URL}") || !strings.Contains(file, "${secret:CRON_TOKEN_2}") || !strings.Contains(file, "${secret:GEN_TOKEN}") ||
 		strings.Contains(file, "hooks.test/secret") || strings.Contains(file, "cafe") || !strings.Contains(file, "name: Cron") {
 		t.Errorf("file:\n%s", file)
@@ -182,7 +182,7 @@ endpoints:
 	// Deleting a repository definition proposes its removal. A database row
 	// is deleted from the database.
 	del, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "cron", Propose: true}))
-	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(gh.File("seer/editor", path), "key: cron") {
+	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(gh.File("argus/editor", path), "key: cron") {
 		t.Fatalf("delete repository endpoint: %v, %v", del, err)
 	}
 	if _, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Key: "api-made", Propose: true, Purge: true})); err != nil {
@@ -222,7 +222,7 @@ endpoints:
 		t.Error("proposing a delete without gitops deleted the database endpoint")
 	}
 	keyless := &admin.Service{DB: d, GitOps: gitops.New(d, cfg, nil)}
-	if _, err := keyless.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "0123456789abcdef0123"}})); code(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "SEER_SECRETS_KEY") {
+	if _, err := keyless.PutEndpoint(ctx, connect.NewRequest(&adminv1.PutEndpointRequest{Propose: true, Endpoint: &adminv1.Endpoint{Key: "y", Type: "push", Token: "0123456789abcdef0123"}})); code(err) != connect.CodeInvalidArgument || !strings.Contains(err.Error(), "ARGUS_SECRETS_KEY") {
 		t.Errorf("pasted token without a secrets key: %v, want invalid argument", err)
 	}
 }
@@ -235,12 +235,12 @@ func TestProposeSiteRepo(t *testing.T) {
 	ops := gitopstest.New(t, "acme/ops", nil)
 	status := gitopstest.New(t, "acme/status", nil)
 	cfg, err := config.Parse([]byte(`
-gitops: { repo: acme/ops, path: seer.yaml, apiUrl: ` + ops.URL + `, token: t }
+gitops: { repo: acme/ops, path: argus.yaml, apiUrl: ` + ops.URL + `, token: t }
 endpoints: [{ key: web, url: https://web.test, conditions: ["[STATUS] == 200"] }]
 dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 sites:
   - key: acme
-    gitops: { repo: acme/status, path: seer.yaml, apiUrl: ` + status.URL + `, token: t }
+    gitops: { repo: acme/status, path: argus.yaml, apiUrl: ` + status.URL + `, token: t }
   - { key: beta, hosts: [beta.test] }
 `))
 	if err != nil {
@@ -276,14 +276,14 @@ sites:
 	if err != nil || res.Msg.ProposedIn.GetNumber() != 1 || res.Msg.Endpoint.Token != "${secret:ACME_PUSH}" {
 		t.Fatalf("put to the site's repository: %v, %v", res, err)
 	}
-	if f := status.File("seer/acme", "seer.yaml"); !strings.Contains(f, "key: cron-acme") || strings.Contains(f, "site:") {
+	if f := status.File("argus/acme", "argus.yaml"); !strings.Contains(f, "key: cron-acme") || strings.Contains(f, "site:") {
 		t.Errorf("site's file:\n%s", f)
 	}
 	// A site without a repository goes to the deployment's.
 	if _, err := put("beta", ""); err != nil {
 		t.Fatal(err)
 	}
-	if f := ops.File("seer/editor", "seer.yaml"); !strings.Contains(f, "key: cron-beta") || strings.Contains(f, "cron-acme") {
+	if f := ops.File("argus/editor", "argus.yaml"); !strings.Contains(f, "key: cron-beta") || strings.Contains(f, "cron-acme") {
 		t.Errorf("deployment's file:\n%s", f)
 	}
 
@@ -324,7 +324,7 @@ sites:
 
 	// Deleting proposes in the site's repository.
 	del, err := c.DeleteEndpoint(ctx, connect.NewRequest(&adminv1.DeleteEndpointRequest{Site: "acme", Key: "cron-acme", Propose: true}))
-	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(status.File("seer/acme", "seer.yaml"), "cron-acme") {
+	if err != nil || del.Msg.ProposedIn.GetNumber() != 2 || strings.Contains(status.File("argus/acme", "argus.yaml"), "cron-acme") {
 		t.Errorf("delete: %v, %v", del, err)
 	}
 }

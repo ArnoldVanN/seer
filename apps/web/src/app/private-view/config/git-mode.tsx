@@ -41,7 +41,7 @@ export function ProposeHint({ site = "", repo }: { site?: string; repo?: string 
       ) : (
         `Opens a pull request in ${git.repo}.`
       )}{" "}
-      Seer applies it once the pull request is merged.
+      Argus applies it once the pull request is merged.
     </p>
   )
 }

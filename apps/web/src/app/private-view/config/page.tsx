@@ -28,7 +28,7 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
   const notice = noticeFor(await searchParams)
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="endpoints" />
       <GitBanner git={git} />
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -40,7 +40,7 @@ async function ConfigHome({ searchParams }: PageProps<"/private-view/config">) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button asChild className="seer-button">
+          <Button asChild className="argus-button">
             <Link href={newEndpointHref(base)}>New endpoint</Link>
           </Button>
         </div>

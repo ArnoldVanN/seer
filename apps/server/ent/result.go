@@ -10,9 +10,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/result"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/result"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 // Result is the model entity for the Result schema.

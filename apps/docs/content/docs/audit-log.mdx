@@ -3,7 +3,7 @@ title: Audit log
 description: Who changed which site, endpoint, dashboard, user or secret, and what changed.
 ---
 
-Seer records every change to its definitions, users and secrets. Admins see the log under **Audit log** in the web app's menu, and on each site's settings page.
+Argus records every change to its definitions, users and secrets. Admins see the log under **Audit log** in the web app's menu, and on each site's settings page.
 
 ## What's recorded
 
@@ -36,7 +36,7 @@ Changes through the admin API are compared from reads just before and after each
 
 ## Failures
 
-An entry is written after its change commits, so a failure to write it never fails the change. It's logged, and counted in the `seer_audit_record_failures_total` metric on the ops port, by `stage`:
+An entry is written after its change commits, so a failure to write it never fails the change. It's logged, and counted in the `argus_audit_record_failures_total` metric on the ops port, by `stage`:
 
 | Stage         | What happened                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------- |

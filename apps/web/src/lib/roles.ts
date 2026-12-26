@@ -1,4 +1,4 @@
-import { Role } from "@seer/protos/common"
+import { Role } from "@argus/protos/common"
 
 export { Role }
 

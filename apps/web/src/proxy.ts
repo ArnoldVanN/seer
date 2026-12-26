@@ -20,7 +20,7 @@ const SHARED = ["/rpc", "/custom.css", "/healthz", "/badge", "/push"]
 const SIGN_IN = ["/auth", "/private-rpc"]
 
 // Any path no route matches, so Next renders the not-found page with a 404.
-const NOT_FOUND = "/_seer/not-found"
+const NOT_FOUND = "/_argus/not-found"
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl
@@ -59,7 +59,7 @@ export async function proxy(req: NextRequest) {
     return NextResponse.rewrite(new URL(NOT_FOUND, req.url))
   }
 
-  if (!req.cookies.has("seer_session")) {
+  if (!req.cookies.has("argus_session")) {
     const login = new URL("/auth/login", req.url)
     login.searchParams.set("next", pathname + search)
     return NextResponse.redirect(login)

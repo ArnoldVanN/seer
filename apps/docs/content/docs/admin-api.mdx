@@ -8,7 +8,7 @@ service manages status pages from its own database, such as a platform that
 gives each customer a page, it creates them through the admin API instead.
 
 The admin API is a set of [ConnectRPC](https://connectrpc.com) services on
-the private port, all in the `seer.admin.v1` package:
+the private port, all in the `argus.admin.v1` package:
 
 | Service              |                                                                                               |
 | -------------------- | --------------------------------------------------------------------------------------------- |
@@ -23,10 +23,10 @@ They're all disabled until you set an API key:
 ```yaml
 server:
   adminApiKeys:
-    - ${SEER_ADMIN_API_KEY} # at least 32 characters: openssl rand -hex 32
+    - ${ARGUS_ADMIN_API_KEY} # at least 32 characters: openssl rand -hex 32
 ```
 
-`SEER_ADMIN_API_KEY` alone works too. Callers send the key as a bearer token.
+`ARGUS_ADMIN_API_KEY` alone works too. Callers send the key as a bearer token.
 The private port should only be reachable from inside your network.
 
 ## Who owns what
@@ -60,10 +60,10 @@ and the calls return refs to the item's own site's items as bare keys.
 | `ListSites`, `ListDashboards`, `ListEndpoints`, `ListAlertTargets`, `ListMaintenanceWindows`           | Keys, owner and site of every row, to find what to delete. Sites also include their hosts and whether they're private, dashboards and maintenance windows their title, dashboards their visibility, endpoints their name and type, and alert targets their type and site.                                                                                                                                                                                                                                                                                        |
 | `GetSite`, `GetDashboard`, `GetEndpoint`, `GetAlertTarget`, `GetMaintenanceWindow`                     | One row's full definition, from the config file or the API. A site's `ui` holds its own overrides, without the top-level `ui` merged in. A push endpoint's token is resolved from its [secret](/docs/configuration/secrets), and a config file push endpoint omits a token written in plain text. An alert target omits its URL and header values, which often hold the receiver's credentials, and gives the URL's host in `url_host`. A `PutAlertTarget` that leaves them empty keeps the stored values. `${secret:NAME}` references are returned as they are. |
 | `ListCheckTemplates`, `GetCheckTemplate`                                                               | Check templates in full. The list is sorted by name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `ListSecrets`, `PutSecret`, `DeleteSecret` (`SecretService`)                                           | The [secrets](/docs/configuration/secrets) store. The list omits the values and names the endpoints and alert targets that reference each secret. A referenced secret can't be deleted. A put or delete fails with `FAILED_PRECONDITION` without `SEER_SECRETS_KEY`.                                                                                                                                                                                                                                                                                             |
-| `GetGitOps` (`GitOpsService`)                                                                          | The [GitOps](/docs/configuration/gitops) repository and the [sites' repositories](/docs/configuration/gitops#site-repositories), with seer's open pull request in each and why the file on the branch isn't applied, if it isn't.                                                                                                                                                                                                                                                                                                                                |
+| `ListSecrets`, `PutSecret`, `DeleteSecret` (`SecretService`)                                           | The [secrets](/docs/configuration/secrets) store. The list omits the values and names the endpoints and alert targets that reference each secret. A referenced secret can't be deleted. A put or delete fails with `FAILED_PRECONDITION` without `ARGUS_SECRETS_KEY`.                                                                                                                                                                                                                                                                                            |
+| `GetGitOps` (`GitOpsService`)                                                                          | The [GitOps](/docs/configuration/gitops) repository and the [sites' repositories](/docs/configuration/gitops#site-repositories), with argus's open pull request in each and why the file on the branch isn't applied, if it isn't.                                                                                                                                                                                                                                                                                                                               |
 
-With `propose: true`, a put or delete is committed to seer's
+With `propose: true`, a put or delete is committed to argus's
 [GitOps](/docs/configuration/gitops) pull request instead, and the response
 names the pull request in `proposed_in`. Rows from the repository have `repo`
 set. While the pull request is open, a get returns the item as the pull
@@ -80,10 +80,10 @@ replica within 5 seconds.
 for a service that shows status pages in its own app, behind its own sign-in.
 It has the calls of the public status service: `ListDashboards`,
 `GetDashboard`, `GetEndpointHistory`, `ListIncidents`, `GetIncident` and the
-`WatchStatus` stream. Requests and responses use the same `seer.common.v1`
+`WatchStatus` stream. Requests and responses use the same `argus.common.v1`
 messages.
 
-Every call names its site in the `X-Seer-Site` header, set to the site's key.
+Every call names its site in the `X-Argus-Site` header, set to the site's key.
 A call without it fails with `INVALID_ARGUMENT`, and one naming an unknown
 site with `NOT_FOUND`. The service sees every dashboard of the site, whatever
 its visibility and allowed groups, also on a private site. Check errors are
@@ -91,16 +91,16 @@ returned in full, as on the private port.
 
 A dashboard set to `visibility: private` is never served on the public port.
 So a service that signs its own users in can keep a page for them as a
-private dashboard of the customer's site, without a Seer sign-in:
+private dashboard of the customer's site, without an Argus sign-in:
 
 ```go
 req := connect.NewRequest(&commonv1.GetDashboardRequest{Key: "internal"})
-req.Header().Set("X-Seer-Site", "acme")
+req.Header().Set("X-Argus-Site", "acme")
 resp, err := status.GetDashboard(ctx, req)
 ```
 
 Set `public_only` on such a site, so its hosts don't offer the customer a
-Seer sign-in under `/internal` that they can't use. See
+Argus sign-in under `/internal` that they can't use. See
 [pages for other people](/docs/configuration/sites#pages-for-other-people).
 
 ## Config editor
@@ -143,7 +143,7 @@ with `FAILED_PRECONDITION`.
 ## Push endpoints
 
 `PutEndpoint` without a `url` creates a [push endpoint](/docs/push). Leave
-`token` empty and Seer generates one and returns it in the response. Later
+`token` empty and Argus generates one and returns it in the response. Later
 puts without a token keep it. Store it and send pings to `/push/<site>/<key>`
 on the public port, or `/push/<key>` for a top-level endpoint.
 
@@ -251,7 +251,7 @@ admin.PutCheckTemplate(ctx, connect.NewRequest(&adminv1.PutCheckTemplateRequest{
 }))
 ```
 
-The type is required. Seer starts with templates for common checks: a
+The type is required. Argus starts with templates for common checks: a
 website, a JSON health check, a TLS certificate, a TCP port, a DNS record, a
 ping, an SSH server, a WebSocket, gRPC health and a push heartbeat. They're
 ordinary templates, so edit or delete them like any other. Deleted ones aren't
@@ -265,7 +265,7 @@ port:
 
 ```yaml
 adminApi:
-  existingSecret: seer-admin
+  existingSecret: argus-admin
   allowFrom:
     - namespaceSelector:
         matchLabels: { kubernetes.io/metadata.name: platform }

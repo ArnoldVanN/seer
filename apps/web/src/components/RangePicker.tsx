@@ -16,14 +16,14 @@ export function RangePicker({ current, base }: { current: Range; base: string })
     return `${base}?${params}`
   }
   return (
-    <nav className="seer-ranges inline-flex rounded-lg border bg-card p-0.5" aria-label="History range">
+    <nav className="argus-ranges inline-flex rounded-lg border bg-card p-0.5" aria-label="History range">
       {RANGES.map((r) => (
         <Link
           key={r}
           href={href(r)}
           aria-current={r === current ? "true" : undefined}
           className={cn(
-            "seer-range rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
+            "argus-range rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
             r === current && "bg-muted text-foreground",
           )}
         >

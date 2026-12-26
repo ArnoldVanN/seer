@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 // Conn is an open session with the smtp server, which can send several

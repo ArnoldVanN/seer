@@ -113,7 +113,7 @@ export function editorError(err: unknown, noAccess = NO_EDIT_ACCESS): string {
     }
   }
   console.error("admin API:", err)
-  return "Seer's API couldn't save the change. Try again."
+  return "Argus's API couldn't save the change. Try again."
 }
 
 // Resolves to undefined when the item was deleted after the list it came
@@ -164,7 +164,7 @@ export async function gitMode(viewer: Viewer): Promise<GitMode | null> {
   return (await gitRepos(viewer)).deployment
 }
 
-// Whether seer has a secrets store, which SEER_SECRETS_KEY enables. With
+// Whether argus has a secrets store, which ARGUS_SECRETS_KEY enables. With
 // one, the credentials pasted into a form are stored as secrets.
 export async function secretsEnabled(viewer: Viewer): Promise<boolean> {
   return (await secretClient(viewer).listSecrets({})).enabled
@@ -180,5 +180,5 @@ export function afterEditHref(list: string, param: string, key: string, proposed
 export function proposedNotice(q: Record<string, string | string[] | undefined>): string | null {
   const { proposed, pr } = q
   if (typeof proposed !== "string" || typeof pr !== "string") return null
-  return `Proposed the change to ${proposed} in pull request #${pr}. Seer applies it once the pull request is merged.`
+  return `Proposed the change to ${proposed} in pull request #${pr}. Argus applies it once the pull request is merged.`
 }

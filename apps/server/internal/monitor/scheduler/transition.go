@@ -3,9 +3,9 @@ package scheduler
 import (
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/checker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/notify"
 )
 
 // state is the part of EndpointState a result changes.

@@ -8,8 +8,8 @@ import {
   DNSQuerySchema,
   type Endpoint,
   EndpointSchema,
-} from "@seer/protos/endpoints"
-import type { Item } from "@seer/protos/items"
+} from "@argus/protos/endpoints"
+import type { Item } from "@argus/protos/items"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import {
@@ -124,7 +124,7 @@ export const ENDPOINT_TYPES: Option[] = [
   { value: "starttls", label: "STARTTLS", description: "Upgrades an SMTP session to TLS" },
   { value: "websocket", label: "WebSocket", description: "Opens a WebSocket, optionally sends a message" },
   { value: "grpc", label: "gRPC", description: "Calls the standard gRPC health service" },
-  { value: "push", label: "Push", description: "Your job pings Seer, Seer runs no check" },
+  { value: "push", label: "Push", description: "Your job pings Argus, Argus runs no check" },
 ]
 
 // An alert target an endpoint's alert can name.

@@ -7,8 +7,8 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// GitSource is a file seer pulls definitions from, in a GitOps repository.
-// Config sync builds the config from seer's config files and the last valid
+// GitSource is a file argus pulls definitions from, in a GitOps repository.
+// Config sync builds the config from argus's config files and the last valid
 // content of each source.
 type GitSource struct {
 	ent.Schema

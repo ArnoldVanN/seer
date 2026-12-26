@@ -1,8 +1,8 @@
 package db
 
 import (
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 // ToSchemaSections converts a dashboard's sections for storing.

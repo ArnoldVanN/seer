@@ -11,10 +11,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscribermessage"
 )
 
 // StatusUpdateUpdate is the builder for updating StatusUpdate entities.

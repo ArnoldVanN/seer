@@ -1,0 +1,147 @@
+# Example config. Every option is documented at https://argus.arguscloud.app/docs/configuration
+
+storage:
+  type: postgres
+  # Or leave unset and use the ARGUS_DB_DSN environment variable.
+  dsn: ${ARGUS_DB_DSN}
+  retention:
+    raw: 14d
+    rollup5m: 90d
+    rollup1h: 2y
+    # rollup1d: 0 keeps daily history forever
+    audit: 1y
+
+server:
+  publicPort: 8080
+  privatePort: 8081
+  opsPort: 9090
+  # Shared with the web app; signs tokens for the private API.
+  internalJwtSecret: ${ARGUS_INTERNAL_JWT_SECRET}
+  # Keep checks and alert webhooks from the admin API and the config editor
+  # off private and internal addresses.
+  # network:
+  #   restricted: true
+
+ui:
+  title: Acme Status
+  description: Live status of Acme services
+  # logo: https://example.com/logo.svg
+  # logoDark: https://example.com/logo-white.svg
+  # favicon: https://example.com/favicon.svg
+  # homeUrl: https://acme.com
+  footer: Questions? Email support@acme.com
+  # footerLinks: [{ name: Privacy, url: https://acme.com/privacy }]
+  # hidePoweredBy: true
+  customCss: |
+    :root { --argus-accent: #7c3aed; --argus-accent-foreground: #fff; }
+
+# Lets visitors subscribe to incident updates by email. Needs smtp, and
+# server.publicUrl for the links in the emails of a site without hosts.
+# subscribers:
+#   email: true
+#   max: 1000   # the most confirmed subscribers. 0 is no limit.
+
+# Where alerts are sent: https://argus.arguscloud.app/docs/configuration/alerting
+# alertTargets:
+#   - key: ops-slack
+#     type: slack
+#     url: ${SLACK_WEBHOOK_URL}
+
+# Definitions pulled from a git repository, where the config editor proposes
+# its changes as a pull request: https://argus.arguscloud.app/docs/configuration/gitops
+# gitops:
+#   repo: acme/home-ops
+#   path: argus/editor.yaml
+#   token: ${ARGUS_GITOPS_TOKEN}
+
+# Several status pages from one deployment, each on its own hostname:
+# https://argus.arguscloud.app/docs/configuration/sites
+
+dashboards:
+  - key: status
+    title: Public status
+    description: Everything customers depend on, checked every minute or faster.
+    visibility: public
+    # Each section lists endpoints by key, in order. The title is optional.
+    sections:
+      - { title: Website, endpoints: [example-site] }
+      - { title: API, endpoints: [httpbin-json] }
+      - { title: Demo, endpoints: [demo-api] }
+  - key: ops
+    title: Operations
+    visibility: private
+    # Empty allowedGroups means any signed-in user.
+    allowedGroups: [sre, admin]
+    sections:
+      - { title: Website, endpoints: [example-site] }
+      - { title: API, endpoints: [httpbin-json] }
+      - { title: Demo, endpoints: [demo-api] }
+      - { title: Infrastructure, endpoints: [cloudflare-dns, postgres] }
+    defaultRange: 24h
+  - key: infra
+    title: Infrastructure
+    description: DNS and the database, for the on-call team.
+    visibility: private
+    sections:
+      - { endpoints: [cloudflare-dns, postgres] }
+    defaultRange: 24h
+
+endpoints:
+  - key: example-site
+    name: example.com
+    description: The marketing site.
+    links:
+      - { name: Open site, url: https://example.com }
+    url: https://example.com
+    interval: 30s
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 2000"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
+  - key: httpbin-json
+    name: httpbin JSON
+    url: https://httpbin.org/json
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].slideshow.author == Yours Truly"
+    # alerts:
+    #   - target: ops-slack
+    #     failureThreshold: 3
+    #     successThreshold: 2
+
+  - key: cloudflare-dns
+    name: Cloudflare DNS
+    url: dns://1.1.1.1
+    dns: { name: example.com, type: A }
+    interval: 1m
+    conditions:
+      - "[DNS_RCODE] == NOERROR"
+
+  - key: postgres
+    name: Postgres
+    url: tcp://localhost:5433
+    interval: 15s
+    conditions:
+      - "[CONNECTED] == true"
+
+  # Dev only: checks this Argus's own ops port (19090 under `pnpm dev`).
+  # scripts/dev-db-up.sh seeds a year of fake history for it.
+  - key: demo-api
+    name: Demo API
+    url: http://localhost:19090/healthz
+    interval: 1m
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 500"
+
+maintenance:
+  - key: demo-nightly
+    title: Nightly demo restart
+    description: The demo API restarts every night. Checks during the window don't count towards uptime.
+    endpoints: [demo-api]
+    every: [daily]
+    start: "03:00"
+    duration: 15m
+    timezone: Europe/Amsterdam

@@ -9,8 +9,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 // Dashboard is the model entity for the Dashboard schema.
@@ -44,7 +44,7 @@ type Dashboard struct {
 	Unlisted bool `json:"unlisted,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
 	Source dashboard.Source `json:"source,omitempty"`
-	// Config rows: the git source that defines it, empty for seer's config files.
+	// Config rows: the git source that defines it, empty for argus's config files.
 	Origin       string `json:"origin,omitempty"`
 	selectValues sql.SelectValues
 }

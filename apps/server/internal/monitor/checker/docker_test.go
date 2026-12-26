@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 // These tests run the checkers against real servers in containers. They
-// need SEER_TEST_DOCKER=1 and the images already pulled, since they never
+// need ARGUS_TEST_DOCKER=1 and the images already pulled, since they never
 // pull:
 //
 //	docker pull axllent/mailpit:latest
@@ -23,8 +23,8 @@ import (
 
 func needDocker(t *testing.T) {
 	t.Helper()
-	if os.Getenv("SEER_TEST_DOCKER") != "1" {
-		t.Skip("set SEER_TEST_DOCKER=1 to run against containers")
+	if os.Getenv("ARGUS_TEST_DOCKER") != "1" {
+		t.Skip("set ARGUS_TEST_DOCKER=1 to run against containers")
 	}
 }
 

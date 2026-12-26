@@ -33,7 +33,7 @@ export function CreateDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="seer-create-dialog sm:max-w-lg">
+      <DialogContent className="argus-create-dialog sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -76,7 +76,7 @@ export function CreateForm<T extends FieldValues>({
           // Shown here instead of the error boundary, which would replace the
           // form behind the dialog and its unsaved changes.
           console.error("create dialog:", err)
-          setError("Seer couldn't create it. Try again.")
+          setError("Argus couldn't create it. Try again.")
           return
         }
         const shown = Object.keys(form.getValues())
@@ -109,7 +109,7 @@ export function CreateForm<T extends FieldValues>({
               Cancel
             </Button>
           </DialogClose>
-          <Button type="submit" className="seer-button" disabled={pending}>
+          <Button type="submit" className="argus-button" disabled={pending}>
             {pending ? labels.pending : labels.idle}
           </Button>
         </DialogFooter>

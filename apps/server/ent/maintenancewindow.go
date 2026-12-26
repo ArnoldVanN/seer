@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
+	"github.com/ArnoldVanN/argus/apps/server/ent/maintenancewindow"
 )
 
 // MaintenanceWindow is the model entity for the MaintenanceWindow schema.
@@ -25,7 +25,7 @@ type MaintenanceWindow struct {
 	Site string `json:"site,omitempty"`
 	// What owns the row: config sync only touches config rows, the write API only api rows.
 	Source maintenancewindow.Source `json:"source,omitempty"`
-	// Config rows: the git source that defines it, empty for seer's config files.
+	// Config rows: the git source that defines it, empty for argus's config files.
 	Origin string `json:"origin,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt    time.Time `json:"updated_at,omitempty"`

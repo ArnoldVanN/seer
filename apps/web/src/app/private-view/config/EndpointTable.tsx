@@ -78,7 +78,7 @@ export function EndpointTable({ rows }: { rows: EndpointRow[] }) {
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
       <SortableTable
         table={table}
-        className="seer-config-table"
+        className="argus-config-table"
         empty="No endpoints here."
         muted={(r) => r.origin === "config"}
       />

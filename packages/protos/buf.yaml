@@ -5,7 +5,7 @@ lint:
     - STANDARD
   except:
     # The public and internal services share request/response messages from
-    # seer/common/v1 so both ports return the same shapes.
+    # argus/common/v1 so both ports return the same shapes.
     - RPC_REQUEST_RESPONSE_UNIQUE
     - RPC_REQUEST_STANDARD_NAME
     - RPC_RESPONSE_STANDARD_NAME

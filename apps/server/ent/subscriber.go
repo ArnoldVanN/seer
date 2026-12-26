@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscriber"
 )
 
 // Subscriber is the model entity for the Subscriber schema.

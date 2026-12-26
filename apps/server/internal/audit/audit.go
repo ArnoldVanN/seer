@@ -9,10 +9,10 @@ import (
 	"encoding/hex"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/auditentry"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/auditentry"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 const (

@@ -5,7 +5,7 @@ import {
   MaintenanceWindowSchema,
   OnceScheduleSchema,
   WeeklyScheduleSchema,
-} from "@seer/protos/maintenance"
+} from "@argus/protos/maintenance"
 import { z } from "zod"
 import { formatDuration, parseDuration } from "./endpoint-form"
 import { FieldError, keyField, REQUIRED, siteField } from "./form-fields"

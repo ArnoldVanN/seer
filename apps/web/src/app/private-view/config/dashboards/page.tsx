@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Visibility } from "@seer/protos/common"
+import { Visibility } from "@argus/protos/common"
 import { adminClient } from "@/lib/api"
 import { refOf } from "@/lib/refs"
 import {
@@ -37,7 +37,7 @@ async function Dashboards({ searchParams }: PageProps<"/private-view/config/dash
   const notice = noticeFor(await searchParams)
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="dashboards" />
       <GitBanner git={git} />
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -49,7 +49,7 @@ async function Dashboards({ searchParams }: PageProps<"/private-view/config/dash
             the site it belongs to and on every site that lists it.
           </p>
         </div>
-        <Button asChild className="seer-button">
+        <Button asChild className="argus-button">
           <Link href={newDashboardHref(base)}>New dashboard</Link>
         </Button>
       </div>

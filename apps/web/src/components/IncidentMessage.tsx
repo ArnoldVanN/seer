@@ -48,13 +48,13 @@ export function IncidentMessage({
 
   return (
     <div>
-      <p ref={ref} className={cn("seer-incident-message whitespace-pre-line wrap-anywhere", className)}>
+      <p ref={ref} className={cn("argus-incident-message whitespace-pre-line wrap-anywhere", className)}>
         {message}
       </p>
       {clamped && (
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="link" size="sm" className="seer-incident-more h-auto p-0 text-xs">
+            <Button variant="link" size="sm" className="argus-incident-more h-auto p-0 text-xs">
               Read more
             </Button>
           </DialogTrigger>

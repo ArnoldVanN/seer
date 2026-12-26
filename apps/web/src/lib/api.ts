@@ -1,16 +1,16 @@
 import "server-only"
 import { createClient, type Interceptor } from "@connectrpc/connect"
 import { createConnectTransport } from "@connectrpc/connect-node"
-import { AdminService } from "@seer/protos/admin"
-import { AuditService } from "@seer/protos/audit"
-import { GitOpsService } from "@seer/protos/gitops"
-import { IncidentService } from "@seer/protos/incidents"
-import { SecretService } from "@seer/protos/secrets"
-import { SubscriberService } from "@seer/protos/subscribers"
-import { UserService } from "@seer/protos/users"
-import { StatusService } from "@seer/protos/public"
-import { PrivateStatusService } from "@seer/protos/private"
-import { SessionService } from "@seer/protos/sessions"
+import { AdminService } from "@argus/protos/admin"
+import { AuditService } from "@argus/protos/audit"
+import { GitOpsService } from "@argus/protos/gitops"
+import { IncidentService } from "@argus/protos/incidents"
+import { SecretService } from "@argus/protos/secrets"
+import { SubscriberService } from "@argus/protos/subscribers"
+import { UserService } from "@argus/protos/users"
+import { StatusService } from "@argus/protos/public"
+import { PrivateStatusService } from "@argus/protos/private"
+import { SessionService } from "@argus/protos/sessions"
 import { env } from "./env"
 import { mintInternalToken, mintWebToken } from "./token"
 
@@ -27,7 +27,7 @@ export type SiteRef = { key: string } | { host: string }
 // client is the visitor's address, which the API limits Subscribe by.
 function siteHeaders(site: SiteRef, client?: string): Interceptor {
   return (next) => async (req) => {
-    if ("key" in site) req.header.set("X-Seer-Site", site.key)
+    if ("key" in site) req.header.set("X-Argus-Site", site.key)
     else req.header.set("X-Forwarded-Host", site.host)
     if (client) req.header.set("X-Forwarded-For", client)
     return next(req)

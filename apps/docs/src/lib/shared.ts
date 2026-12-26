@@ -1,13 +1,13 @@
 import { createGetUrl } from "fumadocs-core/source"
 
-export const appName = "Seer"
+export const appName = "Argus"
 export const docsRoute = "/docs"
 export const docsImageRoute = "/og/docs"
 export const docsContentRoute = "/llms.mdx/docs"
 
 export const gitConfig = {
   user: "ArnoldVanN",
-  repo: "seer",
+  repo: "argus",
   branch: "main",
   contentDir: "apps/docs/content/docs",
 }

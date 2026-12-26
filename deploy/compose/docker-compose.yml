@@ -1,50 +1,50 @@
-# HA demo: three seer replicas sharing one Postgres, plus the web app.
+# HA demo: three argus replicas sharing one Postgres, plus the web app.
 #
 #   docker compose up -d --build
 #   open http://localhost:3000            (public status page)
 #   open http://localhost:3000/internal   (admin / admin)
 #
-# Demo only: the secrets and password are weak (SEER_ALLOW_WEAK_SECRETS lets
+# Demo only: the secrets and password are weak (ARGUS_ALLOW_WEAK_SECRETS lets
 # them start) and the web app only listens on localhost.
 #
-# Kill a replica (docker compose kill seer --index 1 ... or docker kill) and
+# Kill a replica (docker compose kill argus --index 1 ... or docker kill) and
 # watch its endpoints move to the others within ~15s.
 
-x-seer-env: &seer-env
-  SEER_DB_DSN: postgres://seer:seer@postgres:5432/seer?sslmode=disable
-  SEER_INTERNAL_JWT_SECRET: ${SEER_INTERNAL_JWT_SECRET:-change-me-internal}
+x-argus-env: &argus-env
+  ARGUS_DB_DSN: postgres://argus:argus@postgres:5432/argus?sslmode=disable
+  ARGUS_INTERNAL_JWT_SECRET: ${ARGUS_INTERNAL_JWT_SECRET:-change-me-internal}
   # Empty disables the secrets store. Set a random key of at least 32
   # characters before storing secrets, and keep it: changing it makes them
   # unreadable.
-  SEER_SECRETS_KEY: ${SEER_SECRETS_KEY:-}
-  SEER_ALLOW_WEAK_SECRETS: ${SEER_ALLOW_WEAK_SECRETS:-true}
-  # For the alert target commented out in seer.yaml.
+  ARGUS_SECRETS_KEY: ${ARGUS_SECRETS_KEY:-}
+  ARGUS_ALLOW_WEAK_SECRETS: ${ARGUS_ALLOW_WEAK_SECRETS:-true}
+  # For the alert target commented out in argus.yaml.
   SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
 
 services:
   postgres:
     image: postgres:18
     environment:
-      POSTGRES_USER: seer
-      POSTGRES_PASSWORD: seer
-      POSTGRES_DB: seer
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: argus
+      POSTGRES_DB: argus
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U seer -d seer"]
+      test: ["CMD-SHELL", "pg_isready -U argus -d argus"]
       interval: 2s
       timeout: 3s
       retries: 30
 
-  seer:
+  argus:
     build:
       context: ../..
       dockerfile: apps/server/Dockerfile
-    image: seer-server:dev
-    command: ["all", "-config", "/config/seer.yaml"]
-    environment: *seer-env
+    image: argus-server:dev
+    command: ["all", "-config", "/config/argus.yaml"]
+    environment: *argus-env
     volumes:
-      - ./seer.yaml:/config/seer.yaml:ro
+      - ./argus.yaml:/config/argus.yaml:ro
     deploy:
       replicas: 3
     depends_on:
@@ -55,22 +55,22 @@ services:
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
-    image: seer-web:dev
+    image: argus-web:dev
     environment:
-      # Compose's DNS spreads these across the seer replicas.
-      SEER_PUBLIC_API_URL: http://seer:8080
-      SEER_PRIVATE_API_URL: http://seer:8081
-      SEER_INTERNAL_JWT_SECRET: ${SEER_INTERNAL_JWT_SECRET:-change-me-internal}
-      SEER_SESSION_SECRET: ${SEER_SESSION_SECRET:-change-me-session}
-      SEER_PRIVATE_PATH_PREFIX: /internal
-      SEER_ADMIN_USERNAME: admin
-      SEER_ADMIN_PASSWORD: ${SEER_ADMIN_PASSWORD:-admin}
-      SEER_ADMIN_GROUPS: admin
-      SEER_ALLOW_WEAK_SECRETS: ${SEER_ALLOW_WEAK_SECRETS:-true}
+      # Compose's DNS spreads these across the argus replicas.
+      ARGUS_PUBLIC_API_URL: http://argus:8080
+      ARGUS_PRIVATE_API_URL: http://argus:8081
+      ARGUS_INTERNAL_JWT_SECRET: ${ARGUS_INTERNAL_JWT_SECRET:-change-me-internal}
+      ARGUS_SESSION_SECRET: ${ARGUS_SESSION_SECRET:-change-me-session}
+      ARGUS_PRIVATE_PATH_PREFIX: /internal
+      ARGUS_ADMIN_USERNAME: admin
+      ARGUS_ADMIN_PASSWORD: ${ARGUS_ADMIN_PASSWORD:-admin}
+      ARGUS_ADMIN_GROUPS: admin
+      ARGUS_ALLOW_WEAK_SECRETS: ${ARGUS_ALLOW_WEAK_SECRETS:-true}
     ports:
-      - "127.0.0.1:${SEER_WEB_PORT:-3000}:3000"
+      - "127.0.0.1:${ARGUS_WEB_PORT:-3000}:3000"
     depends_on:
-      - seer
+      - argus
 
 volumes:
   db:

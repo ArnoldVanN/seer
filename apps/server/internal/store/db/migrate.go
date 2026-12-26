@@ -10,10 +10,10 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/migrations/postgres"
+	"github.com/ArnoldVanN/argus/apps/server/migrations/postgres"
 )
 
-const revisionsTable = "seer_schema_migrations"
+const revisionsTable = "argus_schema_migrations"
 
 type migrationFile struct {
 	version string
@@ -29,6 +29,11 @@ func (d *DB) Migrate(ctx context.Context) error {
 		return err
 	}
 	return d.WithLock(ctx, LockMigrate, func(ctx context.Context) error {
+		// Databases created before the rename from Seer keep their applied
+		// versions under the old table name.
+		if _, err := d.SQL.ExecContext(ctx, `ALTER TABLE IF EXISTS seer_schema_migrations RENAME TO `+revisionsTable); err != nil {
+			return err
+		}
 		if _, err := d.SQL.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS `+revisionsTable+` (
 			version    TEXT PRIMARY KEY,
 			name       TEXT NOT NULL,

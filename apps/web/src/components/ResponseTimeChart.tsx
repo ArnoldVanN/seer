@@ -65,10 +65,10 @@ export function ResponseTimeChart({ history }: { history: Bucket[] }) {
     )
 
   return (
-    <ChartContainer config={config} className="seer-rt-chart aspect-auto h-56 w-full">
+    <ChartContainer config={config} className="argus-rt-chart aspect-auto h-56 w-full">
       <ComposedChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
         <defs>
-          <linearGradient id="seer-rt-fill" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="argus-rt-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="var(--color-range)" stopOpacity={0.25} />
             <stop offset="100%" stopColor="var(--color-range)" stopOpacity={0.05} />
           </linearGradient>
@@ -130,17 +130,17 @@ export function ResponseTimeChart({ history }: { history: Bucket[] }) {
             key={x1}
             x1={x1}
             x2={x2}
-            fill="var(--seer-down)"
+            fill="var(--argus-down)"
             fillOpacity={0.15}
             stroke="none"
-            className="seer-rt-outage"
+            className="argus-rt-outage"
           />
         ))}
         <Area
           dataKey="range"
           type="monotone"
           stroke="none"
-          fill="url(#seer-rt-fill)"
+          fill="url(#argus-rt-fill)"
           connectNulls={false}
           isAnimationActive={false}
         />
@@ -156,7 +156,7 @@ export function ResponseTimeChart({ history }: { history: Bucket[] }) {
         {data
           .filter((p) => p.failed && p.avg !== null)
           .map((p) => (
-            <ReferenceDot key={p.t} x={p.t} y={p.avg!} r={3} fill="var(--seer-down)" stroke="none" />
+            <ReferenceDot key={p.t} x={p.t} y={p.avg!} r={3} fill="var(--argus-down)" stroke="none" />
           ))}
       </ComposedChart>
     </ChartContainer>

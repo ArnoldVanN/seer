@@ -29,7 +29,7 @@ sites:
     ui:
       title: Acme status
       homeUrl: https://acme.com
-      customCss: ":root { --seer-accent: #0d9488; }"
+      customCss: ":root { --argus-accent: #0d9488; }"
     endpoints:
       - { key: web, url: https://acme.com, conditions: ["[STATUS] == 200"] } # acme's own web
     dashboards:
@@ -88,7 +88,7 @@ Items name other items by ref:
 
 Refs are used in dashboard [sections](/docs/configuration/dashboards#sections),
 maintenance windows' `endpoints`, alerts' `target` and sites' `dashboards`. A
-`site/key` ref to another site works in seer's config files and the
+`site/key` ref to another site works in argus's config files and the
 deployment's [GitOps](/docs/configuration/gitops) repository. A site's own
 repository, and the items of sites created through the admin API or the
 config editor, can only name the site's own items and top-level items.
@@ -112,7 +112,7 @@ an admin view, add a private site with every dashboard instead:
 sites:
   # ...your public sites...
   - key: admin
-    hosts: [seer.internal.example.com]
+    hosts: [argus.internal.example.com]
     private: true
     allowedGroups: [admin]
     dashboards: ["*"]
@@ -128,7 +128,7 @@ site with just those dashboards.
 ## Pages for other people
 
 A site you host for someone else, such as a customer's status page, shouldn't
-offer them Seer's sign-in, config editor or user management, since they can't
+offer them Argus's sign-in, config editor or user management, since they can't
 use them. Set `publicOnly` on it:
 
 ```yaml
@@ -141,7 +141,7 @@ sites:
 ```
 
 Its hosts then serve only its public dashboards and pages, and return 404 under
-`/internal` and `/auth`. Its private dashboards stay hidden from signed-in Seer
+`/internal` and `/auth`. Its private dashboards stay hidden from signed-in Argus
 users too. Your own app shows them to the customer through the admin API's
 `AdminStatusService`, which still serves every dashboard of the site. Manage
 the site from another site's host, such as the `admin` site above. The first
@@ -150,20 +150,20 @@ site serves unknown hosts, localhost included, so it can't be public-only.
 ## Custom domains
 
 To serve a site on someone else's domain, they CNAME it to you and you list
-it in the site's `hosts`. Seer only routes by hostname, so whatever
+it in the site's `hosts`. Argus only routes by hostname, so whatever
 terminates TLS in front of it needs a certificate for that domain:
 
 - **On-demand TLS (Caddy):** the proxy gets a certificate on the first
-  request. Point its `ask` at Seer, which answers 200 only for hostnames a
-  site lists: `ask http://seer-metrics:9090/tls/ask` (ops port, `?domain=`
+  request. Point its `ask` at Argus, which answers 200 only for hostnames a
+  site lists: `ask http://argus-metrics:9090/tls/ask` (ops port, `?domain=`
   added by Caddy).
 - **A CDN's custom hostnames:** register the domain with your CDN or edge
   provider, which checks ownership, issues the certificate and forwards
-  traffic to Seer.
+  traffic to Argus.
 - **cert-manager:** create a `Certificate` and a Gateway listener for each
   domain when you add it to a site.
 
-Seer doesn't check who owns a domain. Before putting a customer's domain on
+Argus doesn't check who owns a domain. Before putting a customer's domain on
 a site, have them prove it, unless your CDN already does.
 
 ## Things to know

@@ -11,7 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
 )
 
 // GitSourceCreate is the builder for creating a GitSource entity.

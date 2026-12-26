@@ -60,7 +60,7 @@ func (l *clientLimit) limited(client string, now time.Time) bool {
 }
 
 // clientAddress is the last X-Forwarded-For entry, the one the proxy in
-// front of seer appended. Earlier entries come from the client, which could
+// front of argus appended. Earlier entries come from the client, which could
 // pick a fresh one per request. The web app passes its visitor's address
 // the same way. An IPv6 address counts as its /64, since one client usually
 // holds all of it.

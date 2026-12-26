@@ -14,14 +14,14 @@ import (
 	"github.com/rs/zerolog/log"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
 )
 
 // SecretService shares Service's stores, since the delete check reads
@@ -189,7 +189,7 @@ func (s *Service) secretUses(ctx context.Context, strict *string) (map[useKey][]
 			if strict != nil && *strict == r.Site() {
 				return nil, fmt.Errorf("check the pull request in %s for references: %w", r.Config().Repo, gitHostError(err))
 			}
-			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading seer's file failed, listing secret uses without it")
+			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading argus's file failed, listing secret uses without it")
 			continue
 		}
 		keys := doc.Refs()
@@ -277,7 +277,7 @@ func (f secretField) text(ctx context.Context, sec *secrets.Store, value string)
 	}
 	if !sec.Enabled() {
 		if f.refOnly {
-			return fail(errors.New("the repository can only hold ${secret:NAME} references, and SEER_SECRETS_KEY isn't set, so seer can't store the value as a secret"))
+			return fail(errors.New("the repository can only hold ${secret:NAME} references, and ARGUS_SECRETS_KEY isn't set, so argus can't store the value as a secret"))
 		}
 		return value, value, nil, nil
 	}
@@ -468,7 +468,7 @@ func sensitiveHeader(name string) bool {
 	return false
 }
 
-// redactEndpoint hides the credentials of an endpoint that seer's config
+// redactEndpoint hides the credentials of an endpoint that argus's config
 // files or a repository define, keeping ${secret:NAME} references. e's
 // headers may be shared with a cached file, so it gets its own.
 func redactEndpoint(e *config.Endpoint) {

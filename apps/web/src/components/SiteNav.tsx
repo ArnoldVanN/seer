@@ -43,7 +43,7 @@ export function SiteNav({ links, config, admin, account }: SiteNavProps) {
   const formRef = useRef<HTMLFormElement>(null)
 
   return (
-    <nav aria-label="Main" className="seer-nav flex flex-1 items-center justify-end gap-1 sm:justify-between">
+    <nav aria-label="Main" className="argus-nav flex flex-1 items-center justify-end gap-1 sm:justify-between">
       <div className="hidden items-center gap-1 sm:flex">
         {links.map((l) => (
           <BarLink key={l.href} item={l} current={current(l)} />
@@ -51,7 +51,7 @@ export function SiteNav({ links, config, admin, account }: SiteNavProps) {
         {config.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className={cn("seer-nav-config", navClass(configCurrent))}>
+              <Button variant="ghost" size="sm" className={cn("argus-nav-config", navClass(configCurrent))}>
                 Config
                 <ChevronDownIcon data-icon="inline-end" />
               </Button>
@@ -71,7 +71,7 @@ export function SiteNav({ links, config, admin, account }: SiteNavProps) {
       <form ref={formRef} action="/auth/logout" method="post" hidden />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="seer-account text-muted-foreground">
+          <Button variant="ghost" size="sm" className="argus-account text-muted-foreground">
             <span
               aria-hidden
               className="flex size-5 items-center justify-center rounded-full bg-primary text-[0.65rem] font-semibold text-primary-foreground"
@@ -82,7 +82,7 @@ export function SiteNav({ links, config, admin, account }: SiteNavProps) {
             <ChevronDownIcon data-icon="inline-end" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="seer-account-menu w-56">
+        <DropdownMenuContent align="end" className="argus-account-menu w-56">
           <DropdownMenuLabel className="grid">
             <span className="truncate text-sm font-medium text-foreground">{account.name}</span>
             {account.role && <span className="text-xs font-normal">{account.role}</span>}
@@ -130,7 +130,7 @@ export function SiteNav({ links, config, admin, account }: SiteNavProps) {
 
 function BarLink({ item, current }: { item: NavItem; current: boolean }) {
   return (
-    <Button asChild variant="ghost" size="sm" className={cn("seer-nav-link", navClass(current))}>
+    <Button asChild variant="ghost" size="sm" className={cn("argus-nav-link", navClass(current))}>
       <Link href={item.href} aria-current={current ? "page" : undefined}>
         {item.label}
       </Link>

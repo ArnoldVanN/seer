@@ -1,4 +1,4 @@
-import type { Item } from "@seer/protos/items"
+import type { Item } from "@argus/protos/items"
 import type { KeyOption } from "@/components/config-form"
 import { refOf } from "@/lib/refs"
 

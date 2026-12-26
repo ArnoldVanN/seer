@@ -16,7 +16,7 @@ export function DeleteWindow({
 }) {
   const [state, action, pending] = useActionState<DeleteState, FormData>(deleteWindow, {})
   return (
-    <form action={action} className="seer-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
+    <form action={action} className="argus-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
       <h2 className="text-lg font-semibold">Delete</h2>
       <input type="hidden" name="site" value={site} />
       <input type="hidden" name="key" value={windowKey} />

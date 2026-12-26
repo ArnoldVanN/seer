@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
 var ev = Event{
@@ -161,7 +161,7 @@ func smtpServer(t *testing.T) (string, int, <-chan []string) {
 
 func TestEmail(t *testing.T) {
 	host, port, got := smtpServer(t)
-	m := &email{smtp: config.SMTP{Host: host, Port: port, From: "Seer <seer@acme.test>"}, to: []string{"ops@acme.test", "Dev <dev@acme.test>"}}
+	m := &email{smtp: config.SMTP{Host: host, Port: port, From: "Argus <argus@acme.test>"}, to: []string{"ops@acme.test", "Dev <dev@acme.test>"}}
 	if err := m.Notify(context.Background(), ev); err != nil {
 		t.Fatal(err)
 	}

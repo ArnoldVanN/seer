@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   // Absolute base for OG images; set at image build time (see Dockerfile).
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3200"),
   title: {
-    template: "%s | Seer",
-    default: "Seer",
+    template: "%s | Argus",
+    default: "Argus",
   },
   description: "Highly available, self-hosted status pages and uptime monitoring.",
-  icons: { icon: "/seer-icon.svg" },
+  icons: { icon: "/argus-icon.svg" },
 }
 
 export default function Layout({ children }: LayoutProps<"/">) {

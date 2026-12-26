@@ -7,9 +7,9 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 // PullInterval is how often the GitOps repositories are checked for a new

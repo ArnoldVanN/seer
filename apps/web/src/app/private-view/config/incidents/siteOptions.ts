@@ -1,4 +1,4 @@
-import type { Item } from "@seer/protos/items"
+import type { Item } from "@argus/protos/items"
 import type { Option } from "@/components/config-form"
 
 // Every site an incident can be posted on. The implicit site of a config

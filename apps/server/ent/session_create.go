@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/session"
+	"github.com/ArnoldVanN/argus/apps/server/ent/session"
 )
 
 // SessionCreate is the builder for creating a Session entity.

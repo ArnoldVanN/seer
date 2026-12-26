@@ -10,10 +10,10 @@ import (
 	"connectrpc.com/connect"
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/checktemplate"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
 )
 
 // URLs that pass each type's URL validation, standing in for the URL each

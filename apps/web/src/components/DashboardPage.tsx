@@ -35,7 +35,7 @@ export function DashboardPage({
       {/* React hoists this into <head>; the precedence puts it after the
           site's /custom.css. */}
       {dashboard.customCss && (
-        <style href={`seer-dashboard-${dashboard.key}`} precedence="dashboard">
+        <style href={`argus-dashboard-${dashboard.key}`} precedence="dashboard">
           {dashboard.customCss}
         </style>
       )}
@@ -48,8 +48,8 @@ export function DashboardPage({
         range={dashboard.range}
         tabs={
           tabs && (
-            <div className="seer-switcher mb-4 border-b">
-              <h1 className="seer-dashboard-title sr-only">{dashboard.title}</h1>
+            <div className="argus-switcher mb-4 border-b">
+              <h1 className="argus-dashboard-title sr-only">{dashboard.title}</h1>
               <DashboardTabs
                 dashboards={dashboards}
                 current={dashboard.key}
@@ -63,10 +63,10 @@ export function DashboardPage({
           (!tabs || dashboard.description) && (
             <div className="min-w-0">
               {!tabs && (
-                <h1 className="seer-dashboard-title text-2xl font-semibold wrap-anywhere">{dashboard.title}</h1>
+                <h1 className="argus-dashboard-title text-2xl font-semibold wrap-anywhere">{dashboard.title}</h1>
               )}
               {dashboard.description && (
-                <p className="seer-dashboard-description text-sm wrap-anywhere text-muted-foreground">
+                <p className="argus-dashboard-description text-sm wrap-anywhere text-muted-foreground">
                   {dashboard.description}
                 </p>
               )}
@@ -80,7 +80,7 @@ export function DashboardPage({
           </>
         }
       />
-      <p className="seer-history-link mt-8 flex justify-center gap-4 text-sm">
+      <p className="argus-history-link mt-8 flex justify-center gap-4 text-sm">
         <Link href={historyHref(linkBase)} className="text-muted-foreground hover:text-foreground hover:underline">
           Incident history
         </Link>
@@ -88,7 +88,7 @@ export function DashboardPage({
         {linkBase === "" && (
           <Link
             href="/subscribe"
-            className="seer-subscribe-link text-muted-foreground hover:text-foreground hover:underline"
+            className="argus-subscribe-link text-muted-foreground hover:text-foreground hover:underline"
           >
             Subscribe to updates
           </Link>
@@ -100,7 +100,7 @@ export function DashboardPage({
 
 export function DashboardSkeleton() {
   return (
-    <div className="seer-dashboard seer-skeleton space-y-6" aria-busy="true">
+    <div className="argus-dashboard argus-skeleton space-y-6" aria-busy="true">
       <Skeleton className="h-14 w-full rounded-xl" />
       <Skeleton className="h-8 w-48" />
       <Skeleton className="h-40 w-full rounded-xl" />
@@ -110,7 +110,7 @@ export function DashboardSkeleton() {
 
 export function EmptyState({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div className="seer-empty py-12 text-center text-muted-foreground">
+    <div className="argus-empty py-12 text-center text-muted-foreground">
       {title && <h1 className="mb-2 text-2xl font-semibold wrap-anywhere text-foreground">{title}</h1>}
       <p>{children}</p>
     </div>

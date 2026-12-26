@@ -1,5 +1,5 @@
 import { timestampFromDate } from "@bufbuild/protobuf/wkt"
-import { IncidentKind } from "@seer/protos/common"
+import { IncidentKind } from "@argus/protos/common"
 import { z } from "zod"
 import { fromIncidentStatus } from "./convert"
 import { REQUIRED } from "./form-fields"

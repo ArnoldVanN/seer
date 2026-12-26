@@ -17,7 +17,7 @@ export function oidcConfig(): Promise<client.Configuration> {
   return configPromise
 }
 
-export const OIDC_FLOW_COOKIE = "seer_oidc"
+export const OIDC_FLOW_COOKIE = "argus_oidc"
 
 // The sign-in allowlist: a user gets in with any allowed group, or a verified
 // email on an allowed domain (for providers like Google that send no groups).
@@ -35,7 +35,7 @@ export function oidcAllowed(
   return !!domain && o.allowedDomains.includes(domain)
 }
 
-// The value of SEER_OIDC_GROUPS_CLAIM in claims. A name that isn't a claim
+// The value of ARGUS_OIDC_GROUPS_CLAIM in claims. A name that isn't a claim
 // itself is read as a dotted path, such as Keycloak's realm_access.roles.
 // Keys may contain dots themselves, like Zitadel's
 // urn:zitadel:iam:org:project:roles or a Keycloak client ID such as

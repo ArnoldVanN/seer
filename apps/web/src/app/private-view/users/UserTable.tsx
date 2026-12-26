@@ -74,7 +74,7 @@ export function UserTable({ rows }: { rows: UserRow[] }) {
   return (
     <SortableTable
       table={table}
-      className="seer-users-table"
+      className="argus-users-table"
       empty="No one has signed in yet."
       muted={(r) => r.blocked}
     />

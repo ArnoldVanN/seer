@@ -92,7 +92,7 @@ export function MaintenanceForm({
   return (
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title="Window">
             <TextField
               name="title"
@@ -184,7 +184,7 @@ export function MaintenanceForm({
           )}
           {!readOnly && (
             <div className="flex gap-3">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">

@@ -2,7 +2,7 @@ import "server-only"
 import type { NextRequest } from "next/server"
 
 // The origin the browser used, which differs from req.url behind a gateway.
-// SEER_FORCE_HTTPS covers proxies that don't forward the browser's scheme.
+// ARGUS_FORCE_HTTPS covers proxies that don't forward the browser's scheme.
 export function headerOrigin(headers: Headers, fallback?: URL): string {
   const host = headers.get("x-forwarded-host")?.split(",")[0]?.trim() || headers.get("host") || fallback?.host || ""
   const proto = forceHttps()
@@ -16,7 +16,7 @@ export function requestOrigin(req: NextRequest): string {
 }
 
 function forceHttps(): boolean {
-  return ["1", "true"].includes((process.env.SEER_FORCE_HTTPS || "").toLowerCase())
+  return ["1", "true"].includes((process.env.ARGUS_FORCE_HTTPS || "").toLowerCase())
 }
 
 // The client's address: the last X-Forwarded-For entry, the one our own
@@ -41,7 +41,7 @@ export function sameOrigin(req: NextRequest): boolean {
 // "/\evil.com" would otherwise slip through as "//evil.com".
 export function safeNext(next: string | null | undefined): string {
   if (!next?.startsWith("/")) return "/"
-  const base = "http://seer.invalid"
+  const base = "http://argus.invalid"
   try {
     const url = new URL(next, base)
     return url.origin === base ? url.pathname + url.search + url.hash : "/"

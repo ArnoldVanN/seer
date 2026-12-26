@@ -1,4 +1,4 @@
-# Contributing to Seer
+# Contributing to Argus
 
 Thanks for helping out. Bug reports, docs fixes and code are all welcome.
 
@@ -27,7 +27,7 @@ pnpm dev
 - **Database schema changes:** after `pnpm gen`, add a migration with
   `scripts/migrate-diff.sh <name>` and commit it.
 - **Config or behaviour changes:** update the docs in `apps/docs`, and
-  `seer.example.yaml` and the Helm chart if they're affected.
+  `argus.example.yaml` and the Helm chart if they're affected.
 
 ## Checks
 

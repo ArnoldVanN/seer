@@ -33,7 +33,7 @@ async function EditTemplate({ params }: PageProps<"/private-view/config/template
   ])
   if (!template) notFound()
   return (
-    <div className="seer-config grid max-w-3xl gap-6">
+    <div className="argus-config grid max-w-3xl gap-6">
       <h1 className="text-2xl font-semibold wrap-anywhere">{template.name || key}</h1>
       <EndpointForm
         key={freshFormKey()}

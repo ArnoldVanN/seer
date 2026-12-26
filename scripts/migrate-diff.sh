@@ -22,7 +22,7 @@ NAME="$1"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SERVER_DIR="$REPO_ROOT/apps/server"
 
-CONTAINER="seer-atlas-dev"
+CONTAINER="argus-atlas-dev"
 PORT=15432
 DEV_URL="postgres://user:pass@localhost:${PORT}/dev?sslmode=disable"
 

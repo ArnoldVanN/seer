@@ -8,13 +8,13 @@ import (
 
 	probing "github.com/prometheus-community/pro-bing"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // probeICMP sends one echo. It uses unprivileged (UDP) ping unless
-// SEER_ICMP_PRIVILEGED=true, which needs CAP_NET_RAW.
+// ARGUS_ICMP_PRIVILEGED=true, which needs CAP_NET_RAW.
 func probeICMP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *condition.Context) error {
 	host := hostPort(e.URL)
 	if g != nil {
@@ -31,7 +31,7 @@ func probeICMP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *
 		return err
 	}
 	p.Count = 1
-	p.SetPrivileged(os.Getenv("SEER_ICMP_PRIVILEGED") == "true")
+	p.SetPrivileged(os.Getenv("ARGUS_ICMP_PRIVILEGED") == "true")
 	if deadline, ok := ctx.Deadline(); ok {
 		p.Timeout = time.Until(deadline)
 	}

@@ -11,7 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/checktemplate"
 )
 
 // CheckTemplateCreate is the builder for creating a CheckTemplate entity.

@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
 )
 
 // GitSource is the model entity for the GitSource schema.

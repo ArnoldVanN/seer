@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // github calls a GitHub-compatible REST API for one repository.

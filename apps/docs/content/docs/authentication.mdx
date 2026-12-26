@@ -9,26 +9,26 @@ sessions are stored in Postgres. Configure either or both.
 
 ## OIDC
 
-| Variable                                          |                                                                                       |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `SEER_OIDC_ISSUER`                                | Issuer URL. Setting it enables OIDC.                                                  |
-| `SEER_OIDC_CLIENT_ID` / `SEER_OIDC_CLIENT_SECRET` | Client credentials. Redirect URI: `https://<your host>/auth/callback`.                |
-| `SEER_OIDC_SCOPES`                                | Default `openid profile email`. Add `groups` if your provider needs it.               |
-| `SEER_OIDC_GROUPS_CLAIM`                          | Claim holding the user's groups. Default `groups`. See [groups claim](#groups-claim). |
-| `SEER_OIDC_ALLOWED_GROUPS`                        | Comma-separated. Only these groups may sign in.                                       |
-| `SEER_OIDC_ALLOWED_DOMAINS`                       | Comma-separated. Users with a _verified_ email on these domains may sign in.          |
-| `SEER_OIDC_NAME`                                  | Login button label. Default `SSO`.                                                    |
+| Variable                                            |                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ARGUS_OIDC_ISSUER`                                 | Issuer URL. Setting it enables OIDC.                                                  |
+| `ARGUS_OIDC_CLIENT_ID` / `ARGUS_OIDC_CLIENT_SECRET` | Client credentials. Redirect URI: `https://<your host>/auth/callback`.                |
+| `ARGUS_OIDC_SCOPES`                                 | Default `openid profile email`. Add `groups` if your provider needs it.               |
+| `ARGUS_OIDC_GROUPS_CLAIM`                           | Claim holding the user's groups. Default `groups`. See [groups claim](#groups-claim). |
+| `ARGUS_OIDC_ALLOWED_GROUPS`                         | Comma-separated. Only these groups may sign in.                                       |
+| `ARGUS_OIDC_ALLOWED_DOMAINS`                        | Comma-separated. Users with a _verified_ email on these domains may sign in.          |
+| `ARGUS_OIDC_NAME`                                   | Login button label. Default `SSO`.                                                    |
 
 In Helm these are `auth.oidc.*`.
 
 ### Groups claim
 
-`SEER_OIDC_GROUPS_CLAIM` names the claim, from the ID token or else from
+`ARGUS_OIDC_GROUPS_CLAIM` names the claim, from the ID token or else from
 userinfo. A name that isn't a claim is read as a dotted path into nested
 claims. The claim may hold a list of groups, one group as a string, or an
 object whose keys are the groups.
 
-| Provider                       | `SEER_OIDC_GROUPS_CLAIM`            |
+| Provider                       | `ARGUS_OIDC_GROUPS_CLAIM`           |
 | ------------------------------ | ----------------------------------- |
 | Authentik, Authelia, Okta, Dex | `groups`                            |
 | Keycloak realm roles           | `realm_access.roles`                |
@@ -42,8 +42,8 @@ IDs. Its app roles are in `roles`.
 
 Access is checked twice:
 
-1. **Sign-in.** A user is admitted if they're in any `SEER_OIDC_ALLOWED_GROUPS`
-   group _or_ have a verified email on a `SEER_OIDC_ALLOWED_DOMAINS` domain.
+1. **Sign-in.** A user is admitted if they're in any `ARGUS_OIDC_ALLOWED_GROUPS`
+   group _or_ have a verified email on a `ARGUS_OIDC_ALLOWED_DOMAINS` domain.
    Everyone else sees "doesn't have access" and gets no session.
 2. **Each dashboard.** A private dashboard's `allowedGroups` decides who sees
    it. This is enforced by the Go API, not the web app. Empty `allowedGroups`
@@ -53,7 +53,7 @@ If both allowlists are unset, anyone your provider authenticates can sign in,
 and then see every private dashboard without `allowedGroups`. That's fine when
 the provider only admits assigned users (app assignments in Authentik,
 Keycloak, Entra, Okta), but **not** with a public provider like Google, where
-any account can authenticate. There, set `SEER_OIDC_ALLOWED_DOMAINS`.
+any account can authenticate. There, set `ARGUS_OIDC_ALLOWED_DOMAINS`.
 
 ### Sessions
 
@@ -96,14 +96,14 @@ themselves out. Services can do the same through the admin API's
 
 A single local account for setups without an identity provider:
 
-| Variable                   |                                                                                                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SEER_ADMIN_USERNAME`      | Username.                                                                                                                                                                     |
-| `SEER_ADMIN_PASSWORD`      | The password.                                                                                                                                                                 |
-| `SEER_ADMIN_PASSWORD_HASH` | Or a bcrypt hash instead, so the password itself is stored nowhere: `node -e "console.log(require('bcryptjs').hashSync('pw', 10))"`. In `.env` files escape each `$` as `\$`. |
-| `SEER_ADMIN_GROUPS`        | Comma-separated groups. Default `admin`.                                                                                                                                      |
+| Variable                    |                                                                                                                                                                               |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ARGUS_ADMIN_USERNAME`      | Username.                                                                                                                                                                     |
+| `ARGUS_ADMIN_PASSWORD`      | The password.                                                                                                                                                                 |
+| `ARGUS_ADMIN_PASSWORD_HASH` | Or a bcrypt hash instead, so the password itself is stored nowhere: `node -e "console.log(require('bcryptjs').hashSync('pw', 10))"`. In `.env` files escape each `$` as `\$`. |
+| `ARGUS_ADMIN_GROUPS`        | Comma-separated groups. Default `admin`.                                                                                                                                      |
 
-Set the password or the hash, not both: Seer won't start with both. A plain
+Set the password or the hash, not both: Argus won't start with both. A plain
 password must be at least 12 characters (see
 [weak secrets](/docs/configuration/web#weak-secrets)).
 
@@ -118,7 +118,7 @@ also in Helm's release history. To keep it out of your values entirely, put it i
 a secret and set `auth.admin.existingSecret`:
 
 ```sh
-kubectl create secret generic seer-admin \
+kubectl create secret generic argus-admin \
   --from-literal=username=admin \
   --from-literal=password='correct horse battery staple'
 ```

@@ -1,11 +1,11 @@
 // Dev-time tool: a fake GitHub-compatible git host holding one repository in
 // memory, for trying the config editor's git mode without a real repository.
-// Its pages list seer's pull requests with their diffs, merge or close them,
+// Its pages list argus's pull requests with their diffs, merge or close them,
 // and edit files on main.
 //
 //	go run ./cmd/fakegit [-addr localhost:18099] [-repo dev/ops]
 //
-// Run with pnpm dev:gitops from the repository root, which also starts seer
+// Run with pnpm dev:gitops from the repository root, which also starts argus
 // with dev/gitops.yaml. Everything is lost on exit.
 package main
 
@@ -21,7 +21,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops/gitopstest"
 )
 
 //go:embed pages.html
@@ -29,7 +29,7 @@ var pagesFS embed.FS
 
 var pages = template.Must(template.ParseFS(pagesFS, "pages.html"))
 
-const example = `# Managed by seer's config editor. Changes are proposed as pull requests.
+const example = `# Managed by argus's config editor. Changes are proposed as pull requests.
 endpoints:
   - key: git-example
     name: From the repository
@@ -40,7 +40,7 @@ endpoints:
 func main() {
 	addr := flag.String("addr", "localhost:18099", "listen address")
 	name := flag.String("repo", "dev/ops", "owner/name of the repository")
-	path := flag.String("path", "seer/editor.yaml", "seer's file, created on main with an example endpoint")
+	path := flag.String("path", "argus/editor.yaml", "argus's file, created on main with an example endpoint")
 	flag.Parse()
 
 	repo := gitopstest.NewRepo(*name, map[string]string{*path: example})
@@ -116,7 +116,7 @@ type line struct {
 }
 
 // diff compares a and b line by line through their longest common
-// subsequence. Seer's file is small, so the quadratic table is fine.
+// subsequence. Argus's file is small, so the quadratic table is fine.
 func diff(a, b string) []line {
 	x, y := split(a), split(b)
 	lcs := make([][]int, len(x)+1)

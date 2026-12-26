@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package argus.admin.v1;
+
+import "google/protobuf/timestamp.proto";
+import "argus/admin/v1/options.proto";
+import "argus/common/v1/common.proto";
+
+// Manages who may do what in the web app. Users are created on their first
+// sign-in. Served on the private port next to AdminService, behind an admin
+// API key or a signed-in session with the admin role.
+//
+// The admin login always has the admin role and can't be changed or blocked,
+// and a signed-in admin can't change their own role or block themselves.
+// Both fail with FAILED_PRECONDITION.
+service UserService {
+  // Every user, most recent sign-in first.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+  // One user with their active sessions. NOT_FOUND for an unknown subject.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse);
+  rpc SetUserRole(SetUserRoleRequest) returns (SetUserRoleResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+    };
+  }
+  // Blocking also revokes the user's sessions, and refuses their sign-ins
+  // until they're unblocked.
+  rpc SetUserBlocked(SetUserBlockedRequest) returns (SetUserBlockedResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+    };
+  }
+  // Signs the user out everywhere.
+  rpc RevokeUserSessions(RevokeUserSessionsRequest) returns (RevokeUserSessionsResponse) {
+    option (audit) = {
+      kind: "user"
+      key: "subject"
+      action: "revoke_sessions"
+    };
+  }
+}
+
+message User {
+  // "admin:<username>" for the admin login, "oidc:<sub>" for OIDC.
+  string subject = 1;
+  string name = 2;
+  // Only verified emails. Empty when the provider sent none.
+  string email = 3;
+  string username = 4;
+  argus.common.v1.Role role = 5;
+  bool blocked = 6;
+  google.protobuf.Timestamp first_sign_in_at = 7;
+  google.protobuf.Timestamp last_sign_in_at = 8;
+  int32 active_sessions = 9;
+}
+
+message Session {
+  google.protobuf.Timestamp created_at = 1;
+  google.protobuf.Timestamp last_seen_at = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  string user_agent = 4;
+  string ip = 5;
+}
+
+message ListUsersRequest {}
+
+message ListUsersResponse {
+  repeated User users = 1;
+}
+
+message GetUserRequest {
+  string subject = 1;
+}
+
+message GetUserResponse {
+  User user = 1;
+  // Newest first.
+  repeated Session sessions = 2;
+}
+
+message SetUserRoleRequest {
+  string subject = 1;
+  // ROLE_UNSPECIFIED is INVALID_ARGUMENT.
+  argus.common.v1.Role role = 2;
+}
+
+message SetUserRoleResponse {
+  User user = 1;
+}
+
+message SetUserBlockedRequest {
+  string subject = 1;
+  bool blocked = 2;
+}
+
+message SetUserBlockedResponse {
+  User user = 1;
+}
+
+message RevokeUserSessionsRequest {
+  string subject = 1;
+}
+
+message RevokeUserSessionsResponse {
+  // How many sessions were active.
+  int32 revoked = 1;
+}

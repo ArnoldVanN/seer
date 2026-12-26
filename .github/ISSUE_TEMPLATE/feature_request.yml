@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something Seer should do
+description: Suggest something Argus should do
 labels: [enhancement]
 body:
   - type: textarea

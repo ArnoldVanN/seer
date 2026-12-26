@@ -1,6 +1,6 @@
 import { create } from "@bufbuild/protobuf"
-import { type Dashboard, DashboardSchema } from "@seer/protos/dashboards"
-import { Visibility } from "@seer/protos/common"
+import { type Dashboard, DashboardSchema } from "@argus/protos/dashboards"
+import { Visibility } from "@argus/protos/common"
 import type { Option } from "@/components/config-form"
 import { z } from "zod"
 import { fromRange, toRange } from "./convert"

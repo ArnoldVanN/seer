@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 // Diff lists the fields that differ between two definitions, by dotted path.

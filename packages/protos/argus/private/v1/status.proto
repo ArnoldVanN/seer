@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package argus.private.v1;
+
+import "argus/common/v1/common.proto";
+
+// Served on the internal port only, behind the internal JWT. Returns public
+// dashboards plus the private ones the caller's groups allow.
+service PrivateStatusService {
+  rpc ListDashboards(argus.common.v1.ListDashboardsRequest) returns (argus.common.v1.ListDashboardsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetDashboard(argus.common.v1.GetDashboardRequest) returns (argus.common.v1.GetDashboardResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetEndpointHistory(argus.common.v1.GetEndpointHistoryRequest) returns (argus.common.v1.GetEndpointHistoryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // The site's incident history, for its history page.
+  rpc ListIncidents(argus.common.v1.ListIncidentsRequest) returns (argus.common.v1.ListIncidentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  // NOT_FOUND for an incident of another site, or one the caller can't see.
+  rpc GetIncident(argus.common.v1.GetIncidentRequest) returns (argus.common.v1.GetIncidentResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc WatchStatus(argus.common.v1.WatchStatusRequest) returns (stream argus.common.v1.StatusEvent);
+}

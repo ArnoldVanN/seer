@@ -9,9 +9,9 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // probeWebSocket opens ws:// or wss:// and, when the endpoint has a body,
@@ -28,7 +28,7 @@ func probeWebSocket(ctx context.Context, e *config.Endpoint, g *netguard.Guard, 
 	t.ForceAttemptHTTP2 = false
 
 	opts := &websocket.DialOptions{HTTPClient: newHTTPClient(t), HTTPHeader: http.Header{}}
-	opts.HTTPHeader.Set("User-Agent", "seer/1.0")
+	opts.HTTPHeader.Set("User-Agent", "argus/1.0")
 	for k, v := range e.Headers {
 		if strings.EqualFold(k, "host") {
 			opts.Host = v

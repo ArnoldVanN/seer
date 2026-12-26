@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/result"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/maintenance"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/result"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/checker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/maintenance"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
 // TestRecordAcrossPause checks that nothing is stored while paused, and that

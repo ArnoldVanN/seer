@@ -29,7 +29,7 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
   const notice = noticeFor(await searchParams)
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="sites" />
       <GitBanner git={git} />
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -41,7 +41,7 @@ async function Sites({ searchParams }: PageProps<"/private-view/config/sites">) 
             site also answers every hostname no site lists. Those from the config file can only be edited there.
           </p>
         </div>
-        <Button asChild className="seer-button">
+        <Button asChild className="argus-button">
           <Link href={newSiteHref(base)}>New site</Link>
         </Button>
       </div>

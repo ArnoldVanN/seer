@@ -16,12 +16,12 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 type Kind string
@@ -273,7 +273,7 @@ func (d *Dispatcher) target(ctx context.Context, ref string) (*config.AlertTarge
 	}
 	guard := d.Guard
 	if row.Source == alerttarget.SourceConfig && row.Origin == "" {
-		// From seer's config files, which the operator writes.
+		// From argus's config files, which the operator writes.
 		guard = nil
 	}
 	return &t, secrets.Scope(row.Source == alerttarget.SourceAPI, row.Origin, row.Site), guard, nil

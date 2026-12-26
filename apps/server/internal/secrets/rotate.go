@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/replica"
-	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent/replica"
+	"github.com/ArnoldVanN/argus/apps/server/ent/secret"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 const (
@@ -24,13 +24,13 @@ const (
 	staleAfter = time.Hour
 )
 
-// Replica heartbeats the fingerprint of this process's SEER_SECRETS_KEY.
+// Replica heartbeats the fingerprint of this process's ARGUS_SECRETS_KEY.
 // With Reencrypt, it also re-encrypts the secrets a previous key sealed,
 // once every live replica has the current key, so no replica is left with
 // secrets it can't decrypt.
 type Replica struct {
 	DB *db.DB
-	// Nil without SEER_SECRETS_KEY.
+	// Nil without ARGUS_SECRETS_KEY.
 	Secrets   *Store
 	Reencrypt bool
 	// HeartbeatInterval when zero.
@@ -93,9 +93,9 @@ func (r *Replica) reencrypt(ctx context.Context) bool {
 	}
 	if st.Pending == 0 {
 		if st.Unreadable > 0 {
-			log.Warn().Int("unreadable", st.Unreadable).Msg("neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS decrypts some secrets")
+			log.Warn().Int("unreadable", st.Unreadable).Msg("neither ARGUS_SECRETS_KEY nor ARGUS_SECRETS_KEY_PREVIOUS decrypts some secrets")
 		}
-		log.Info().Msg("every readable secret is encrypted with SEER_SECRETS_KEY, so SEER_SECRETS_KEY_PREVIOUS can be unset")
+		log.Info().Msg("every readable secret is encrypted with ARGUS_SECRETS_KEY, so ARGUS_SECRETS_KEY_PREVIOUS can be unset")
 		return true
 	}
 	if st.ReplicasOnKey < st.Replicas {
@@ -103,7 +103,7 @@ func (r *Replica) reencrypt(ctx context.Context) bool {
 	}
 	_, err = r.DB.TryRun(ctx, db.LockSecretsRotate, func(ctx context.Context) error {
 		n, err := r.Secrets.Rotate(ctx)
-		log.Info().Int("reencrypted", n).Msg("re-encrypted secrets with the new SEER_SECRETS_KEY")
+		log.Info().Int("reencrypted", n).Msg("re-encrypted secrets with the new ARGUS_SECRETS_KEY")
 		return err
 	})
 	if err != nil {
@@ -113,13 +113,13 @@ func (r *Replica) reencrypt(ctx context.Context) bool {
 	return false
 }
 
-// Status is the progress of a SEER_SECRETS_KEY rotation.
+// Status is the progress of a ARGUS_SECRETS_KEY rotation.
 type Status struct {
 	// Live replicas, and those of them that have this replica's key.
 	Replicas, ReplicasOnKey int
 	// Secrets that a previous key sealed.
 	Pending int
-	// Secrets that neither SEER_SECRETS_KEY nor a previous key decrypts.
+	// Secrets that neither ARGUS_SECRETS_KEY nor a previous key decrypts.
 	Unreadable int
 }
 
@@ -164,7 +164,7 @@ func (s *Store) Rotate(ctx context.Context) (int, error) {
 		return 0, ErrNoKey
 	}
 	if !s.Rotating() {
-		return 0, errors.New("SEER_SECRETS_KEY_PREVIOUS isn't set, so no secret is sealed with a previous key")
+		return 0, errors.New("ARGUS_SECRETS_KEY_PREVIOUS isn't set, so no secret is sealed with a previous key")
 	}
 	rows, err := s.db.Ent.Secret.Query().All(ctx)
 	if err != nil {

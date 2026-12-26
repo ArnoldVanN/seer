@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
+	"github.com/ArnoldVanN/argus/apps/server/ent/secret"
 )
 
 // Secret is the model entity for the Secret schema.
@@ -21,7 +21,7 @@ type Secret struct {
 	Site string `json:"site,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
-	// AES-256-GCM with a key derived from SEER_SECRETS_KEY: a version byte, the nonce, then the ciphertext.
+	// AES-256-GCM with a key derived from ARGUS_SECRETS_KEY: a version byte, the nonce, then the ciphertext.
 	Value []byte `json:"-"`
 	// Stored from an endpoint's token field. Only these resolve for the editor's push URL, so a token can't reveal another secret.
 	PushToken bool `json:"push_token,omitempty"`

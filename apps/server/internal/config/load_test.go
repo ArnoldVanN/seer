@@ -42,10 +42,10 @@ endpoints:
 dashboards:
   - { key: all, sections: [{ endpoints: [web, db] }] }
 `,
-		"empty.yaml":       "# nothing yet\n",
-		"notes.txt":        "not: config",
-		".hidden.yaml":     "nope: true",
-		"..data/seer.yaml": "nope: true",
+		"empty.yaml":        "# nothing yet\n",
+		"notes.txt":         "not: config",
+		".hidden.yaml":      "nope: true",
+		"..data/argus.yaml": "nope: true",
 	})
 	c, err := Load(dir)
 	if err != nil {
@@ -71,13 +71,13 @@ dashboards:
 func TestLoadList(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{
-		"seer.yaml": `ui: { title: Main }`,
+		"argus.yaml": `ui: { title: Main }`,
 		"more/a.yaml": `
 endpoints:
   - { key: a, url: "https://a", conditions: ["[STATUS] == 200"] }
 `,
 	})
-	c, err := Load(filepath.Join(dir, "seer.yaml") + ", " + filepath.Join(dir, "more"))
+	c, err := Load(filepath.Join(dir, "argus.yaml") + ", " + filepath.Join(dir, "more"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,8 +89,8 @@ endpoints:
 func TestLoadSingleFileUnchanged(t *testing.T) {
 	dir := t.TempDir()
 	content := "# keep me\nendpoints:\n  - { key: a, url: \"https://a\", conditions: [\"[STATUS] == 200\"] }\n"
-	writeFiles(t, dir, map[string]string{"seer.yaml": content})
-	c, err := Load(filepath.Join(dir, "seer.yaml"))
+	writeFiles(t, dir, map[string]string{"argus.yaml": content})
+	c, err := Load(filepath.Join(dir, "argus.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -171,10 +171,10 @@ endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]
 }
 
 func TestSecretRefsSurviveExpansion(t *testing.T) {
-	t.Setenv("SEER_TEST_HOST", "web.test")
+	t.Setenv("ARGUS_TEST_HOST", "web.test")
 	c, err := ParseFiles(
-		File{Name: "a.yaml", Data: []byte("endpoints:\n  - { key: web, url: \"https://${SEER_TEST_HOST}/?k=${secret:KEY}\", conditions: [\"[STATUS] == 200\"] }\n")},
-		File{Name: "repo", Repo: true, Data: []byte("endpoints:\n  - { key: api, url: \"https://${SEER_TEST_HOST}/\", conditions: [\"[STATUS] == 200\"] }\n")},
+		File{Name: "a.yaml", Data: []byte("endpoints:\n  - { key: web, url: \"https://${ARGUS_TEST_HOST}/?k=${secret:KEY}\", conditions: [\"[STATUS] == 200\"] }\n")},
+		File{Name: "repo", Repo: true, Data: []byte("endpoints:\n  - { key: api, url: \"https://${ARGUS_TEST_HOST}/\", conditions: [\"[STATUS] == 200\"] }\n")},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -182,7 +182,7 @@ func TestSecretRefsSurviveExpansion(t *testing.T) {
 	if got := c.Endpoints[0].URL; got != "https://web.test/?k=${secret:KEY}" {
 		t.Errorf("config file URL = %q", got)
 	}
-	if got := c.Endpoints[1].URL; got != "https://${SEER_TEST_HOST}/" {
+	if got := c.Endpoints[1].URL; got != "https://${ARGUS_TEST_HOST}/" {
 		t.Errorf("repository URL = %q, want it unexpanded", got)
 	}
 }

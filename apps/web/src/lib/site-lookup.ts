@@ -16,7 +16,7 @@ export async function siteAccess(host: string): Promise<SiteAccess | null> {
   const hit = cache.get(host)
   if (hit && hit.expires > Date.now()) return hit.value
   try {
-    const res = await fetch(`${publicApiUrl()}/seer.public.v1.StatusService/GetSiteConfig`, {
+    const res = await fetch(`${publicApiUrl()}/argus.public.v1.StatusService/GetSiteConfig`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-forwarded-host": host },
       body: "{}",

@@ -7,14 +7,14 @@ import (
 	"connectrpc.com/connect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/incidents"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/incidents"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
 )
 
 // audience is what decides which incidents the caller sees: the endpoints

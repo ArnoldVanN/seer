@@ -23,7 +23,7 @@ func (AlertTarget) Fields() []ent.Field {
 		field.Enum("source").Values("config", "api").Default("config").
 			Comment("What owns the row: config sync only touches config rows, the write API only api rows."),
 		field.String("origin").Default("").
-			Comment("Config rows: the git source that defines it, empty for seer's config files."),
+			Comment("Config rows: the git source that defines it, empty for argus's config files."),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
 }

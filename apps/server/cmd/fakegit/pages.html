@@ -20,7 +20,7 @@
 </style>
 </head>
 <body>
-<p class="note"><a href="/">{{.Repo}}</a> on a fake git host for seer's dev setup. Nothing is kept on exit.</p>
+<p class="note"><a href="/">{{.Repo}}</a> on a fake git host for argus's dev setup. Nothing is kept on exit.</p>
 {{end}}
 
 {{define "state"}}{{if .Open}}<span class="state">Open</span>{{else if .Merged}}<span class="state merged">Merged</span>{{else}}<span class="state closed">Closed</span>{{end}}{{end}}
@@ -29,9 +29,9 @@
 <h1>{{.Repo}}</h1>
 <h2>Pull requests</h2>
 {{range .PRs}}
-  <p>{{template "state" .}} <a href="/pull/{{.Number}}">#{{.Number}} Config changes from the seer editor</a> <span class="note">{{.Head}} into {{.Base}}</span></p>
+  <p>{{template "state" .}} <a href="/pull/{{.Number}}">#{{.Number}} Config changes from the argus editor</a> <span class="note">{{.Head}} into {{.Base}}</span></p>
 {{else}}
-  <p class="note">None yet. Propose a change in seer's config editor to open one.</p>
+  <p class="note">None yet. Propose a change in argus's config editor to open one.</p>
 {{end}}
 <h2>Files on main</h2>
 {{range .Files}}<p><a href="/edit?path={{.}}">{{.}}</a></p>{{end}}
@@ -40,14 +40,14 @@
 {{end}}
 
 {{define "pull"}}{{template "head" .}}
-<h1>#{{.PR.Number}} Config changes from the seer editor</h1>
+<h1>#{{.PR.Number}} Config changes from the argus editor</h1>
 <p>{{template "state" .PR}} {{.PR.Head}} into {{.PR.Base}}</p>
 {{if .PR.Open}}
 <p>
   <form method="post" action="/pull/{{.PR.Number}}/merge"><button class="primary">Merge pull request</button></form>
   <form method="post" action="/pull/{{.PR.Number}}/close"><button>Close</button></form>
 </p>
-<p class="note">Seer pulls main within a minute after the merge.</p>
+<p class="note">Argus pulls main within a minute after the merge.</p>
 {{end}}
 {{range .Files}}
 <div class="file">
@@ -63,7 +63,7 @@
 {{define "edit"}}{{template "head" .}}
 <h1>{{if .Path}}Edit {{.Path}}{{else}}New file{{end}}</h1>
 <form method="post" action="/edit" style="display:block">
-  {{if .Path}}<input type="hidden" name="path" value="{{.Path}}">{{else}}<p><label>Path <input name="path" placeholder="seer/editor.yaml"></label></p>{{end}}
+  {{if .Path}}<input type="hidden" name="path" value="{{.Path}}">{{else}}<p><label>Path <input name="path" placeholder="argus/editor.yaml"></label></p>{{end}}
   <textarea name="contents">{{.Contents}}</textarea>
   <p><button class="primary">Commit to main</button></p>
 </form>

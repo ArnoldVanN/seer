@@ -4,7 +4,7 @@ import { CONFIG_SECTIONS, type ConfigSection } from "@/lib/editor"
 
 export function ConfigNav({ base, active }: { base: string; active: ConfigSection }) {
   return (
-    <nav aria-label="Config" className="seer-config-nav flex gap-1 border-b">
+    <nav aria-label="Config" className="argus-config-nav flex gap-1 border-b">
       {CONFIG_SECTIONS.map((t) => (
         <Link
           key={t.id}

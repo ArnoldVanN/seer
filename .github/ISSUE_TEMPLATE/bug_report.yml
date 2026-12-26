@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Seer doesn't work as documented
+description: Something in Argus doesn't work as documented
 labels: [bug]
 body:
   - type: textarea
@@ -22,7 +22,7 @@ body:
     id: config
     attributes:
       label: Relevant config
-      description: The part of your Seer config involved. Remove secrets, tokens and DSNs.
+      description: The part of your Argus config involved. Remove secrets, tokens and DSNs.
       render: yaml
   - type: textarea
     id: logs
@@ -33,14 +33,14 @@ body:
   - type: input
     id: version
     attributes:
-      label: Seer version
+      label: Argus version
       placeholder: v0.1.7
     validations:
       required: true
   - type: dropdown
     id: deployment
     attributes:
-      label: How do you run Seer?
+      label: How do you run Argus?
       options:
         - Helm chart
         - Docker / docker compose

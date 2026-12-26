@@ -18,31 +18,31 @@ function required(name: string): string {
 export const env = {
   // In-cluster URLs of the Go API's public and private ports.
   publicApiUrl,
-  privateApiUrl: () => process.env.SEER_PRIVATE_API_URL || "http://localhost:8081",
-  internalJwtSecret: () => required("SEER_INTERNAL_JWT_SECRET"),
-  sessionSecret: () => required("SEER_SESSION_SECRET"),
+  privateApiUrl: () => process.env.ARGUS_PRIVATE_API_URL || "http://localhost:8081",
+  internalJwtSecret: () => required("ARGUS_INTERNAL_JWT_SECRET"),
+  sessionSecret: () => required("ARGUS_SESSION_SECRET"),
 
   oidc: () => {
-    const issuer = process.env.SEER_OIDC_ISSUER
+    const issuer = process.env.ARGUS_OIDC_ISSUER
     if (!issuer) return null
     return {
       issuer,
-      clientId: required("SEER_OIDC_CLIENT_ID"),
-      clientSecret: process.env.SEER_OIDC_CLIENT_SECRET,
-      scopes: process.env.SEER_OIDC_SCOPES || "openid profile email",
-      groupsClaim: process.env.SEER_OIDC_GROUPS_CLAIM || "groups",
-      name: process.env.SEER_OIDC_NAME || "SSO",
+      clientId: required("ARGUS_OIDC_CLIENT_ID"),
+      clientSecret: process.env.ARGUS_OIDC_CLIENT_SECRET,
+      scopes: process.env.ARGUS_OIDC_SCOPES || "openid profile email",
+      groupsClaim: process.env.ARGUS_OIDC_GROUPS_CLAIM || "groups",
+      name: process.env.ARGUS_OIDC_NAME || "SSO",
       // Who may sign in at all. Both empty lets in anyone the provider
       // authenticates.
-      allowedGroups: list("SEER_OIDC_ALLOWED_GROUPS"),
-      allowedDomains: list("SEER_OIDC_ALLOWED_DOMAINS").map((d) => d.toLowerCase().replace(/^@/, "")),
+      allowedGroups: list("ARGUS_OIDC_ALLOWED_GROUPS"),
+      allowedDomains: list("ARGUS_OIDC_ALLOWED_DOMAINS").map((d) => d.toLowerCase().replace(/^@/, "")),
     }
   },
 
   admin: () => {
     const a = adminCredentials()
     if (!a) return null
-    const groups = process.env.SEER_ADMIN_GROUPS ? list("SEER_ADMIN_GROUPS") : ["admin"]
+    const groups = process.env.ARGUS_ADMIN_GROUPS ? list("ARGUS_ADMIN_GROUPS") : ["admin"]
     return { ...a, groups }
   },
 }

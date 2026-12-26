@@ -19,20 +19,20 @@ import (
 	"connectrpc.com/connect"
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
-	"github.com/ArnoldVanN/seer/apps/server/ent/incident"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/ent/incident"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
 )
 
 // Position of API-created sites and dashboards. Config rows count up from 0,
@@ -47,7 +47,7 @@ type Service struct {
 	// The repositories proposed changes go to: the deployment's and the
 	// sites'.
 	GitOps *gitops.Repos
-	// Nil without SEER_SECRETS_KEY.
+	// Nil without ARGUS_SECRETS_KEY.
 	Secrets *secrets.Store
 	// Restricted network mode, in which endpoints can't set the client
 	// options that reach past its guard.
@@ -349,7 +349,7 @@ func (s *Service) siteToken(ctx context.Context, st *config.Site, propose bool) 
 	}
 	// The site's row isn't encrypted.
 	if len(c.errs) == 0 && g.Token != "" && !config.OneSecretRef(g.Token) {
-		errs = append(errs, errors.New("gitops.token: seer stores the token as a secret, which needs SEER_SECRETS_KEY. Or reference a stored secret as ${secret:NAME}"))
+		errs = append(errs, errors.New("gitops.token: argus stores the token as a secret, which needs ARGUS_SECRETS_KEY. Or reference a stored secret as ${secret:NAME}"))
 	}
 	if len(errs) > 0 {
 		return nil, invalid(errs)
@@ -384,7 +384,7 @@ func siteToProto(st config.Site, own config.UI) *adminv1.Site {
 }
 
 // gitopsToProto blanks a token that isn't a ${secret:NAME} reference. A
-// config file's token is stored expanded from seer's environment.
+// config file's token is stored expanded from argus's environment.
 func gitopsToProto(g *config.GitOps) *adminv1.SiteGitOps {
 	if g == nil {
 		return nil
@@ -840,7 +840,7 @@ func (s *Service) restrictedClient(e config.Endpoint) []error {
 	}
 	var errs []error
 	for _, f := range config.RestrictedClient(e.Client) {
-		errs = append(errs, fmt.Errorf("%s isn't allowed in restricted network mode. Define the endpoint in seer's config files instead", f))
+		errs = append(errs, fmt.Errorf("%s isn't allowed in restricted network mode. Define the endpoint in argus's config files instead", f))
 	}
 	return errs
 }
@@ -967,7 +967,7 @@ func (s *Service) GetEndpoint(ctx context.Context, req *connect.Request[adminv1.
 		resp.Deleted = !row.Enabled && e.IsEnabled()
 		s.showToken(ctx, row.Site, &e)
 	} else {
-		// The config files' credentials may be expanded from seer's
+		// The config files' credentials may be expanded from argus's
 		// environment.
 		redactEndpoint(&e)
 		s.showToken(ctx, secrets.Scope(false, row.Origin, row.Site), &e)

@@ -1,18 +1,18 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/seer-logo-white.svg">
-    <img src="apps/web/public/seer-logo.svg" alt="" width="96">
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/argus-logo-white.svg">
+    <img src="apps/web/public/argus-logo.svg" alt="" width="96">
   </picture>
 </p>
 
-# Seer
+# Argus
 
 Highly available, self-hosted status pages and uptime monitoring.
 
-**📖 Documentation: [seer.heraldly.app/docs](https://seer.heraldly.app/docs)**
-[![Docs status](https://status.arnovannieuwenhuyzen.com/badge/seer-arnovannieuwenhuyzen-com?label=docs)](https://status.arnovannieuwenhuyzen.com/e/seer-arnovannieuwenhuyzen-com)
+**📖 Documentation: [argus.arguscloud.app/docs](https://argus.arguscloud.app/docs)**
+[![Docs status](https://status.arnovannieuwenhuyzen.com/badge/argus-arnovannieuwenhuyzen-com?label=docs)](https://status.arnovannieuwenhuyzen.com/e/argus-arnovannieuwenhuyzen-com)
 
-Seer checks your endpoints (HTTP, TCP, DNS, ICMP, SSH, TLS, WebSocket, gRPC),
+Argus checks your endpoints (HTTP, TCP, DNS, ICMP, SSH, TLS, WebSocket, gRPC),
 accepts heartbeats, and serves a public status page, plus private dashboards
 for your team. It's configured from one YAML file, like
 [Gatus](https://github.com/TwiN/gatus), but every replica is stateless, so you
@@ -52,14 +52,14 @@ docker compose up -d --build
 ```
 
 Open http://localhost:3000 for the public page and http://localhost:3000/internal
-for the private one (user `admin`, password `admin`). The demo runs three Seer
+for the private one (user `admin`, password `admin`). The demo runs three Argus
 replicas. `docker kill` one and the page keeps updating.
 
 On Kubernetes:
 
 ```sh
-helm install seer deploy/helm/seer \
-  --set database.dsn='postgres://user:pass@db:5432/seer' \
+helm install argus deploy/helm/argus \
+  --set database.dsn='postgres://user:pass@db:5432/argus' \
   --set httpRoute.enabled=true \
   --set 'httpRoute.parentRefs[0].name=my-gateway' \
   --set 'httpRoute.hostnames[0]=status.example.com' \
@@ -91,12 +91,12 @@ endpoints:
       - "[CERTIFICATE_EXPIRATION] > 7d"
 ```
 
-The [documentation](https://seer.heraldly.app/docs) covers the rest:
+The [documentation](https://argus.arguscloud.app/docs) covers the rest:
 
-- [Configuration reference](https://seer.heraldly.app/docs/configuration): every option
-- [Theming](https://seer.heraldly.app/docs/theming): custom CSS variables and class names
-- [Push endpoints](https://seer.heraldly.app/docs/push): monitor jobs and services that ping Seer instead of being checked
-- [Architecture](https://seer.heraldly.app/docs/architecture): how sharding and HA work
+- [Configuration reference](https://argus.arguscloud.app/docs/configuration): every option
+- [Theming](https://argus.arguscloud.app/docs/theming): custom CSS variables and class names
+- [Push endpoints](https://argus.arguscloud.app/docs/push): monitor jobs and services that ping Argus instead of being checked
+- [Architecture](https://argus.arguscloud.app/docs/architecture): how sharding and HA work
 
 The docs site is built from `apps/docs`.
 
@@ -114,7 +114,7 @@ pnpm dev
 
 `pnpm dev` starts Postgres (docker, :5433), applies migrations, seeds a year
 of fake history for the `demo-api` endpoint, then runs the Go server
-(`seer all` with `seer.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
+(`argus all` with `argus.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
 watcher and the docs site together. Regenerate the demo history with
 `cd apps/server && go run ./cmd/seed -force`, and skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
@@ -141,7 +141,7 @@ apps/server        Go: checks, scheduler, API (ConnectRPC), ent schema, migratio
 apps/web           Next.js status pages
 apps/docs          Documentation site (Fumadocs)
 packages/protos    Protobuf API definitions, generated for Go and TypeScript
-deploy/helm/seer   Helm chart
+deploy/helm/argus   Helm chart
 deploy/compose     docker compose HA demo
 ```
 
@@ -152,7 +152,7 @@ deploy/compose     docker compose HA demo
 `fix:`, `feat!:` …). [monotrack](https://github.com/ArnoldVanN/monotrack) then
 keeps a release PR open with the next version and `CHANGELOG.md`. Merging it
 tags `vX.Y.Z` and publishes the images, the Helm chart
-(`oci://ghcr.io/arnoldvann/charts/seer`) and a GitHub release. See
+(`oci://ghcr.io/arnoldvann/charts/argus`) and a GitHub release. See
 `.github/workflows/release.yml`.
 
 ## To do

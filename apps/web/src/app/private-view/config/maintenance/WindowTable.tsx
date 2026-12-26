@@ -90,7 +90,7 @@ export function WindowTable({ rows }: { rows: WindowRow[] }) {
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
       <SortableTable
         table={table}
-        className="seer-config-table"
+        className="argus-config-table"
         empty="No maintenance windows here."
         muted={(r) => r.state === "Ended"}
       />

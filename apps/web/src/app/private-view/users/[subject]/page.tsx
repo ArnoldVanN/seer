@@ -53,7 +53,7 @@ async function UserPage({ params, searchParams }: PageProps<"/private-view/users
       : undefined
 
   return (
-    <div className="seer-user grid max-w-4xl gap-6">
+    <div className="argus-user grid max-w-4xl gap-6">
       <div>
         <Link href={base} className="text-sm text-muted-foreground hover:underline">
           Users
@@ -103,7 +103,7 @@ async function UserPage({ params, searchParams }: PageProps<"/private-view/users
         locked={locked}
       />
       {sessions.length > 0 && (
-        <Table className="seer-user-sessions">
+        <Table className="argus-user-sessions">
           <TableHeader>
             <TableRow>
               <TableHead className={EDGES}>Signed in</TableHead>

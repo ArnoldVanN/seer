@@ -1,13 +1,13 @@
 ---
 title: Push endpoints
-description: Monitor jobs and services that ping Seer, instead of being checked by it.
+description: Monitor jobs and services that ping Argus, instead of being checked by it.
 ---
 
-Seer usually checks an endpoint by sending it a request (HTTP, TCP, DNS or
-ICMP) on every interval. A push endpoint has nothing for Seer to send a
-request to. Instead, your job pings Seer each time it runs, and Seer marks the
+Argus usually checks an endpoint by sending it a request (HTTP, TCP, DNS or
+ICMP) on every interval. A push endpoint has nothing for Argus to send a
+request to. Instead, your job pings Argus each time it runs, and Argus marks the
 endpoint down when the pings stop coming. Use one for backups, cron jobs,
-queue consumers, or anything behind a firewall Seer can't reach.
+queue consumers, or anything behind a firewall Argus can't reach.
 
 ```yaml
 endpoints:
@@ -81,7 +81,7 @@ resolves them.
 
 The deadline is worked out from the last stored result, so two workers that
 both own the endpoint during a handoff record the same missed ping once. After
-a long outage of Seer itself, the backlog collapses into a single failure.
+a long outage of Argus itself, the backlog collapses into a single failure.
 
 Unpausing or re-enabling an endpoint counts as a ping, so it gets a full
 `interval + grace` before the first miss.

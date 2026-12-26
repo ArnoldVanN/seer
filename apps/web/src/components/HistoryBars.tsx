@@ -145,14 +145,14 @@ export function HistoryBars({ history, className }: { history: Bucket[]; classNa
     <div className={cn("relative", className)} onMouseLeave={() => setHover(null)}>
       <div
         ref={ref}
-        className="seer-history flex h-7 gap-[3px] overflow-hidden"
+        className="argus-history flex h-7 gap-[3px] overflow-hidden"
         role="img"
         aria-label="Availability history"
       >
         {bars.map((bar) => (
           <span
             key={bar.start}
-            className="seer-history-bar min-w-0 flex-1 rounded-[2px] transition-opacity hover:opacity-70"
+            className="argus-history-bar min-w-0 flex-1 rounded-[2px] transition-opacity hover:opacity-70"
             data-level={bar.level}
             onMouseEnter={(ev) => {
               const r = ev.currentTarget.getBoundingClientRect()
@@ -173,7 +173,7 @@ function HoverCard({ bar: b, stride, hover }: { bar: Bar; stride: number; hover:
   const w = b.worst
   return (
     <div
-      className="seer-history-tooltip pointer-events-none fixed z-50 w-max max-w-56 -translate-x-1/2 rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md"
+      className="argus-history-tooltip pointer-events-none fixed z-50 w-max max-w-56 -translate-x-1/2 rounded-md border bg-popover px-2.5 py-1.5 text-xs text-popover-foreground shadow-md"
       style={above ? { left, bottom: window.innerHeight - hover.top + 8 } : { left, top: hover.bottom + 8 }}
     >
       <div className="font-medium">{formatBucket(b.start, b.span)}</div>

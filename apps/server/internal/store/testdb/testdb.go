@@ -1,5 +1,5 @@
 // Package testdb gives integration tests a fresh, migrated database. Tests
-// using it skip unless SEER_TEST_DSN points at a Postgres they may create
+// using it skip unless ARGUS_TEST_DSN points at a Postgres they may create
 // databases on (scripts/test-integration.sh starts one).
 package testdb
 
@@ -14,14 +14,14 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 func New(t *testing.T) *db.DB {
 	t.Helper()
-	admin := os.Getenv("SEER_TEST_DSN")
+	admin := os.Getenv("ARGUS_TEST_DSN")
 	if admin == "" {
-		t.Skip("SEER_TEST_DSN not set")
+		t.Skip("ARGUS_TEST_DSN not set")
 	}
 	ctx := context.Background()
 
@@ -30,7 +30,7 @@ func New(t *testing.T) *db.DB {
 		t.Fatal(err)
 	}
 	defer adminDB.Close()
-	name := fmt.Sprintf("seer_test_%d", rand.Uint32())
+	name := fmt.Sprintf("argus_test_%d", rand.Uint32())
 	if _, err := adminDB.ExecContext(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatal(err)
 	}

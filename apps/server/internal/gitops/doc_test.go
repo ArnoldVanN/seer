@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 func TestEncodeKeepsFile(t *testing.T) {
-	const prev = `# Managed by seer's config editor. Changes are proposed as pull requests.
+	const prev = `# Managed by argus's config editor. Changes are proposed as pull requests.
 endpoints:
   # The example.
   - key: git-example
@@ -41,7 +41,7 @@ endpoints:
 	if err != nil {
 		t.Fatal(err)
 	}
-	const want = `# Managed by seer's config editor. Changes are proposed as pull requests.
+	const want = `# Managed by argus's config editor. Changes are proposed as pull requests.
 endpoints:
   # The example.
   - key: git-example

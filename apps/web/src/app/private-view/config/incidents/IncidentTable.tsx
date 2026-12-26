@@ -77,7 +77,7 @@ export function IncidentTable({ rows, showSite }: { rows: IncidentRow[]; showSit
   return (
     <SortableTable
       table={table}
-      className="seer-config-table"
+      className="argus-config-table"
       empty="No incidents here."
       muted={(r) => r.state === "Closed"}
     />

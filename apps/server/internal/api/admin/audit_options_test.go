@@ -8,8 +8,8 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
+	"github.com/ArnoldVanN/argus/apps/server/internal/audit"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
 )
 
 var auditKinds = map[string]bool{
@@ -20,9 +20,9 @@ var auditKinds = map[string]bool{
 
 // Every admin method that writes must say how the audit log records it.
 func TestAuditOptions(t *testing.T) {
-	_ = adminv1.File_seer_admin_v1_options_proto
+	_ = adminv1.File_argus_admin_v1_options_proto
 	checked := 0
-	protoregistry.GlobalFiles.RangeFilesByPackage("seer.admin.v1", func(f protoreflect.FileDescriptor) bool {
+	protoregistry.GlobalFiles.RangeFilesByPackage("argus.admin.v1", func(f protoreflect.FileDescriptor) bool {
 		for i := range f.Services().Len() {
 			svc := f.Services().Get(i)
 			for j := range svc.Methods().Len() {

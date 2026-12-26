@@ -17,7 +17,7 @@
     "@connectrpc/connect-node": "^2.3.0",
     "@connectrpc/connect-web": "^2.3.0",
     "@hookform/resolvers": "^5.9.2",
-    "@seer/protos": "workspace:*",
+    "@argus/protos": "workspace:*",
     "@tanstack/react-table": "^8.21.3",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",

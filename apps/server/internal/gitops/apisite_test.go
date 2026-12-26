@@ -10,16 +10,16 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
 const apiSiteFile = `
@@ -47,18 +47,18 @@ func gitHost(t *testing.T, gh *gitopstest.Repo) func() []string {
 	}
 }
 
-// A token on a site in seer's config files isn't stored in the site's row,
+// A token on a site in argus's config files isn't stored in the site's row,
 // and the repository reads it from the config.
 func TestConfigSiteToken(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	gh := gitopstest.NewRepo("acme/status", map[string]string{"seer.yaml": apiSiteFile})
+	gh := gitopstest.NewRepo("acme/status", map[string]string{"argus.yaml": apiSiteFile})
 	tokens := gitHost(t, gh)
 	cfg, err := config.Parse([]byte(`
 sites:
   - key: acme
     hosts: [acme.test]
-    gitops: { repo: acme/status, path: seer.yaml, apiUrl: ` + gh.URL + `, token: ghp_expanded }
+    gitops: { repo: acme/status, path: argus.yaml, apiUrl: ` + gh.URL + `, token: ghp_expanded }
 dashboards: [{ key: main, site: acme }]
 `))
 	if err != nil {
@@ -87,7 +87,7 @@ dashboards: [{ key: main, site: acme }]
 func TestAPISiteRepo(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	gh := gitopstest.NewRepo("acme/status", map[string]string{"seer.yaml": apiSiteFile})
+	gh := gitopstest.NewRepo("acme/status", map[string]string{"argus.yaml": apiSiteFile})
 	tokens := gitHost(t, gh)
 	cfg, err := config.Parse([]byte(`endpoints: [{ key: web, url: https://web.test, conditions: ["[STATUS] == 200"] }]`))
 	if err != nil {
@@ -106,7 +106,7 @@ func TestAPISiteRepo(t *testing.T) {
 	if err := jobs.SyncConfig(ctx, d, cfg, 0, "test"); err != nil {
 		t.Fatal(err)
 	}
-	g := config.GitOps{Repo: "acme/status", Path: "seer.yaml", APIURL: gh.URL, Token: "${secret:TOKEN}"}
+	g := config.GitOps{Repo: "acme/status", Path: "argus.yaml", APIURL: gh.URL, Token: "${secret:TOKEN}"}
 	g.ApplyDefaults("acme")
 	spec, _ := json.Marshal(g)
 	d.Ent.Site.Create().SetKey("acme").SetPosition(1000).SetHosts([]string{"acme.test"}).SetUI([]byte("{}")).SetGitops(spec).SetSource(site.SourceAPI).ExecX(ctx)
@@ -149,10 +149,10 @@ func TestAPISiteRepo(t *testing.T) {
 func TestAPISiteRepoRestricted(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	gh := gitopstest.New(t, "acme/status", map[string]string{"seer.yaml": apiSiteFile})
+	gh := gitopstest.New(t, "acme/status", map[string]string{"argus.yaml": apiSiteFile})
 	add := func(cfg *config.Config) *gitops.Repo {
 		t.Helper()
-		g := config.GitOps{Repo: "acme/status", Path: "seer.yaml", APIURL: gh.URL, Token: "t"}
+		g := config.GitOps{Repo: "acme/status", Path: "argus.yaml", APIURL: gh.URL, Token: "t"}
 		g.ApplyDefaults("acme")
 		spec, _ := json.Marshal(g)
 		d.Ent.Site.Create().SetKey("acme").SetPosition(1000).SetHosts([]string{"acme.test"}).SetUI([]byte("{}")).SetGitops(spec).SetSource(site.SourceAPI).
@@ -176,7 +176,7 @@ func TestAPISiteRepoRestricted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gh.Push("main", "seer.yaml", `endpoints: [{ key: api, url: https://api.test, conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128" } }]`+"\n")
+	gh.Push("main", "argus.yaml", `endpoints: [{ key: api, url: https://api.test, conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128" } }]`+"\n")
 	if _, err := add(allowed).Pull(ctx); err != nil {
 		t.Fatal(err)
 	}

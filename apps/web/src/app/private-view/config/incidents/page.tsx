@@ -35,7 +35,7 @@ async function Incidents({ searchParams }: PageProps<"/private-view/config/incid
   const deleted = typeof q.deleted === "string" ? q.deleted : null
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="incidents" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -45,7 +45,7 @@ async function Incidents({ searchParams }: PageProps<"/private-view/config/incid
             stay in the site&apos;s incident history once resolved or ended.
           </p>
         </div>
-        <Button asChild className="seer-button">
+        <Button asChild className="argus-button">
           <Link href={newIncidentHref(base)}>New incident</Link>
         </Button>
       </div>

@@ -19,7 +19,7 @@ type Props = {
 
 export function UserControls({ subject, role, blocked, activeSessions, locked }: Props) {
   return (
-    <div className="seer-user-controls grid gap-6">
+    <div className="argus-user-controls grid gap-6">
       {locked && (
         <Alert>
           <AlertDescription>{locked}</AlertDescription>
@@ -79,7 +79,7 @@ function RoleForm({ subject, role, disabled }: { subject: string; role: Role; di
       </Field>
       <Feedback state={state} />
       <div>
-        <Button type="submit" className="seer-button" disabled={disabled || pending || picked === String(role)}>
+        <Button type="submit" className="argus-button" disabled={disabled || pending || picked === String(role)}>
           {pending ? "Saving…" : "Save role"}
         </Button>
       </div>

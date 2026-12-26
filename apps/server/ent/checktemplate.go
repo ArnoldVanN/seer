@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/checktemplate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/checktemplate"
 )
 
 // CheckTemplate is the model entity for the CheckTemplate schema.

@@ -8,9 +8,9 @@ import (
 	"net/smtp"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // probeTLS handshakes with tls://host:port, or with starttls://host:port
@@ -61,7 +61,7 @@ func startTLS(conn net.Conn, host string, cfg *tls.Config) (tls.ConnectionState,
 		return tls.ConnectionState{}, err
 	}
 	defer c.Close()
-	if err := c.Hello("seer"); err != nil {
+	if err := c.Hello("argus"); err != nil {
 		return tls.ConnectionState{}, err
 	}
 	if ok, _ := c.Extension("STARTTLS"); !ok {

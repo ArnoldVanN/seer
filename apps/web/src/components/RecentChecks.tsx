@@ -16,7 +16,7 @@ export function RecentChecks({ results }: { results: ResultView[] }) {
   const rows = filter === "failed" ? results.filter((r) => !r.success) : results
 
   return (
-    <section className="seer-results">
+    <section className="argus-results">
       <div className="mb-2 flex items-center justify-between gap-3">
         <h2 className="text-sm font-semibold">Recent checks</h2>
         <ToggleGroup
@@ -59,7 +59,7 @@ export function RecentChecks({ results }: { results: ResultView[] }) {
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{r.responseTimeMs} ms</TableCell>
                 <TableCell
-                  className="seer-error max-w-0 truncate font-mono text-xs text-muted-foreground"
+                  className="argus-error max-w-0 truncate font-mono text-xs text-muted-foreground"
                   title={r.error}
                 >
                   {r.error}

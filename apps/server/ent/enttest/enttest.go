@@ -5,12 +5,12 @@ package enttest
 import (
 	"context"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
 	// required by schema hooks.
-	_ "github.com/ArnoldVanN/seer/apps/server/ent/runtime"
+	_ "github.com/ArnoldVanN/argus/apps/server/ent/runtime"
 
 	"entgo.io/ent/dialect/sql/schema"
-	"github.com/ArnoldVanN/seer/apps/server/ent/migrate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/migrate"
 )
 
 type (

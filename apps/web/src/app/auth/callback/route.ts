@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   const name = String(claims.name ?? claims.preferred_username ?? claims.email ?? claims.sub)
 
   if (!oidcAllowed(o, groups, claims)) {
-    console.warn("oidc sign-in denied: not in SEER_OIDC_ALLOWED_GROUPS/DOMAINS", { sub: claims.sub, groups })
+    console.warn("oidc sign-in denied: not in ARGUS_OIDC_ALLOWED_GROUPS/DOMAINS", { sub: claims.sub, groups })
     const res = NextResponse.redirect(new URL("/auth/login?error=forbidden", origin))
     res.cookies.delete({ name: OIDC_FLOW_COOKIE, path: "/auth" })
     return res

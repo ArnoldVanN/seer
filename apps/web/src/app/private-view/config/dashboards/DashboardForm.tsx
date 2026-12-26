@@ -78,7 +78,7 @@ export function DashboardForm({
   return (
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title="Dashboard">
             <TextField
               name="title"
@@ -161,7 +161,7 @@ export function DashboardForm({
           )}
           {!readOnly && (
             <div className="flex gap-3">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">
@@ -200,7 +200,7 @@ function SectionsField({
       {fields.map((f, i) => {
         const elsewhere = new Set(sections.flatMap((s, j) => (j === i ? [] : s.endpoints)))
         return (
-          <div key={f.id} className="seer-dashboard-section grid gap-4 rounded-md border p-3 sm:grid-cols-2">
+          <div key={f.id} className="argus-dashboard-section grid gap-4 rounded-md border p-3 sm:grid-cols-2">
             <div className="flex items-center gap-1 sm:col-span-2">
               <span className="flex-1 text-sm font-medium">Section {i + 1}</span>
               <Button

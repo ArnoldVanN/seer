@@ -4,7 +4,7 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
 )
 
 // StampResume is an endpoint upsert option that sets resumed_at when the

@@ -9,30 +9,30 @@ them from values; for `pnpm dev`, copy `apps/web/.env.example` to
 
 ## API and secrets
 
-| Variable                   |                                                                                          |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| `SEER_PUBLIC_API_URL`      | URL of the server's public API (port 8080).                                              |
-| `SEER_PRIVATE_API_URL`     | URL of the server's private API (port 8081).                                             |
-| `SEER_INTERNAL_JWT_SECRET` | Must match `server.internalJwtSecret`. Signs the short-lived tokens for the private API. |
-| `SEER_SESSION_SECRET`      | Encrypts the session cookie.                                                             |
+| Variable                    |                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `ARGUS_PUBLIC_API_URL`      | URL of the server's public API (port 8080).                                              |
+| `ARGUS_PRIVATE_API_URL`     | URL of the server's private API (port 8081).                                             |
+| `ARGUS_INTERNAL_JWT_SECRET` | Must match `server.internalJwtSecret`. Signs the short-lived tokens for the private API. |
+| `ARGUS_SESSION_SECRET`      | Encrypts the session cookie.                                                             |
 
 ### Weak secrets
 
-The web app won't start when `SEER_SESSION_SECRET` or
-`SEER_INTERNAL_JWT_SECRET` is shorter than 32 characters, or a plain
-`SEER_ADMIN_PASSWORD` is shorter than 12. The server checks
+The web app won't start when `ARGUS_SESSION_SECRET` or
+`ARGUS_INTERNAL_JWT_SECRET` is shorter than 32 characters, or a plain
+`ARGUS_ADMIN_PASSWORD` is shorter than 12. The server checks
 `server.internalJwtSecret` the same way. Generate secrets with
 `openssl rand -base64 32`; the Helm chart generates its own.
 
-`SEER_ALLOW_WEAK_SECRETS=true` turns the check into a warning, on both the
+`ARGUS_ALLOW_WEAK_SECRETS=true` turns the check into a warning, on both the
 web app and the server. The dev setup and the compose demo set it; don't in
 production.
 
 ## HTTPS
 
-| Variable           |                                                                                                                                                             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SEER_FORCE_HTTPS` | `true` treats every request as `https` when building sign-in redirect URIs and setting secure cookies. Otherwise the scheme comes from `X-Forwarded-Proto`. |
+| Variable            |                                                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ARGUS_FORCE_HTTPS` | `true` treats every request as `https` when building sign-in redirect URIs and setting secure cookies. Otherwise the scheme comes from `X-Forwarded-Proto`. |
 
 The web app reads the browser's scheme from `X-Forwarded-Proto`. When TLS
 ends before your proxy (a CDN, a tunnel or an outer load balancer), the
@@ -43,14 +43,14 @@ this is `web.forceHttps`.
 
 ## Private dashboards
 
-| Variable                   |                                                                   |
-| -------------------------- | ----------------------------------------------------------------- |
-| `SEER_PRIVATE_PATH_PREFIX` | Where private dashboards live on every site. Default `/internal`. |
+| Variable                    |                                                                   |
+| --------------------------- | ----------------------------------------------------------------- |
+| `ARGUS_PRIVATE_PATH_PREFIX` | Where private dashboards live on every site. Default `/internal`. |
 
 In Helm this is `privateDashboards.pathPrefix`. For private dashboards on
 their own hostname, see [Sites](/docs/configuration/sites).
 
 ## Sign-in
 
-`SEER_OIDC_*` and `SEER_ADMIN_*` configure who can see private dashboards.
+`ARGUS_OIDC_*` and `ARGUS_ADMIN_*` configure who can see private dashboards.
 They're described in [Authentication](/docs/authentication).

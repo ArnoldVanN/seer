@@ -44,7 +44,7 @@ export function Section({
   const readOnly = useContext(ReadOnly)
   return (
     <Collapsible defaultOpen={defaultOpen} asChild>
-      <Card className="seer-config-section gap-0 py-0">
+      <Card className="argus-config-section gap-0 py-0">
         <CardHeader className="p-0">
           <CollapsibleTrigger className="group flex w-full items-center justify-between px-4 py-3 text-left">
             <CardTitle className="text-base font-semibold">{title}</CardTitle>
@@ -331,7 +331,7 @@ function KeyListField({
           <Field data-invalid={fieldState.invalid} className="sm:col-span-2">
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
             {keys.length > 0 && (
-              <ol className="seer-key-list grid divide-y rounded-md border">
+              <ol className="argus-key-list grid divide-y rounded-md border">
                 {keys.map((k, i) => {
                   const o = byKey.get(k)
                   return (
@@ -401,7 +401,7 @@ function KeyListField({
                 <ComboboxList>
                   {(o: KeyOption) =>
                     o.key === CREATE ? (
-                      <ComboboxItem key={o.key} value={o} className="seer-create-item">
+                      <ComboboxItem key={o.key} value={o} className="argus-create-item">
                         <PlusIcon />
                         <span className="min-w-0 truncate">
                           Create {noun}
@@ -512,7 +512,7 @@ function SiteField({ name, label, hint, sites: given, create, disabled }: SiteFi
                   </SelectItem>
                 ))}
                 {create && (
-                  <SelectItem value={CREATE} className="seer-create-item">
+                  <SelectItem value={CREATE} className="argus-create-item">
                     <PlusIcon />
                     Create site
                   </SelectItem>

@@ -13,16 +13,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/result"
-	entworker "github.com/ArnoldVanN/seer/apps/server/ent/worker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/cluster"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/result"
+	entworker "github.com/ArnoldVanN/argus/apps/server/ent/worker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/checker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/cluster"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 const (
@@ -162,7 +162,7 @@ func (w *Worker) reconcile(ctx context.Context, owned map[string]*ent.Endpoint) 
 		scope := secrets.Scope(e.Source == endpoint.SourceAPI, e.Origin, e.Site)
 		guard := w.Guard
 		if e.Source == endpoint.SourceConfig && e.Origin == "" {
-			// From seer's config files, which the operator writes.
+			// From argus's config files, which the operator writes.
 			guard = nil
 		}
 		rctx, cancel := context.WithCancel(ctx)

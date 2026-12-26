@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package argus.admin.v1;
+
+import "argus/common/v1/common.proto";
+
+enum Source {
+  SOURCE_UNSPECIFIED = 0;
+  // From the config file. Read-only here.
+  SOURCE_CONFIG = 1;
+  // Created through this service.
+  SOURCE_API = 2;
+}
+
+// What a List returns per row: enough to find rows to delete, or to list
+// them in the config editor.
+message Item {
+  string key = 1;
+  Source source = 2;
+  // Owning site, empty at the top level. Sites leave it empty. An alert
+  // target with a site is only for that site's endpoints.
+  string site = 3;
+  // Endpoints only: false once deleted without purge.
+  bool enabled = 4;
+  // Endpoints only.
+  bool paused = 5;
+  // An endpoint's name, or a dashboard's or maintenance window's title.
+  string name = 6;
+  // An endpoint's type (http, tcp, push, …), or an alert target's (webhook,
+  // slack, discord or email).
+  string type = 7;
+  // Dashboards only.
+  argus.common.v1.Visibility visibility = 8;
+  // Dashboards only.
+  bool unlisted = 9;
+  // Sites only.
+  repeated string hosts = 10;
+  // Sites only.
+  bool private = 11;
+  // Sites only: the site config sync creates for a config without sites. It
+  // answers every hostname and holds the top-level endpoints and dashboards.
+  bool implicit = 12;
+  // Config rows defined in the GitOps repository: its owner/name. Changes
+  // to them are proposed there, with propose.
+  string repo = 13;
+}

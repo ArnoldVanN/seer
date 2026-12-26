@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 const nested = `sites:
@@ -87,14 +87,14 @@ func TestDecodeRejectsFiles(t *testing.T) {
 		"inline css":    "sites: [{ key: x, dashboards: [{ key: d, customCssFile: /etc/passwd }] }]",
 		"endpoint tls":  `endpoints: [{ key: e, url: "https://e", client: { tls: { caFile: /etc/passwd } } }]`,
 	} {
-		if _, err := Decode([]byte(file)); err == nil || !strings.Contains(err.Error(), "seer's disk") {
+		if _, err := Decode([]byte(file)); err == nil || !strings.Contains(err.Error(), "argus's disk") {
 			t.Errorf("%s: %v, want an error", name, err)
 		}
 	}
 }
 
 func TestEffectiveKeepsImplicit(t *testing.T) {
-	local := []config.File{{Name: "seer.yaml", Data: []byte(`endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]`)}}
+	local := []config.File{{Name: "argus.yaml", Data: []byte(`endpoints: [{ key: a, url: "https://a", conditions: ["[STATUS] == 200"] }]`)}}
 	cfg, err := Effective(local, nil, Content{Deployment, []byte(`
 sites: [{ key: acme, hosts: [acme.test] }]
 dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
@@ -112,11 +112,11 @@ dashboards: [{ key: d, sections: [{ endpoints: [a] }] }]
 
 func TestEffectiveRestrictedClient(t *testing.T) {
 	repo := Content{Deployment, []byte(`endpoints: [{ key: e, url: "https://e", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128", dnsResolver: "udp://10.0.0.2:53" } }]`)}
-	open := []config.File{{Name: "seer.yaml", Data: []byte("server: {}\n")}}
+	open := []config.File{{Name: "argus.yaml", Data: []byte("server: {}\n")}}
 	if _, err := Effective(open, nil, repo); err != nil {
 		t.Fatalf("without restricted mode: %v", err)
 	}
-	restricted := []config.File{{Name: "seer.yaml", Data: []byte(`
+	restricted := []config.File{{Name: "argus.yaml", Data: []byte(`
 server: { network: { restricted: true } }
 endpoints: [{ key: local, url: "https://l", conditions: ["[STATUS] == 200"], client: { proxy: "http://10.0.0.1:3128" } }]
 `)}}
@@ -132,7 +132,7 @@ endpoints: [{ key: local, url: "https://l", conditions: ["[STATUS] == 200"], cli
 // A site's repository can only name the site's own endpoints in maintenance
 // windows and dashboards.
 func TestEffectiveOwnEndpoints(t *testing.T) {
-	local := []config.File{{Name: "seer.yaml", Data: []byte(`
+	local := []config.File{{Name: "argus.yaml", Data: []byte(`
 sites:
   - { key: acme }
   - { key: beta, hosts: [beta.test] }

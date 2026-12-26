@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
 func TestStore(t *testing.T) {
@@ -138,7 +138,7 @@ func TestRotate(t *testing.T) {
 	if st, err := wrong.Status(ctx); err != nil || st.Unreadable != 3 || st.Pending != 0 {
 		t.Errorf("status with neither key = %+v, %v", st, err)
 	}
-	if _, err := wrong.Resolve(ctx, "", "${secret:TOKEN}"); err == nil || !strings.Contains(err.Error(), "SEER_SECRETS_KEY_PREVIOUS") {
+	if _, err := wrong.Resolve(ctx, "", "${secret:TOKEN}"); err == nil || !strings.Contains(err.Error(), "ARGUS_SECRETS_KEY_PREVIOUS") {
 		t.Errorf("resolve with neither key: %v", err)
 	}
 }

@@ -8,12 +8,12 @@ import { env } from "./env"
 // For one call made for a viewer. It names their session; the API checks
 // it's still active and reads their groups from it.
 export async function mintInternalToken(sid: string): Promise<string> {
-  return mint("seer-private", "viewer", { sid })
+  return mint("argus-private", "viewer", { sid })
 }
 
 // For the web app's own calls to the session service.
 export async function mintWebToken(): Promise<string> {
-  return mint("seer-web", "web", {})
+  return mint("argus-web", "web", {})
 }
 
 function mint(audience: string, subject: string, claims: Record<string, string>): Promise<string> {

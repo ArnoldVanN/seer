@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/checker"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/notify"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/checker"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/notify"
 )
 
 func TestNextThresholds(t *testing.T) {

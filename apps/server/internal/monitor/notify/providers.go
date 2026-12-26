@@ -12,9 +12,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
-	"github.com/ArnoldVanN/seer/apps/server/internal/smtpmail"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/smtpmail"
 )
 
 const (
@@ -120,7 +120,7 @@ func (s *slack) Notify(ctx context.Context, ev Event) error {
 		"color":  fmt.Sprintf("#%06x", color(ev)),
 		"text":   details(ev),
 		"fields": fields,
-		"footer": "Seer",
+		"footer": "Argus",
 		"ts":     ev.At.Unix(),
 	}
 	if u := linkURL(ev); u != "" {
@@ -155,7 +155,7 @@ func (d *discord) Notify(ctx context.Context, ev Event) error {
 		"fields":      fields,
 		"color":       color(ev),
 		"timestamp":   ev.At.UTC().Format(time.RFC3339),
-		"footer":      map[string]string{"text": "Seer"},
+		"footer":      map[string]string{"text": "Argus"},
 	}
 	if u := linkURL(ev); u != "" {
 		emb["url"] = u
@@ -184,7 +184,7 @@ func postJSON(ctx context.Context, client *http.Client, method, url string, head
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "seer")
+	req.Header.Set("User-Agent", "argus")
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}

@@ -19,12 +19,12 @@ jobs:
       postgres:
         image: postgres:18
         env:
-          POSTGRES_USER: seer
-          POSTGRES_PASSWORD: seer
-          POSTGRES_DB: seer
+          POSTGRES_USER: argus
+          POSTGRES_PASSWORD: argus
+          POSTGRES_DB: argus
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U seer -d seer"
+          --health-cmd "pg_isready -U argus -d argus"
           --health-interval 2s --health-timeout 3s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,7 +46,7 @@ jobs:
       - name: Test
         working-directory: apps/server
         env:
-          SEER_TEST_DSN: postgres://seer:seer@localhost:5432/seer?sslmode=disable
+          ARGUS_TEST_DSN: postgres://argus:argus@localhost:5432/argus?sslmode=disable
         run: go test -race ./...
 
   web:
@@ -84,7 +84,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @seer/protos
+      - run: pnpm install --frozen-lockfile --filter @argus/protos
       - name: Install protoc plugins
         run: grep -oP '(?<=go install )\S+' scripts/gen.sh | xargs -n1 go install
       - name: Generate
@@ -129,12 +129,12 @@ jobs:
             | tar xz -C /usr/local/bin kubeconform
       - name: Lint
         run: |
-          helm lint deploy/helm/seer --set database.dsn=postgres://x
-          helm package deploy/helm/seer --version 0.0.0+ci -d dist
+          helm lint deploy/helm/argus --set database.dsn=postgres://x
+          helm package deploy/helm/argus --version 0.0.0+ci -d dist
           mkdir -p rendered
-          helm template t dist/seer-0.0.0+ci.tgz --set database.dsn=postgres://x > rendered/split.yaml
-          helm template t dist/seer-0.0.0+ci.tgz --set database.dsn=postgres://x --set mode=combined > rendered/combined.yaml
-          helm template t dist/seer-0.0.0+ci.tgz --set database.dsn=postgres://x \
+          helm template t dist/argus-0.0.0+ci.tgz --set database.dsn=postgres://x > rendered/split.yaml
+          helm template t dist/argus-0.0.0+ci.tgz --set database.dsn=postgres://x --set mode=combined > rendered/combined.yaml
+          helm template t dist/argus-0.0.0+ci.tgz --set database.dsn=postgres://x \
             --set httpRoute.enabled=true --set 'httpRoute.parentRefs[0].name=gw' \
             --set 'config.sites[0].key=a' --set 'config.sites[0].hosts[0]=status.example.com' \
             --set 'config.sites[0].dashboards[0]=status' \

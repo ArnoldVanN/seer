@@ -14,7 +14,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-const channel = "seer_results"
+const channel = "argus_results"
 
 type Update struct {
 	// The endpoint's canonical ref.

@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package argus.admin.v1;
+
+// The GitOps repositories, where AdminService commits puts and deletes sent
+// with propose: the deployment's, and the sites' own. An item goes to the
+// repository that defines it. A new item goes to its site's repository, or
+// else to the deployment's. Served on the private port next to
+// AdminService, with the same access.
+service GitOpsService {
+  // The repositories and argus's open pull request in each.
+  rpc GetGitOps(GetGitOpsRequest) returns (GetGitOpsResponse);
+}
+
+// A pull request in the GitOps repository.
+message PullRequest {
+  int32 number = 1;
+  string url = 2;
+}
+
+message GetGitOpsRequest {}
+
+message GetGitOpsResponse {
+  // The deployment's repository, under gitops in the config files. Without
+  // it, enabled is false and the fields up to sites are empty.
+  bool enabled = 1;
+  // owner/name.
+  string repo = 2;
+  // The file argus owns in the repository.
+  string path = 3;
+  // The branch pull requests merge into.
+  string branch = 4;
+  // Argus's open pull request. Unset until a change is proposed after the
+  // last one merged or closed.
+  PullRequest pull_request = 5;
+  // Why the file at the branch's head isn't applied. Argus keeps the last
+  // valid file meanwhile. Empty when the head is applied.
+  string error = 6;
+  // The sites' repositories, by site.
+  repeated SiteRepository sites = 7;
+}
+
+// A site's repository, which defines more of the site's dashboards,
+// endpoints, maintenance windows and alert targets.
+message SiteRepository {
+  string site = 1;
+  // owner/name.
+  string repo = 2;
+  // The file argus owns in the repository.
+  string path = 3;
+  // The branch pull requests merge into.
+  string branch = 4;
+  // Argus's open pull request in the repository.
+  PullRequest pull_request = 5;
+  // Why the file at the branch's head isn't applied.
+  string error = 6;
+}

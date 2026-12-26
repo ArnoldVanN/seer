@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpointstate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/predicate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpointstate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/predicate"
 )
 
 // EndpointStateQuery is the builder for querying EndpointState entities.

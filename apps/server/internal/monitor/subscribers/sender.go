@@ -13,13 +13,13 @@ import (
 
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/status"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/smtpmail"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/sites"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/status"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/smtpmail"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/sites"
 )
 
 const (

@@ -48,22 +48,22 @@ export function EndpointDetail({
   ]
 
   return (
-    <article className="seer-endpoint-detail space-y-6" data-status={e.status} data-endpoint={e.key}>
+    <article className="argus-endpoint-detail space-y-6" data-status={e.status} data-endpoint={e.key}>
       <div>
-        <Link href={backHref} className="seer-back text-sm text-muted-foreground hover:text-foreground">
+        <Link href={backHref} className="argus-back text-sm text-muted-foreground hover:text-foreground">
           ← Back
         </Link>
-        <div className="seer-toolbar mt-3 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="seer-dashboard-title flex items-center gap-2.5 text-2xl font-semibold wrap-anywhere">
-            <span className="seer-status-dot" data-status={e.status} /> {e.name}
+        <div className="argus-toolbar mt-3 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="argus-dashboard-title flex items-center gap-2.5 text-2xl font-semibold wrap-anywhere">
+            <span className="argus-status-dot" data-status={e.status} /> {e.name}
           </h1>
           <RangePicker current={range} base={pagePath} />
         </div>
         {e.description && (
-          <p className="seer-endpoint-description mt-2 text-sm wrap-anywhere text-muted-foreground">{e.description}</p>
+          <p className="argus-endpoint-description mt-2 text-sm wrap-anywhere text-muted-foreground">{e.description}</p>
         )}
         {e.links.length > 0 && (
-          <nav className="seer-endpoint-links mt-3 flex flex-wrap gap-2" aria-label="Links">
+          <nav className="argus-endpoint-links mt-3 flex flex-wrap gap-2" aria-label="Links">
             {e.links.map((l) => (
               <Button key={l.url} variant="outline" size="sm" asChild>
                 <a href={l.url}>
@@ -79,7 +79,7 @@ export function EndpointDetail({
       <IncidentBanners incidents={incidents} linkBase={linkBase} now={asOf} />
       <MaintenanceNotices notices={maintenance} now={asOf} />
 
-      <dl className="seer-stats grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="argus-stats grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label} className="gap-1 px-4 py-3">
             <dt className="text-xs text-muted-foreground">{s.label}</dt>

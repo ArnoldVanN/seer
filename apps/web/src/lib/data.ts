@@ -18,11 +18,11 @@ function orNotFound(err: unknown): never {
   throw err
 }
 
-const DEFAULT_LOGO = { light: "/seer-logo.svg", dark: "/seer-logo-white.svg" }
+const DEFAULT_LOGO = { light: "/argus-logo.svg", dark: "/argus-logo-white.svg" }
 // Recolors itself for dark browser themes.
-const DEFAULT_FAVICON = "/seer-icon.svg"
+const DEFAULT_FAVICON = "/argus-icon.svg"
 
-// ui.logo unset uses Seer's logo pair; "none" hides it; a single custom logo
+// ui.logo unset uses Argus's logo pair; "none" hides it; a single custom logo
 // is used in both modes unless ui.logoDark is also set.
 function resolveLogo(light: string, dark: string): SiteView["logo"] {
   if (light === "none") return null

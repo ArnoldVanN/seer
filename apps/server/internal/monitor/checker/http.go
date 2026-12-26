@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // Bodies past this are cut off; conditions only see the first part.
@@ -37,7 +37,7 @@ func probeHTTP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "seer/1.0")
+	req.Header.Set("User-Agent", "argus/1.0")
 	for k, v := range e.Headers {
 		if strings.EqualFold(k, "host") {
 			req.Host = v
@@ -70,7 +70,7 @@ func probeHTTP(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *
 	return err
 }
 
-// traceIP sets [IP] to the address Seer connected to. With client.proxy set
+// traceIP sets [IP] to the address Argus connected to. With client.proxy set
 // that is the proxy's IP, not the target's: only the proxy connects to the
 // target.
 func traceIP(ctx context.Context, out *condition.Context) context.Context {

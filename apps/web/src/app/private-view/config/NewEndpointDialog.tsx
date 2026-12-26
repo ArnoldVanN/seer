@@ -144,7 +144,7 @@ function NewEndpointForm({
       />
       {type === "push" ? (
         <p className="text-sm text-muted-foreground">
-          Seer generates the push token. It&apos;s shown on the endpoint&apos;s page.
+          Argus generates the push token. It&apos;s shown on the endpoint&apos;s page.
         </p>
       ) : (
         <TextField name="url" label="URL" placeholder={urlExample(type)} />

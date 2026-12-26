@@ -1,5 +1,5 @@
 import { create } from "@bufbuild/protobuf"
-import { type Link, LinkSchema } from "@seer/protos/common"
+import { type Link, LinkSchema } from "@argus/protos/common"
 import { z } from "zod"
 
 export const REQUIRED = "Required"
@@ -59,12 +59,12 @@ export const linksToText = (links: Link[]) => links.map((l) => `${l.name} ${l.ur
 export const linksField = z.string().refine(parses(parseLinks), "Each line needs a name, then the URL")
 
 // Describes how a credential field's pasted value is saved. what is the
-// value's name, such as "URL". secrets reports whether seer has a secrets
+// value's name, such as "URL". secrets reports whether argus has a secrets
 // store, and propose whether the form proposes to a repository.
 export function secretHint(what: string, secrets: boolean, propose: boolean): string | false {
   if (propose)
-    return `Seer stores a pasted ${what} as a secret, and the repository gets a \${secret:NAME} reference to it.`
+    return `Argus stores a pasted ${what} as a secret, and the repository gets a \${secret:NAME} reference to it.`
   if (secrets)
-    return `Seer stores a pasted ${what} as an encrypted secret, and the form then shows its \${secret:NAME} reference.`
+    return `Argus stores a pasted ${what} as an encrypted secret, and the form then shows its \${secret:NAME} reference.`
   return false
 }

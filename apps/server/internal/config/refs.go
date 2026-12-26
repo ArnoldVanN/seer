@@ -99,7 +99,7 @@ func (c *Config) reserved() []error {
 }
 
 // resolveRefs checks the references of each definition and rewrites them
-// to canonical refs, so the rest of seer compares refs without resolving
+// to canonical refs, so the rest of argus compares refs without resolving
 // them again.
 func (c *Config) resolveRefs() []error {
 	var errs []error

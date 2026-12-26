@@ -1,4 +1,4 @@
-// Package config loads seer's YAML config, from one file or several merged
+// Package config loads argus's YAML config, from one file or several merged
 // into one. ${VAR} references are expanded from the environment before
 // parsing, so secrets can stay out of the files. ${secret:NAME} references
 // stay, for the secrets store to resolve when the value is used.
@@ -23,7 +23,7 @@ import (
 	"golang.org/x/net/http/httpguts"
 	"gopkg.in/yaml.v3"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 type Config struct {
@@ -84,7 +84,7 @@ type Server struct {
 	CORSOrigins []string `yaml:"corsOrigins,omitempty"`
 	// Shared HS256 secret the web app signs private-port tokens with.
 	InternalJWTSecret string `yaml:"internalJwtSecret,omitempty"`
-	// Bearer tokens for the admin API on the private port. SEER_ADMIN_API_KEY
+	// Bearer tokens for the admin API on the private port. ARGUS_ADMIN_API_KEY
 	// adds one more. Empty disables the admin API.
 	AdminAPIKeys []string `yaml:"adminApiKeys,omitempty"`
 	Network      Network  `yaml:"network,omitempty"`
@@ -98,7 +98,7 @@ type Server struct {
 }
 
 // Network limits the addresses definitions from outside the config files
-// make seer connect to: those from the admin API, the config editor and
+// make argus connect to: those from the admin API, the config editor and
 // GitOps repositories. The config files' are the operator's, and connect
 // anywhere.
 type Network struct {
@@ -124,7 +124,7 @@ func (n Network) Guard() (*netguard.Guard, error) {
 // RestrictedClient returns the client options of c that restricted mode
 // refuses outside the config files: a proxy, which connects to the target
 // in the check's place, a nameserver, which can answer for internal names,
-// and TLS files on seer's disk.
+// and TLS files on argus's disk.
 func RestrictedClient(c *ClientOptions) []string {
 	if c == nil {
 		return nil
@@ -145,7 +145,7 @@ func RestrictedClient(c *ClientOptions) []string {
 type UI struct {
 	Title       string `yaml:"title,omitempty" json:"title,omitempty"`
 	Description string `yaml:"description,omitempty" json:"description,omitempty"`
-	// Logo URL. Empty uses the Seer logo; "none" hides it.
+	// Logo URL. Empty uses the Argus logo; "none" hides it.
 	Logo string `yaml:"logo,omitempty" json:"logo,omitempty"`
 	// Dark-mode logo URL. Empty uses Logo.
 	LogoDark string `yaml:"logoDark,omitempty" json:"logoDark,omitempty"`
@@ -154,7 +154,7 @@ type UI struct {
 	Favicon       string `yaml:"favicon,omitempty" json:"favicon,omitempty"`
 	CustomCSS     string `yaml:"customCss,omitempty" json:"customCss,omitempty"`
 	CustomCSSFile string `yaml:"customCssFile,omitempty" json:"-"`
-	// Footer text and links, shown above the "Powered by Seer" credit.
+	// Footer text and links, shown above the "Powered by Argus" credit.
 	Footer      string `yaml:"footer,omitempty" json:"footer,omitempty"`
 	FooterLinks []Link `yaml:"footerLinks,omitempty" json:"footerLinks,omitempty"`
 	// Pointer so a site can turn the credit back on.
@@ -470,7 +470,7 @@ func (c *Config) applyDefaults(keep implicit) {
 		m.Port = 587
 	}
 	if c.Storage.DSN == "" {
-		c.Storage.DSN = os.Getenv("SEER_DB_DSN")
+		c.Storage.DSN = os.Getenv("ARGUS_DB_DSN")
 	}
 	r := &c.Storage.Retention
 	if r.Raw == 0 {
@@ -489,9 +489,9 @@ func (c *Config) applyDefaults(keep implicit) {
 
 	// Env overrides the file, so the same config runs next to other local
 	// services or on remapped ports.
-	envPort(&c.Server.PublicPort, "SEER_PUBLIC_PORT")
-	envPort(&c.Server.PrivatePort, "SEER_PRIVATE_PORT")
-	envPort(&c.Server.OpsPort, "SEER_OPS_PORT")
+	envPort(&c.Server.PublicPort, "ARGUS_PUBLIC_PORT")
+	envPort(&c.Server.PrivatePort, "ARGUS_PRIVATE_PORT")
+	envPort(&c.Server.OpsPort, "ARGUS_OPS_PORT")
 	if c.Server.PublicPort == 0 {
 		c.Server.PublicPort = 8080
 	}
@@ -502,12 +502,12 @@ func (c *Config) applyDefaults(keep implicit) {
 		c.Server.OpsPort = 9090
 	}
 	if c.Server.InternalJWTSecret == "" {
-		c.Server.InternalJWTSecret = os.Getenv("SEER_INTERNAL_JWT_SECRET")
+		c.Server.InternalJWTSecret = os.Getenv("ARGUS_INTERNAL_JWT_SECRET")
 	}
 	if c.Server.SessionTTL <= 0 {
 		c.Server.SessionTTL = Duration(8 * time.Hour)
 	}
-	if k := os.Getenv("SEER_ADMIN_API_KEY"); k != "" {
+	if k := os.Getenv("ARGUS_ADMIN_API_KEY"); k != "" {
 		c.Server.AdminAPIKeys = append(c.Server.AdminAPIKeys, k)
 	}
 

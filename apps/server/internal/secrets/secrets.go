@@ -1,5 +1,5 @@
 // Package secrets stores the values config references as ${secret:NAME},
-// encrypted with a key derived from SEER_SECRETS_KEY. Each secret belongs to
+// encrypted with a key derived from ARGUS_SECRETS_KEY. Each secret belongs to
 // a site or to the deployment, and only definitions of the same scope
 // resolve it.
 package secrets
@@ -20,20 +20,20 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/secret"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/secret"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 // version prefixes each value, so a later key or cipher can tell values
 // apart.
 const version = 1
 
-// ErrNoKey is returned when SEER_SECRETS_KEY isn't set.
-var ErrNoKey = errors.New("SEER_SECRETS_KEY isn't set, so seer has no secrets store")
+// ErrNoKey is returned when ARGUS_SECRETS_KEY isn't set.
+var ErrNoKey = errors.New("ARGUS_SECRETS_KEY isn't set, so argus has no secrets store")
 
-// Store is nil when SEER_SECRETS_KEY isn't set. A nil Store resolves text
+// Store is nil when ARGUS_SECRETS_KEY isn't set. A nil Store resolves text
 // without references and fails on any other.
 type Store struct {
 	db    *db.DB
@@ -53,7 +53,7 @@ func New(d *db.DB, key string, previous ...string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	id, err := hkdf.Key(sha256.New, []byte(key), nil, "seer secrets key id", 8)
+	id, err := hkdf.Key(sha256.New, []byte(key), nil, "argus secrets key id", 8)
 	if err != nil {
 		return nil, err
 	}
@@ -72,7 +72,7 @@ func New(d *db.DB, key string, previous ...string) (*Store, error) {
 }
 
 func newAEAD(key string) (cipher.AEAD, error) {
-	k, err := hkdf.Key(sha256.New, []byte(key), nil, "seer secrets", 32)
+	k, err := hkdf.Key(sha256.New, []byte(key), nil, "argus secrets", 32)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func newAEAD(key string) (cipher.AEAD, error) {
 
 func (s *Store) Enabled() bool { return s != nil }
 
-// KeyID is a fingerprint of SEER_SECRETS_KEY that replicas compare, empty
+// KeyID is a fingerprint of ARGUS_SECRETS_KEY that replicas compare, empty
 // without a key.
 func (s *Store) KeyID() string {
 	if s == nil {
@@ -94,11 +94,11 @@ func (s *Store) KeyID() string {
 	return s.keyID
 }
 
-// Rotating reports whether SEER_SECRETS_KEY_PREVIOUS is set.
+// Rotating reports whether ARGUS_SECRETS_KEY_PREVIOUS is set.
 func (s *Store) Rotating() bool { return s != nil && len(s.previous) > 0 }
 
 // Scope returns the site whose secrets a definition's references resolve
-// against, "" for the deployment's. Seer's config files and the deployment
+// against, "" for the deployment's. Argus's config files and the deployment
 // repository belong to the deployment. Definitions saved through the editor
 // or the admin API, and those in a site's repository, belong to their site.
 // origin is the git source a config row comes from.
@@ -147,9 +147,9 @@ func (s *Store) openAny(site, name string, data []byte) (value string, current b
 			return string(out), i == 0, nil
 		}
 	}
-	hint := "Was SEER_SECRETS_KEY changed? Set the key it had before as SEER_SECRETS_KEY_PREVIOUS"
+	hint := "Was ARGUS_SECRETS_KEY changed? Set the key it had before as ARGUS_SECRETS_KEY_PREVIOUS"
 	if len(s.previous) > 0 {
-		hint = "Neither SEER_SECRETS_KEY nor SEER_SECRETS_KEY_PREVIOUS is the key that encrypted it"
+		hint = "Neither ARGUS_SECRETS_KEY nor ARGUS_SECRETS_KEY_PREVIOUS is the key that encrypted it"
 	}
 	return "", false, fmt.Errorf("secret %s in %s can't be decrypted. %s", name, ScopeName(site), hint)
 }

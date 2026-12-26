@@ -32,9 +32,9 @@ export function Timeline({ incident: i }: { incident: IncidentView }) {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-      <ol className="seer-incident-timeline space-y-5 border-l pl-5">
+      <ol className="argus-incident-timeline space-y-5 border-l pl-5">
         {i.updates.map((u) => (
-          <li key={u.id} className="seer-incident-update relative" data-status={u.status ?? undefined}>
+          <li key={u.id} className="argus-incident-update relative" data-status={u.status ?? undefined}>
             <span
               aria-hidden
               className="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full border-2 border-background bg-muted-foreground"
@@ -56,7 +56,7 @@ export function Timeline({ incident: i }: { incident: IncidentView }) {
             ) : (
               <>
                 <div className="flex flex-wrap items-center gap-x-2 text-sm">
-                  <span className="seer-incident-status font-medium" data-status={u.status ?? undefined}>
+                  <span className="argus-incident-status font-medium" data-status={u.status ?? undefined}>
                     {statusLabel(i.kind, u.status)}
                   </span>
                   <time dateTime={u.postedAt} className="text-xs text-muted-foreground tabular-nums">
@@ -77,7 +77,7 @@ export function Timeline({ incident: i }: { incident: IncidentView }) {
                     </Button>
                   </span>
                 </div>
-                <p className="seer-incident-message mt-1 text-sm whitespace-pre-line wrap-anywhere">{u.message}</p>
+                <p className="argus-incident-message mt-1 text-sm whitespace-pre-line wrap-anywhere">{u.message}</p>
               </>
             )}
           </li>

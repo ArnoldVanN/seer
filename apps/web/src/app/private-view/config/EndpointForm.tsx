@@ -46,7 +46,7 @@ type Props = {
   propose?: boolean
   // The repository an existing item is defined in.
   repo?: string
-  // Seer has a secrets store.
+  // Argus has a secrets store.
   secrets?: boolean
   // Every alert target. The alerts offer those the endpoint's site may use.
   targets: TargetOption[]
@@ -104,7 +104,7 @@ export function EndpointForm({
   return (
     <ReadOnly.Provider value={readOnly || pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-config-form grid gap-4">
+        <form onSubmit={submit} noValidate className="argus-form argus-config-form grid gap-4">
           <Section title={template ? "Template" : "Endpoint"}>
             <TextField
               name="name"
@@ -303,7 +303,7 @@ export function EndpointForm({
                 name="tlsCertFile"
                 label="Client certificate file"
                 optional
-                hint="PEM on Seer's disk, for mutual TLS."
+                hint="PEM on Argus's disk, for mutual TLS."
               />
               <TextField name="tlsKeyFile" label="Client key file" optional />
               <TextField
@@ -333,7 +333,7 @@ export function EndpointForm({
           )}
           {!readOnly && (
             <div className="flex gap-3">
-              <Button type="submit" className="seer-button" disabled={pending}>
+              <Button type="submit" className="argus-button" disabled={pending}>
                 {pending ? (propose ? "Proposing…" : "Saving…") : propose ? "Propose change" : "Save"}
               </Button>
               <Button asChild variant="outline">

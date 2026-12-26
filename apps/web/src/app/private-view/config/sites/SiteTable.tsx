@@ -73,7 +73,7 @@ export function SiteTable({ rows }: { rows: SiteRow[] }) {
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
       <SortableTable
         table={table}
-        className="seer-config-table"
+        className="argus-config-table"
         empty="No sites here."
         muted={(r) => r.origin === "config"}
       />

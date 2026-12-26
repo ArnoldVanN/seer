@@ -51,7 +51,7 @@ async function EditTarget({ params }: PageProps<"/private-view/config/targets/[.
   const fromConfig = origin === "config"
   return (
     <GitModeProvider repos={repos}>
-      <div className="seer-config grid max-w-3xl gap-6">
+      <div className="argus-config grid max-w-3xl gap-6">
         <h1 className="text-2xl font-semibold">{key}</h1>
         {fromConfig && (
           <Alert variant="destructive">

@@ -3,9 +3,9 @@ package admin
 import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
 )
 
 func endpointFromProto(in *adminv1.Endpoint) config.Endpoint {

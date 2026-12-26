@@ -1,8 +1,8 @@
-module github.com/ArnoldVanN/seer/apps/server
+module github.com/ArnoldVanN/argus/apps/server
 
 go 1.27.3
 
-replace github.com/ArnoldVanN/seer/packages/protos => ../../packages/protos
+replace github.com/ArnoldVanN/argus/packages/protos => ../../packages/protos
 
 require (
 	dario.cat/mergo v1.0.2 // indirect
@@ -58,7 +58,7 @@ require (
 	connectrpc.com/cors v0.1.0
 	connectrpc.com/grpchealth v1.5.0
 	entgo.io/ent v0.14.6
-	github.com/ArnoldVanN/seer/packages/protos v0.0.0
+	github.com/ArnoldVanN/argus/packages/protos v0.0.0
 	github.com/coder/websocket v1.8.17
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0

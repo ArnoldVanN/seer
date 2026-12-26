@@ -81,7 +81,7 @@ export function DashboardTable({ rows }: { rows: DashboardRow[] }) {
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
       <SortableTable
         table={table}
-        className="seer-config-table"
+        className="argus-config-table"
         empty="No dashboards here."
         muted={(r) => r.origin === "config"}
       />

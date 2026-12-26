@@ -1,0 +1,1 @@
+UPDATE "check_templates" SET "description" = 'For a job that pings Argus at least once an hour, such as a nightly backup or a cron job.' WHERE "key" = 'heartbeat' AND "description" = 'For a job that pings Seer at least once an hour, such as a nightly backup or a cron job.';

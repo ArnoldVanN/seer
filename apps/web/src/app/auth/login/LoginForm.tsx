@@ -10,7 +10,7 @@ import { adminLogin, type LoginState } from "./actions"
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(adminLogin, {})
   return (
-    <form action={action} className="seer-form grid gap-4">
+    <form action={action} className="argus-form grid gap-4">
       <input type="hidden" name="next" value={next} />
       <div className="grid gap-2">
         <Label htmlFor="username">Username</Label>
@@ -25,7 +25,7 @@ export function LoginForm({ next }: { next: string }) {
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" className="seer-button w-full" disabled={pending}>
+      <Button type="submit" className="argus-button w-full" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>

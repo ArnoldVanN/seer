@@ -9,21 +9,21 @@ export function IncidentDetail({ incident: i, linkBase }: { incident: IncidentVi
   const Icon = i.kind === "announcement" ? Megaphone : AlertTriangle
   return (
     <article
-      className="seer-incident-detail space-y-6"
+      className="argus-incident-detail space-y-6"
       data-incident={i.id}
       data-kind={i.kind}
       data-status={i.status ?? undefined}
     >
       <div>
-        <Link href={historyHref(linkBase)} className="seer-back text-sm text-muted-foreground hover:text-foreground">
+        <Link href={historyHref(linkBase)} className="argus-back text-sm text-muted-foreground hover:text-foreground">
           ← Incident history
         </Link>
-        <h1 className="seer-dashboard-title mt-3 flex items-start gap-2.5 text-2xl font-semibold wrap-anywhere">
+        <h1 className="argus-dashboard-title mt-3 flex items-start gap-2.5 text-2xl font-semibold wrap-anywhere">
           <Icon className="mt-1.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
           {i.title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          <span className="seer-incident-status font-medium" data-status={i.status ?? undefined}>
+          <span className="argus-incident-status font-medium" data-status={i.status ?? undefined}>
             {i.kind === "announcement"
               ? i.status === "resolved"
                 ? "Ended"
@@ -40,7 +40,7 @@ export function IncidentDetail({ incident: i, linkBase }: { incident: IncidentVi
           )}
         </p>
         {i.endpoints.length > 0 && (
-          <p className="seer-incident-endpoints mt-1 text-sm wrap-anywhere text-muted-foreground">
+          <p className="argus-incident-endpoints mt-1 text-sm wrap-anywhere text-muted-foreground">
             Affects{" "}
             {i.endpoints.map((e, n) => (
               <span key={e.key}>

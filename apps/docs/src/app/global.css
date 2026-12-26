@@ -2,7 +2,7 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
-/* Seer's teal, from the logo. */
+/* Argus's teal, from the logo. */
 :root {
   --color-fd-primary: oklch(0.6 0.11 180);
 }

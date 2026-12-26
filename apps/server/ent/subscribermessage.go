@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ArnoldVanN/seer/apps/server/ent/statusupdate"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscriber"
-	"github.com/ArnoldVanN/seer/apps/server/ent/subscribermessage"
+	"github.com/ArnoldVanN/argus/apps/server/ent/statusupdate"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscriber"
+	"github.com/ArnoldVanN/argus/apps/server/ent/subscribermessage"
 )
 
 // SubscriberMessage is the model entity for the SubscriberMessage schema.

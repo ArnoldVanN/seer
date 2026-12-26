@@ -11,9 +11,9 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/condition"
-	"github.com/ArnoldVanN/seer/apps/server/internal/netguard"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/condition"
+	"github.com/ArnoldVanN/argus/apps/server/internal/netguard"
 )
 
 // errKexDone ends the handshake once the server has proven its host key,
@@ -45,7 +45,7 @@ func probeSSH(ctx context.Context, e *config.Endpoint, g *netguard.Guard, out *c
 	kex := false
 	var keyErr error
 	cfg := &ssh.ClientConfig{
-		User:              "seer",
+		User:              "argus",
 		HostKeyAlgorithms: hostKeyAlgorithms(pinned),
 		HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
 			if len(pinned) > 0 && !slices.ContainsFunc(pinned, func(p ssh.PublicKey) bool {

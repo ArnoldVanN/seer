@@ -12,10 +12,10 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
-// Doc is seer's file in a repository. It holds only definitions. Items of a
+// Doc is argus's file in a repository. It holds only definitions. Items of a
 // site name it with site, since the site may be defined in another file. In
 // a site's repository they may omit it.
 type Doc struct {
@@ -29,7 +29,7 @@ type Doc struct {
 	site string
 }
 
-const header = "# Managed by seer's config editor. Changes are proposed as pull requests.\n"
+const header = "# Managed by argus's config editor. Changes are proposed as pull requests.\n"
 
 // Decode parses the deployment repository's file. Only definitions are
 // allowed.
@@ -100,7 +100,7 @@ func (d *Doc) repoTokens() []error {
 	return errs
 }
 
-// Expanded returns the file with the site filled in on every item, as seer's
+// Expanded returns the file with the site filled in on every item, as argus's
 // config files spell items of a site.
 func (d *Doc) Expanded() ([]byte, error) {
 	if d.site == "" {
@@ -126,20 +126,20 @@ func (d *Doc) Expanded() ([]byte, error) {
 	return yaml.Marshal(&out)
 }
 
-// noFiles rejects fields that name files on seer's disk. Seer would read
-// them, and a commit to the repository could then publish any file seer can
+// noFiles rejects fields that name files on argus's disk. Argus would read
+// them, and a commit to the repository could then publish any file argus can
 // read, through a page's CSS for example. Those settings belong in the
 // config files.
 func (d *Doc) noFiles() []error {
 	var errs []error
 	css := func(where, file string) {
 		if file != "" {
-			errs = append(errs, fmt.Errorf("%s: customCssFile reads a file on seer's disk, so a repository file can't set it. Use customCss", where))
+			errs = append(errs, fmt.Errorf("%s: customCssFile reads a file on argus's disk, so a repository file can't set it. Use customCss", where))
 		}
 	}
 	tls := func(e config.Endpoint) {
 		if t := e.Client; t != nil && t.TLS != nil {
-			errs = append(errs, fmt.Errorf("endpoint %s: client.tls reads files on seer's disk, so a repository file can't set it. Define the endpoint in the config files", e.Key))
+			errs = append(errs, fmt.Errorf("endpoint %s: client.tls reads files on argus's disk, so a repository file can't set it. Define the endpoint in the config files", e.Key))
 		}
 	}
 	for _, x := range d.Dashboards {
@@ -265,7 +265,7 @@ func merge(prev, next *yaml.Node) *yaml.Node {
 				out.Content = append(out.Content, prev.Content[i], merge(prev.Content[i+1], v))
 			}
 		}
-		// A new key goes after the key next has before it, as seer orders
+		// A new key goes after the key next has before it, as argus orders
 		// fields.
 		after := -2
 		for i := 0; i+1 < len(next.Content); i += 2 {

@@ -48,7 +48,7 @@ func (c *ClientOptions) HostKeys() ([]ssh.PublicKey, error) {
 	return keys, nil
 }
 
-// ClientTLS holds PEM files on Seer's disk. They are read on every check,
+// ClientTLS holds PEM files on Argus's disk. They are read on every check,
 // so rotated certificates are picked up without a restart.
 type ClientTLS struct {
 	// A client certificate and its key, for mutual TLS.

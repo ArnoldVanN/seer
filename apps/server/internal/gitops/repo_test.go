@@ -6,17 +6,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/gitsource"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops/gitopstest"
-	"github.com/ArnoldVanN/seer/apps/server/internal/monitor/jobs"
-	"github.com/ArnoldVanN/seer/apps/server/internal/secrets"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/testdb"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/gitsource"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops/gitopstest"
+	"github.com/ArnoldVanN/argus/apps/server/internal/monitor/jobs"
+	"github.com/ArnoldVanN/argus/apps/server/internal/secrets"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/testdb"
 )
 
-const path = "seer/editor.yaml"
+const path = "argus/editor.yaml"
 
 func TestProposeMergePull(t *testing.T) {
 	d := testdb.New(t)
@@ -48,8 +48,8 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 	if pr == nil || pr.Number != 1 || len(gh.Open()) != 1 {
 		t.Fatalf("pull request = %+v, open = %v", pr, gh.Open())
 	}
-	file := gh.File("seer/editor", path)
-	for _, want := range []string{"# Managed by seer", "key: api", "site: acme", "target: ops"} {
+	file := gh.File("argus/editor", path)
+	for _, want := range []string{"# Managed by argus", "key: api", "site: acme", "target: ops"} {
 		if !strings.Contains(file, want) {
 			t.Errorf("file missing %q:\n%s", want, file)
 		}
@@ -70,7 +70,7 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 	if _, err := repo.Propose(ctx, "bad", gitops.PutEndpoint(bad)); !errors.As(err, &inv) || !strings.Contains(err.Error(), "belongs to site acme") {
 		t.Errorf("top-level endpoint sending to a site's target: %v, want an invalid change", err)
 	}
-	if strings.Contains(gh.File("seer/editor", path), "key: bad") {
+	if strings.Contains(gh.File("argus/editor", path), "key: bad") {
 		t.Error("invalid change was committed")
 	}
 
@@ -97,7 +97,7 @@ dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 	if pr, err = repo.Propose(ctx, "drop api", gitops.Delete(config.KindEndpoint, "acme/api")); err != nil || pr.Number != 2 {
 		t.Fatalf("change after merge: %+v, %v", pr, err)
 	}
-	if f := gh.File("seer/editor", path); strings.Contains(f, "key: api") || !strings.Contains(f, "acme-hook") {
+	if f := gh.File("argus/editor", path); strings.Contains(f, "key: api") || !strings.Contains(f, "acme-hook") {
 		t.Errorf("new pull request's file:\n%s", f)
 	}
 
@@ -147,7 +147,7 @@ func TestValidateRefs(t *testing.T) {
 	if err := sec.Set(ctx, "acme", "SITE_HOOK", "https://hooks.test"); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("SEER_TEST_HOOK", "https://hooks.test")
+	t.Setenv("ARGUS_TEST_HOOK", "https://hooks.test")
 	repo := gitops.New(d, cfg, sec).Deployment()
 	file := func(url string) []byte {
 		return []byte("alertTargets: [{ key: a, type: webhook, url: \"" + url + "\" }]\n")
@@ -156,14 +156,14 @@ func TestValidateRefs(t *testing.T) {
 		"${secret:HOOK}":      "",
 		"${secret:NOPE}":      "${secret:NOPE} isn't in the deployment's secrets",
 		"${secret:SITE_HOOK}": "${secret:SITE_HOOK} isn't in the deployment's secrets",
-		"${SEER_TEST_HOOK}":   "can't read seer's environment",
+		"${ARGUS_TEST_HOOK}":  "can't read argus's environment",
 	} {
 		err := repo.Validate(ctx, file(url))
 		if want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
 			t.Errorf("%s: %v, want %q", url, err, want)
 		}
 	}
-	if err := gitops.New(d, cfg, nil).Deployment().Validate(ctx, file("${secret:HOOK}")); err == nil || !strings.Contains(err.Error(), "SEER_SECRETS_KEY") {
+	if err := gitops.New(d, cfg, nil).Deployment().Validate(ctx, file("${secret:HOOK}")); err == nil || !strings.Contains(err.Error(), "ARGUS_SECRETS_KEY") {
 		t.Errorf("without a secrets key: %v", err)
 	}
 }
@@ -171,7 +171,7 @@ func TestValidateRefs(t *testing.T) {
 func TestSiteRepo(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
-	gh := gitopstest.New(t, "acme/status", map[string]string{"seer.yaml": `
+	gh := gitopstest.New(t, "acme/status", map[string]string{"argus.yaml": `
 endpoints:
   - { key: api, url: https://api.test, conditions: ["[STATUS] == 200"], alerts: [{ target: acme-hook }] }
 alertTargets: [{ key: acme-hook, type: webhook, url: https://hooks.test }]
@@ -181,7 +181,7 @@ endpoints: [{ key: web, url: https://web.test, conditions: ["[STATUS] == 200"] }
 dashboards: [{ key: main, site: acme, sections: [{ endpoints: [web] }] }]
 sites:
   - key: acme
-    gitops: { repo: acme/status, path: seer.yaml, apiUrl: ` + gh.URL + `, token: t }
+    gitops: { repo: acme/status, path: argus.yaml, apiUrl: ` + gh.URL + `, token: t }
 `))
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +197,7 @@ sites:
 	if err != nil || repo == nil {
 		t.Fatalf("site repository = %v, %v", repo, err)
 	}
-	if repo.Config().PRBranch != "seer/acme" || repo.Key() != config.SiteSource("acme") {
+	if repo.Config().PRBranch != "argus/acme" || repo.Key() != config.SiteSource("acme") {
 		t.Errorf("site repository %+v, key %s", repo.Config(), repo.Key())
 	}
 	if r, _ := repos.For(ctx, ""); r != nil {
@@ -221,7 +221,7 @@ sites:
 	if _, err := repo.Propose(ctx, "add db", gitops.PutEndpoint(db)); err != nil {
 		t.Fatal(err)
 	}
-	if f := gh.File("seer/acme", "seer.yaml"); !strings.Contains(f, "key: db") || strings.Contains(f, "site:") {
+	if f := gh.File("argus/acme", "argus.yaml"); !strings.Contains(f, "key: db") || strings.Contains(f, "site:") {
 		t.Errorf("proposed file:\n%s", f)
 	}
 	db.Site = "other"
@@ -238,7 +238,7 @@ sites:
 		"endpoints: [{ key: x, site: beta, url: https://x.test }]\n":                            "only holds site acme's items",
 		"endpoints: [{ key: web, url: https://web.test, conditions: [\"[STATUS] == 200\"] }]\n": "can't reuse top-level keys",
 	} {
-		gh.Push("main", "seer.yaml", file)
+		gh.Push("main", "argus.yaml", file)
 		if changed, err := repo.Pull(ctx); err != nil || changed {
 			t.Fatalf("pull of %q = %v, %v", file, changed, err)
 		}
@@ -253,22 +253,22 @@ func TestSiteRepoConflicts(t *testing.T) {
 	for cfg, want := range map[string]string{
 		// Two sources with one file.
 		`
-gitops: { repo: acme/ops, path: seer.yaml, token: t }
-sites: [{ key: acme, gitops: { repo: acme/ops, path: seer.yaml, token: t } }]
+gitops: { repo: acme/ops, path: argus.yaml, token: t }
+sites: [{ key: acme, gitops: { repo: acme/ops, path: argus.yaml, token: t } }]
 dashboards: [{ key: main, site: acme }]
 `: "is also the file of gitops",
 		// Two sources with one pull request branch.
 		`
-gitops: { repo: acme/ops, path: seer.yaml, token: t }
-sites: [{ key: acme, gitops: { repo: acme/ops, path: acme.yaml, prBranch: seer/editor, token: t } }]
+gitops: { repo: acme/ops, path: argus.yaml, token: t }
+sites: [{ key: acme, gitops: { repo: acme/ops, path: acme.yaml, prBranch: argus/editor, token: t } }]
 dashboards: [{ key: main, site: acme }]
 `: "is also the pull request branch of gitops",
 		// The deployment's pull request branch is the one the site reads.
 		`
-gitops: { repo: acme/ops, path: seer.yaml, token: t }
-sites: [{ key: acme, gitops: { repo: acme/ops, path: acme.yaml, branch: seer/editor, token: t } }]
+gitops: { repo: acme/ops, path: argus.yaml, token: t }
+sites: [{ key: acme, gitops: { repo: acme/ops, path: acme.yaml, branch: argus/editor, token: t } }]
 dashboards: [{ key: main, site: acme }]
-`: "gitops.prBranch: seer/editor in acme/ops is the branch sites.acme.gitops reads",
+`: "gitops.prBranch: argus/editor in acme/ops is the branch sites.acme.gitops reads",
 	} {
 		if _, err := config.Parse([]byte(cfg)); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%s: %v, want %q", cfg, err, want)
@@ -276,7 +276,7 @@ dashboards: [{ key: main, site: acme }]
 	}
 	// The default pull request branch is the site's own.
 	if _, err := config.Parse([]byte(`
-gitops: { repo: acme/ops, path: seer.yaml, token: t }
+gitops: { repo: acme/ops, path: argus.yaml, token: t }
 sites: [{ key: acme, gitops: { repo: acme/ops, path: acme.yaml, token: t } }]
 dashboards: [{ key: main, site: acme }]
 `)); err != nil {
@@ -289,12 +289,12 @@ func TestSiteRepoSameKey(t *testing.T) {
 	d := testdb.New(t)
 	ctx := context.Background()
 	api := "endpoints: [{ key: api, url: https://api.test, conditions: [\"[STATUS] == 200\"] }]\n"
-	alpha := gitopstest.New(t, "acme/alpha", map[string]string{"seer.yaml": "endpoints: [{ key: web, url: https://web.test, conditions: [\"[STATUS] == 200\"] }]\n"})
-	beta := gitopstest.New(t, "acme/beta", map[string]string{"seer.yaml": api})
+	alpha := gitopstest.New(t, "acme/alpha", map[string]string{"argus.yaml": "endpoints: [{ key: web, url: https://web.test, conditions: [\"[STATUS] == 200\"] }]\n"})
+	beta := gitopstest.New(t, "acme/beta", map[string]string{"argus.yaml": api})
 	cfg, err := config.Parse([]byte(`
 sites:
-  - { key: alpha, hosts: [alpha.test], gitops: { repo: acme/alpha, path: seer.yaml, apiUrl: ` + alpha.URL + `, token: t } }
-  - { key: beta, hosts: [beta.test], gitops: { repo: acme/beta, path: seer.yaml, apiUrl: ` + beta.URL + `, token: t } }
+  - { key: alpha, hosts: [alpha.test], gitops: { repo: acme/alpha, path: argus.yaml, apiUrl: ` + alpha.URL + `, token: t } }
+  - { key: beta, hosts: [beta.test], gitops: { repo: acme/beta, path: argus.yaml, apiUrl: ` + beta.URL + `, token: t } }
 dashboards: [{ key: a, site: alpha }, { key: b, site: beta }]
 `))
 	if err != nil {
@@ -319,7 +319,7 @@ dashboards: [{ key: a, site: alpha }, { key: b, site: beta }]
 	pull("alpha")
 	pull("beta")
 
-	alpha.Push("main", "seer.yaml", api)
+	alpha.Push("main", "argus.yaml", api)
 	if _, changed := pull("alpha"); !changed {
 		row := d.Ent.GitSource.Query().Where(gitsource.Key(config.SiteSource("alpha"))).OnlyX(ctx)
 		t.Fatalf("alpha's file with beta's key wasn't applied: %s", row.Error)

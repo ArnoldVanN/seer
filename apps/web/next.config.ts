@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Self-contained server bundle for the Docker image. Tracing from the repo
-  // root pulls in the workspace @seer/protos package.
+  // root pulls in the workspace @argus/protos package.
   output: "standalone",
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   // Logos come from user config, so any host is allowed.

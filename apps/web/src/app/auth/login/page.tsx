@@ -32,7 +32,7 @@ async function Login({ searchParams }: PageProps<"/auth/login">) {
   const admin = env.admin()
 
   return (
-    <Card className="seer-login mx-auto mt-12 max-w-sm">
+    <Card className="argus-login mx-auto mt-12 max-w-sm">
       <CardHeader>
         <CardTitle className="text-xl">Sign in</CardTitle>
         <CardDescription>Sign in to see private dashboards.</CardDescription>
@@ -57,8 +57,8 @@ async function Login({ searchParams }: PageProps<"/auth/login">) {
         {!oidc && !admin && (
           <Alert variant="destructive">
             <AlertDescription>
-              No sign-in method is configured. Set SEER_OIDC_ISSUER, or SEER_ADMIN_USERNAME and
-              SEER_ADMIN_PASSWORD_HASH.
+              No sign-in method is configured. Set ARGUS_OIDC_ISSUER, or ARGUS_ADMIN_USERNAME and
+              ARGUS_ADMIN_PASSWORD_HASH.
             </AlertDescription>
           </Alert>
         )}

@@ -67,7 +67,7 @@ export function TargetTable({ rows }: { rows: TargetRow[] }) {
   return (
     <div className="grid gap-3">
       <OriginFilter value={origin} onChange={setOrigin} rows={rows} />
-      <SortableTable table={table} className="seer-config-table" empty="No alert targets here." />
+      <SortableTable table={table} className="argus-config-table" empty="No alert targets here." />
     </div>
   )
 }

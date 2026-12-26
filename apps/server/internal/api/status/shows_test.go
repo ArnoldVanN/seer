@@ -3,8 +3,8 @@ package status
 import (
 	"testing"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/schema"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/schema"
 )
 
 func TestShows(t *testing.T) {

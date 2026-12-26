@@ -8,7 +8,7 @@ import { deleteTemplate, type DeleteState } from "./actions"
 export function DeleteTemplate({ templateKey }: { templateKey: string }) {
   const [state, action, pending] = useActionState<DeleteState, FormData>(deleteTemplate, {})
   return (
-    <form action={action} className="seer-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
+    <form action={action} className="argus-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
       <h2 className="text-lg font-semibold">Delete</h2>
       <input type="hidden" name="key" value={templateKey} />
       <p className="text-sm text-muted-foreground">

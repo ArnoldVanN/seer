@@ -11,23 +11,23 @@ set -euo pipefail
 #   (cd apps/server && go run ./cmd/seed -force)   # regenerate the demo history
 #
 # Then run the stack:
-#   cd apps/server && go run ./cmd/seer all -config ../../seer.example.yaml
+#   cd apps/server && go run ./cmd/argus all -config ../../argus.example.yaml
 #   cd apps/web && pnpm dev
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SEED=1
 [[ "${1:-}" == "--no-seed" ]] && SEED=0
-export SEER_DB_DSN="${SEER_DB_DSN:-postgres://seer:seer@localhost:5433/seer?sslmode=disable}"
+export ARGUS_DB_DSN="${ARGUS_DB_DSN:-postgres://argus:argus@localhost:5433/argus?sslmode=disable}"
 
 echo "Starting dev Postgres (waiting for healthy)…"
 docker compose -f "$REPO_ROOT/docker-compose.dev.yml" up -d --wait
 
 echo "Applying migrations…"
-( cd "$REPO_ROOT/apps/server" && go run ./cmd/seer migrate -config "$REPO_ROOT/seer.example.yaml" )
+( cd "$REPO_ROOT/apps/server" && go run ./cmd/argus migrate -config "$REPO_ROOT/argus.example.yaml" )
 
 if [[ "$SEED" == "1" ]]; then
   echo "Seeding demo history…"
-  ( cd "$REPO_ROOT/apps/server" && go run ./cmd/seed -config "$REPO_ROOT/seer.example.yaml" )
+  ( cd "$REPO_ROOT/apps/server" && go run ./cmd/seed -config "$REPO_ROOT/argus.example.yaml" )
 fi
 
-echo "Dev DB ready: $SEER_DB_DSN"
+echo "Dev DB ready: $ARGUS_DB_DSN"

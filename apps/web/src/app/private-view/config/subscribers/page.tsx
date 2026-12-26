@@ -36,7 +36,7 @@ async function Subscribers({ searchParams }: PageProps<"/private-view/config/sub
   const siteHref = (key: string) => `${subscribersHref(base)}?site=${encodeURIComponent(key)}`
 
   return (
-    <div className="seer-config grid gap-6">
+    <div className="argus-config grid gap-6">
       <ConfigNav base={base} active="subscribers" />
       <div>
         <h1 className="text-2xl font-semibold">Subscribers</h1>
@@ -67,7 +67,7 @@ async function Subscribers({ searchParams }: PageProps<"/private-view/config/sub
           <p className="text-sm text-muted-foreground">
             {String(confirmed)} confirmed {confirmed === BigInt(1) ? "subscriber" : "subscribers"} on {site}.
           </p>
-          <Table className="seer-config-table">
+          <Table className="argus-config-table">
             <TableHeader>
               <TableRow>
                 <TableHead>Email</TableHead>

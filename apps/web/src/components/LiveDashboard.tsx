@@ -3,8 +3,8 @@
 import { Code, ConnectError, createClient } from "@connectrpc/connect"
 import { createConnectTransport } from "@connectrpc/connect-web"
 import { timestampDate } from "@bufbuild/protobuf/wkt"
-import { StatusService } from "@seer/protos/public"
-import { PrivateStatusService } from "@seer/protos/private"
+import { StatusService } from "@argus/protos/public"
+import { PrivateStatusService } from "@argus/protos/private"
 import { ChevronRight, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -89,7 +89,7 @@ function matchesQuery(e: EndpointView, section: string, q: string): boolean {
 // Collapsed sections are remembered by title per dashboard in localStorage. Read through
 // useSyncExternalStore so the server render (everything expanded) hydrates
 // cleanly; the raw string is the snapshot so it's stable between reads.
-const COLLAPSE_EVENT = "seer:collapse"
+const COLLAPSE_EVENT = "argus:collapse"
 function subscribeCollapsed(onChange: () => void) {
   window.addEventListener("storage", onChange)
   window.addEventListener(COLLAPSE_EVENT, onChange)
@@ -112,7 +112,7 @@ function writeCollapsed(storageKey: string, titles: string[]) {
   window.dispatchEvent(new Event(COLLAPSE_EVENT))
 }
 function useCollapsedSections(dashboardKey: string) {
-  const storageKey = `seer:collapsed:${dashboardKey}`
+  const storageKey = `argus:collapsed:${dashboardKey}`
   const raw = useSyncExternalStore(
     subscribeCollapsed,
     () => readCollapsed(storageKey),
@@ -242,7 +242,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
   }
   useEffect(() => {
     if (!highlight) return
-    const row = document.querySelector(`.seer-endpoint[data-endpoint="${CSS.escape(highlight.key)}"]`)
+    const row = document.querySelector(`.argus-endpoint[data-endpoint="${CSS.escape(highlight.key)}"]`)
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     row?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "center" })
     const t = setTimeout(() => setHighlight(null), HIGHLIGHT_MS)
@@ -259,7 +259,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
   }
 
   return (
-    <div className="seer-dashboard" data-dashboard={dash.key}>
+    <div className="argus-dashboard" data-dashboard={dash.key}>
       <OverallStatus
         endpoints={all}
         live={live}
@@ -270,15 +270,15 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
       <MaintenanceNotices notices={dash.maintenance} endpoints={all} now={now} onSelect={reveal} />
       {tabs}
       {!toolbar && (
-        <div className="seer-toolbar mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="argus-toolbar mb-4 flex flex-wrap items-center justify-between gap-3">
           {heading}
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">{controls}</div>
         </div>
       )}
       {toolbar && heading && <div className="mb-4">{heading}</div>}
       {toolbar && (
-        <div className="seer-filters mb-6 flex flex-wrap items-center gap-2">
-          <InputGroup className="seer-search min-w-full flex-1 sm:w-auto sm:min-w-48">
+        <div className="argus-filters mb-6 flex flex-wrap items-center gap-2">
+          <InputGroup className="argus-search min-w-full flex-1 sm:w-auto sm:min-w-48">
             <InputGroupAddon>
               <Search />
             </InputGroupAddon>
@@ -297,7 +297,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
                   size="icon-xs"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="seer-search-clear"
+                  className="argus-search-clear"
                 >
                   <X />
                 </InputGroupButton>
@@ -310,7 +310,7 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
             variant="outline"
             value={filter}
             onValueChange={(v) => v && setFilter(v as Filter)}
-            className="seer-status-filter"
+            className="argus-status-filter"
           >
             <ToggleGroupItem value="all">All</ToggleGroupItem>
             <ToggleGroupItem value="down">Down{counts.down > 0 && ` (${counts.down})`}</ToggleGroupItem>
@@ -318,7 +318,9 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
               Unstable{counts.unstable > 0 && ` (${counts.unstable})`}
             </ToggleGroupItem>
           </ToggleGroup>
-          <div className="seer-toolbar flex flex-wrap items-center gap-2 max-sm:order-first sm:ml-auto">{controls}</div>
+          <div className="argus-toolbar flex flex-wrap items-center gap-2 max-sm:order-first sm:ml-auto">
+            {controls}
+          </div>
         </div>
       )}
       {sections.map((s) => {
@@ -326,11 +328,11 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
         const open = !s.title || filtering || !collapsed.has(s.title)
         return (
           <Collapsible key={s.i} open={open} onOpenChange={() => toggleSection(s.title)} disabled={filtering} asChild>
-            <section className="seer-section mb-6" data-section={s.title} data-collapsed={!open}>
+            <section className="argus-section mb-6" data-section={s.title} data-collapsed={!open}>
               {s.title && <SectionHeader title={s.title} endpoints={s.endpoints} open={open} />}
               <CollapsibleContent>
                 <Card className="py-0">
-                  <ul className="seer-endpoints divide-y">
+                  <ul className="argus-endpoints divide-y">
                     {s.shown.map((e) => (
                       <EndpointRow
                         key={highlight?.key === e.key ? `${e.key}:${highlight.n}` : e.key}
@@ -350,10 +352,10 @@ export function LiveDashboard({ initial, scope, linkBase, range, tabs, heading, 
         )
       })}
       {all.length === 0 && (
-        <p className="seer-empty py-12 text-center text-muted-foreground">No endpoints on this dashboard yet.</p>
+        <p className="argus-empty py-12 text-center text-muted-foreground">No endpoints on this dashboard yet.</p>
       )}
       {all.length > 0 && sections.length === 0 && (
-        <div className="seer-empty flex flex-col items-center gap-3 py-12 text-muted-foreground">
+        <div className="argus-empty flex flex-col items-center gap-3 py-12 text-muted-foreground">
           No endpoints match.
           <Button
             variant="outline"
@@ -390,12 +392,12 @@ function SectionHeader({ title, endpoints, open }: { title: string; endpoints: E
             ? "up"
             : "unknown"
   return (
-    <CollapsibleTrigger className="seer-section-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground">
+    <CollapsibleTrigger className="argus-section-title mb-2 flex w-full items-center gap-1.5 text-left text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground disabled:hover:text-muted-foreground">
       <ChevronRight className={cn("size-3.5 shrink-0 transition-transform", open && "rotate-90")} />
       <span className="min-w-0 wrap-anywhere">{title}</span>
       {!open && (
         <span className="ml-auto flex shrink-0 items-center gap-2 tracking-normal whitespace-nowrap normal-case">
-          <span className="seer-status-dot" data-status={status} />
+          <span className="argus-status-dot" data-status={status} />
           {status === "paused"
             ? "paused"
             : `${up}/${counted} up${maintenance > 0 ? ` · ${maintenance} in maintenance` : ""}`}
@@ -489,12 +491,12 @@ function OverallStatus({
   }
   return (
     <div
-      className="seer-overall mb-6 flex items-center justify-between rounded-xl px-5 py-4 font-semibold"
+      className="argus-overall mb-6 flex items-center justify-between rounded-xl px-5 py-4 font-semibold"
       data-state={state}
     >
-      <span className="seer-overall-text">{text}</span>
+      <span className="argus-overall-text">{text}</span>
       <span
-        className="seer-live flex items-center gap-1.5 text-xs font-medium opacity-90"
+        className="argus-live flex items-center gap-1.5 text-xs font-medium opacity-90"
         data-live={live}
         title={live ? "Status changes appear without reloading" : "Reconnecting…"}
       >
@@ -535,7 +537,7 @@ function OverallButton({ onClick, children }: { onClick: () => void; children: R
     <button
       type="button"
       onClick={onClick}
-      className="seer-overall-link wrap-anywhere underline decoration-current/40 underline-offset-4 hover:decoration-current"
+      className="argus-overall-link wrap-anywhere underline decoration-current/40 underline-offset-4 hover:decoration-current"
     >
       {children}
     </button>
@@ -561,33 +563,33 @@ function EndpointRow({
   const checks = e.history.reduce((n, b) => n + b.checks, 0)
   return (
     <li
-      className="seer-endpoint px-4 py-3.5"
+      className="argus-endpoint px-4 py-3.5"
       data-status={e.status}
       data-endpoint={e.key}
       data-highlighted={highlighted || undefined}
     >
-      <div className="seer-endpoint-head mb-2 flex items-center gap-2.5">
-        <span className="seer-status-dot" data-status={e.status} aria-label={e.status} />
-        <Link href={href} className="seer-endpoint-name min-w-0 font-medium wrap-anywhere hover:underline">
+      <div className="argus-endpoint-head mb-2 flex items-center gap-2.5">
+        <span className="argus-status-dot" data-status={e.status} aria-label={e.status} />
+        <Link href={href} className="argus-endpoint-name min-w-0 font-medium wrap-anywhere hover:underline">
           {e.name}
         </Link>
         {incident && (
-          <Badge asChild variant="destructive" className="seer-endpoint-incident">
+          <Badge asChild variant="destructive" className="argus-endpoint-incident">
             <Link href={incidentHref(linkBase, incident.id)} title={incident.title}>
               Incident
             </Link>
           </Badge>
         )}
-        <span className="seer-endpoint-meta ml-auto hidden shrink-0 text-xs whitespace-nowrap text-muted-foreground sm:inline">
+        <span className="argus-endpoint-meta ml-auto hidden shrink-0 text-xs whitespace-nowrap text-muted-foreground sm:inline">
           {(e.status === "up" || e.status === "down") && <span>{e.lastResponseTimeMs} ms · </span>}
           {now !== null && <span>{formatAgo(e.lastCheckedAt, now)}</span>}
         </span>
-        <span className="seer-uptime min-w-16 text-right text-sm tabular-nums max-sm:ml-auto">
+        <span className="argus-uptime min-w-16 text-right text-sm tabular-nums max-sm:ml-auto">
           {formatUptime(e.uptime, checks)}
         </span>
       </div>
       {e.description && (
-        <p className="seer-endpoint-description -mt-1 mb-2 text-xs wrap-anywhere text-muted-foreground">
+        <p className="argus-endpoint-description -mt-1 mb-2 text-xs wrap-anywhere text-muted-foreground">
           {e.description}
         </p>
       )}

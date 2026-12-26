@@ -40,7 +40,7 @@ export function TokenForm({ kind, token }: { kind: keyof typeof KINDS; token: st
           <AlertDescription>{state.error}</AlertDescription>
         </Alert>
       )}
-      <Button type="submit" className="seer-button w-full" disabled={pending}>
+      <Button type="submit" className="argus-button w-full" disabled={pending}>
         {pending ? k.pending : k.label}
       </Button>
     </form>

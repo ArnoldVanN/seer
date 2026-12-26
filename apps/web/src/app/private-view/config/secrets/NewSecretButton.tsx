@@ -8,7 +8,7 @@ export function NewSecretButton({ sites, disabled }: { sites: string[]; disabled
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button className="seer-button" disabled={disabled} onClick={() => setOpen(true)}>
+      <Button className="argus-button" disabled={disabled} onClick={() => setOpen(true)}>
         New secret
       </Button>
       <SecretDialog open={open} onOpenChange={setOpen} sites={sites} />

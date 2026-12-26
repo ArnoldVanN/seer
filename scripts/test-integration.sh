@@ -8,7 +8,7 @@ set -euo pipefail
 #   scripts/test-integration.sh [go test args]   # e.g. -run TestHA -v
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONTAINER="seer-test-db"
+CONTAINER="argus-test-db"
 PORT=15433
 
 cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; }
@@ -16,12 +16,12 @@ trap cleanup EXIT
 cleanup
 
 docker run --rm -d --name "$CONTAINER" -p "${PORT}:5432" \
-  -e POSTGRES_USER=seer -e POSTGRES_PASSWORD=seer -e POSTGRES_DB=seer \
+  -e POSTGRES_USER=argus -e POSTGRES_PASSWORD=argus -e POSTGRES_DB=argus \
   postgres:18 >/dev/null
 for _ in $(seq 1 30); do
-  docker exec "$CONTAINER" pg_isready -U seer -d seer >/dev/null 2>&1 && break
+  docker exec "$CONTAINER" pg_isready -U argus -d argus >/dev/null 2>&1 && break
   sleep 1
 done
 
 cd "$REPO_ROOT/apps/server"
-SEER_TEST_DSN="postgres://seer:seer@localhost:${PORT}/seer?sslmode=disable" go test "${@:-./...}"
+ARGUS_TEST_DSN="postgres://argus:argus@localhost:${PORT}/argus?sslmode=disable" go test "${@:-./...}"

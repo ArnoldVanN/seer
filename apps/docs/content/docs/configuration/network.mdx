@@ -3,10 +3,10 @@ title: Restricted network
 description: Keep checks and alert webhooks defined through the admin API off your internal network.
 ---
 
-Endpoints and alert targets make seer connect to the addresses they name.
+Endpoints and alert targets make argus connect to the addresses they name.
 When the people who write them through the [admin API](/docs/admin-api) or
-the config editor don't run seer's network, those addresses could reach
-what seer's pods can: the cloud metadata service, Postgres, the Kubernetes
+the config editor don't run argus's network, those addresses could reach
+what argus's pods can: the cloud metadata service, Postgres, the Kubernetes
 API and other services in the cluster. Restricted network mode refuses
 those connections.
 
@@ -20,7 +20,7 @@ server:
 
 It applies to definitions from the admin API, the config editor and
 [GitOps](/docs/configuration/gitops) repositories, and to the repositories
-of sites from the admin API or the deployment's repository. Seer's config
+of sites from the admin API or the deployment's repository. Argus's config
 files are the operator's, so their endpoints, alert targets and
 repositories connect anywhere.
 
@@ -40,18 +40,18 @@ Checks and alert webhooks can't connect to:
 
 `allowCIDRs` wins over every range, `denyCIDRs` included.
 
-Seer checks the address after DNS resolution, on the IP each connection is
+Argus checks the address after DNS resolution, on the IP each connection is
 about to use. A redirect to a refused address, or a hostname that resolves
 to one, fails the same way. A refused connection and a failed DNS lookup
 both fail the check with `host not found or address not allowed`, which
 names no address or nameserver, so the status page shows neither the
-network nor which internal hostnames exist. A proxy from seer's environment, such as
+network nor which internal hostnames exist. A proxy from argus's environment, such as
 `HTTPS_PROXY`, isn't used for these checks, since it would connect in
-seer's place.
+argus's place.
 
 The admin API also refuses an endpoint's or check template's
 `client.proxy`, `client.dnsResolver` and `client.tls`, since a proxy and a
-nameserver act on seer's behalf and `client.tls` reads files on seer's
+nameserver act on argus's behalf and `client.tls` reads files on argus's
 disk. A GitOps repository's endpoints can't set them either. Define
 endpoints that need them in the config files.
 

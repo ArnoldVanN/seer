@@ -3,10 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "go build -o ./bin/seer ./cmd/seer",
+    "build": "go build -o ./bin/argus ./cmd/argus",
     "test": "go test ./...",
     "lint": "go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 run ./...",
-    "dev": "set -a && { [ ! -f .env ] || . ./.env; } && set +a && SEER_DB_DSN=${SEER_DB_DSN:-postgres://seer:seer@localhost:5433/seer?sslmode=disable} SEER_INTERNAL_JWT_SECRET=${SEER_INTERNAL_JWT_SECRET:-dev-internal-secret} SEER_ALLOW_WEAK_SECRETS=${SEER_ALLOW_WEAK_SECRETS:-true} SEER_SECRETS_KEY=${SEER_SECRETS_KEY:-dev-secrets-key} SEER_PUBLIC_PORT=18080 SEER_PRIVATE_PORT=18081 SEER_OPS_PORT=19090 SEER_LOG_FORMAT=console SEER_CONFIG=${SEER_CONFIG:-../../seer.example.yaml,dev/email.yaml} go tool air",
-    "dev:gitops": "go build -o tmp/fakegit ./cmd/fakegit && (tmp/fakegit & SEER_CONFIG=../../seer.example.yaml,dev/email.yaml,dev/gitops.yaml pnpm run dev; kill $!)"
+    "dev": "set -a && { [ ! -f .env ] || . ./.env; } && set +a && ARGUS_DB_DSN=${ARGUS_DB_DSN:-postgres://argus:argus@localhost:5433/argus?sslmode=disable} ARGUS_INTERNAL_JWT_SECRET=${ARGUS_INTERNAL_JWT_SECRET:-dev-internal-secret} ARGUS_ALLOW_WEAK_SECRETS=${ARGUS_ALLOW_WEAK_SECRETS:-true} ARGUS_SECRETS_KEY=${ARGUS_SECRETS_KEY:-dev-secrets-key} ARGUS_PUBLIC_PORT=18080 ARGUS_PRIVATE_PORT=18081 ARGUS_OPS_PORT=19090 ARGUS_LOG_FORMAT=console ARGUS_CONFIG=${ARGUS_CONFIG:-../../argus.example.yaml,dev/email.yaml} go tool air",
+    "dev:gitops": "go build -o tmp/fakegit ./cmd/fakegit && (tmp/fakegit & ARGUS_CONFIG=../../argus.example.yaml,dev/email.yaml,dev/gitops.yaml pnpm run dev; kill $!)"
   }
 }

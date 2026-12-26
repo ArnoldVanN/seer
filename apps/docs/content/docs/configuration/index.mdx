@@ -1,11 +1,11 @@
 ---
 title: Overview
-description: The seer.yaml file, storage, ports and page settings.
+description: The argus.yaml file, storage, ports and page settings.
 ---
 
-The server reads its config from `-config`, or `SEER_CONFIG`, default
-`seer.yaml`. `${VAR}` references are expanded from the environment first.
-`${secret:NAME}` references stay, for seer to resolve from its
+The server reads its config from `-config`, or `ARGUS_CONFIG`, default
+`argus.yaml`. `${VAR}` references are expanded from the environment first.
+`${secret:NAME}` references stay, for argus to resolve from its
 [secrets](/docs/configuration/secrets) when it uses the value. Unknown keys
 are rejected.
 
@@ -16,8 +16,8 @@ name order (files starting with `.` and subdirectories are skipped), or a
 comma-separated list of files and directories:
 
 ```sh
-seer all -config /etc/seer/                         # 00-base.yaml, 10-web.yaml, ...
-seer all -config seer.yaml,/etc/seer/endpoints.d/
+argus all -config /etc/argus/                         # 00-base.yaml, 10-web.yaml, ...
+argus all -config argus.yaml,/etc/argus/endpoints.d/
 ```
 
 The files are merged into one config: sections merge key by key and lists are
@@ -27,12 +27,12 @@ error, not an override, and so is a key (an endpoint's, say) defined twice.
 Each file must parse on its own, but may refer to what another defines, like a
 dashboard listing endpoints from a different file.
 
-The Helm chart loads its config directory: `config` becomes `seer.yaml`, and
+The Helm chart loads its config directory: `config` becomes `argus.yaml`, and
 any `.yaml` or `.yml` entry under `files` is merged in alongside it.
 
 All replicas sync the endpoint and dashboard definitions into the database on
 startup, so they always agree. During a rolling upgrade the newer config wins:
-the Helm chart passes the release revision as `SEER_CONFIG_GENERATION`.
+the Helm chart passes the release revision as `ARGUS_CONFIG_GENERATION`.
 Endpoints removed from the file are disabled, not deleted, so their history
 survives.
 
@@ -47,45 +47,45 @@ separately, [through environment variables](/docs/configuration/web).
 
 ## storage
 
-| Key                  | Default        |                                       |
-| -------------------- | -------------- | ------------------------------------- |
-| `type`               | `postgres`     | Only Postgres for now.                |
-| `dsn`                | `$SEER_DB_DSN` | Postgres connection string.           |
-| `retention.raw`      | `14d`          | Individual check results.             |
-| `retention.rollup5m` | `90d`          | 5-minute aggregates.                  |
-| `retention.rollup1h` | `2y`           | Hourly aggregates.                    |
-| `retention.rollup1d` | `0` (forever)  | Daily aggregates.                     |
-| `retention.audit`    | `1y`           | [Audit log](/docs/audit-log) entries. |
+| Key                  | Default         |                                       |
+| -------------------- | --------------- | ------------------------------------- |
+| `type`               | `postgres`      | Only Postgres for now.                |
+| `dsn`                | `$ARGUS_DB_DSN` | Postgres connection string.           |
+| `retention.raw`      | `14d`           | Individual check results.             |
+| `retention.rollup5m` | `90d`           | 5-minute aggregates.                  |
+| `retention.rollup1h` | `2y`            | Hourly aggregates.                    |
+| `retention.rollup1d` | `0` (forever)   | Daily aggregates.                     |
+| `retention.audit`    | `1y`            | [Audit log](/docs/audit-log) entries. |
 
 Durations take Go units plus `d`, `w` and `y` (365 days).
 
 ## server
 
-| Key                 | Default                     |                                                                                                                                                                      |
-| ------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `publicPort`        | `8080`                      | Public API. Safe to expose.                                                                                                                                          |
-| `privatePort`       | `8081`                      | Private API. Keep it inside the cluster.                                                                                                                             |
-| `opsPort`           | `9090`                      | `/healthz`, `/readyz`, `/metrics`.                                                                                                                                   |
-| `corsOrigins`       | any                         | Origins allowed to call the public API from browsers.                                                                                                                |
-| `internalJwtSecret` | `$SEER_INTERNAL_JWT_SECRET` | Shared with the web app. Private dashboards and the [config editor](/docs/admin-api#config-editor) are disabled without it.                                          |
-| `adminApiKeys`      | `$SEER_ADMIN_API_KEY`       | Bearer keys for the [admin API](/docs/admin-api), at least 32 characters. Off when empty.                                                                            |
-| `network`           |                             | [Restricted network mode](/docs/configuration/network), for an admin API that serves people who don't run seer's network.                                            |
-| `sessionTtl`        | `8h`                        | How long a web sign-in lasts. Sessions keep the groups the user had at sign-in, so this also bounds how long a group change in the identity provider takes to apply. |
-| `publicUrl`         |                             | The status page's URL, such as `https://status.acme.com`. Emails to [subscribers](/docs/configuration/subscribers) of a site without `hosts` link to it.             |
+| Key                 | Default                      |                                                                                                                                                                      |
+| ------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `publicPort`        | `8080`                       | Public API. Safe to expose.                                                                                                                                          |
+| `privatePort`       | `8081`                       | Private API. Keep it inside the cluster.                                                                                                                             |
+| `opsPort`           | `9090`                       | `/healthz`, `/readyz`, `/metrics`.                                                                                                                                   |
+| `corsOrigins`       | any                          | Origins allowed to call the public API from browsers.                                                                                                                |
+| `internalJwtSecret` | `$ARGUS_INTERNAL_JWT_SECRET` | Shared with the web app. Private dashboards and the [config editor](/docs/admin-api#config-editor) are disabled without it.                                          |
+| `adminApiKeys`      | `$ARGUS_ADMIN_API_KEY`       | Bearer keys for the [admin API](/docs/admin-api), at least 32 characters. Off when empty.                                                                            |
+| `network`           |                              | [Restricted network mode](/docs/configuration/network), for an admin API that serves people who don't run argus's network.                                           |
+| `sessionTtl`        | `8h`                         | How long a web sign-in lasts. Sessions keep the groups the user had at sign-in, so this also bounds how long a group change in the identity provider takes to apply. |
+| `publicUrl`         |                              | The status page's URL, such as `https://status.acme.com`. Emails to [subscribers](/docs/configuration/subscribers) of a site without `hosts` link to it.             |
 
 ## ui
 
-| Key                           |                                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| `title`, `description`        | Page title and meta description.                                                       |
-| `logo`                        | Header logo URL. Unset shows the Seer logo; `none` hides it.                           |
-| `logoDark`                    | Logo for dark mode. Unset uses `logo` (or Seer's white logo when `logo` is unset too). |
-| `favicon`                     | Favicon URL. Unset uses the Seer icon.                                                 |
-| `homeUrl`                     | Where the logo links to, e.g. your main site. Unset links to the status page.          |
-| `footer`                      | Footer text. Line breaks are kept.                                                     |
-| `footerLinks`                 | `[{name, url}]` shown in the footer, e.g. privacy policy or imprint.                   |
-| `hidePoweredBy`               | Hide the "Powered by Seer" credit. While it is shown, custom CSS can't hide it.        |
-| `customCss` / `customCssFile` | See [Theming](/docs/theming).                                                          |
+| Key                           |                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| `title`, `description`        | Page title and meta description.                                                        |
+| `logo`                        | Header logo URL. Unset shows the Argus logo; `none` hides it.                           |
+| `logoDark`                    | Logo for dark mode. Unset uses `logo` (or Argus's white logo when `logo` is unset too). |
+| `favicon`                     | Favicon URL. Unset uses the Argus icon.                                                 |
+| `homeUrl`                     | Where the logo links to, e.g. your main site. Unset links to the status page.           |
+| `footer`                      | Footer text. Line breaks are kept.                                                      |
+| `footerLinks`                 | `[{name, url}]` shown in the footer, e.g. privacy policy or imprint.                    |
+| `hidePoweredBy`               | Hide the "Powered by Argus" credit. While it is shown, custom CSS can't hide it.        |
+| `customCss` / `customCssFile` | See [Theming](/docs/theming).                                                           |
 
 With [sites](/docs/configuration/sites), these are the defaults each site
 overrides.

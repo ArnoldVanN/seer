@@ -29,7 +29,7 @@ export function IncidentBanners({
   const here = new Set(endpoints?.map((e) => e.key))
   if (shown.length === 0) return null
   return (
-    <ul className="seer-incidents mb-6 space-y-2" aria-label="Incidents">
+    <ul className="argus-incidents mb-6 space-y-2" aria-label="Incidents">
       {shown.map((i) => {
         const latest = i.updates[0]
         const Icon = i.kind === "announcement" ? Megaphone : AlertTriangle
@@ -37,22 +37,22 @@ export function IncidentBanners({
         return (
           <li
             key={i.id}
-            className="seer-incident flex gap-3 rounded-xl border px-4 py-3 text-sm"
+            className="argus-incident flex gap-3 rounded-xl border px-4 py-3 text-sm"
             data-incident={i.id}
             data-kind={i.kind}
             data-status={i.status ?? undefined}
           >
-            <Icon className="seer-incident-icon mt-0.5 size-4 shrink-0" aria-hidden />
+            <Icon className="argus-incident-icon mt-0.5 size-4 shrink-0" aria-hidden />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <Link
                   href={incidentHref(linkBase, i.id)}
-                  className="seer-incident-title font-medium wrap-anywhere hover:underline"
+                  className="argus-incident-title font-medium wrap-anywhere hover:underline"
                 >
                   {i.title}
                 </Link>
                 {i.kind === "incident" && (
-                  <span className="seer-incident-status text-xs font-medium" data-status={i.status ?? undefined}>
+                  <span className="argus-incident-status text-xs font-medium" data-status={i.status ?? undefined}>
                     {label}
                   </span>
                 )}
@@ -83,12 +83,12 @@ export function IncidentBanners({
                         <button
                           type="button"
                           onClick={() => onSelect(e.key)}
-                          className="seer-incident-endpoint text-foreground underline-offset-2 hover:underline"
+                          className="argus-incident-endpoint text-foreground underline-offset-2 hover:underline"
                         >
                           {e.name}
                         </button>
                       ) : (
-                        <span className="seer-incident-endpoint text-foreground">{e.name}</span>
+                        <span className="argus-incident-endpoint text-foreground">{e.name}</span>
                       )}
                     </span>
                   ))}

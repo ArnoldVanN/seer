@@ -8,14 +8,14 @@ defaults to. It needs a Postgres you provide; the rest (secrets shared between
 the web app and the API, migrations, routing) it handles itself.
 
 ```sh
-helm install seer oci://ghcr.io/arnoldvann/charts/seer --version <version> -f values.yaml
+helm install argus oci://ghcr.io/arnoldvann/charts/argus --version <version> -f values.yaml
 ```
 
-From a checkout, use `deploy/helm/seer` in place of the OCI reference.
+From a checkout, use `deploy/helm/argus` in place of the OCI reference.
 
 ```yaml title="values.yaml"
 database:
-  dsn: postgres://seer:secret@postgres:5432/seer
+  dsn: postgres://argus:secret@postgres:5432/argus
 
 httpRoute:
   enabled: true
@@ -29,8 +29,8 @@ httpRoute:
 auth:
   oidc:
     issuer: https://auth.example.com
-    clientId: seer
-    existingSecret: seer-oidc # key: client-secret
+    clientId: argus
+    existingSecret: argus-oidc # key: client-secret
     allowedGroups: [sre]
 
 config:
@@ -44,7 +44,7 @@ config:
       conditions: ["[STATUS] == 200"]
 ```
 
-`config` is the [seer.yaml](/docs/configuration) contents. Leave out
+`config` is the [argus.yaml](/docs/configuration) contents. Leave out
 `storage.dsn` and `server.internalJwtSecret`: the chart injects them from
 secrets.
 
@@ -53,7 +53,7 @@ secrets.
 | `mode`            |                                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
 | `split` (default) | Separate `api` and `worker` Deployments, scaled independently (`api.replicas`, `worker.replicas`, `api.hpa`). |
-| `combined`        | One Deployment running `seer all` (`combined.replicas`). Fewer pods for small installs.                       |
+| `combined`        | One Deployment running `argus all` (`combined.replicas`). Fewer pods for small installs.                      |
 
 The web app always runs as its own Deployment (`web.*`).
 
@@ -81,14 +81,14 @@ connection string to the `<cluster>-app` secret under `uri`, so point
 
 ```yaml title="values.yaml"
 database:
-  existingSecret: seer-db-app
+  existingSecret: argus-db-app
   existingSecretKey: uri
 
 extraObjects:
   - apiVersion: postgresql.cnpg.io/v1
     kind: Cluster
     metadata:
-      name: seer-db
+      name: argus-db
       annotations:
         helm.sh/resource-policy: keep
     spec:
@@ -97,11 +97,11 @@ extraObjects:
         size: 5Gi
       bootstrap:
         initdb:
-          database: seer
-          owner: seer
+          database: argus
+          owner: argus
 ```
 
-On first install, Seer pods wait in `CreateContainerConfigError` until CNPG has
+On first install, Argus pods wait in `CreateContainerConfigError` until CNPG has
 created the secret, and may restart until the primary accepts connections.
 They start on their own once it does.
 

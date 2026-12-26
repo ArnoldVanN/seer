@@ -19,18 +19,18 @@ async function Subscribe() {
   await connection()
   const site = await currentSite()
   return (
-    <div className="seer-subscribe mx-auto max-w-md space-y-6">
+    <div className="argus-subscribe mx-auto max-w-md space-y-6">
       <div>
-        <Link href="/" className="seer-back text-sm text-muted-foreground hover:text-foreground">
+        <Link href="/" className="argus-back text-sm text-muted-foreground hover:text-foreground">
           ← Back
         </Link>
-        <h1 className="seer-dashboard-title mt-3 text-2xl font-semibold">Subscribe to updates</h1>
+        <h1 className="argus-dashboard-title mt-3 text-2xl font-semibold">Subscribe to updates</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Get the incidents and announcements of {site.title}, with every update posted to them.
         </p>
       </div>
       {site.emailSubscribers && (
-        <Card className="seer-subscribe-email">
+        <Card className="argus-subscribe-email">
           <CardHeader>
             <CardTitle>Email</CardTitle>
             <CardDescription>
@@ -42,7 +42,7 @@ async function Subscribe() {
           </CardContent>
         </Card>
       )}
-      <Card className="seer-subscribe-feeds">
+      <Card className="argus-subscribe-feeds">
         <CardHeader>
           <CardTitle>Feeds</CardTitle>
           <CardDescription>Add the incident history to a feed reader.</CardDescription>

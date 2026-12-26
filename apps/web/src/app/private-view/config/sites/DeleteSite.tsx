@@ -8,7 +8,7 @@ import { deleteSite, type DeleteState } from "./actions"
 export function DeleteSite({ siteKey, propose = false }: { siteKey: string; propose?: boolean }) {
   const [state, action, pending] = useActionState<DeleteState, FormData>(deleteSite, {})
   return (
-    <form action={action} className="seer-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
+    <form action={action} className="argus-config-delete grid gap-3 rounded-lg border border-destructive/30 p-4">
       <h2 className="text-lg font-semibold">Delete</h2>
       <input type="hidden" name="key" value={siteKey} />
       {propose && <input type="hidden" name="propose" value="true" />}

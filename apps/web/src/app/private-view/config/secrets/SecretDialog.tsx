@@ -74,7 +74,7 @@ function SecretForm({
             name="site"
             label="Site"
             sites={sites}
-            hint="A site's secret is only for that site's definitions. Without a site, it's the deployment's secret, for definitions without a site and for everything in seer's config files and the deployment repository."
+            hint="A site's secret is only for that site's definitions. Without a site, it's the deployment's secret, for definitions without a site and for everything in argus's config files and the deployment repository."
           />
         </>
       )}

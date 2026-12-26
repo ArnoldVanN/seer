@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: site?.title ?? "Status",
     description: site?.description || undefined,
-    icons: [{ url: site?.faviconUrl ?? "/seer-icon.svg" }],
+    icons: [{ url: site?.faviconUrl ?? "/argus-icon.svg" }],
     // Feed readers find the incident feeds from any page.
     alternates:
       site && !site.private
@@ -35,12 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/custom.css" precedence="high" />
       </head>
-      <body className="seer min-h-screen">
+      <body className="argus min-h-screen">
         <TooltipProvider delayDuration={100}>
           <Suspense fallback={<SiteHeaderFallback />}>
             <SiteHeader />
           </Suspense>
-          <main className="seer-main mx-auto max-w-page px-4 pb-12">{children}</main>
+          <main className="argus-main mx-auto max-w-page px-4 pb-12">{children}</main>
           <Suspense fallback={<SiteFooterFallback />}>
             <SiteFooter />
           </Suspense>

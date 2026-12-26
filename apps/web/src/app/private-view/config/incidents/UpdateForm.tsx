@@ -54,7 +54,7 @@ export function UpdateForm({
   return (
     <ReadOnly.Provider value={pending}>
       <FormProvider {...form}>
-        <form onSubmit={submit} noValidate className="seer-form seer-update-form grid gap-4 sm:grid-cols-2">
+        <form onSubmit={submit} noValidate className="argus-form argus-update-form grid gap-4 sm:grid-cols-2">
           <SelectField
             name="status"
             label="Status"
@@ -81,7 +81,7 @@ export function UpdateForm({
             </Alert>
           )}
           <div className="flex gap-3 sm:col-span-2">
-            <Button type="submit" className="seer-button" disabled={pending}>
+            <Button type="submit" className="argus-button" disabled={pending}>
               {pending ? (id ? "Saving…" : "Posting…") : id ? "Save update" : "Post update"}
             </Button>
             {onDone && id && (

@@ -13,7 +13,7 @@ import (
 
 	"entgo.io/ent/dialect"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
 )
 
 type DB struct {
@@ -24,7 +24,7 @@ type DB struct {
 
 func Open(ctx context.Context, dsn string) (*DB, error) {
 	if dsn == "" {
-		return nil, fmt.Errorf("no database DSN: set storage.dsn or SEER_DB_DSN")
+		return nil, fmt.Errorf("no database DSN: set storage.dsn or ARGUS_DB_DSN")
 	}
 	sqlDB, err := sql.Open("pgx", dsn)
 	if err != nil {

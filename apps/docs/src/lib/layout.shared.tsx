@@ -7,9 +7,9 @@ export function baseOptions(): BaseLayoutProps {
       title: (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/seer-logo.svg" alt="" width={24} height={24} className="dark:hidden" />
+          <img src="/argus-logo.svg" alt="" width={24} height={24} className="dark:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/seer-logo-white.svg" alt="" width={24} height={24} className="hidden dark:block" />
+          <img src="/argus-logo-white.svg" alt="" width={24} height={24} className="hidden dark:block" />
           <span className="font-semibold">{appName}</span>
         </>
       ),

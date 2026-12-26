@@ -28,7 +28,7 @@ import (
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/metadata"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
 )
 
 func TestSSH(t *testing.T) {
@@ -37,7 +37,7 @@ func TestSSH(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := &ssh.ServerConfig{
-		ServerVersion: "SSH-2.0-SeerTest_1.0",
+		ServerVersion: "SSH-2.0-ArgusTest_1.0",
 		PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
 			return nil, fmt.Errorf("no")
 		},
@@ -58,7 +58,7 @@ func TestSSH(t *testing.T) {
 	}()
 
 	o := run(config.Endpoint{URL: "ssh://" + l.Addr().String()},
-		"[CONNECTED] == true", "[BODY] == pat(SSH-2.0-SeerTest*)")
+		"[CONNECTED] == true", "[BODY] == pat(SSH-2.0-ArgusTest*)")
 	wantUp(t, o)
 
 	// Something that accepts connections but doesn't speak SSH.
@@ -355,8 +355,8 @@ func TestDNSResolver(t *testing.T) {
 		queries.Add(1)
 		m := new(dns.Msg)
 		m.SetReply(r)
-		if q := r.Question[0]; q.Qtype == dns.TypeA && q.Name == "seer-test.example." {
-			rr, _ := dns.NewRR("seer-test.example. 60 IN A 127.0.0.1")
+		if q := r.Question[0]; q.Qtype == dns.TypeA && q.Name == "argus-test.example." {
+			rr, _ := dns.NewRR("argus-test.example. 60 IN A 127.0.0.1")
 			m.Answer = append(m.Answer, rr)
 		}
 		w.WriteMsg(m)
@@ -376,12 +376,12 @@ func TestDNSResolver(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(r.Host)) }))
 	defer srv.Close()
 	_, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "http://"))
-	url := "http://seer-test.example:" + port
+	url := "http://argus-test.example:" + port
 
 	viaUDP := &config.ClientOptions{DNSResolver: "udp://" + pc.LocalAddr().String()}
 	wantUp(t, run(config.Endpoint{URL: url, Client: viaUDP}, "[STATUS] == 200", "[IP] == 127.0.0.1"))
 	viaTCP := &config.ClientOptions{DNSResolver: "tcp://" + tl.Addr().String()}
-	wantUp(t, run(config.Endpoint{URL: "tcp://seer-test.example:" + port, Client: viaTCP}, "[CONNECTED] == true"))
+	wantUp(t, run(config.Endpoint{URL: "tcp://argus-test.example:" + port, Client: viaTCP}, "[CONNECTED] == true"))
 	if queries.Load() == 0 {
 		t.Fatal("resolver never queried")
 	}
@@ -428,7 +428,7 @@ func TestSSHLinesBeforeVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := &ssh.ServerConfig{
-		ServerVersion: "SSH-2.0-SeerTest_1.0",
+		ServerVersion: "SSH-2.0-ArgusTest_1.0",
 		PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
 			return nil, errors.New("no")
 		},
@@ -448,7 +448,7 @@ func TestSSHLinesBeforeVersion(t *testing.T) {
 		}
 	}()
 	wantUp(t, run(config.Endpoint{URL: "ssh://" + l.Addr().String()},
-		"[CONNECTED] == true", "[BODY] == SSH-2.0-SeerTest_1.0"))
+		"[CONNECTED] == true", "[BODY] == SSH-2.0-ArgusTest_1.0"))
 }
 
 func TestWebSocketLargeReplyAndNoCloseAnswer(t *testing.T) {
@@ -579,7 +579,7 @@ func (f healthFunc) Check(context.Context, *healthpb.HealthCheckRequest) (*healt
 // authentication attempts it sees.
 func sshServer(t *testing.T, auth *atomic.Int32, keys ...ssh.Signer) string {
 	cfg := &ssh.ServerConfig{
-		ServerVersion: "SSH-2.0-SeerTest_1.0",
+		ServerVersion: "SSH-2.0-ArgusTest_1.0",
 		PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
 			return nil, errors.New("no")
 		},

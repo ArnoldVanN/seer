@@ -24,14 +24,14 @@ export function MaintenanceNotices({
   if (shown.length === 0) return null
   const names = new Map(endpoints?.map((e) => [e.key, e.name]))
   return (
-    <ul className="seer-maintenance mb-6 space-y-2" aria-label="Maintenance">
+    <ul className="argus-maintenance mb-6 space-y-2" aria-label="Maintenance">
       {shown.map((m) => {
         const active = now !== null && Date.parse(m.start) <= now
         const covered = endpoints && m.endpointKeys.length < endpoints.length ? m.endpointKeys : []
         return (
           <li
             key={m.key}
-            className="seer-maintenance-notice flex gap-3 rounded-xl border border-maintenance/40 bg-maintenance/10 px-4 py-3 text-sm"
+            className="argus-maintenance-notice flex gap-3 rounded-xl border border-maintenance/40 bg-maintenance/10 px-4 py-3 text-sm"
             data-maintenance={m.key}
             data-active={now === null ? undefined : active}
           >
@@ -57,7 +57,7 @@ export function MaintenanceNotices({
                         <button
                           type="button"
                           onClick={() => onSelect(k)}
-                          className="seer-maintenance-endpoint text-foreground underline-offset-2 hover:underline"
+                          className="argus-maintenance-endpoint text-foreground underline-offset-2 hover:underline"
                         >
                           {names.get(k) ?? k}
                         </button>

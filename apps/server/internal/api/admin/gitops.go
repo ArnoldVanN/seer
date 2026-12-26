@@ -12,16 +12,16 @@ import (
 	"github.com/rs/zerolog/log"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/ent/alerttarget"
-	"github.com/ArnoldVanN/seer/apps/server/ent/dashboard"
-	"github.com/ArnoldVanN/seer/apps/server/ent/endpoint"
-	"github.com/ArnoldVanN/seer/apps/server/ent/maintenancewindow"
-	"github.com/ArnoldVanN/seer/apps/server/ent/site"
-	"github.com/ArnoldVanN/seer/apps/server/internal/config"
-	"github.com/ArnoldVanN/seer/apps/server/internal/gitops"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/ent/alerttarget"
+	"github.com/ArnoldVanN/argus/apps/server/ent/dashboard"
+	"github.com/ArnoldVanN/argus/apps/server/ent/endpoint"
+	"github.com/ArnoldVanN/argus/apps/server/ent/maintenancewindow"
+	"github.com/ArnoldVanN/argus/apps/server/ent/site"
+	"github.com/ArnoldVanN/argus/apps/server/internal/config"
+	"github.com/ArnoldVanN/argus/apps/server/internal/gitops"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
 )
 
 type GitOpsService struct{ *Service }
@@ -191,8 +191,8 @@ func (s *Service) repoFor(ctx context.Context, kind config.Kind, ref, site strin
 	return r, nil
 }
 
-// propose commits change to seer's pull request in repo. A ref that one of
-// seer's config files defines, or that an API row has, can't move there
+// propose commits change to argus's pull request in repo. A ref that one of
+// argus's config files defines, or that an API row has, can't move there
 // with a put. With createOnly, a ref anything already uses is an error, as
 // in the database.
 func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Kind, ref string, createOnly bool, change gitops.Change) (*adminv1.PullRequest, error) {
@@ -224,7 +224,7 @@ func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Ki
 			return next(d)
 		}
 	}
-	pr, err := repo.Propose(ctx, fmt.Sprintf("seer: update %s %s", kind, ref), change)
+	pr, err := repo.Propose(ctx, fmt.Sprintf("argus: update %s %s", kind, ref), change)
 	if errors.Is(err, errTaken) {
 		return nil, taken()
 	}
@@ -234,7 +234,7 @@ func (s *Service) propose(ctx context.Context, repo *gitops.Repo, kind config.Ki
 	return prToProto(pr), nil
 }
 
-// proposeDelete removes the definition from seer's pull request in the
+// proposeDelete removes the definition from argus's pull request in the
 // repository that defines it. handled is false when no repository's file
 // defines it, so the caller deletes the API row instead.
 func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, ref string) (pr *adminv1.PullRequest, handled bool, err error) {
@@ -266,7 +266,7 @@ func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, ref strin
 		if !doc.Has(kind, ref) {
 			continue
 		}
-		got, err := r.Propose(ctx, fmt.Sprintf("seer: delete %s %s", kind, ref), gitops.Delete(kind, ref))
+		got, err := r.Propose(ctx, fmt.Sprintf("argus: delete %s %s", kind, ref), gitops.Delete(kind, ref))
 		if err != nil {
 			return nil, true, gitHostError(err)
 		}
@@ -275,7 +275,7 @@ func (s *Service) proposeDelete(ctx context.Context, kind config.Kind, ref strin
 	return nil, false, nil
 }
 
-// proposeEndpoint proposes e as given, before defaults, so seer's file only
+// proposeEndpoint proposes e as given, before defaults, so argus's file only
 // holds what the editor set. A pasted or generated token, and a credential
 // header, is stored in the deployment's secrets, and the file references it.
 func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, createOnly bool) (*connect.Response[adminv1.PutEndpointResponse], error) {
@@ -323,7 +323,7 @@ func (s *Service) proposeEndpoint(ctx context.Context, e config.Endpoint, create
 
 // proposeTarget proposes t. A pasted URL or header value is stored in the
 // deployment's secrets, and the file references it. Empty ones keep the
-// values seer's file has.
+// values argus's file has.
 func (s *Service) proposeTarget(ctx context.Context, t config.AlertTarget, createOnly bool) (*connect.Response[adminv1.PutAlertTargetResponse], error) {
 	ref := config.Ref(t.Site, t.Key)
 	repo, err := s.repoFor(ctx, config.KindAlertTarget, ref, t.Site)
@@ -382,7 +382,7 @@ func (s *Service) repoOf(ctx context.Context, origin string) string {
 	return r.Config().Repo
 }
 
-// pending returns seer's file in the repository that defines an item, and
+// pending returns argus's file in the repository that defines an item, and
 // its open pull request if any. found and origin describe the item's row:
 // a row from elsewhere, the database or the config files, has a nil file.
 // Without a row, the item may be in any repository's pull request, and has
@@ -410,7 +410,7 @@ func (s *Service) pending(ctx context.Context, found bool, origin string, has fu
 	for _, r := range repos {
 		pr, doc, err := r.Pending(ctx)
 		if err != nil {
-			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading seer's file failed, showing the applied definition")
+			log.Warn().Err(err).Str("repo", r.Config().Repo).Msg("gitops: reading argus's file failed, showing the applied definition")
 			continue
 		}
 		if has(doc) {

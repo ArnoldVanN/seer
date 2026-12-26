@@ -11,9 +11,9 @@ import (
 	"connectrpc.com/connect"
 	"github.com/rs/zerolog/log"
 
-	"github.com/ArnoldVanN/seer/apps/server/internal/audit"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
+	"github.com/ArnoldVanN/argus/apps/server/internal/audit"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/users"
 )
 
 // Signed lets signed-in viewers use the admin API from the web app: their

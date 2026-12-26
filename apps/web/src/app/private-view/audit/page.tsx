@@ -1,5 +1,5 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt"
-import { type AuditEntry, ActorKind } from "@seer/protos/audit"
+import { type AuditEntry, ActorKind } from "@argus/protos/audit"
 import Link from "next/link"
 import { Suspense } from "react"
 import { DashboardSkeleton, EmptyState } from "@/components/DashboardPage"
@@ -80,7 +80,7 @@ async function AuditLog({ searchParams }: PageProps<"/private-view/audit">) {
   const allSites = !filters.site && filters.scope !== "deployment"
 
   return (
-    <div className="seer-audit grid gap-6">
+    <div className="argus-audit grid gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Audit log</h1>
         <p className="text-sm text-muted-foreground">
@@ -115,7 +115,7 @@ async function AuditLog({ searchParams }: PageProps<"/private-view/audit">) {
       {entries.length === 0 ? (
         <EmptyState>{pageToken ? "No older entries." : filtered ? "No entries match." : "No changes yet."}</EmptyState>
       ) : (
-        <Table className="seer-audit-table">
+        <Table className="argus-audit-table">
           <TableHeader>
             <TableRow>
               <TableHead>When</TableHead>

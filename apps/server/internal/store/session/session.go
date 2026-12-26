@@ -12,9 +12,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	entsession "github.com/ArnoldVanN/seer/apps/server/ent/session"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	entsession "github.com/ArnoldVanN/argus/apps/server/ent/session"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
 )
 
 const (

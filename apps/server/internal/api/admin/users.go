@@ -8,12 +8,12 @@ import (
 	"github.com/rs/zerolog/log"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	"github.com/ArnoldVanN/seer/apps/server/internal/api/auth"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/users"
-	adminv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1"
-	"github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/admin/v1/adminv1connect"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	"github.com/ArnoldVanN/argus/apps/server/internal/api/auth"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/session"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/users"
+	adminv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1"
+	"github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/admin/v1/adminv1connect"
 )
 
 type UserService struct {

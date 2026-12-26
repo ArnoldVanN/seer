@@ -5,7 +5,7 @@ apps/server/ent
 pnpm-lock.yaml
 apps/docs/out
 apps/docs/.source
-deploy/helm/seer/templates
+deploy/helm/argus/templates
 apps/server/cmd/fakegit/pages.html
 CHANGELOG.md
 .monotrack-manifest.yaml

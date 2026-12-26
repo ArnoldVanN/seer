@@ -12,11 +12,11 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/ArnoldVanN/seer/apps/server/ent"
-	entuser "github.com/ArnoldVanN/seer/apps/server/ent/user"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/db"
-	"github.com/ArnoldVanN/seer/apps/server/internal/store/session"
-	commonv1 "github.com/ArnoldVanN/seer/packages/protos/gen/go/seer/common/v1"
+	"github.com/ArnoldVanN/argus/apps/server/ent"
+	entuser "github.com/ArnoldVanN/argus/apps/server/ent/user"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/db"
+	"github.com/ArnoldVanN/argus/apps/server/internal/store/session"
+	commonv1 "github.com/ArnoldVanN/argus/packages/protos/gen/go/argus/common/v1"
 )
 
 type Role = entuser.Role

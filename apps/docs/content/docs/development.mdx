@@ -1,6 +1,6 @@
 ---
 title: Development
-description: Run Seer from source and work on it.
+description: Run Argus from source and work on it.
 ---
 
 Needs Go 1.27+, Node 24+, pnpm, Docker, and `protoc-gen-go` /
@@ -15,7 +15,7 @@ pnpm dev
 
 `pnpm dev` starts Postgres (docker, :5433), applies migrations, seeds a year
 of fake history for the `demo-api` endpoint, then runs the Go server
-(`seer all` with `seer.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
+(`argus all` with `argus.example.yaml` and `apps/server/dev/email.yaml`), the Next.js dev server, the protos
 watcher and this docs site together. Regenerate the demo history with
 `cd apps/server && go run ./cmd/seed -force`; skip seeding with
 `scripts/dev-db-up.sh --no-seed`. Dev ports avoid the usual 3000/8080/9090:
@@ -34,10 +34,10 @@ watcher and this docs site together. Regenerate the demo history with
 `pnpm dev:gitops` runs the Go server and the web app with [GitOps](/docs/configuration/gitops)
 enabled against a fake git host (`apps/server/cmd/fakegit`) instead of a real
 repository. The fake host holds `dev/ops` in memory, with an example endpoint in
-`seer/editor.yaml`, and loses everything on exit. Its pages at
-http://localhost:18099 show seer's pull requests with their diffs, merge or
+`argus/editor.yaml`, and loses everything on exit. Its pages at
+http://localhost:18099 show argus's pull requests with their diffs, merge or
 close them, and edit files on `main`, for example to commit an invalid file.
-The editor's pull request links lead there. Seer pulls `main` every minute, so
+The editor's pull request links lead there. Argus pulls `main` every minute, so
 a merge is applied within a minute.
 
 | Task                                      | Command                                      |
@@ -54,7 +54,7 @@ apps/server        Go: checks, scheduler, API (ConnectRPC), ent schema, migratio
 apps/web           Next.js status pages
 apps/docs          This site (Fumadocs, static export)
 packages/protos    Protobuf API definitions, generated for Go and TypeScript
-deploy/helm/seer   Helm chart
+deploy/helm/argus   Helm chart
 deploy/compose     docker compose HA demo
 ```
 

@@ -1,5 +1,5 @@
 projects:
-  seer:
+  argus:
     type: go
     path: .
     preMajor: true
@@ -11,7 +11,7 @@ projects:
       - "scripts/**"
       - "**/*.md"
       - "docker-compose.dev.yml"
-      - "seer.example.yaml"
+      - "argus.example.yaml"
       - "deploy/compose/**"
 discovery:
   exclude:

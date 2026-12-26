@@ -49,7 +49,7 @@ async function EditSite({ params }: PageProps<"/private-view/config/sites/[key]"
   const fromConfig = origin === "config"
   return (
     <GitModeProvider repos={repos}>
-      <div className="seer-config grid max-w-3xl gap-6">
+      <div className="argus-config grid max-w-3xl gap-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-semibold wrap-anywhere">{got.site.ui?.title || key}</h1>
           {canManageUsers(viewer.role) && (

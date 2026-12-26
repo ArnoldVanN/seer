@@ -12,7 +12,7 @@ import {
   type Link,
   type MaintenanceNotice,
   type Result,
-} from "@seer/protos/common"
+} from "@argus/protos/common"
 import {
   DEFAULT_RANGE,
   type DashboardSummary,

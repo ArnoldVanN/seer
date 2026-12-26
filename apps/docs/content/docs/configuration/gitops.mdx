@@ -3,7 +3,7 @@ title: GitOps
 description: Pull definitions from a git repository, and propose the config editor's changes to it as a pull request.
 ---
 
-With a `gitops` section, seer pulls definitions from a file in a git
+With a `gitops` section, argus pulls definitions from a file in a git
 repository, and the [config editor](/docs/admin-api#config-editor) proposes
 its changes to that file as a pull request instead of saving them to the
 database. Merging the pull request applies the changes.
@@ -11,27 +11,27 @@ database. Merging the pull request applies the changes.
 ```yaml
 gitops:
   repo: acme/home-ops
-  path: kubernetes/apps/seer/editor.yaml
-  token: ${SEER_GITOPS_TOKEN}
+  path: kubernetes/apps/argus/editor.yaml
+  token: ${ARGUS_GITOPS_TOKEN}
 ```
 
 | Key        | Default                  |                                                                                                                    |
 | ---------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `repo`     |                          | `owner/name`.                                                                                                      |
-| `path`     |                          | Seer's file, relative to the repository root. It doesn't need to exist yet.                                        |
-| `branch`   | `main`                   | The branch seer pulls from, and that pull requests merge into.                                                     |
-| `prBranch` | `seer/editor`            | The branch of seer's pull request.                                                                                 |
+| `path`     |                          | Argus's file, relative to the repository root. It doesn't need to exist yet.                                       |
+| `branch`   | `main`                   | The branch argus pulls from, and that pull requests merge into.                                                    |
+| `prBranch` | `argus/editor`           | The branch of argus's pull request.                                                                                |
 | `apiUrl`   | `https://api.github.com` | The REST API of GitHub or of a GitHub-compatible host, such as GitHub Enterprise Server's `https://<host>/api/v3`. |
 | `token`    |                          | Needs read and write access to the repository's contents and pull requests.                                        |
 
 ## Pulling
 
 Every minute, one replica checks the branch for a new commit. When the file
-changed, seer checks it the same way as the config files, merged with them,
+changed, argus checks it the same way as the config files, merged with them,
 and syncs it like they are. An invalid file is reported in the editor and the
-server log, and seer keeps the last valid version until the file is fixed.
-Seer never applies a commit it can't parse, so a bad merge never removes your
-endpoints. Neither does moving or deleting the file: seer keeps the last
+server log, and argus keeps the last valid version until the file is fixed.
+Argus never applies a commit it can't parse, so a bad merge never removes your
+endpoints. Neither does moving or deleting the file: argus keeps the last
 version and reports the missing file. To remove everything the file defines,
 empty it instead.
 
@@ -51,11 +51,11 @@ Credentials are `${secret:NAME}` references to the deployment's
 [secrets](/docs/configuration/secrets). A reference to a secret the
 deployment doesn't have makes the file invalid. `${VAR}` isn't expanded in
 the file, and makes it invalid too: anyone who can write to the repository
-could otherwise send seer's environment variables to a URL of their choosing.
+could otherwise send argus's environment variables to a URL of their choosing.
 
 A few settings are left to the config files:
 
-- Settings that read files on seer's disk, `customCssFile` and an endpoint's
+- Settings that read files on argus's disk, `customCssFile` and an endpoint's
   `client.tls`. Use `customCss` instead.
 - The first site and the first dashboard. Without sites, the config files'
   dashboards are on one implicit site that answers every hostname, and without
@@ -66,7 +66,7 @@ A few settings are left to the config files:
 ## Proposing changes
 
 In git mode, Save becomes Propose change on items that go to the repository,
-and the editor's lists link to seer's pull request while one is open:
+and the editor's lists link to argus's pull request while one is open:
 
 - Saving a new item, or an item defined in the repository, opens a pull
   request. Each later save adds a commit to it, until it's merged or closed.
@@ -82,7 +82,7 @@ Credentials never go to the repository. A push token, an alert target's URL
 or header value, or a credential header pasted into a form is stored in the
 deployment's [secrets](/docs/configuration/secrets), and the pull request
 gets a `${secret:NAME}` reference to it. A push endpoint created without a
-token gets a generated one. This needs `SEER_SECRETS_KEY`.
+token gets a generated one. This needs `ARGUS_SECRETS_KEY`.
 
 ## Site repositories
 
@@ -96,7 +96,7 @@ sites:
     hosts: [status.acme.test]
     gitops:
       repo: acme/status
-      path: seer.yaml
+      path: argus.yaml
       token: ${secret:ACME_GITOPS_TOKEN}
 ```
 
@@ -107,10 +107,10 @@ deployment's, with these differences:
 - The file holds only the site's items, without `site`. It can't define
   sites, or items of other sites. Its maintenance windows and dashboards
   can only name the site's own endpoints, by key.
-- `prBranch` defaults to `seer/<site>`, so a site can share the deployment's
+- `prBranch` defaults to `argus/<site>`, so a site can share the deployment's
   repository with another file. Two repositories can't share a file or a
   pull request branch, and a repository's pull request branch can't be the
-  branch another repository reads. Seer resets the pull request branch when
+  branch another repository reads. Argus resets the pull request branch when
   it opens a new pull request.
 - Keys only need to be unique within the site, so another site can use
   the same keys. A key that a top-level item of the same kind has is
@@ -123,13 +123,13 @@ deployment's, with these differences:
   deployment's repository it must be a `${secret:NAME}` reference.
 - The editor proposes changes to the site's items to the site's repository.
 
-Each minute seer pulls the deployment's repository first, since it can
+Each minute argus pulls the deployment's repository first, since it can
 define sites, then the sites' repositories. Deleting a site, or removing its
 repository, removes the items its file defined at the next pull. A site from
 the admin API that the deployment's repository still has items on can't be
 deleted until those items are removed.
 
-With [restricted network mode](/docs/configuration/network), seer only
+With [restricted network mode](/docs/configuration/network), argus only
 connects to a repository from the admin API or the deployment's repository
 on an allowed address, and a repository's file can't set an endpoint's
 `client.proxy` or `client.dnsResolver`.
